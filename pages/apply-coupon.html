@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="robots" content="noindex, nofollow">
+
+<title>Apply Coupon | BAZAR GHOR</title>
+
+<style>
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f4f6fb;
+    color: #202b42;
+}
+
+header {
+    background: #101c3a;
+    color: white;
+    padding: 20px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 650px;
+    margin: 45px auto;
+    padding: 18px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    border: 1px solid #e3e8f1;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    box-sizing: border-box;
+    border: 1px solid #dce2ed;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 16px;
+}
+
+button {
+    background: #2457d6;
+    color: white;
+    border: 0;
+    padding: 13px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.muted {
+    color: #68758d;
+    line-height: 1.6;
+}
+
+.notice {
+    padding: 13px;
+    background: #eef3ff;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="/">BAZAR GHOR</a>
+</header>
+
+<main class="container">
+
+    <section class="card">
+
+        <h1>Apply Coupon</h1>
+
+        <p class="muted">
+            Enter your promotional coupon code.
+        </p>
+
+        <form id="applyForm">
+
+            <input
+                id="couponCode"
+                maxlength="50"
+                placeholder="Enter coupon code"
+                required
+            >
+
+            <button type="submit">
+                Check Coupon
+            </button>
+
+        </form>
+
+        <div id="result" class="notice" hidden></div>
+
+        <p class="muted">
+            Final discount validation must be completed by the secure
+            checkout API. Do not trust browser-calculated discounts.
+        </p>
+
+    </section>
+
+</main>
+
+<script>
+
+"use strict";
+
+document.getElementById("applyForm").addEventListener(
+    "submit",
+    event => {
+
+        event.preventDefault();
+
+        const code = document.getElementById("couponCode")
+            .value.trim().toUpperCase();
+
+        const result = document.getElementById("result");
+
+        if (!/^[A-Z0-9_-]{3,50}$/.test(code)) {
+
+            result.textContent = "Please enter a valid coupon code.";
+
+        } else {
+
+            result.textContent =
+                "Coupon entered. Secure server-side validation is not connected yet.";
+
+        }
+
+        result.hidden = false;
+
+    }
+);
+
+</script>
+
+</body>
+</html>

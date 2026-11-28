@@ -314,6 +314,8 @@ const orderLimiter = makeLimiter(15 * 60 * 1000, 10,
     "Too many order attempts. Please try again later.");
 const imageUploadLimiter = makeLimiter(15 * 60 * 1000, 30,
     "Too many image uploads. Please try again later.");
+const publicTrackingLimiter = makeLimiter(15 * 60 * 1000, 10,
+    "Too many tracking attempts. Please try again after 15 minutes.");
 
 // =====================================
 // ADMIN COOKIE HELPERS
@@ -343,6 +345,77 @@ function clearAdminCookie(res) {
 }
 
 // =====================================
+
+// =====================================================
+// ADMIN SECURITY & AUDIT HELPER
+// =====================================================
+
+async function writeAdminAudit({
+    req,
+    admin = null,
+    action,
+    statusCode = 200,
+    details = {}
+}) {
+    try {
+
+        const adminId = admin?.id || null;
+        const adminEmail = admin?.email || null;
+
+        const method = String(req?.method || "UNKNOWN").slice(0, 12);
+        const requestPath = String(req?.path || "").slice(0, 500);
+
+        // Store a keyed hash rather than the raw IP address.
+        const ipHash = crypto
+            .createHmac("sha256", JWT_SECRET)
+            .update(String(req?.ip || "unknown"))
+            .digest("hex");
+
+        const userAgent = String(
+            req?.headers?.["user-agent"] || ""
+        ).slice(0, 300);
+
+        const safeDetails = JSON.stringify(details || {});
+
+        await sql`
+            INSERT INTO admin_activity_logs (
+                admin_id,
+                admin_email,
+                action,
+                http_method,
+                request_path,
+                status_code,
+                ip_hash,
+                user_agent,
+                details
+            )
+            VALUES (
+                ${adminId},
+                ${adminEmail},
+                ${String(action).slice(0, 100)},
+                ${method},
+                ${requestPath},
+                ${Number(statusCode)},
+                ${ipHash},
+                ${userAgent},
+                ${safeDetails}::jsonb
+            )
+        `;
+
+    } catch (error) {
+
+        console.error(
+            "Admin audit logging error:",
+            error.message
+        );
+
+    }
+}
+
+// =====================================================
+// END ADMIN SECURITY & AUDIT HELPER
+// =====================================================
+
 // ADMIN AUTHENTICATION
 // =====================================
 
@@ -377,7 +450,32 @@ async function requireAdmin(req, res, next) {
             return bad(res, "Admin account is inactive.", 401);
         }
 
-        req.admin = admins[0];
+                req.admin = admins[0];
+
+        // audit:admin-mutation
+        if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+
+            const auditAdmin = {
+                id: req.admin.id,
+                email: req.admin.email
+            };
+
+            res.once("finish", () => {
+
+                void writeAdminAudit({
+                    req,
+                    admin: auditAdmin,
+                    action: "admin_api_mutation",
+                    statusCode: res.statusCode,
+                    details: {
+                        method: req.method,
+                        path: req.path
+                    }
+                });
+
+            });
+
+        }
         return next();
     } catch (error) {
         console.error("Admin authentication database error:", error);
@@ -458,6 +556,294 @@ async function optionalCustomer(req, res, next) {
 }
 
 // =====================================
+
+// =====================================================
+// CUSTOMER NOTIFICATION CENTER
+// =====================================================
+
+// Create a notification without interrupting the main
+// Order / Delivery operation if notification storage fails.
+
+async function createCustomerNotification(
+    customerId,
+    orderId,
+    title,
+    message,
+    notificationType = "general"
+) {
+    try {
+
+        if (!customerId) return;
+
+        const cleanTitle = str(title).slice(0, 160);
+        const cleanMessage = str(message).slice(0, 2000);
+        const cleanType = str(notificationType).slice(0, 40) || "general";
+
+        if (!cleanTitle || !cleanMessage) return;
+
+        await sql`
+            INSERT INTO customer_notifications (
+                customer_id,
+                order_id,
+                title,
+                message,
+                notification_type
+            )
+            VALUES (
+                ${customerId},
+                ${orderId || null},
+                ${cleanTitle},
+                ${cleanMessage},
+                ${cleanType}
+            )
+        `;
+
+    } catch (error) {
+
+        console.error(
+            "Customer notification creation error:",
+            error.message
+        );
+
+    }
+}
+
+
+// GET CUSTOMER NOTIFICATIONS
+app.get(
+    "/api/customer/notifications",
+    requireCustomer,
+    async (req, res) => {
+
+        try {
+
+            const requestedLimit = Number(req.query.limit || 50);
+
+            const limit = Number.isInteger(requestedLimit)
+                ? Math.min(Math.max(requestedLimit, 1), 100)
+                : 50;
+
+            const notifications = await sql`
+                SELECT
+                    id,
+                    order_id,
+                    title,
+                    message,
+                    notification_type,
+                    is_read,
+                    created_at
+                FROM customer_notifications
+                WHERE customer_id = ${req.customer.id}
+                ORDER BY created_at DESC, id DESC
+                LIMIT ${limit}
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                notifications
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Customer notifications list error:",
+                error
+            );
+
+            return bad(
+                res,
+                "Could not load notifications.",
+                500
+            );
+
+        }
+
+    }
+);
+
+
+// GET UNREAD NOTIFICATION COUNT
+app.get(
+    "/api/customer/notifications/unread-count",
+    requireCustomer,
+    async (req, res) => {
+
+        try {
+
+            const rows = await sql`
+                SELECT COUNT(*)::int AS unread_count
+                FROM customer_notifications
+                WHERE customer_id = ${req.customer.id}
+                  AND is_read = FALSE
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                unread_count: Number(rows[0]?.unread_count || 0)
+            });
+
+        } catch (error) {
+
+            console.error("Notification count error:", error);
+
+            return bad(
+                res,
+                "Could not load notification count.",
+                500
+            );
+
+        }
+
+    }
+);
+
+
+// MARK ALL NOTIFICATIONS AS READ
+app.patch(
+    "/api/customer/notifications/read-all",
+    requireCustomer,
+    async (req, res) => {
+
+        try {
+
+            const rows = await sql`
+                UPDATE customer_notifications
+                SET is_read = TRUE
+                WHERE customer_id = ${req.customer.id}
+                  AND is_read = FALSE
+                RETURNING id
+            `;
+
+            return res.json({
+                success: true,
+                updated_count: rows.length,
+                message: "All notifications marked as read."
+            });
+
+        } catch (error) {
+
+            console.error("Mark all notifications error:", error);
+
+            return bad(
+                res,
+                "Could not update notifications.",
+                500
+            );
+
+        }
+
+    }
+);
+
+
+// MARK ONE NOTIFICATION AS READ
+app.patch(
+    "/api/customer/notifications/:id/read",
+    requireCustomer,
+    async (req, res) => {
+
+        try {
+
+            const id = String(req.params.id);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid notification ID.");
+            }
+
+            const rows = await sql`
+                UPDATE customer_notifications
+                SET is_read = TRUE
+                WHERE id = ${id}
+                  AND customer_id = ${req.customer.id}
+                RETURNING id
+            `;
+
+            if (!rows.length) {
+                return bad(
+                    res,
+                    "Notification not found.",
+                    404
+                );
+            }
+
+            return res.json({
+                success: true,
+                message: "Notification marked as read."
+            });
+
+        } catch (error) {
+
+            console.error("Mark notification read error:", error);
+
+            return bad(
+                res,
+                "Could not update notification.",
+                500
+            );
+
+        }
+
+    }
+);
+
+
+// DELETE ONE NOTIFICATION
+app.delete(
+    "/api/customer/notifications/:id",
+    requireCustomer,
+    async (req, res) => {
+
+        try {
+
+            const id = String(req.params.id);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid notification ID.");
+            }
+
+            const deleted = await sql`
+                DELETE FROM customer_notifications
+                WHERE id = ${id}
+                  AND customer_id = ${req.customer.id}
+                RETURNING id
+            `;
+
+            if (!deleted.length) {
+                return bad(
+                    res,
+                    "Notification not found.",
+                    404
+                );
+            }
+
+            return res.json({
+                success: true,
+                message: "Notification deleted."
+            });
+
+        } catch (error) {
+
+            console.error("Notification delete error:", error);
+
+            return bad(
+                res,
+                "Could not delete notification.",
+                500
+            );
+
+        }
+
+    }
+);
+
+// =====================================================
+// END CUSTOMER NOTIFICATION CENTER
+// =====================================================
+
 // SUPPLIER AUTHENTICATION + PRODUCT ROUTER
 // =====================================
 
@@ -531,18 +917,38 @@ async function step(label, fn) {
     try {
         await fn();
     } catch (error) {
-        console.error(`Migration step failed [${label}]:`, error.message);
+        console.error(`Migration step failed [${label}]:`, error);
+        throw new Error(
+            `Database migration step failed [${label}].`,
+            { cause: error }
+        );
     }
 }
 
 async function runOnce(name, fn) {
     try {
-        const done = await sql`SELECT 1 FROM schema_migrations WHERE name = ${name} LIMIT 1`;
+        const done = await sql`
+            SELECT 1
+            FROM schema_migrations
+            WHERE name = ${name}
+            LIMIT 1
+        `;
+
         if (done.length) return;
+
         await fn();
-        await sql`INSERT INTO schema_migrations (name) VALUES (${name}) ON CONFLICT DO NOTHING`;
+
+        await sql`
+            INSERT INTO schema_migrations (name)
+            VALUES (${name})
+            ON CONFLICT DO NOTHING
+        `;
     } catch (error) {
-        console.error(`One-time migration failed [${name}]:`, error.message);
+        console.error(`One-time migration failed [${name}]:`, error);
+        throw new Error(
+            `One-time database migration failed [${name}].`,
+            { cause: error }
+        );
     }
 }
 
@@ -553,15 +959,108 @@ async function runMigrations() {
             applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )`);
 
-    // ---- customers: password login ----
+
+    // ---- admin_activity_logs table ----
+    await step("admin_activity_logs table", () => sql`
+        CREATE TABLE IF NOT EXISTS admin_activity_logs (
+            id BIGSERIAL PRIMARY KEY,
+            admin_id BIGINT,
+            admin_email TEXT,
+            action VARCHAR(100) NOT NULL,
+            http_method VARCHAR(12),
+            request_path TEXT,
+            status_code INTEGER,
+            ip_hash VARCHAR(128),
+            user_agent TEXT,
+            details JSONB NOT NULL DEFAULT '{}'::jsonb,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("admin_activity_logs date index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_admin_audit_created
+        ON admin_activity_logs(created_at DESC)
+    `);
+
+    await step("admin_activity_logs admin index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_admin_audit_admin
+        ON admin_activity_logs(admin_id, created_at DESC)
+    `);
+
+    await step("admin_activity_logs action index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_admin_audit_action
+        ON admin_activity_logs(action, created_at DESC)
+    `);
+// ---- customers: password login ----
     await step("customers.password_hash", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash TEXT`);
     await step("customers.token_version", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0`);
     await step("customers.address", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS address TEXT`);
     await step("customers.last_login_at", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`);
+
+    // Customer multiple delivery addresses
+    await step("customer_addresses table", () => sql`
+        CREATE TABLE IF NOT EXISTS customer_addresses (
+            id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            customer_id BIGINT NOT NULL
+                REFERENCES customers(id) ON DELETE CASCADE,
+            label VARCHAR(50) NOT NULL DEFAULT 'Home',
+            recipient_name VARCHAR(150) NOT NULL,
+            phone VARCHAR(30) NOT NULL,
+            address_line TEXT NOT NULL,
+            is_default BOOLEAN NOT NULL DEFAULT FALSE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("customer_addresses customer index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_customer_addresses_customer
+        ON customer_addresses(customer_id)
+    `);
+
+    await step("customer_addresses default index", () => sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_customer_addresses_one_default
+        ON customer_addresses(customer_id)
+        WHERE is_default = TRUE
+    `);
+    await step("customers.is_archived", async () => {
+        await sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE`;
+        await sql`UPDATE customers SET is_archived = FALSE WHERE is_archived IS NULL`;
+        await sql`ALTER TABLE customers ALTER COLUMN is_archived SET DEFAULT FALSE`;
+        await sql`ALTER TABLE customers ALTER COLUMN is_archived SET NOT NULL`;
+    });
+    await step("idx customers archived", () => sql`CREATE INDEX IF NOT EXISTS idx_customers_is_archived ON customers (is_archived)`);
     await step("idx customers email", () => sql`CREATE INDEX IF NOT EXISTS idx_customers_email_lower ON customers (LOWER(email))`);
     await step("idx customers phone", () => sql`CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers (phone)`);
 
-    // ---- orders: approval + delivery + GPS/courier + payment verification ----
+
+    // ---- customer notifications ----
+    await step("customer_notifications table", () => sql`
+        CREATE TABLE IF NOT EXISTS customer_notifications (
+            id BIGSERIAL PRIMARY KEY,
+            customer_id BIGINT NOT NULL
+                REFERENCES customers(id) ON DELETE CASCADE,
+            order_id BIGINT
+                REFERENCES orders(id) ON DELETE SET NULL,
+            title VARCHAR(160) NOT NULL,
+            message TEXT NOT NULL,
+            notification_type VARCHAR(40) NOT NULL DEFAULT 'general',
+            is_read BOOLEAN NOT NULL DEFAULT FALSE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("customer_notifications customer index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_customer_notifications_customer_date
+        ON customer_notifications(customer_id, created_at DESC)
+    `);
+
+    await step("customer_notifications unread index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_customer_notifications_unread
+        ON customer_notifications(customer_id, is_read)
+        WHERE is_read = FALSE
+    `);
+// ---- orders: approval + delivery + GPS/courier + payment verification ----
     await step("orders.approval_status", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'pending'`);
     await step("orders.approval_note", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_note TEXT`);
     await step("orders.approved_at", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ`);
@@ -638,6 +1137,30 @@ async function runMigrations() {
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )`);
     await step("idx categories name", () => sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_categories_name_lower ON categories (LOWER(name))`);
+
+    // ---- inventory stock movement history ----
+    await step("inventory_movements table", () => sql`
+        CREATE TABLE IF NOT EXISTS inventory_movements (
+            id BIGSERIAL PRIMARY KEY,
+            product_id BIGINT REFERENCES products(id) ON DELETE SET NULL,
+            adjustment INTEGER NOT NULL,
+            before_quantity INTEGER NOT NULL CHECK (before_quantity >= 0),
+            after_quantity INTEGER NOT NULL CHECK (after_quantity >= 0),
+            reason TEXT NOT NULL,
+            actor_admin_id BIGINT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("idx inventory movements product", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_inventory_movements_product
+        ON inventory_movements(product_id)
+    `);
+
+    await step("idx inventory movements date", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_inventory_movements_created
+        ON inventory_movements(created_at DESC)
+    `);
 
     // ---- messages: customer link + admin reply ----
     await step("messages.customer_id", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS customer_id BIGINT`);
@@ -735,8 +1258,8 @@ async function runMigrations() {
     await step("seed settings", () => {
         const defaults = {
             delivery_charge: String(Number(process.env.DEFAULT_DELIVERY_CHARGE) || 0),
-            bkash_number: process.env.BKASH_MERCHANT_NUMBER || "01740470179",
-            nagad_number: process.env.NAGAD_MERCHANT_NUMBER || "01307359149",
+            bkash_number: "",
+            nagad_number: "",
             whatsapp_number: process.env.WHATSAPP_NUMBER || "8801933018061",
             facebook_url: process.env.FACEBOOK_URL || "",
             courier_api_enabled: "false",
@@ -750,6 +1273,12 @@ async function runMigrations() {
         `;
     });
 
+        // ---- disable legacy MFS payment destinations ----
+    await step("disable legacy MFS payment destinations", () => sql`
+        UPDATE app_settings
+        SET value = ''
+        WHERE key IN ('bkash_number', 'nagad_number')
+    `);
     // ---- categories from products that already have a category ----
     await step("seed categories", () => sql`
         INSERT INTO categories (name)
@@ -767,8 +1296,6 @@ async function runMigrations() {
 
 const SETTING_KEYS = [
     "delivery_charge",
-    "bkash_number",
-    "nagad_number",
     "whatsapp_number",
     "facebook_url",
     "courier_api_enabled",
@@ -803,7 +1330,7 @@ async function getSettings(fresh = false) {
     return settings;
 }
 
-app.get("/api/settings/public", async (req, res) => {
+app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
     try {
         const settings = await getSettings();
 
@@ -813,8 +1340,8 @@ app.get("/api/settings/public", async (req, res) => {
             success: true,
             settings: {
                 delivery_charge: settings.delivery_charge,
-                nagad_number: settings.nagad_number,
-                bkash_number: settings.bkash_number,
+                nagad_number: "",
+                bkash_number: "",
                 whatsapp_number: settings.whatsapp_number,
                 facebook_url: settings.facebook_url
             }
@@ -1194,6 +1721,335 @@ app.put("/api/customer/profile", requireCustomer, async (req, res) => {
 });
 
 // =====================================
+
+// =====================================================
+// CUSTOMER ADDRESS BOOK API
+// =====================================================
+
+// GET ALL CUSTOMER ADDRESSES
+app.get("/api/customer/addresses", requireCustomer, async (req, res) => {
+    try {
+        const addresses = await sql`
+            SELECT
+                id, label, recipient_name, phone,
+                address_line, is_default, created_at, updated_at
+            FROM customer_addresses
+            WHERE customer_id = ${req.customer.id}
+            ORDER BY is_default DESC, created_at DESC, id DESC
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            addresses
+        });
+
+    } catch (error) {
+        console.error("Customer address list error:", error);
+        return bad(res, "Could not load delivery addresses.", 500);
+    }
+});
+
+
+// ADD NEW ADDRESS
+app.post("/api/customer/addresses", requireCustomer, async (req, res) => {
+    try {
+        const body = req.body || {};
+
+        const label = str(body.label || "Home");
+        const recipientName = str(body.recipient_name);
+        const phone = normalizePhone(body.phone);
+        const addressLine = str(body.address_line);
+
+        if (!label || label.length > 50) {
+            return bad(res, "Please enter a valid address label.");
+        }
+
+        if (!recipientName || recipientName.length > 150) {
+            return bad(res, "Please enter a valid recipient name.");
+        }
+
+        if (!isValidPhone(phone)) {
+            return bad(res, "Please enter a valid phone number.");
+        }
+
+        if (addressLine.length < 8 || addressLine.length > 500) {
+            return bad(res, "Address must be between 8 and 500 characters.");
+        }
+
+        const countRows = await sql`
+            SELECT COUNT(*)::int AS total
+            FROM customer_addresses
+            WHERE customer_id = ${req.customer.id}
+        `;
+
+        const existingCount = Number(countRows[0]?.total || 0);
+
+        if (existingCount >= 10) {
+            return bad(res, "You can save a maximum of 10 addresses.", 409);
+        }
+
+        const makeDefault =
+            body.is_default === true || existingCount === 0;
+
+        let inserted;
+
+        if (makeDefault) {
+            inserted = await sql`
+                WITH cleared AS (
+                    UPDATE customer_addresses
+                    SET is_default = FALSE, updated_at = NOW()
+                    WHERE customer_id = ${req.customer.id}
+                      AND is_default = TRUE
+                    RETURNING id
+                )
+                INSERT INTO customer_addresses (
+                    customer_id,
+                    label,
+                    recipient_name,
+                    phone,
+                    address_line,
+                    is_default
+                )
+                VALUES (
+                    ${req.customer.id},
+                    ${label},
+                    ${recipientName},
+                    ${phone},
+                    ${addressLine},
+                    TRUE
+                )
+                RETURNING *
+            `;
+        } else {
+            inserted = await sql`
+                INSERT INTO customer_addresses (
+                    customer_id,
+                    label,
+                    recipient_name,
+                    phone,
+                    address_line,
+                    is_default
+                )
+                VALUES (
+                    ${req.customer.id},
+                    ${label},
+                    ${recipientName},
+                    ${phone},
+                    ${addressLine},
+                    FALSE
+                )
+                RETURNING *
+            `;
+        }
+
+        return res.status(201).json({
+            success: true,
+            message: "Delivery address saved successfully.",
+            address: inserted[0]
+        });
+
+    } catch (error) {
+        console.error("Customer address create error:", error);
+        return bad(res, "Could not save delivery address.", 500);
+    }
+});
+
+
+// UPDATE EXISTING ADDRESS
+app.put("/api/customer/addresses/:id", requireCustomer, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid address ID.");
+        }
+
+        const existing = await sql`
+            SELECT *
+            FROM customer_addresses
+            WHERE id = ${id}
+              AND customer_id = ${req.customer.id}
+            LIMIT 1
+        `;
+
+        if (!existing.length) {
+            return bad(res, "Address not found.", 404);
+        }
+
+        const body = req.body || {};
+        const current = existing[0];
+
+        const label = body.label !== undefined
+            ? str(body.label)
+            : current.label;
+
+        const recipientName = body.recipient_name !== undefined
+            ? str(body.recipient_name)
+            : current.recipient_name;
+
+        const phone = body.phone !== undefined
+            ? normalizePhone(body.phone)
+            : current.phone;
+
+        const addressLine = body.address_line !== undefined
+            ? str(body.address_line)
+            : current.address_line;
+
+        if (!label || label.length > 50) {
+            return bad(res, "Please enter a valid address label.");
+        }
+
+        if (!recipientName || recipientName.length > 150) {
+            return bad(res, "Please enter a valid recipient name.");
+        }
+
+        if (!isValidPhone(phone)) {
+            return bad(res, "Please enter a valid phone number.");
+        }
+
+        if (addressLine.length < 8 || addressLine.length > 500) {
+            return bad(res, "Address must be between 8 and 500 characters.");
+        }
+
+        const updated = await sql`
+            UPDATE customer_addresses
+            SET
+                label = ${label},
+                recipient_name = ${recipientName},
+                phone = ${phone},
+                address_line = ${addressLine},
+                updated_at = NOW()
+            WHERE id = ${id}
+              AND customer_id = ${req.customer.id}
+            RETURNING *
+        `;
+
+        return res.json({
+            success: true,
+            message: "Address updated successfully.",
+            address: updated[0]
+        });
+
+    } catch (error) {
+        console.error("Customer address update error:", error);
+        return bad(res, "Could not update address.", 500);
+    }
+});
+
+
+// SET DEFAULT ADDRESS
+app.patch("/api/customer/addresses/:id/default", requireCustomer, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid address ID.");
+        }
+
+        const existing = await sql`
+            SELECT id
+            FROM customer_addresses
+            WHERE id = ${id}
+              AND customer_id = ${req.customer.id}
+            LIMIT 1
+        `;
+
+        if (!existing.length) {
+            return bad(res, "Address not found.", 404);
+        }
+
+        const updated = await sql`
+            WITH cleared AS (
+                UPDATE customer_addresses
+                SET is_default = FALSE, updated_at = NOW()
+                WHERE customer_id = ${req.customer.id}
+                RETURNING id
+            )
+            UPDATE customer_addresses
+            SET is_default = TRUE, updated_at = NOW()
+            WHERE id = ${id}
+              AND customer_id = ${req.customer.id}
+            RETURNING *
+        `;
+
+        return res.json({
+            success: true,
+            message: "Default address updated.",
+            address: updated[0]
+        });
+
+    } catch (error) {
+        console.error("Customer default address error:", error);
+        return bad(res, "Could not update default address.", 500);
+    }
+});
+
+
+// DELETE ADDRESS
+app.delete("/api/customer/addresses/:id", requireCustomer, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid address ID.");
+        }
+
+        const existing = await sql`
+            SELECT id, is_default
+            FROM customer_addresses
+            WHERE id = ${id}
+              AND customer_id = ${req.customer.id}
+            LIMIT 1
+        `;
+
+        if (!existing.length) {
+            return bad(res, "Address not found.", 404);
+        }
+
+        const wasDefault = existing[0].is_default === true;
+
+        await sql`
+            DELETE FROM customer_addresses
+            WHERE id = ${id}
+              AND customer_id = ${req.customer.id}
+        `;
+
+        if (wasDefault) {
+            const nextAddress = await sql`
+                SELECT id
+                FROM customer_addresses
+                WHERE customer_id = ${req.customer.id}
+                ORDER BY created_at ASC, id ASC
+                LIMIT 1
+            `;
+
+            if (nextAddress.length) {
+                await sql`
+                    UPDATE customer_addresses
+                    SET is_default = TRUE, updated_at = NOW()
+                    WHERE id = ${nextAddress[0].id}
+                      AND customer_id = ${req.customer.id}
+                `;
+            }
+        }
+
+        return res.json({
+            success: true,
+            message: "Address deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("Customer address delete error:", error);
+        return bad(res, "Could not delete address.", 500);
+    }
+});
+
+// =====================================================
+// END CUSTOMER ADDRESS BOOK API
+// =====================================================
+
 // CUSTOMER ORDERS & ORDER TRACKING TIMELINE
 // =====================================
 
@@ -1223,6 +2079,16 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
         const allowedMethods = ["cod", ...ONLINE_METHODS];
         if (!allowedMethods.includes(paymentMethod)) {
             return bad(res, "Unsupported payment method.");
+        }
+
+        // Online payment disabled until official merchant gateway
+        // credentials and server-side provider verification are integrated.
+        if (ONLINE_METHODS.includes(paymentMethod)) {
+            return bad(
+                res,
+                "Online payment is not available yet. Please choose Cash on Delivery.",
+                503
+            );
         }
         if (ONLINE_METHODS.includes(paymentMethod) && !paymentReference) {
             return bad(res, `Please enter your ${paymentMethod.toUpperCase()} transaction reference.`);
@@ -1342,6 +2208,16 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             { delivery_location: shippingAddress, tracking_number: trackingNumber }
         );
 
+        // notify:order-created
+        await createCustomerNotification(
+            customerId,
+            order.id,
+            "Order received",
+            "Your order " + String(order.order_number || order.id) +
+                " has been received and is awaiting admin approval.",
+            "order"
+        );
+
         res.setHeader("Cache-Control", "no-store");
         return res.status(201).json({
             success: true,
@@ -1409,40 +2285,65 @@ app.get("/api/customer/orders", requireCustomer, async (req, res) => {
 });
 
 // Public / Customer / Tracking Timeline endpoint (by order ID or tracking number)
-app.get("/api/orders/track", async (req, res) => {
+app.get("/api/orders/track", publicTrackingLimiter, async (req, res) => {
     try {
-        const orderIdParam = str(req.query.order_id || req.query.id || "");
-        const trackingParam = str(req.query.tracking_number || req.query.tracking || "");
+        const trackingParam = str(
+            req.query.tracking_number || req.query.tracking || ""
+        ).toUpperCase();
+
         const phoneParam = normalizePhone(req.query.phone || "");
 
-        if (!orderIdParam && !trackingParam) {
-            return bad(res, "Please provide order_id or tracking_number.");
+        // Do not permit order-ID-only public lookup.
+        // Both tracking number and the customer's phone are required.
+        if (!trackingParam || !phoneParam) {
+            return bad(
+                res,
+                "Tracking number and customer phone are required."
+            );
         }
 
-        let rows = [];
-        if (trackingParam) {
-            rows = await sql`
-                SELECT * FROM orders WHERE UPPER(tracking_number) = UPPER(${trackingParam}) LIMIT 1
-            `;
-        } else if (isValidId(orderIdParam)) {
-            rows = await sql`
-                SELECT * FROM orders WHERE id = ${orderIdParam} LIMIT 1
-            `;
-        } else {
-            return bad(res, "Invalid order reference.");
+        if (trackingParam.length > 120) {
+            return bad(res, "Invalid tracking number.");
         }
 
-        if (!rows.length) return bad(res, "Order not found.", 404);
+        if (!isValidPhone(phoneParam)) {
+            return bad(res, "Please enter a valid customer phone number.");
+        }
+
+        const rows = await sql`
+            SELECT *
+            FROM orders
+            WHERE UPPER(tracking_number) = UPPER(${trackingParam})
+            LIMIT 1
+        `;
+
+        if (!rows.length) {
+            return bad(res, "Tracking details not found.", 404);
+        }
+
         const order = rows[0];
 
-        if (phoneParam && normalizePhone(order.customer_phone) !== phoneParam) {
-            return bad(res, "Phone number does not match this order.", 403);
+        if (normalizePhone(order.customer_phone) !== phoneParam) {
+            return bad(
+                res,
+                "Tracking details not found. Check your information.",
+                403
+            );
         }
 
+        res.setHeader("Cache-Control", "no-store");
         const timeline = await sql`
             SELECT
-                id, order_id, event_type, old_value, new_value, note, actor,
-                delivery_location, tracking_number, courier_name, gps_lat, gps_lng, created_at
+                id,
+                order_id,
+                event_type,
+                old_value,
+                new_value,
+                note,
+                delivery_location,
+                tracking_number,
+                courier_name,
+                created_at
             FROM order_events
             WHERE order_id = ${order.id}
             ORDER BY created_at ASC, id ASC
@@ -1459,12 +2360,7 @@ app.get("/api/orders/track", async (req, res) => {
                 supplier_progress: order.supplier_progress,
                 delivery_location: order.delivery_location,
                 delivery_note: order.delivery_note,
-                delivery_name: order.delivery_name,
-                delivery_phone: order.delivery_phone,
                 courier_name: order.courier_name,
-                gps_lat: order.gps_lat,
-                gps_lng: order.gps_lng,
-                gps_updated_at: order.gps_updated_at,
                 delivered_at: order.delivered_at,
                 delivery_updated_at: order.delivery_updated_at,
                 created_at: order.created_at
@@ -1643,6 +2539,81 @@ app.delete("/api/admin/messages/:id", requireAdmin, async (req, res) => {
 
 
 // =====================================
+
+// =====================================================
+// ADMIN CUSTOMER SUPPORT - REPLY API
+// =====================================================
+
+app.patch(
+    "/api/admin/messages/:id/reply",
+    requireAdmin,
+    async (req, res) => {
+
+        try {
+
+            const id = String(req.params.id);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid message ID.");
+            }
+
+            const reply = str(req.body?.reply);
+
+            if (!reply || reply.trim().length < 2) {
+                return bad(res, "Please write a valid reply.");
+            }
+
+            if (reply.length > 5000) {
+                return bad(res, "Reply cannot exceed 5000 characters.");
+            }
+
+            const updated = await sql`
+                UPDATE messages
+                SET
+                    admin_reply = ${reply.trim()},
+                    replied_at = NOW(),
+                    status = 'read'
+                WHERE id = ${Number(id)}
+                RETURNING
+                    id,
+                    name,
+                    email,
+                    phone,
+                    subject,
+                    message,
+                    status,
+                    admin_reply,
+                    replied_at,
+                    created_at
+            `;
+
+            if (!updated.length) {
+                return bad(res, "Message not found.", 404);
+            }
+
+            return res.json({
+                success: true,
+                message: "Admin reply saved successfully.",
+                data: updated[0]
+            });
+
+        } catch (error) {
+
+            console.error("Admin message reply error:", error);
+
+            return bad(
+                res,
+                "Could not save the message reply.",
+                500
+            );
+        }
+    }
+);
+
+// =====================================================
+// END CUSTOMER SUPPORT REPLY API
+// =====================================================
+
 // SUPPLIER ORDER PROGRESS & PRODUCT LINKS ROUTES
 // =====================================
 
@@ -1721,6 +2692,20 @@ app.patch("/api/supplier/orders/:id/progress", supplierAuth.requireSupplier, asy
             `supplier:${req.supplier.id}`,
             { tracking_number: order.tracking_number, delivery_location: order.delivery_location }
         );
+
+        // notify:supplier-progress
+        if (order.customer_id && (order.supplier_progress || "") !== nextProgress) {
+
+            await createCustomerNotification(
+                order.customer_id,
+                order.id,
+                "Order preparation updated",
+                "Your order #" + String(order.order_number || order.id) +
+                    " preparation status is now " + nextProgress + ".",
+                "delivery"
+            );
+
+        }
 
         return res.json({ success: true, message: "Supplier progress updated.", order: updated[0] });
     } catch (error) {
@@ -1859,10 +2844,33 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
         const match = await bcrypt.compare(password, hashToCheck);
 
         if (!admin || !admin.is_active || !match) {
+
+            // audit:admin-login-failed
+            await writeAdminAudit({
+                req,
+                admin: admin || null,
+                action: "admin_login_failed",
+                statusCode: 401,
+                details: {
+                    reason: !admin
+                        ? "unknown_account"
+                        : !admin.is_active
+                            ? "inactive_account"
+                            : "invalid_password"
+                }
+            });
+
             return bad(res, "Invalid admin credentials.", 401);
         }
 
-        const token = jwt.sign(
+                // audit:admin-login-success
+        await writeAdminAudit({
+            req,
+            admin,
+            action: "admin_login_success",
+            statusCode: 200
+        });
+const token = jwt.sign(
             { type: "admin", role: admin.role || "admin" },
             JWT_SECRET,
             { subject: String(admin.id), expiresIn: COOKIE_MAX_AGE, algorithm: "HS256" }
@@ -1887,8 +2895,237 @@ app.post("/api/admin/logout", (req, res) => {
 
 app.get("/api/admin/me", requireAdmin, (req, res) => {
     return res.json({ success: true, admin: req.admin });
+
+// =====================================
+// ADMIN CHANGE PASSWORD API
+// =====================================
+
+app.post(
+    "/api/admin/change-password",
+    requireAdmin,
+    adminLoginLimiter,
+    async (req, res) => {
+        try {
+            const currentPassword = req.body?.currentPassword;
+            const newPassword = req.body?.newPassword;
+            const confirmPassword = req.body?.confirmPassword;
+
+            if (
+                typeof currentPassword !== "string" ||
+                !currentPassword
+            ) {
+                return bad(res, "Enter your current password.");
+            }
+
+            if (
+                typeof newPassword !== "string" ||
+                newPassword.length < 12 ||
+                newPassword.length > 128
+            ) {
+                return bad(
+                    res,
+                    "New password must be between 12 and 128 characters."
+                );
+            }
+
+            if (newPassword !== confirmPassword) {
+                return bad(res, "New passwords do not match.");
+            }
+
+            const rows = await sql`
+                SELECT id, password_hash, is_active
+                FROM admins
+                WHERE id = ${req.admin.id}
+                LIMIT 1
+            `;
+
+            if (!rows.length || !rows[0].is_active) {
+                clearAdminCookie(res);
+                return bad(res, "Admin account is unavailable.", 401);
+            }
+
+            const admin = rows[0];
+
+            const valid = await bcrypt.compare(
+                currentPassword,
+                admin.password_hash
+            );
+
+            if (!valid) {
+                return bad(res, "Current password is incorrect.", 401);
+            }
+
+            const samePassword = await bcrypt.compare(
+                newPassword,
+                admin.password_hash
+            );
+
+            if (samePassword) {
+                return bad(
+                    res,
+                    "Choose a different password."
+                );
+            }
+
+            const newHash = await bcrypt.hash(
+                newPassword,
+                BCRYPT_ROUNDS
+            );
+
+            await sql`
+                UPDATE admins
+                SET password_hash = ${newHash}
+                WHERE id = ${admin.id}
+            `;
+
+            clearAdminCookie(res);
+
+            return res.json({
+                success: true,
+                message: "Password changed successfully. Please login again."
+            });
+
+        } catch (error) {
+            console.error("Admin password change error:", error);
+            return bad(res, "Could not change password.", 500);
+        }
+    }
+);
+
+// =====================================
+// END ADMIN CHANGE PASSWORD API
+// =====================================
+
 });
 // =====================================
+
+// =====================================================
+// ADMIN SECURITY CENTER API
+// =====================================================
+
+// GET SECURITY SUMMARY
+app.get(
+    "/api/admin/security-summary",
+    requireAdmin,
+    async (req, res) => {
+
+        try {
+
+            const rows = await sql`
+                SELECT
+                    COUNT(*) FILTER (
+                        WHERE created_at >= NOW() - INTERVAL '24 hours'
+                    )::int AS events_24h,
+
+                    COUNT(*) FILTER (
+                        WHERE created_at >= NOW() - INTERVAL '7 days'
+                    )::int AS events_7d,
+
+                    COUNT(*) FILTER (
+                        WHERE action = 'admin_login_failed'
+                          AND created_at >= NOW() - INTERVAL '24 hours'
+                    )::int AS failed_logins_24h,
+
+                    COUNT(*) FILTER (
+                        WHERE action = 'admin_login_success'
+                          AND created_at >= NOW() - INTERVAL '24 hours'
+                    )::int AS successful_logins_24h,
+
+                    COUNT(*) FILTER (
+                        WHERE action = 'admin_api_mutation'
+                          AND created_at >= NOW() - INTERVAL '24 hours'
+                    )::int AS admin_changes_24h
+
+                FROM admin_activity_logs
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                summary: rows[0]
+            });
+
+        } catch (error) {
+
+            console.error("Admin security summary error:", error);
+
+            return bad(
+                res,
+                "Could not load security summary.",
+                500
+            );
+
+        }
+
+    }
+);
+
+
+// GET ADMIN AUDIT LOGS
+app.get(
+    "/api/admin/audit-logs",
+    requireAdmin,
+    async (req, res) => {
+
+        try {
+
+            const requestedLimit = Number(req.query.limit || 100);
+
+            const limit = Number.isInteger(requestedLimit)
+                ? Math.min(Math.max(requestedLimit, 1), 200)
+                : 100;
+
+            const action = str(req.query.action || "").slice(0, 100);
+
+            const logs = await sql`
+                SELECT
+                    id,
+                    admin_id,
+                    admin_email,
+                    action,
+                    http_method,
+                    request_path,
+                    status_code,
+                    ip_hash,
+                    user_agent,
+                    details,
+                    created_at
+                FROM admin_activity_logs
+                WHERE (
+                    ${action} = ''
+                    OR action = ${action}
+                )
+                ORDER BY created_at DESC, id DESC
+                LIMIT ${limit}
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                logs
+            });
+
+        } catch (error) {
+
+            console.error("Admin audit list error:", error);
+
+            return bad(
+                res,
+                "Could not load admin audit logs.",
+                500
+            );
+
+        }
+
+    }
+);
+
+// =====================================================
+// END ADMIN SECURITY CENTER API
+// =====================================================
+
 // ADMIN DASHBOARD STATISTICS
 // =====================================
 
@@ -1920,6 +3157,578 @@ app.get("/api/admin/dashboard-stats", requireAdmin, async (req, res) => {
 });
 
 // =====================================
+
+// =====================================================
+// ADMIN CUSTOMERS MANAGEMENT API
+// =====================================================
+
+// 1. LOAD ACTIVE / ARCHIVED CUSTOMERS
+app.get("/api/admin/customers", requireAdmin, async (req, res) => {
+    try {
+        const archived =
+            String(req.query.archived || "false").toLowerCase() === "true";
+
+        const customers = await sql`
+            SELECT id, name, email, phone, created_at, is_archived
+            FROM customers
+            WHERE is_archived = ${archived}
+            ORDER BY created_at DESC, id DESC
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            customers
+        });
+
+    } catch (error) {
+        console.error("Admin customers list error:", error);
+        return bad(res, "Could not load customers.", 500);
+    }
+});
+
+
+// 2. EXPORT CUSTOMERS CSV
+app.get("/api/admin/customers/export.csv", requireAdmin, async (req, res) => {
+    try {
+        const archived =
+            String(req.query.archived || "false").toLowerCase() === "true";
+
+        const customers = await sql`
+            SELECT id, name, email, phone, created_at
+            FROM customers
+            WHERE is_archived = ${archived}
+            ORDER BY created_at DESC, id DESC
+        `;
+
+        const csvCell = value =>
+            '"' + String(value ?? "").replace(/"/g, '""') + '"';
+
+        const header = [
+            "ID",
+            "Customer Name",
+            "Email",
+            "Phone",
+            "Created At"
+        ];
+
+        const rows = customers.map(customer => [
+            customer.id,
+            customer.name,
+            customer.email,
+            customer.phone,
+            customer.created_at
+        ]);
+
+        const csv = [
+            header.map(csvCell).join(","),
+            ...rows.map(row => row.map(csvCell).join(","))
+        ].join("\r\n");
+
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader(
+            "Content-Disposition",
+            `attachment; filename="customers-${archived ? "archived" : "active"}.csv"`
+        );
+
+        return res.send("\uFEFF" + csv);
+
+    } catch (error) {
+        console.error("Customer CSV export error:", error);
+        return bad(res, "Could not export customers.", 500);
+    }
+});
+
+
+// 3. CUSTOMER DETAILS
+app.get("/api/admin/customers/:id", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid customer ID.");
+        }
+
+        const customers = await sql`
+            SELECT
+                id, name, email, phone, address,
+                created_at, is_archived
+            FROM customers
+            WHERE id = ${id}
+            LIMIT 1
+        `;
+
+        if (!customers.length) {
+            return bad(res, "Customer not found.", 404);
+        }
+
+        return res.json({
+            success: true,
+            customer: customers[0]
+        });
+
+    } catch (error) {
+        console.error("Customer details error:", error);
+        return bad(res, "Could not load customer details.", 500);
+    }
+});
+
+
+// 4. CUSTOMER ORDER HISTORY
+app.get("/api/admin/customers/:id/orders", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid customer ID.");
+        }
+
+        const customer = await sql`
+            SELECT id
+            FROM customers
+            WHERE id = ${id}
+            LIMIT 1
+        `;
+
+        if (!customer.length) {
+            return bad(res, "Customer not found.", 404);
+        }
+
+        const orders = await sql`
+            SELECT
+                id,
+                id::text AS order_number,
+                total_amount,
+                status,
+                payment_method,
+                payment_status,
+                created_at
+            FROM orders
+            WHERE customer_id = ${id}
+            ORDER BY created_at DESC, id DESC
+        `;
+
+        return res.json({
+            success: true,
+            orders
+        });
+
+    } catch (error) {
+        console.error("Customer order history error:", error);
+        return bad(res, "Could not load customer orders.", 500);
+    }
+});
+
+
+// 5. UPDATE CUSTOMER
+app.put("/api/admin/customers/:id", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid customer ID.");
+        }
+
+        const existing = await sql`
+            SELECT id, name, email, phone
+            FROM customers
+            WHERE id = ${id}
+            LIMIT 1
+        `;
+
+        if (!existing.length) {
+            return bad(res, "Customer not found.", 404);
+        }
+
+        const body = req.body || {};
+        const current = existing[0];
+
+        const name = body.name !== undefined
+            ? str(body.name)
+            : current.name;
+
+        const email = body.email !== undefined
+            ? str(body.email).toLowerCase()
+            : String(current.email || "").toLowerCase();
+
+        const phone = body.phone !== undefined
+            ? normalizePhone(body.phone)
+            : normalizePhone(current.phone || "");
+
+        if (!name || name.length > 150) {
+            return bad(res, "Please enter a valid customer name.");
+        }
+
+        if (email && (
+            email.length > 255 ||
+            !EMAIL_REGEX.test(email)
+        )) {
+            return bad(res, "Please enter a valid email address.");
+        }
+
+        if (phone && !isValidPhone(phone)) {
+            return bad(res, "Please enter a valid phone number.");
+        }
+
+        if (email) {
+            const emailTaken = await sql`
+                SELECT id
+                FROM customers
+                WHERE LOWER(email) = ${email}
+                  AND id <> ${id}
+                LIMIT 1
+            `;
+
+            if (emailTaken.length) {
+                return bad(res, "This email is already used.", 409);
+            }
+        }
+
+        if (phone) {
+            const phoneTaken = await sql`
+                SELECT id
+                FROM customers
+                WHERE phone = ${phone}
+                  AND id <> ${id}
+                LIMIT 1
+            `;
+
+            if (phoneTaken.length) {
+                return bad(res, "This phone number is already used.", 409);
+            }
+        }
+
+        const updated = await sql`
+            UPDATE customers
+            SET
+                name = ${name},
+                email = ${email || null},
+                phone = ${phone || null}
+            WHERE id = ${id}
+            RETURNING
+                id, name, email, phone, address,
+                created_at, is_archived
+        `;
+
+        return res.json({
+            success: true,
+            message: "Customer updated successfully.",
+            customer: updated[0]
+        });
+
+    } catch (error) {
+        console.error("Customer update error:", error);
+        return bad(res, "Could not update customer.", 500);
+    }
+});
+
+
+// 6. ARCHIVE CUSTOMER
+app.patch("/api/admin/customers/:id/archive", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid customer ID.");
+        }
+
+        const updated = await sql`
+            UPDATE customers
+            SET
+                is_archived = TRUE,
+                token_version = token_version + 1
+            WHERE id = ${id}
+            RETURNING id
+        `;
+
+        if (!updated.length) {
+            return bad(res, "Customer not found.", 404);
+        }
+
+        return res.json({
+            success: true,
+            message: "Customer archived successfully."
+        });
+
+    } catch (error) {
+        console.error("Customer archive error:", error);
+        return bad(res, "Could not archive customer.", 500);
+    }
+});
+
+
+// 7. RESTORE CUSTOMER
+app.patch("/api/admin/customers/:id/restore", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid customer ID.");
+        }
+
+        const updated = await sql`
+            UPDATE customers
+            SET is_archived = FALSE
+            WHERE id = ${id}
+            RETURNING id
+        `;
+
+        if (!updated.length) {
+            return bad(res, "Customer not found.", 404);
+        }
+
+        return res.json({
+            success: true,
+            message: "Customer restored successfully."
+        });
+
+    } catch (error) {
+        console.error("Customer restore error:", error);
+        return bad(res, "Could not restore customer.", 500);
+    }
+});
+
+
+// 8. PERMANENT DELETE
+// Customer with order/message history cannot be deleted.
+app.delete("/api/admin/customers/:id", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+
+        if (!isValidId(id)) {
+            return bad(res, "Invalid customer ID.");
+        }
+
+        const customer = await sql`
+            SELECT id, is_archived
+            FROM customers
+            WHERE id = ${id}
+            LIMIT 1
+        `;
+
+        if (!customer.length) {
+            return bad(res, "Customer not found.", 404);
+        }
+
+        if (!customer[0].is_archived) {
+            return bad(res, "Archive the customer before deleting.", 409);
+        }
+
+        const orders = await sql`
+            SELECT id
+            FROM orders
+            WHERE customer_id = ${id}
+            LIMIT 1
+        `;
+
+        if (orders.length) {
+            return bad(
+                res,
+                "This customer has order history. Keep the account archived.",
+                409
+            );
+        }
+
+        const messages = await sql`
+            SELECT id
+            FROM messages
+            WHERE customer_id = ${id}
+            LIMIT 1
+        `;
+
+        if (messages.length) {
+            return bad(
+                res,
+                "This customer has message history and cannot be deleted.",
+                409
+            );
+        }
+
+        const deleted = await sql`
+            DELETE FROM customers
+            WHERE id = ${id}
+            RETURNING id
+        `;
+
+        if (!deleted.length) {
+            return bad(res, "Customer could not be deleted.", 404);
+        }
+
+        return res.json({
+            success: true,
+            message: "Customer permanently deleted."
+        });
+
+    } catch (error) {
+        console.error("Customer delete error:", error);
+        return bad(res, "Could not delete customer.", 500);
+    }
+});
+
+// =====================================================
+// END ADMIN CUSTOMERS MANAGEMENT API
+// =====================================================
+
+
+// =====================================================
+// ADMIN INVENTORY MANAGEMENT API
+// =====================================================
+
+// GET STOCK MOVEMENT HISTORY
+app.get(
+    "/api/admin/inventory/movements",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const requestedLimit = Number(req.query.limit || 50);
+
+            const limit = Number.isInteger(requestedLimit)
+                ? Math.min(Math.max(requestedLimit, 1), 100)
+                : 50;
+
+            const movements = await sql`
+                SELECT
+                    im.id,
+                    im.product_id,
+                    im.adjustment,
+                    im.before_quantity,
+                    im.after_quantity,
+                    im.reason,
+                    im.actor_admin_id,
+                    im.created_at,
+                    COALESCE(p.name, 'Deleted Product') AS product_name
+                FROM inventory_movements im
+                LEFT JOIN products p ON p.id = im.product_id
+                ORDER BY im.created_at DESC, im.id DESC
+                LIMIT ${limit}
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                movements
+            });
+
+        } catch (error) {
+            console.error("Inventory movements error:", error);
+            return bad(res, "Could not load inventory history.", 500);
+        }
+    }
+);
+
+
+// ADJUST PRODUCT STOCK AND RECORD HISTORY
+app.post(
+    "/api/admin/products/:id/stock-adjustments",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            const adjustment = Number(req.body?.adjustment);
+            const reason = str(req.body?.reason).slice(0, 200);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid product ID.");
+            }
+
+            if (
+                !Number.isSafeInteger(adjustment) ||
+                adjustment === 0 ||
+                Math.abs(adjustment) > 1000000
+            ) {
+                return bad(
+                    res,
+                    "Stock adjustment must be a non-zero whole number."
+                );
+            }
+
+            if (!reason || reason.length < 3) {
+                return bad(res, "Please provide a valid adjustment reason.");
+            }
+
+            const existing = await sql`
+                SELECT id, stock_quantity
+                FROM products
+                WHERE id = ${id}
+                LIMIT 1
+            `;
+
+            if (!existing.length) {
+                return bad(res, "Product not found.", 404);
+            }
+
+            // Single SQL statement keeps the stock update and
+            // movement record consistent.
+            const result = await sql`
+                WITH updated AS (
+                    UPDATE products
+                    SET stock_quantity = stock_quantity + ${adjustment}
+                    WHERE id = ${id}
+                      AND stock_quantity + ${adjustment} >= 0
+                      AND stock_quantity + ${adjustment} <= 2147483647
+                    RETURNING
+                        id,
+                        (stock_quantity - ${adjustment})::INTEGER
+                            AS before_quantity,
+                        stock_quantity::INTEGER AS after_quantity
+                ),
+                logged AS (
+                    INSERT INTO inventory_movements (
+                        product_id,
+                        adjustment,
+                        before_quantity,
+                        after_quantity,
+                        reason,
+                        actor_admin_id
+                    )
+                    SELECT
+                        id,
+                        ${adjustment},
+                        before_quantity,
+                        after_quantity,
+                        ${reason},
+                        ${req.admin.id}
+                    FROM updated
+                    RETURNING id
+                )
+                SELECT
+                    updated.id,
+                    updated.before_quantity,
+                    updated.after_quantity,
+                    logged.id AS movement_id
+                FROM updated
+                CROSS JOIN logged
+            `;
+
+            if (!result.length) {
+                return bad(
+                    res,
+                    "Stock adjustment is invalid. Stock cannot become negative or exceed the allowed limit.",
+                    409
+                );
+            }
+
+            clearPublicCache("products");
+
+            return res.json({
+                success: true,
+                message: "Product stock adjusted successfully.",
+                movement: result[0]
+            });
+
+        } catch (error) {
+            console.error("Inventory stock adjustment error:", error);
+            return bad(res, "Could not adjust product stock.", 500);
+        }
+    }
+);
+
+// =====================================================
+// END ADMIN INVENTORY MANAGEMENT API
+// =====================================================
+
 // ADMIN IMAGE UPLOAD (Single or up to 4 files)
 // =====================================
 
@@ -2287,6 +4096,240 @@ app.get("/api/admin/orders", requireAdmin, async (req, res) => {
     }
 });
 
+
+// =====================================================
+// ADMIN PAYMENT MANAGEMENT & MANUAL VERIFICATION API
+// =====================================================
+
+// GET PAYMENT RECORDS
+app.get("/api/admin/payments", requireAdmin, async (req, res) => {
+    try {
+        const payments = await sql`
+            SELECT
+                id,
+                customer_name,
+                customer_phone,
+                customer_email,
+                total_amount,
+                payment_method,
+                payment_reference,
+                payment_status,
+                status,
+                delivery_status,
+                payment_verified_at,
+                payment_verified_by,
+                payment_note,
+                created_at
+            FROM orders
+            ORDER BY created_at DESC, id DESC
+            LIMIT 500
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            payments
+        });
+
+    } catch (error) {
+        console.error("Admin payment list error:", error);
+        return bad(res, "Could not load payment records.", 500);
+    }
+});
+
+
+// MANUAL PAYMENT REVIEW
+app.post(
+    "/api/admin/orders/:id/payment-verification",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            const action = str(req.body?.action).toLowerCase();
+            const note = str(req.body?.note).slice(0, 500);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid order ID.");
+            }
+
+            const allowedActions = [
+                "verify_online",
+                "reject_online",
+                "cod_received"
+            ];
+
+            if (!allowedActions.includes(action)) {
+                return bad(res, "Invalid payment review action.");
+            }
+
+            if (!note || note.length < 3) {
+                return bad(res, "Please provide a payment review note.");
+            }
+
+            const rows = await sql`
+                SELECT
+                    id,
+                    payment_method,
+                    payment_reference,
+                    payment_status,
+                    status,
+                    delivery_status
+                FROM orders
+                WHERE id = ${id}
+                LIMIT 1
+            `;
+
+            if (!rows.length) {
+                return bad(res, "Order not found.", 404);
+            }
+
+            const order = rows[0];
+            let updated = [];
+
+            // ONLINE PAYMENT: MANUAL MERCHANT PORTAL CHECK REQUIRED
+            if (
+                action === "verify_online" ||
+                action === "reject_online"
+            ) {
+                if (!ONLINE_METHODS.includes(order.payment_method)) {
+                    return bad(
+                        res,
+                        "This order does not use an online payment method.",
+                        409
+                    );
+                }
+
+                if (order.payment_status !== "pending_verification") {
+                    return bad(
+                        res,
+                        "Only pending online payments can be reviewed.",
+                        409
+                    );
+                }
+
+                if (!order.payment_reference) {
+                    return bad(
+                        res,
+                        "Transaction reference is missing.",
+                        409
+                    );
+                }
+
+                if (
+                    action === "verify_online" &&
+                    req.body?.manual_confirmation !== true
+                ) {
+                    return bad(
+                        res,
+                        "Explicit merchant portal verification confirmation is required."
+                    );
+                }
+
+                if (action === "verify_online") {
+
+                    updated = await sql`
+                        UPDATE orders
+                        SET
+                            payment_status = 'paid',
+                            payment_verified_at = NOW(),
+                            payment_verified_by = ${req.admin.email || req.admin.name || "admin"},
+                            payment_note = ${note}
+                        WHERE id = ${id}
+                          AND payment_status = 'pending_verification'
+                        RETURNING *
+                    `;
+
+                } else {
+
+                    updated = await sql`
+                        UPDATE orders
+                        SET
+                            payment_status = 'rejected',
+                            payment_note = ${note}
+                        WHERE id = ${id}
+                          AND payment_status = 'pending_verification'
+                        RETURNING *
+                    `;
+                }
+            }
+
+            // COD: CASH MAY ONLY BE CONFIRMED AFTER DELIVERY
+            if (action === "cod_received") {
+
+                if (order.payment_method !== "cod") {
+                    return bad(res, "This order is not a COD order.", 409);
+                }
+
+                if (
+                    order.status !== "delivered" &&
+                    order.delivery_status !== "delivered"
+                ) {
+                    return bad(
+                        res,
+                        "COD collection can only be confirmed after delivery.",
+                        409
+                    );
+                }
+
+                if (order.payment_status === "paid") {
+                    return bad(res, "This order is already marked as paid.", 409);
+                }
+
+                updated = await sql`
+                    UPDATE orders
+                    SET
+                        payment_status = 'paid',
+                        payment_verified_at = NOW(),
+                        payment_verified_by = ${req.admin.email || req.admin.name || "admin"},
+                        payment_note = ${note}
+                    WHERE id = ${id}
+                      AND payment_method = 'cod'
+                      AND payment_status <> 'paid'
+                      AND (
+                          status = 'delivered'
+                          OR delivery_status = 'delivered'
+                      )
+                    RETURNING *
+                `;
+            }
+
+            if (!updated.length) {
+                return bad(
+                    res,
+                    "Payment status changed or the order is no longer eligible. Refresh the payment list.",
+                    409
+                );
+            }
+
+            const newStatus = updated[0].payment_status;
+
+            await recordOrderEvent(
+                order.id,
+                "payment_verification",
+                order.payment_status,
+                newStatus,
+                note,
+                `admin:${req.admin.id}`
+            );
+
+            return res.json({
+                success: true,
+                message: "Payment review saved successfully.",
+                order: updated[0]
+            });
+
+        } catch (error) {
+            console.error("Payment verification error:", error);
+            return bad(res, "Could not update payment status.", 500);
+        }
+    }
+);
+
+// =====================================================
+// END ADMIN PAYMENT MANAGEMENT API
+// =====================================================
+
 // Admin Order Approval / Rejection & Status Change
 app.patch("/api/admin/orders/:id/approval", requireAdmin, async (req, res) => {
     try {
@@ -2333,6 +4376,24 @@ app.patch("/api/admin/orders/:id/approval", requireAdmin, async (req, res) => {
             { tracking_number: order.tracking_number, delivery_location: order.delivery_location }
         );
 
+        // notify:order-approval
+        if (order.customer_id && decision !== order.approval_status) {
+
+            await createCustomerNotification(
+                order.customer_id,
+                order.id,
+                decision === "approved"
+                    ? "Order approved"
+                    : decision === "rejected"
+                        ? "Order update"
+                        : "Order status updated",
+                "Your order #" + String(order.order_number || order.id) +
+                    " status is now " + decision + ".",
+                "order"
+            );
+
+        }
+
         return res.json({ success: true, message: `Order ${decision}.`, order: updated[0] });
     } catch (error) {
         console.error("Admin order approval error:", error);
@@ -2378,6 +4439,20 @@ app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
             `admin:${req.admin.id}`,
             { tracking_number: order.tracking_number, delivery_location: order.delivery_location }
         );
+
+        // notify:order-status
+        if (order.customer_id && order.status !== nextStatus) {
+
+            await createCustomerNotification(
+                order.customer_id,
+                order.id,
+                "Order status updated",
+                "Your order #" + String(order.order_number || order.id) +
+                    " status is now " + nextStatus + ".",
+                "order"
+            );
+
+        }
 
         return res.json({ success: true, message: "Order status updated.", order: updated[0] });
     } catch (error) {
@@ -2484,6 +4559,30 @@ app.patch("/api/admin/orders/:id/delivery", requireAdmin, async (req, res) => {
             }
         );
 
+        // notify:delivery-update
+        if (
+            order.customer_id &&
+            (
+                order.delivery_status !== nextDeliveryStatus ||
+                order.tracking_number !== trackingNumber ||
+                order.delivery_location !== deliveryLocation
+            )
+        ) {
+
+            await createCustomerNotification(
+                order.customer_id,
+                order.id,
+                "Delivery information updated",
+                "Your order #" + String(order.order_number || order.id) +
+                    " delivery status is now " + nextDeliveryStatus +
+                    (courierName ? ". Courier: " + courierName : "") +
+                    (trackingNumber ? ". Tracking: " + trackingNumber : "") +
+                    (deliveryLocation ? ". Location: " + deliveryLocation : ""),
+                "delivery"
+            );
+
+        }
+
         return res.json({ success: true, message: "Delivery information updated.", order: updated[0] });
     } catch (error) {
         console.error("Admin delivery update error:", error);
@@ -2550,6 +4649,23 @@ app.post("/api/admin/orders/:id/courier-sync", requireAdmin, async (req, res) =>
                 courier_name: provider
             }
         );
+
+        // notify:courier-sync
+        if (order.customer_id && order.delivery_status !== normalizedStatus) {
+
+            await createCustomerNotification(
+                order.customer_id,
+                order.id,
+                "Courier tracking updated",
+                "Your order #" + String(order.order_number || order.id) +
+                    " courier status is now " + normalizedStatus +
+                    ". Courier: " + provider +
+                    (trackingNumber ? ". Tracking: " + trackingNumber : "") +
+                    ".",
+                "delivery"
+            );
+
+        }
 
         return res.json({
             success: true,

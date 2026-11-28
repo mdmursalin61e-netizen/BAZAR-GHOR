@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="robots" content="noindex, nofollow">
+
+<title>Compare Products | BAZAR GHOR</title>
+
+<style>
+
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --background: #f4f6fb;
+    --surface: #ffffff;
+    --border: #e3e8f1;
+    --muted: #68758d;
+    --green: #16804a;
+    --red: #dc3545;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: #202b42;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px;
+}
+
+.header-inner {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.muted {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 4px;
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+}
+
+.secondary {
+    background: #edf1f8;
+    color: var(--navy);
+}
+
+.danger {
+    background: #fff0f0;
+    color: var(--red);
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.product-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.product-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: contain;
+    background: #f8f9fc;
+}
+
+.product-info {
+    padding: 14px;
+}
+
+.product-info h3 {
+    min-height: 40px;
+}
+
+.price {
+    color: var(--blue);
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px;
+    border: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+}
+
+th {
+    background: #f2f5fc;
+}
+
+.row-title {
+    font-weight: bold;
+    background: #f7f9fc;
+}
+
+.compare-image {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+}
+
+.status {
+    display: none;
+    background: #eef3ff;
+    border-radius: 8px;
+    padding: 13px;
+    margin-top: 12px;
+}
+
+@media(max-width:750px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:480px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 14px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="/">BAZAR GHOR</a>
+        <a href="/index.html">Continue Shopping</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <h1>Product Comparison</h1>
+
+    <p class="muted">
+        Compare products side by side and make an informed choice.
+    </p>
+
+    <section class="card">
+
+        <h2>Products Available for Comparison</h2>
+
+        <div id="availableProducts" class="product-grid">
+
+            <p class="muted">
+                Product catalog integration is required
+                to load actual store products.
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Your Comparison List</h2>
+
+        <p class="muted" id="compareCount">
+            0 of 4 products selected
+        </p>
+
+        <div id="comparisonTable" class="table-wrapper">
+
+            <div class="empty">
+                <h3>No Products Selected</h3>
+                <p class="muted">
+                    Add products to start comparing.
+                </p>
+            </div>
+
+        </div>
+
+        <div id="status" class="status" role="status"></div>
+
+        <button class="danger" id="clearButton">
+            Clear Comparison
+        </button>
+
+    </section>
+
+</main>
+
+<script>
+
+"use strict";
+
+(() => {
+
+    const STORAGE_KEY = "bazar_ghor_compare_v1";
+
+    const MAX_PRODUCTS = 4;
+
+    const availableProducts =
+        document.getElementById("availableProducts");
+
+    const comparisonTable =
+        document.getElementById("comparisonTable");
+
+    const compareCount =
+        document.getElementById("compareCount");
+
+    const status =
+        document.getElementById("status");
+
+
+    // ========================================
+    // STORAGE
+    // ========================================
+
+    function getProducts() {
+
+        try {
+
+            const items = JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || "[]"
+            );
+
+            if (!Array.isArray(items)) return [];
+
+            return items.filter(item =>
+                item &&
+                Number.isSafeInteger(Number(item.id)) &&
+                Number(item.id) > 0 &&
+                typeof item.name === "string" &&
+                Number.isFinite(Number(item.price))
+            );
+
+        } catch {
+
+            return [];
+
+        }
+
+    }
+
+
+    function saveProducts(items) {
+
+        try {
+
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(items)
+            );
+
+            return true;
+
+        } catch {
+
+            showStatus("Browser storage is unavailable.");
+
+            return false;
+
+        }
+
+    }
+
+
+    function showStatus(message) {
+
+        status.textContent = message;
+
+        status.style.display = "block";
+
+    }
+
+
+    // ========================================
+    // CREATE ELEMENT
+    // ========================================
+
+    function createElement(tag, text, className) {
+
+        const element = document.createElement(tag);
+
+        if (text !== undefined) {
+            element.textContent = text;
+        }
+
+        if (className) {
+            element.className = className;
+        }
+
+        return element;
+
+    }
+
+
+    // ========================================
+    // ADD PRODUCT
+    // ========================================
+
+    function addProduct(product) {
+
+        if (
+            !product ||
+            !Number.isSafeInteger(Number(product.id)) ||
+            Number(product.id) <= 0 ||
+            typeof product.name !== "string" ||
+            !Number.isFinite(Number(product.price))
+        ) {
+
+            showStatus("Invalid product information.");
+
+            return false;
+
+        }
+
+        const items = getProducts();
+
+        if (items.some(item =>
+            Number(item.id) === Number(product.id)
+        )) {
+
+            showStatus("Product already exists in comparison.");
+
+            return false;
+
+        }
+
+        if (items.length >= MAX_PRODUCTS) {
+
+            showStatus("You can compare up to 4 products.");
+
+            return false;
+
+        }
+
+        const safeProduct = {
+
+            id: Number(product.id),
+
+            name: product.name.slice(0, 200),
+
+            price: Number(product.price),
+
+            category:
+                typeof product.category === "string"
+                    ? product.category.slice(0, 100)
+                    : "Not specified",
+
+            stock:
+                Number.isFinite(Number(product.stock))
+                    ? Number(product.stock)
+                    : null,
+
+            image:
+                typeof product.image === "string" &&
+                /^https?:\/\//i.test(product.image)
+                    ? product.image
+                    : ""
+
+        };
+
+        items.push(safeProduct);
+
+        if (!saveProducts(items)) return false;
+
+        render();
+
+        showStatus("Product added to comparison.");
+
+        return true;
+
+    }
+
+
+    // ========================================
+    // REMOVE PRODUCT
+    // ========================================
+
+    function removeProduct(id) {
+
+        const items = getProducts().filter(
+            product => Number(product.id) !== Number(id)
+        );
+
+        if (!saveProducts(items)) return false;
+
+        render();
+
+        showStatus("Product removed.");
+
+        return true;
+
+    }
+
+
+    // ========================================
+    // RENDER COMPARISON
+    // ========================================
+
+    function render() {
+
+        const items = getProducts();
+
+        compareCount.textContent =
+            items.length + " of " + MAX_PRODUCTS +
+            " products selected";
+
+        comparisonTable.replaceChildren();
+
+        if (items.length === 0) {
+
+            const empty = createElement("div", undefined, "empty");
+
+            empty.append(
+                createElement("h3", "No Products Selected"),
+                createElement(
+                    "p",
+                    "Add products to start comparing.",
+                    "muted"
+                )
+            );
+
+            comparisonTable.append(empty);
+
+            return;
+
+        }
+
+        const table = createElement("table");
+
+        const rows = [
+
+            {
+                label: "Product",
+                value: item => item.name
+            },
+
+            {
+                label: "Image",
+                image: true
+            },
+
+            {
+                label: "Price",
+                value: item =>
+                    "৳" + Number(item.price).toLocaleString("en-BD")
+            },
+
+            {
+                label: "Category",
+                value: item => item.category
+            },
+
+            {
+                label: "Stock",
+                value: item =>
+                    item.stock === null
+                        ? "Not available"
+                        : item.stock > 0
+                            ? "In stock (" + item.stock + ")"
+                            : "Out of stock"
+            }
+
+        ];
+
+        rows.forEach(row => {
+
+            const tr = createElement("tr");
+
+            tr.append(
+                createElement("td", row.label, "row-title")
+            );
+
+            items.forEach(item => {
+
+                const td = createElement("td");
+
+                if (row.image) {
+
+                    const img = document.createElement("img");
+
+                    img.className = "compare-image";
+
+                    img.loading = "lazy";
+
+                    img.alt = item.name;
+
+                    if (item.image) {
+                        img.src = item.image;
+                    }
+
+                    td.append(img);
+
+                } else {
+
+                    td.textContent = row.value(item);
+
+                }
+
+                tr.append(td);
+
+            });
+
+            table.append(tr);
+
+        });
+
+
+        // Remove buttons
+
+        const removeRow = createElement("tr");
+
+        removeRow.append(
+            createElement("td", "Action", "row-title")
+        );
+
+        items.forEach(item => {
+
+            const td = createElement("td");
+
+            const button = createElement(
+                "button",
+                "Remove",
+                "danger"
+            );
+
+            button.addEventListener("click", () => {
+                removeProduct(item.id);
+            });
+
+            td.append(button);
+
+            removeRow.append(td);
+
+        });
+
+        table.append(removeRow);
+
+        comparisonTable.append(table);
+
+    }
+
+
+    // ========================================
+    // PUBLIC API
+    // ========================================
+
+    window.BazarGhorCompare = Object.freeze({
+
+        add: addProduct,
+
+        remove: removeProduct,
+
+        getAll() {
+            return getProducts().map(item => ({ ...item }));
+        },
+
+        clear() {
+
+            if (!saveProducts([])) return false;
+
+            render();
+
+            return true;
+
+        }
+
+    });
+
+
+    // ========================================
+    // CLEAR BUTTON
+    // ========================================
+
+    document.getElementById("clearButton").addEventListener(
+        "click",
+        () => {
+
+            window.BazarGhorCompare.clear();
+
+            showStatus("Comparison list cleared.");
+
+        }
+    );
+
+
+    render();
+
+})();
+
+</script>
+
+</body>
+</html>

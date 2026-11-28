@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Track Your Order | BAZAR GHOR</title>
+
+<meta name="description"
+content="Track your BAZAR GHOR order and view delivery progress.">
+
+<style>
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --bg: #f4f6fb;
+    --white: #ffffff;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #e5eaf2;
+    --green: #15945b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font-family: Arial, sans-serif;
+    color: var(--text);
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 19px 6%;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #101c3a, #2457d6);
+    padding: 30px;
+    border-radius: 15px;
+    color: white;
+    margin-bottom: 22px;
+}
+
+.hero h2 {
+    margin: 0 0 10px;
+    font-size: 26px;
+}
+
+.hero p {
+    color: #dbe7ff;
+    line-height: 1.6;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+
+.form {
+    display: flex;
+    gap: 10px;
+}
+
+.form input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    padding: 14px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.message {
+    margin-top: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.timeline {
+    margin-top: 20px;
+}
+
+.event {
+    display: flex;
+    gap: 15px;
+    padding-bottom: 25px;
+    position: relative;
+}
+
+.event:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    width: 2px;
+    background: #dbe3f1;
+    top: 22px;
+    bottom: 0;
+    left: 10px;
+}
+
+.dot {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--green);
+    border: 5px solid #dcf5e8;
+    position: relative;
+    z-index: 1;
+}
+
+.event h4 {
+    margin: 1px 0 6px;
+}
+
+.event p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.hidden {
+    display: none;
+}
+
+.warning {
+    background: #fff7df;
+    border: 1px solid #f2dfaa;
+    color: #765600;
+    border-radius: 9px;
+    padding: 13px;
+    line-height: 1.6;
+}
+
+@media(max-width:550px) {
+    .form {
+        flex-direction: column;
+    }
+
+    .form button {
+        width: 100%;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="../index.html">
+        <h1>BAZAR GHOR</h1>
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h2>Track Your Order</h2>
+        <p>
+            Enter your order number to check your delivery progress.
+        </p>
+    </section>
+
+    <section class="card">
+
+        <h3>Order Tracking</h3>
+
+        <form id="trackingForm" class="form">
+            <input
+                type="text"
+                id="orderNumber"
+                placeholder="Enter your order number"
+                maxlength="100"
+                required
+            >
+
+            <button type="submit">
+                Track Order
+            </button>
+        </form>
+
+        <p class="message" id="trackingMessage">
+            Your order tracking information will appear here
+            after backend integration.
+        </p>
+
+    </section>
+
+    <section id="result" class="card hidden">
+
+        <h3>Tracking Information</h3>
+
+        <p>
+            <strong>Order Number:</strong>
+            <span id="resultOrder"></span>
+        </p>
+
+        <p>
+            <strong>Current Status:</strong>
+            <span id="resultStatus"></span>
+        </p>
+
+        <p>
+            <strong>Courier:</strong>
+            <span id="resultCourier"></span>
+        </p>
+
+        <p>
+            <strong>Tracking Number:</strong>
+            <span id="resultTracking"></span>
+        </p>
+
+        <p>
+            <strong>Estimated Delivery:</strong>
+            <span id="resultDate"></span>
+        </p>
+
+        <div class="warning">
+            This is a tracking interface preview.
+            Real order information will only appear after secure
+            backend API integration.
+        </div>
+
+        <h3>Delivery Timeline</h3>
+
+        <div id="timeline" class="timeline"></div>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+const form = document.getElementById("trackingForm");
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const orderNumber = document
+        .getElementById("orderNumber")
+        .value.trim();
+
+    const message = document.getElementById("trackingMessage");
+
+    if (!orderNumber) {
+        message.textContent = "Please enter your order number.";
+        return;
+    }
+
+    document.getElementById("result").classList.add("hidden");
+
+    message.textContent =
+        "Tracking API is not connected yet. No order data has been retrieved.";
+});
+</script>
+
+</body>
+</html>

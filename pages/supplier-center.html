@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+
+<title>Supplier Operations | BAZAR GHOR</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#17243a;
+}
+
+header{
+    background:#101c3a;
+    color:white;
+    padding:19px 4%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+header a{
+    text-decoration:none;
+    background:#2457d6;
+    color:white;
+    padding:10px 15px;
+    border-radius:7px;
+}
+
+main{
+    width:94%;
+    max-width:1200px;
+    margin:32px auto;
+}
+
+.heading{
+    margin-bottom:25px;
+}
+
+h1{
+    font-size:28px;
+    margin:0 0 8px;
+}
+
+h2{
+    font-size:19px;
+    margin:0 0 10px;
+}
+
+.muted{
+    color:#718096;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.hero{
+    padding:30px;
+    color:white;
+    background:linear-gradient(120deg,#10243a,#2457d6);
+    border-radius:14px;
+    margin-bottom:23px;
+}
+
+.hero h2{
+    font-size:25px;
+}
+
+.hero p{
+    max-width:650px;
+    line-height:1.7;
+    color:#e4edff;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:17px;
+}
+
+.card{
+    padding:22px;
+    background:white;
+    border:1px solid #e5eaf2;
+    border-radius:12px;
+    display:flex;
+    flex-direction:column;
+    min-height:200px;
+}
+
+.card-icon{
+    font-size:29px;
+    margin-bottom:15px;
+}
+
+.card h3{
+    font-size:17px;
+    margin:0 0 9px;
+}
+
+.card p{
+    font-size:13px;
+    color:#718096;
+    line-height:1.7;
+    flex:1;
+}
+
+.card a{
+    display:inline-block;
+    text-decoration:none;
+    background:#2457d6;
+    color:white;
+    padding:10px 13px;
+    border-radius:7px;
+    font-size:12px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.card a.secondary{
+    background:#edf2f8;
+    color:#26364a;
+}
+
+.notice{
+    background:#fff7e8;
+    border-left:4px solid #e2a02c;
+    padding:15px;
+    border-radius:7px;
+    margin-top:23px;
+    font-size:13px;
+    line-height:1.7;
+    color:#795614;
+}
+
+.section{
+    margin-top:28px;
+}
+
+.steps{
+    background:white;
+    border:1px solid #e5eaf2;
+    border-radius:12px;
+    padding:22px;
+}
+
+.step{
+    padding:13px 0;
+    border-bottom:1px solid #edf0f5;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.step:last-child{
+    border-bottom:0;
+}
+
+footer{
+    text-align:center;
+    color:#8994a5;
+    font-size:12px;
+    padding:25px;
+}
+
+@media(max-width:850px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:520px){
+    main{width:94%;margin:20px auto}
+    .grid{grid-template-columns:1fr}
+    .hero{padding:22px}
+    .hero h2{font-size:21px}
+    h1{font-size:24px}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <strong>BAZAR GHOR | SUPPLIER OPERATIONS</strong>
+
+    <a href="/pages/dashboard.html">
+        ← Admin Dashboard
+    </a>
+
+</header>
+
+
+<main>
+
+    <section class="heading">
+
+        <h1>Supplier Operations Center</h1>
+
+        <p class="muted">
+            Manage supplier operations and access supplier-related tools
+            from one central location.
+        </p>
+
+    </section>
+
+
+    <section class="hero">
+
+        <h2>Supplier Management</h2>
+
+        <p>
+            Welcome to the BAZAR GHOR Supplier Operations Center.
+            Organize supplier registration, account access,
+            product submissions and order operations.
+        </p>
+
+    </section>
+
+
+    <section class="grid">
+
+
+        <article class="card">
+
+            <div class="card-icon">👥</div>
+
+            <h3>Supplier Registration</h3>
+
+            <p>
+                Open the supplier registration page and review
+                the supplier onboarding process.
+            </p>
+
+            <a href="/pages/supplier-register.html">
+                Supplier Registration
+            </a>
+
+        </article>
+
+
+        <article class="card">
+
+            <div class="card-icon">🔐</div>
+
+            <h3>Supplier Login</h3>
+
+            <p>
+                Access the existing supplier login page to enter
+                the supplier account.
+            </p>
+
+            <a href="/pages/supplier-login.html">
+                Supplier Login
+            </a>
+
+        </article>
+
+
+        <article class="card">
+
+            <div class="card-icon">📦</div>
+
+            <h3>Product Management</h3>
+
+            <p>
+                Open the existing product administration page
+                to manage store products.
+            </p>
+
+            <a href="/pages/products.html">
+                Manage Products
+            </a>
+
+        </article>
+
+
+        <article class="card">
+
+            <div class="card-icon">✅</div>
+
+            <h3>Product Approval</h3>
+
+            <p>
+                Access the existing Admin Dashboard where
+                supplier product approval tools are available.
+            </p>
+
+            <a href="/pages/dashboard.html">
+                Open Approval Dashboard
+            </a>
+
+        </article>
+
+
+        <article class="card">
+
+            <div class="card-icon">🛒</div>
+
+            <h3>Order Management</h3>
+
+            <p>
+                Access the existing order management interface
+                for order and delivery operations.
+            </p>
+
+            <a href="/pages/order-management.html">
+                Manage Orders
+            </a>
+
+        </article>
+
+
+        <article class="card">
+
+            <div class="card-icon">📊</div>
+
+            <h3>Business Reports</h3>
+
+            <p>
+                Open the existing reports page to view available
+                store statistics.
+            </p>
+
+            <a href="/pages/reports.html">
+                Open Reports
+            </a>
+
+        </article>
+
+
+    </section>
+
+
+    <section class="section">
+
+        <div class="steps">
+
+            <h2>Supplier Operations Workflow</h2>
+
+            <div class="step">
+                <strong>01. Registration</strong>
+                <br>
+                Supplier submits registration information.
+            </div>
+
+            <div class="step">
+                <strong>02. Account Review</strong>
+                <br>
+                Authorized administrators review supplier information.
+            </div>
+
+            <div class="step">
+                <strong>03. Product Submission</strong>
+                <br>
+                Approved suppliers submit products according to
+                platform requirements.
+            </div>
+
+            <div class="step">
+                <strong>04. Product Approval</strong>
+                <br>
+                Administrators review submitted products before
+                public availability.
+            </div>
+
+            <div class="step">
+                <strong>05. Order Operations</strong>
+                <br>
+                Supplier-related order information is handled
+                through the available order management system.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <div class="notice">
+
+        <strong>Important:</strong>
+
+        This page is an operations navigation center.
+        It does not independently approve suppliers,
+        calculate commissions or change supplier payments.
+        Those operations require dedicated verified backend APIs.
+
+    </div>
+
+
+</main>
+
+
+<footer>
+    © 2026 BAZAR GHOR | Supplier Operations Center
+</footer>
+
+
+<script src="/assets/seo.js" defer></script>
+</body>
+
+</html>

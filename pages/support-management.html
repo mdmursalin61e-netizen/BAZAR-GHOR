@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Support Management | BAZAR GHOR</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f4f6fb;
+    color: #172033;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: #101c3a;
+    color: white;
+    padding: 20px 5%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+main {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.notice {
+    background: #fff7df;
+    color: #765600;
+    border: 1px solid #f2dfaa;
+    border-radius: 9px;
+    padding: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5eaf2;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.full { grid-column: 1 / -1; }
+
+button {
+    background: #2457d6;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 18px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.message {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+@media(max-width:600px) {
+    .grid { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR - Support Dashboard</h1>
+</header>
+
+<main>
+
+    <div class="notice">
+        Prototype only. This page does not retrieve or update
+        actual customer tickets. Connect admin authentication
+        and backend authorization before production use.
+    </div>
+
+    <section class="card">
+
+        <h2>Prepare Ticket Status Update</h2>
+
+        <form id="ticketForm" class="grid">
+
+            <div class="field">
+                <label>Ticket ID</label>
+                <input name="ticket_id" type="number"
+                       min="1" required placeholder="Internal ticket ID">
+            </div>
+
+            <div class="field">
+                <label>Ticket Status</label>
+                <select name="status" required>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="waiting">Waiting</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Priority</label>
+                <select name="priority">
+                    <option value="low">Low</option>
+                    <option value="normal">Normal</option>
+                    <option value="high">High</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Assigned Admin ID</label>
+                <input name="assigned_admin_id" type="number"
+                       min="1" placeholder="Optional internal admin ID">
+            </div>
+
+            <div class="field full">
+                <label>Reply to Customer</label>
+                <textarea name="reply"
+                          placeholder="Write your support response"></textarea>
+            </div>
+
+            <div class="full">
+                <button type="submit">Prepare Ticket Update</button>
+            </div>
+
+        </form>
+
+        <p id="message" class="message"></p>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+document.getElementById("ticketForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(this).entries());
+
+    const ticketId = Number(data.ticket_id);
+
+    if (!Number.isSafeInteger(ticketId) || ticketId <= 0) {
+        document.getElementById("message").textContent =
+            "Please enter a valid ticket ID.";
+        return;
+    }
+
+    if (data.assigned_admin_id) {
+        const adminId = Number(data.assigned_admin_id);
+
+        if (!Number.isSafeInteger(adminId) || adminId <= 0) {
+            document.getElementById("message").textContent =
+                "Please enter a valid admin ID.";
+            return;
+        }
+    }
+
+    document.getElementById("message").textContent =
+        "Ticket update draft validated. Backend API is required to save the update.";
+
+    console.log("Ticket update draft:", data);
+});
+</script>
+
+</body>
+</html>

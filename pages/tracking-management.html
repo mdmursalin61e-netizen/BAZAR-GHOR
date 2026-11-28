@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Order Tracking Management | BAZAR GHOR</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f4f6fb;
+    font-family: Arial, sans-serif;
+    color: #172033;
+}
+
+header {
+    background: #101c3a;
+    color: white;
+    padding: 20px 5%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+main {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    padding: 23px;
+    margin-bottom: 20px;
+}
+
+.notice {
+    padding: 14px;
+    background: #fff7df;
+    color: #765600;
+    border: 1px solid #f2dfaa;
+    border-radius: 9px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5eaf2;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.field textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.full {
+    grid-column: 1 / -1;
+}
+
+button {
+    background: #2457d6;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.message {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+@media(max-width:600px) {
+    .grid { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+    .card { padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR - Order Tracking</h1>
+</header>
+
+<main>
+
+    <div class="notice">
+        Prototype only: this form does not update real customer orders.
+        Secure admin authentication and backend API integration are required.
+    </div>
+
+    <section class="card">
+
+        <h2>Prepare Tracking Update</h2>
+
+        <form id="updateForm" class="grid">
+
+            <div class="field">
+                <label>Order Number</label>
+                <input name="order_id" required
+                       placeholder="Enter internal order ID">
+            </div>
+
+            <div class="field">
+                <label>Tracking Number</label>
+                <input name="tracking_number"
+                       placeholder="Courier tracking number">
+            </div>
+
+            <div class="field">
+                <label>Courier Name</label>
+                <input name="courier_name"
+                       placeholder="Courier company">
+            </div>
+
+            <div class="field">
+                <label>Order Status</label>
+                <select name="status" required>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="processing">Processing</option>
+                    <option value="packed">Packed</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="in_transit">In Transit</option>
+                    <option value="out_for_delivery">Out for Delivery</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="returned">Returned</option>
+                    <option value="failed">Failed</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Estimated Delivery Date</label>
+                <input type="date" name="estimated_delivery_date">
+            </div>
+
+            <div class="field">
+                <label>Location (Optional)</label>
+                <input name="location"
+                       placeholder="Current delivery location">
+            </div>
+
+            <div class="field full">
+                <label>Update Description</label>
+                <textarea name="description"
+                          placeholder="Write a delivery update"></textarea>
+            </div>
+
+            <div class="full">
+                <button type="submit">Prepare Tracking Update</button>
+            </div>
+
+        </form>
+
+        <p id="message" class="message"></p>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+document.getElementById("updateForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(this).entries());
+
+    document.getElementById("message").textContent =
+        "Information validated. Backend API is required to save this tracking update.";
+
+    console.log("Tracking update draft:", data);
+});
+</script>
+
+</body>
+</html>

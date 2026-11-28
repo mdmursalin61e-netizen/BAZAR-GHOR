@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Product Questions | BAZAR GHOR</title>
+
+<style>
+:root {
+    --navy:#101c3a;
+    --blue:#2457d6;
+    --bg:#f4f6fb;
+    --white:#fff;
+    --text:#172033;
+    --muted:#778196;
+    --border:#e7eaf1;
+    --green:#16875d;
+    --orange:#b97812;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    padding:20px 5%;
+}
+
+header h1 {
+    margin:0;
+    font-size:20px;
+}
+
+.container {
+    width:min(950px,92%);
+    margin:28px auto;
+}
+
+.notice {
+    padding:14px;
+    background:#fff5db;
+    border:1px solid #f0dfa9;
+    color:#785300;
+    border-radius:9px;
+    font-size:13px;
+    line-height:1.6;
+    margin-bottom:20px;
+}
+
+.panel {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:11px;
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.panel h2 {
+    margin:0 0 17px;
+    font-size:17px;
+}
+
+input,textarea,select,button {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:7px;
+    font:inherit;
+    font-size:13px;
+}
+
+textarea {
+    min-height:100px;
+    resize:vertical;
+}
+
+.form-grid {
+    display:grid;
+    gap:12px;
+}
+
+button {
+    background:var(--blue);
+    color:white;
+    border:0;
+    cursor:pointer;
+}
+
+.question {
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:16px;
+    margin-bottom:12px;
+}
+
+.question h3 {
+    font-size:15px;
+    margin:8px 0;
+}
+
+.question p {
+    font-size:13px;
+    line-height:1.6;
+}
+
+.answer {
+    background:#f2f6ff;
+    padding:12px;
+    border-radius:7px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.meta {
+    color:var(--muted);
+    font-size:11px;
+}
+
+.status {
+    display:inline-block;
+    padding:5px 8px;
+    background:#fff5db;
+    color:var(--orange);
+    border-radius:5px;
+    font-size:11px;
+}
+
+.status.answered {
+    background:#e7f6ef;
+    color:var(--green);
+}
+
+button.helpful {
+    width:auto;
+    margin-top:10px;
+    padding:8px 12px;
+}
+
+.message {
+    font-size:13px;
+    margin-top:12px;
+    line-height:1.6;
+}
+
+footer {
+    text-align:center;
+    color:var(--muted);
+    padding:25px;
+    font-size:12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR — PRODUCT QUESTIONS</h1>
+</header>
+
+<main class="container">
+
+    <div class="notice">
+        <strong>Demo Mode:</strong>
+        এখানে প্রশ্ন ও উত্তর শুধু এই ব্রাউজারের demo storage-এ রাখা হয়।
+        বাস্তব customer account বা product database যুক্ত নয়।
+    </div>
+
+    <section class="panel">
+        <h2>Ask a Product Question</h2>
+
+        <form id="questionForm" class="form-grid">
+
+            <input id="customerName" maxlength="80"
+                placeholder="Your demo name" required>
+
+            <input id="productName" maxlength="100"
+                placeholder="Product name" required>
+
+            <textarea id="questionText" maxlength="1000"
+                placeholder="Write your question..." required></textarea>
+
+            <button type="submit">Submit Demo Question</button>
+
+        </form>
+
+        <div id="submitMessage" class="message" aria-live="polite"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Customer Questions & Answers</h2>
+
+        <div class="form-grid">
+            <input id="searchInput" placeholder="Search product or question">
+
+            <select id="statusFilter">
+                <option value="all">All Questions</option>
+                <option value="answered">Answered</option>
+                <option value="pending">Pending</option>
+            </select>
+        </div>
+
+        <div id="questionList" style="margin-top:18px"></div>
+    </section>
+
+</main>
+
+<footer>BAZAR GHOR — Product Q&A System 2.0</footer>
+
+<script src="../assets/product-qa.js"></script>
+
+<script>
+"use strict";
+
+const qa = window.BazarGhorQA;
+
+function renderQuestions() {
+
+    const container = document.getElementById("questionList");
+    container.replaceChildren();
+
+    const questions = qa.getQuestions({
+        search: document.getElementById("searchInput").value,
+        status: document.getElementById("statusFilter").value
+    });
+
+    if (!questions.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "No questions found.";
+        container.appendChild(empty);
+        return;
+    }
+
+    questions.forEach(item => {
+
+        const card = document.createElement("article");
+        card.className = "question";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent = item.product + " · " + item.customer;
+
+        const title = document.createElement("h3");
+        title.textContent = item.question;
+
+        const status = document.createElement("span");
+        status.className = "status " + item.status;
+        status.textContent = item.status;
+
+        card.append(meta, title, status);
+
+        if (item.answer) {
+            const answer = document.createElement("p");
+            answer.className = "answer";
+            answer.textContent = "Admin answer: " + item.answer;
+            card.appendChild(answer);
+        } else {
+            const pending = document.createElement("p");
+            pending.className = "meta";
+            pending.textContent = "Waiting for an answer.";
+            card.appendChild(pending);
+        }
+
+        const helpful = document.createElement("button");
+        helpful.className = "helpful";
+        helpful.textContent = "Helpful (" + item.helpful + ")";
+
+        helpful.addEventListener("click", () => {
+            try {
+                qa.voteHelpful(item.id);
+                renderQuestions();
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        card.appendChild(helpful);
+        container.appendChild(card);
+    });
+}
+
+document.getElementById("questionForm")
+    .addEventListener("submit", event => {
+
+        event.preventDefault();
+
+        try {
+            qa.submitQuestion({
+                customer: document.getElementById("customerName").value,
+                product: document.getElementById("productName").value,
+                question: document.getElementById("questionText").value
+            });
+
+            document.getElementById("submitMessage").textContent =
+                "Demo question submitted successfully.";
+
+            document.getElementById("questionText").value = "";
+
+            renderQuestions();
+
+        } catch (error) {
+            document.getElementById("submitMessage").textContent =
+                error.message;
+        }
+    });
+
+document.getElementById("searchInput")
+    .addEventListener("input", renderQuestions);
+
+document.getElementById("statusFilter")
+    .addEventListener("change", renderQuestions);
+
+renderQuestions();
+
+</script>
+
+</body>
+</html>

@@ -430,7 +430,7 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
   .product-view-image,.product-view-image img{min-height:190px;max-height:230px}
   .product-view-actions{position:sticky;bottom:0;background:#fff;padding:8px 0 3px}
   .mobile-nav{
-    display:grid;grid-template-columns:repeat(4,1fr);
+    display:grid;grid-template-columns:repeat(5,1fr);
     position:fixed;left:0;right:0;bottom:0;z-index:400;
     background:#fff;border-top:1px solid var(--border);
     padding:6px 4px calc(6px + env(safe-area-inset-bottom));
@@ -447,6 +447,18 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#10243a">
+<meta name="application-name" content="BAZAR GHOR">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BAZAR GHOR">
+<link rel="icon" type="image/svg+xml" href="/assets/bazar-ghor-icon.svg">
+<link rel="apple-touch-icon" href="/assets/bazar-ghor-icon.svg">
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="preconnect" href="https://i.postimg.cc">
+<link rel="dns-prefetch" href="//images.unsplash.com">
+<link rel="dns-prefetch" href="//i.postimg.cc">
 </head>
 
 <body>
@@ -472,6 +484,7 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
       <a href="#categories">Categories</a>
       <a href="#services">Services</a>
       <a href="#contact">Contact</a>
+      <a href="/pages/notifications.html" class="account-btn">🔔 Notifications</a>
       <button type="button" class="account-btn" id="accountBtn">Login / Register</button>
       <a href="#cart" class="cart-link">Cart (<span id="desktopCartCount">0</span>)</a>
     </nav>
@@ -503,7 +516,7 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
     </div>
     <div class="benefit">
       <div class="benefit-icon">💳</div>
-      <div><strong>bKash · Nagad · COD</strong><small>Easy payment</small></div>
+      <div><strong>Cash on Delivery (COD)</strong><small>Easy payment</small></div>
     </div>
   </section>
 
@@ -581,6 +594,9 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
     <a href="#contact">Support</a>
     <a href="/pages/supplier-register.html">Become a Supplier</a>
     <a href="/pages/supplier-login.html">Supplier Login</a>
+    <a href="/pages/notifications.html">Notifications</a>
+    <a href="/pages/track-order.html">Track Your Order</a>
+    <a href="/pages/my-account.html">My Account</a>
   </div>
   <div class="footer-bottom">© 2026 BAZAR GHOR. All Rights Reserved.</div>
 </footer>
@@ -689,6 +705,36 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
       <input type="tel" id="customerPhone" maxlength="30" autocomplete="tel" required>
       <label for="customerAddress">Delivery Address *</label>
       <textarea id="customerAddress" maxlength="1000" placeholder="House, road, area, district..." required></textarea>
+<div id="savedAddressSection" class="hidden"
+     style="margin:12px 0">
+
+    <label for="savedAddressSelect">
+        Choose Saved Delivery Address
+    </label>
+
+    <select id="savedAddressSelect"
+        style="
+            width:100%;
+            padding:11px;
+            border:1px solid var(--border);
+            border-radius:8px;
+            background:white;
+            margin-bottom:8px;
+        ">
+
+        <option value="">Enter a new address</option>
+
+    </select>
+
+    <p style="
+        color:var(--muted);
+        font-size:10px;
+        margin-bottom:10px;
+    ">
+        Select a saved address to automatically fill delivery details.
+    </p>
+
+</div>
 
       <label>Payment Method *</label>
       <div class="payment-option">
@@ -696,12 +742,12 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
         <label for="payCod">Cash on Delivery (COD)</label>
       </div>
       <div class="payment-option" id="optBkash">
-        <input type="radio" id="payBkash" name="paymentMethod" value="bkash">
-        <label for="payBkash">bKash Personal Payment</label>
+        <input type="radio" id="payBkash" name="paymentMethod" value="bkash" disabled>
+        <label for="payBkash">bKash Merchant Gateway (Coming Soon)</label>
       </div>
       <div class="payment-option" id="optNagad">
-        <input type="radio" id="payNagad" name="paymentMethod" value="nagad">
-        <label for="payNagad">Nagad Personal Payment</label>
+        <input type="radio" id="payNagad" name="paymentMethod" value="nagad" disabled>
+        <label for="payNagad">Nagad Merchant Gateway (Coming Soon)</label>
       </div>
 
       <div id="onlineInfo" class="payment-info hidden">
@@ -718,7 +764,7 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
 
       <div id="codInfo" class="payment-info hidden">পণ্য হাতে পেয়ে নগদ টাকা পরিশোধ করুন।</div>
       <p style="font-size:10px;color:var(--muted);margin-top:10px">
-        Note: অনলাইন পেমেন্ট Admin Transaction ID যাচাই না করা পর্যন্ত Pending থাকবে।
+        Note: bKash and Nagad Merchant Gateway integration is pending. Personal Send Money is not accepted. Cash on Delivery is currently available.
       </p>
       <button type="submit" class="big-btn" id="placeOrderBtn">Place Order</button>
       <p class="form-msg" id="checkoutMessage" aria-live="polite"></p>
@@ -730,6 +776,10 @@ footer p{color:#bdc9e2;font-size:10px;margin-top:6px}
   <a href="#home"><span class="ic">⌂</span><span>Home</span></a>
   <a href="#categories"><span class="ic">▦</span><span>Categories</span></a>
   <a href="#cart"><span class="ic">🛒</span><span>Cart <span id="mobileCartCount">0</span></span></a>
+  <a id="mobileNotificationsLink" href="/pages/notifications.html">
+    <span class="ic">🔔</span>
+    <span>Alerts</span>
+  </a>
   <button type="button" id="mobileAccountBtn"><span class="ic">♙</span><span>Account</span></button>
 </nav>
 
@@ -1182,9 +1232,9 @@ function updatePaymentBox(){
   if(m==="bkash" || m==="nagad"){
     const isBkash=m==="bkash";
     const num=isBkash ? settings.bkash_number : settings.nagad_number;
-    $("onlineTitle").textContent=(isBkash ? "bKash":"Nagad")+" Personal Send Money";
-    $("onlineHint").textContent="নিচের নম্বরে Send Money করে Transaction ID লিখুন:";
-    $("onlineNumber").textContent=num || "Admin Panel থেকে নম্বর সেট করুন";
+    $("onlineTitle").textContent=(isBkash ? "bKash":"Nagad")+" Merchant Gateway";
+    $("onlineHint").textContent="Official Merchant Gateway integration is not enabled yet. Personal Send Money is not accepted.";
+    $("onlineNumber").textContent="Merchant Gateway Coming Soon";
     $("copyBtn").style.background=isBkash ? "#e2136e":"#f36f21";
     $("transactionLabel").textContent=(isBkash ? "bKash":"Nagad")+" Transaction ID *";
     tx.required=true;
@@ -1194,64 +1244,547 @@ function updatePaymentBox(){
   }
 }
 
-function openCheckout(){
-  if(!cart.length){showCartToast("আপনার কার্ট খালি!");return}
-  const sub=cartSubtotal();
-  const del=Number(settings.delivery_charge)||0;
-  $("checkoutSummary").innerHTML=`
-    <div class="line"><span>Subtotal (${cart.reduce((s,i)=>s+i.qty,0)} items)</span><span>৳${money(sub)}</span></div>
-    <div class="line"><span>Delivery Charge</span><span>৳${money(del)}</span></div>
-    <div class="line total"><span>Grand Total</span><span>৳${money(sub+del)}</span></div>
-  `;
-  if(customer){
-    $("checkoutLoginHint").textContent=`(${customer.name} হিসেবে অর্ডার করছেন)`;
-    if(!$("customerName").value) $("customerName").value=customer.name || "";
-    if(!$("customerPhone").value) $("customerPhone").value=customer.phone || "";
-    if(!$("customerAddress").value) $("customerAddress").value=customer.address || "";
-  }else{
-    $("checkoutLoginHint").innerHTML=`<a href="#account" id="checkoutAuthLink" style="color:var(--blue);font-weight:800;text-decoration:underline">Login করলে</a> অর্ডার History সেভ থাকবে।`;
-  }
-  $("optBkash").classList.toggle("hidden",!settings.bkash_number);
-  $("optNagad").classList.toggle("hidden",!settings.nagad_number);
-  setMsg($("checkoutMessage"),"");
-  updatePaymentBox();
-  openModal("checkoutModal");
+
+/* ==========================================
+   PROFESSIONAL CHECKOUT SYSTEM 2.0
+========================================== */
+
+let checkoutSavedAddresses = [];
+let checkoutSubmissionLocked = false;
+
+
+// ------------------------------------------
+// LOAD CUSTOMER SAVED ADDRESSES
+// ------------------------------------------
+
+async function loadCheckoutAddresses(){
+
+    const section = $("savedAddressSection");
+    const select = $("savedAddressSelect");
+
+    if(!section || !select) return;
+
+    section.classList.add("hidden");
+
+    select.innerHTML =
+        '<option value="">Enter a new address</option>';
+
+    checkoutSavedAddresses = [];
+
+    if(!customer || !getToken()) return;
+
+    try{
+
+        const result = await api("/api/customer/addresses");
+
+        const addresses = Array.isArray(result.addresses)
+            ? result.addresses
+            : [];
+
+        checkoutSavedAddresses = addresses;
+
+        if(!addresses.length){
+            return;
+        }
+
+        section.classList.remove("hidden");
+
+        addresses.forEach(address => {
+
+            const option = document.createElement("option");
+
+            option.value = String(address.id);
+
+            const label = address.label || "Address";
+
+            option.textContent =
+                label +
+                " - " +
+                (address.recipient_name || customer.name || "Customer") +
+                (address.is_default ? " (Default)" : "");
+
+            select.appendChild(option);
+
+        });
+
+        const defaultAddress = addresses.find(
+            address => address.is_default === true
+        );
+
+        if(defaultAddress){
+
+            select.value = String(defaultAddress.id);
+
+            applyCheckoutAddress(defaultAddress);
+
+        }
+
+    }catch(error){
+
+        console.warn(
+            "Saved addresses are unavailable:",
+            error.message
+        );
+
+        // Manual address entry remains available.
+        section.classList.add("hidden");
+
+    }
+
 }
 
+
+// ------------------------------------------
+// APPLY SELECTED ADDRESS
+// ------------------------------------------
+
+function applyCheckoutAddress(address){
+
+    if(!address) return;
+
+    $("customerName").value =
+        address.recipient_name || customer?.name || "";
+
+    $("customerPhone").value =
+        address.phone || customer?.phone || "";
+
+    $("customerAddress").value =
+        address.address_line || "";
+
+}
+
+
+$("savedAddressSelect").addEventListener(
+    "change",
+    () => {
+
+        const selectedId = $("savedAddressSelect").value;
+
+        if(!selectedId){
+
+            $("customerName").value = customer?.name || "";
+            $("customerPhone").value = customer?.phone || "";
+            $("customerAddress").value = "";
+
+            return;
+        }
+
+        const address = checkoutSavedAddresses.find(
+            item => String(item.id) === selectedId
+        );
+
+        if(address){
+            applyCheckoutAddress(address);
+        }
+
+    }
+);
+
+
+// ------------------------------------------
+// REFRESH CHECKOUT SUMMARY
+// ------------------------------------------
+
+function renderProfessionalCheckoutSummary(){
+
+    const subtotal = Math.max(0, Number(cartSubtotal()) || 0);
+
+    const deliveryCharge = Math.max(
+        0,
+        Number(settings.delivery_charge) || 0
+    );
+
+    const itemCount = cart.reduce(
+        (sum,item) => sum + Number(item.qty || 0),
+        0
+    );
+
+    const grandTotal = subtotal + deliveryCharge;
+
+    $("checkoutSummary").innerHTML = `
+
+        <div style="
+            background:#f7f9fc;
+            border:1px solid var(--border);
+            border-radius:10px;
+            padding:15px;
+            margin-bottom:15px;
+        ">
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                gap:10px;
+                margin-bottom:11px;
+                font-size:12px;
+            ">
+
+                <span>Products (${itemCount} items)</span>
+
+                <strong>৳${money(subtotal)}</strong>
+
+            </div>
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                gap:10px;
+                margin-bottom:11px;
+                font-size:12px;
+            ">
+
+                <span>Delivery Charge</span>
+
+                <strong>৳${money(deliveryCharge)}</strong>
+
+            </div>
+
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                gap:10px;
+                padding-top:12px;
+                border-top:1px solid var(--border);
+                font-size:16px;
+                font-weight:900;
+                color:var(--navy);
+            ">
+
+                <span>Grand Total</span>
+
+                <span>৳${money(grandTotal)}</span>
+
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+// ------------------------------------------
+// OPEN CHECKOUT
+// ------------------------------------------
+
+function openCheckout(){
+
+    if(!cart.length){
+
+        showCartToast("আপনার কার্ট খালি!");
+
+        return;
+    }
+
+    renderProfessionalCheckoutSummary();
+
+    if(customer){
+
+        $("checkoutLoginHint").textContent =
+            `(${customer.name} হিসেবে অর্ডার করছেন)`;
+
+        $("customerName").value =
+            customer.name || "";
+
+        $("customerPhone").value =
+            customer.phone || "";
+
+        $("customerAddress").value =
+            customer.address || "";
+
+    }else{
+
+        $("checkoutLoginHint").innerHTML = `
+            <a href="#account"
+                style="
+                    color:var(--blue);
+                    font-weight:800;
+                    text-decoration:underline;
+                ">
+                Login করুন
+            </a>
+            এবং Order History সংরক্ষণ করুন।
+        `;
+
+    }
+
+    // Personal Send Money is not accepted.
+    // Merchant gateway must be officially integrated first.
+
+    if($("payBkash")){
+
+        $("payBkash").disabled = true;
+        $("payBkash").checked = false;
+
+        $("optBkash").classList.add("hidden");
+
+    }
+
+    if($("payNagad")){
+
+        $("payNagad").disabled = true;
+        $("payNagad").checked = false;
+
+        $("optNagad").classList.add("hidden");
+
+    }
+
+    if($("payCod")){
+
+        $("payCod").checked = true;
+    }
+
+    if($("onlineInfo")){
+        $("onlineInfo").classList.add("hidden");
+    }
+
+    if($("codInfo")){
+        $("codInfo").classList.remove("hidden");
+    }
+
+    if($("transactionId")){
+        $("transactionId").required = false;
+        $("transactionId").value = "";
+    }
+
+    setMsg($("checkoutMessage"),"");
+
+    openModal("checkoutModal");
+
+    // Load addresses without blocking manual checkout.
+    loadCheckoutAddresses();
+
+}
+
+
+// ------------------------------------------
+// SECURE ORDER SUBMISSION GUARD
+// ------------------------------------------
+
 async function submitOrder(e){
-  e.preventDefault();
-  if(!cart.length){setMsg($("checkoutMessage"),"কার্ট খালি।");return}
-  const payment_method=document.querySelector('input[name="paymentMethod"]:checked')?.value;
-  if(!payment_method){setMsg($("checkoutMessage"),"Payment method নির্বাচন করুন।");return}
 
-  const btn=$("placeOrderBtn");
-  btn.disabled=true;
-  setMsg($("checkoutMessage"),"অর্ডার পাঠানো হচ্ছে...",true);
+    e.preventDefault();
 
-  try{
-    const d=await api("/api/orders",{
-      method:"POST",
-      body:{
-        customer_name:$("customerName").value.trim(),
-        customer_phone:$("customerPhone").value.trim(),
-        delivery_address:$("customerAddress").value.trim(),
-        payment_method,
-        transaction_id:$("transactionId").value.trim(),
-        items:cart.map(i=>({product_id:i.id,quantity:i.qty}))
-      }
-    });
-    cart=[];
-    saveCart();
-    renderCart();
-    $("checkoutForm").reset();
-    updatePaymentBox();
-    setMsg($("checkoutMessage"),`অর্ডার সফল! Order Number: ${d.order?.order_number || ""}`,true);
-    if(customer) loadOrders();
-  }catch(err){
-    setMsg($("checkoutMessage"),err.message);
-  }finally{
-    btn.disabled=false;
-  }
+    if(checkoutSubmissionLocked){
+        return;
+    }
+
+    if(!cart.length){
+
+        setMsg($("checkoutMessage"),"কার্ট খালি।");
+
+        return;
+    }
+
+    const paymentMethod =
+        document.querySelector(
+            'input[name="paymentMethod"]:checked'
+        )?.value;
+
+    if(paymentMethod !== "cod"){
+
+        setMsg(
+            $("checkoutMessage"),
+            "বর্তমানে Cash on Delivery ব্যবহার করুন।"
+        );
+
+        return;
+    }
+
+    const customerName =
+        $("customerName").value.trim();
+
+    const customerPhone =
+        $("customerPhone").value.trim();
+
+    const shippingAddress =
+        $("customerAddress").value.trim();
+
+    if(!customerName || customerName.length > 150){
+
+        setMsg(
+            $("checkoutMessage"),
+            "আপনার সঠিক নাম লিখুন।"
+        );
+
+        return;
+    }
+
+    if(!customerPhone){
+
+        setMsg(
+            $("checkoutMessage"),
+            "সঠিক ফোন নম্বর লিখুন।"
+        );
+
+        return;
+    }
+
+    const normalizedPhone =
+        customerPhone.replace(/[\s\-()]/g,"");
+
+    const validPhone =
+        /^\+?\d{7,15}$/.test(normalizedPhone);
+
+    if(!validPhone){
+
+        setMsg(
+            $("checkoutMessage"),
+            "সঠিক ফোন নম্বর লিখুন।"
+        );
+
+        return;
+    }
+
+    if(!shippingAddress || shippingAddress.length > 500){
+
+        setMsg(
+            $("checkoutMessage"),
+            "সম্পূর্ণ Delivery Address লিখুন।"
+        );
+
+        return;
+    }
+
+    const btn = $("placeOrderBtn");
+
+    checkoutSubmissionLocked = true;
+
+    btn.disabled = true;
+    btn.textContent = "Processing Order...";
+
+    setMsg(
+        $("checkoutMessage"),
+        "আপনার Order যাচাই করা হচ্ছে...",
+        true
+    );
+
+    try{
+
+        // Recheck stock against the latest public product data.
+        for(const item of cart){
+
+            const product = findProduct(item.id);
+
+            if(!product || product.is_active === false){
+
+                throw new Error(
+                    "একটি Product বর্তমানে পাওয়া যাচ্ছে না।"
+                );
+            }
+
+            const available = Number(
+                product.stock_quantity
+            );
+
+            if(
+                !Number.isFinite(available) ||
+                available < Number(item.qty)
+            ){
+
+                throw new Error(
+                    `${product.name}-এর পর্যাপ্ত Stock নেই।`
+                );
+            }
+
+        }
+
+        const orderItems = cart.map(item => ({
+
+            product_id: item.id,
+
+            quantity: item.qty
+
+        }));
+
+        // IMPORTANT:
+        // Backend accepts shipping_address and payment_reference.
+        // Never send delivery_address or transaction_id as substitutes.
+
+        const response = await api("/api/orders",{
+
+            method:"POST",
+
+            body:{
+
+                customer_name: customerName,
+
+                customer_phone: normalizedPhone,
+
+                customer_email: customer?.email || "",
+
+                shipping_address: shippingAddress,
+
+                payment_method: "cod",
+
+                payment_reference: "",
+
+                items: orderItems
+
+            }
+
+        });
+
+        const order = response.order || {};
+
+        const orderNumber =
+            order.order_number ||
+            order.id ||
+            order.tracking_number ||
+            "Confirmed";
+
+        // Clear cart only after server confirms successful order.
+        cart = [];
+
+        saveCart();
+
+        renderCart();
+
+        $("checkoutForm").reset();
+
+        if($("savedAddressSelect")){
+            $("savedAddressSelect").value = "";
+        }
+
+        if($("codInfo")){
+            $("codInfo").classList.remove("hidden");
+        }
+
+        if($("onlineInfo")){
+            $("onlineInfo").classList.add("hidden");
+        }
+
+        setMsg(
+            $("checkoutMessage"),
+            `অর্ডার সফল হয়েছে! Order Number: ${orderNumber}`,
+            true
+        );
+
+        if(customer){
+            loadOrders();
+        }
+
+    }catch(error){
+
+        console.error(
+            "Checkout order submission error:",
+            error
+        );
+
+        setMsg(
+            $("checkoutMessage"),
+            error.message || "অর্ডার সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।"
+        );
+
+    }finally{
+
+        checkoutSubmissionLocked = false;
+
+        btn.disabled = false;
+        btn.textContent = "Place Order";
+
+    }
+
 }
 
 /* Customer Account, Orders & Tracking Timeline */
@@ -1546,5 +2079,8 @@ updateCartCount();
 renderCart();
 Promise.all([loadProducts(),loadServices(),loadSettings(),checkCustomer()]).then(renderCart);
 </script>
+<script src="/pwa-install.js" defer></script>
+<script src="/assets/performance.js" defer></script>
+<script src="/assets/seo.js" defer></script>
 </body>
 </html>

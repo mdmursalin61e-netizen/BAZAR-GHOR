@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Inventory Management | BAZAR GHOR</title>
+
+<style>
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --bg: #f4f6fb;
+    --white: #fff;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #e5eaf2;
+    --green: #138a55;
+    --red: #dc3545;
+    --orange: #d97706;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px 5%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+main {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.notice {
+    background: #fff7df;
+    border: 1px solid #f2dfaa;
+    color: #765600;
+    padding: 14px;
+    border-radius: 9px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.stat {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 19px;
+}
+
+.stat p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0 0 10px;
+}
+
+.stat h2 {
+    margin: 0;
+    font-size: 25px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    font-size: 19px;
+    margin: 0 0 18px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.full { grid-column: 1 / -1; }
+
+button {
+    padding: 12px 17px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--blue);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+th {
+    background: #f8faff;
+    color: var(--muted);
+}
+
+.status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.in-stock {
+    background: #e6f6ed;
+    color: var(--green);
+}
+
+.low-stock {
+    background: #fff3df;
+    color: var(--orange);
+}
+
+.out-stock {
+    background: #ffe9e9;
+    color: var(--red);
+}
+
+.message {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+@media(max-width:750px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width:550px) {
+    .grid { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+    .card { padding: 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR</h1>
+    <p>Inventory & Stock Management Dashboard</p>
+</header>
+
+<main>
+
+    <div class="notice">
+        <strong>Prototype notice:</strong>
+        This page does not read or update your actual product stock.
+        Backend API, admin authentication and database integration
+        are required before production use.
+    </div>
+
+    <section class="stats">
+
+        <div class="stat">
+            <p>Total Products</p>
+            <h2 id="totalProducts">—</h2>
+        </div>
+
+        <div class="stat">
+            <p>In Stock</p>
+            <h2 id="inStock">—</h2>
+        </div>
+
+        <div class="stat">
+            <p>Low Stock</p>
+            <h2 id="lowStock">—</h2>
+        </div>
+
+        <div class="stat">
+            <p>Out of Stock</p>
+            <h2 id="outStock">—</h2>
+        </div>
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>Prepare Stock Adjustment</h2>
+
+        <form id="stockForm" class="grid">
+
+            <div class="field">
+                <label>Product ID</label>
+                <input name="product_id" type="number"
+                       min="1" required
+                       placeholder="Internal product ID">
+            </div>
+
+            <div class="field">
+                <label>Movement Type</label>
+                <select name="movement_type" required>
+                    <option value="stock_in">Stock In</option>
+                    <option value="stock_out">Stock Out</option>
+                    <option value="adjustment">Adjustment</option>
+                    <option value="return">Customer Return</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Quantity</label>
+                <input name="quantity" type="number"
+                       min="1" step="1" required>
+            </div>
+
+            <div class="field">
+                <label>Low Stock Threshold</label>
+                <input name="low_stock_threshold"
+                       type="number" min="0" value="5" required>
+            </div>
+
+            <div class="field full">
+                <label>Reason</label>
+                <textarea name="reason"
+                          placeholder="Explain why stock is changing"></textarea>
+            </div>
+
+            <div class="full">
+                <button type="submit">Prepare Stock Update</button>
+            </div>
+
+        </form>
+
+        <p id="formMessage" class="message"></p>
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>Inventory Status Reference</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Condition</th>
+                        <th>Recommended Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td><span class="status in-stock">In Stock</span></td>
+                        <td>Quantity above threshold</td>
+                        <td>Continue normal sales</td>
+                    </tr>
+
+                    <tr>
+                        <td><span class="status low-stock">Low Stock</span></td>
+                        <td>Quantity at or below threshold</td>
+                        <td>Review replenishment needs</td>
+                    </tr>
+
+                    <tr>
+                        <td><span class="status out-stock">Out of Stock</span></td>
+                        <td>Available quantity is zero</td>
+                        <td>Review product availability</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>Stock Movement History</h2>
+
+        <p class="message">
+            Stock movement records will appear here after
+            backend and database integration.
+        </p>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+document.getElementById("stockForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(this).entries());
+
+    const productId = Number(data.product_id);
+    const quantity = Number(data.quantity);
+    const threshold = Number(data.low_stock_threshold);
+
+    if (
+        !Number.isSafeInteger(productId) ||
+        productId <= 0 ||
+        !Number.isSafeInteger(quantity) ||
+        quantity <= 0 ||
+        !Number.isSafeInteger(threshold) ||
+        threshold < 0
+    ) {
+        document.getElementById("formMessage").textContent =
+            "Please enter valid product, quantity and threshold values.";
+        return;
+    }
+
+    document.getElementById("formMessage").textContent =
+        "Stock adjustment draft validated. Backend API is required to update real inventory.";
+
+    console.log("Inventory adjustment draft:", data);
+});
+</script>
+
+</body>
+</html>

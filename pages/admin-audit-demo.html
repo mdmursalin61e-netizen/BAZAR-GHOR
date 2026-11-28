@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Activity Audit | BAZAR GHOR</title>
+
+<style>
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --bg: #f4f6fb;
+    --white: #ffffff;
+    --text: #172033;
+    --muted: #778196;
+    --border: #e7eaf1;
+    --green: #16875d;
+    --red: #d94b54;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+header h1 {
+    font-size: 20px;
+    margin: 0;
+}
+
+header small {
+    color: #c7d5f7;
+}
+
+.container {
+    width: min(1250px, 92%);
+    margin: 28px auto;
+}
+
+.notice {
+    background: #fff5db;
+    color: #785300;
+    padding: 14px;
+    border: 1px solid #f0dfa9;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.card, .panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 19px;
+}
+
+.card small {
+    color: var(--muted);
+}
+
+.card h2 {
+    margin: 12px 0 0;
+    font-size: 27px;
+}
+
+.panel {
+    margin-bottom: 20px;
+}
+
+.panel h3 {
+    font-size: 16px;
+    margin: 0 0 17px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+input, select, button {
+    min-width: 0;
+    padding: 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: white;
+    font-size: 13px;
+}
+
+button {
+    border: 0;
+    background: var(--blue);
+    color: white;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #e9eefb;
+    color: var(--navy);
+}
+
+button.danger {
+    background: #ffe9eb;
+    color: var(--red);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 12px 0;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+    font-size: 13px;
+}
+
+th, td {
+    text-align: left;
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.action-tag {
+    display: inline-block;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: #e9eefb;
+    color: #244baf;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media(max-width:750px) {
+    .filters {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width:450px) {
+    .filters {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR — ACTIVITY AUDIT</h1>
+    <small>Admin Activity Log System 2.0</small>
+</header>
+
+<main class="container">
+
+    <div class="notice">
+        <strong>Demo Mode:</strong>
+        এই পেজের activity browser-এর localStorage-এ সংরক্ষিত হবে।
+        এটি নিরাপদ server-side audit log নয় এবং আসল admin activity
+        নিজে থেকে সংগ্রহ করে না। Production ব্যবহারের আগে
+        authenticated backend integration প্রয়োজন।
+    </div>
+
+    <section class="cards">
+
+        <article class="card">
+            <small>Total Activities</small>
+            <h2 id="totalActivities">0</h2>
+        </article>
+
+        <article class="card">
+            <small>Login Events</small>
+            <h2 id="loginEvents">0</h2>
+        </article>
+
+        <article class="card">
+            <small>Product Changes</small>
+            <h2 id="productChanges">0</h2>
+        </article>
+
+        <article class="card">
+            <small>Order Changes</small>
+            <h2 id="orderChanges">0</h2>
+        </article>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>Activity Filters</h3>
+
+        <div class="filters">
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="Search activity..."
+                aria-label="Search activity"
+            >
+
+            <select id="actionFilter" aria-label="Filter by action">
+                <option value="all">All Actions</option>
+                <option value="login">Login</option>
+                <option value="logout">Logout</option>
+                <option value="product_created">Product Created</option>
+                <option value="product_updated">Product Updated</option>
+                <option value="product_deleted">Product Deleted</option>
+                <option value="order_created">Order Created</option>
+                <option value="order_updated">Order Updated</option>
+                <option value="order_cancelled">Order Cancelled</option>
+                <option value="settings_updated">Settings Updated</option>
+                <option value="admin_action">Other Admin Action</option>
+            </select>
+
+            <input type="date" id="dateFrom" aria-label="From date">
+            <input type="date" id="dateTo" aria-label="To date">
+
+        </div>
+
+        <div class="actions">
+            <button id="filterButton">Apply Filters</button>
+            <button class="secondary" id="resetButton">Reset Filters</button>
+            <button id="exportButton">Export CSV</button>
+            <button class="danger" id="clearButton">Clear Demo Logs</button>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>Activity History</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Actor</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+
+                <tbody id="activityTable"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>Add Demo Activity</h3>
+
+        <div class="filters">
+
+            <select id="demoAction">
+                <option value="login">Login</option>
+                <option value="logout">Logout</option>
+                <option value="product_created">Product Created</option>
+                <option value="product_updated">Product Updated</option>
+                <option value="product_deleted">Product Deleted</option>
+                <option value="order_created">Order Created</option>
+                <option value="order_updated">Order Updated</option>
+                <option value="order_cancelled">Order Cancelled</option>
+                <option value="settings_updated">Settings Updated</option>
+                <option value="admin_action">Other Admin Action</option>
+            </select>
+
+            <input id="demoTarget" placeholder="Target name">
+
+            <input id="demoDetails" placeholder="Activity details">
+
+            <button id="addDemoButton">Add Demo Log</button>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    BAZAR GHOR — Activity Audit System 2.0 — Demo Preview
+</footer>
+
+<script src="../assets/admin-audit.js"></script>
+
+<script>
+"use strict";
+
+const audit = window.BazarGhorAudit;
+
+const sampleLogs = [
+    {
+        actor: "Demo Admin",
+        action: "login",
+        target: "Admin Panel",
+        details: "Demo administrator login event"
+    },
+    {
+        actor: "Demo Admin",
+        action: "product_created",
+        target: "Smart Watch",
+        details: "Demo product created"
+    },
+    {
+        actor: "Demo Admin",
+        action: "product_updated",
+        target: "Wireless Earbuds",
+        details: "Demo product information updated"
+    },
+    {
+        actor: "Demo Admin",
+        action: "order_updated",
+        target: "DEMO-1001",
+        details: "Demo order status changed"
+    },
+    {
+        actor: "Demo Admin",
+        action: "settings_updated",
+        target: "Store Settings",
+        details: "Demo store settings updated"
+    },
+    {
+        actor: "Demo Admin",
+        action: "logout",
+        target: "Admin Panel",
+        details: "Demo administrator logout event"
+    }
+];
+
+if (audit.getAll().length === 0) {
+    sampleLogs.forEach(log => audit.add(log));
+}
+
+function makeCell(value) {
+    const td = document.createElement("td");
+    td.textContent = value;
+    return td;
+}
+
+function render() {
+
+    const search = document.getElementById("searchInput").value;
+    const action = document.getElementById("actionFilter").value;
+    const from = document.getElementById("dateFrom").value;
+    const to = document.getElementById("dateTo").value;
+
+    if (from && to && from > to) {
+        alert("Start date cannot be after end date.");
+        return;
+    }
+
+    const records = audit.filter({
+        search,
+        action,
+        from,
+        to
+    });
+
+    const summary = audit.summary();
+
+    document.getElementById("totalActivities").textContent =
+        summary.total;
+
+    document.getElementById("loginEvents").textContent =
+        summary.loginCount;
+
+    document.getElementById("productChanges").textContent =
+        summary.productChanges;
+
+    document.getElementById("orderChanges").textContent =
+        summary.orderChanges;
+
+    const tbody = document.getElementById("activityTable");
+    tbody.replaceChildren();
+
+    if (!records.length) {
+        const tr = document.createElement("tr");
+        const td = makeCell("No activity found.");
+        td.colSpan = 5;
+        td.className = "empty";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+    }
+
+    records.forEach(record => {
+
+        const tr = document.createElement("tr");
+
+        const date = new Date(record.timestamp);
+        const dateText = Number.isNaN(date.getTime())
+            ? "Invalid date"
+            : date.toLocaleString();
+
+        tr.appendChild(makeCell(dateText));
+        tr.appendChild(makeCell(record.actor));
+
+        const actionCell = document.createElement("td");
+        const tag = document.createElement("span");
+        tag.className = "action-tag";
+        tag.textContent = record.action;
+        actionCell.appendChild(tag);
+        tr.appendChild(actionCell);
+
+        tr.appendChild(makeCell(record.target));
+        tr.appendChild(makeCell(record.details));
+
+        tbody.appendChild(tr);
+    });
+}
+
+document.getElementById("filterButton")
+    .addEventListener("click", render);
+
+document.getElementById("searchInput")
+    .addEventListener("input", render);
+
+document.getElementById("actionFilter")
+    .addEventListener("change", render);
+
+document.getElementById("resetButton")
+    .addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        document.getElementById("actionFilter").value = "all";
+        document.getElementById("dateFrom").value = "";
+        document.getElementById("dateTo").value = "";
+        render();
+    });
+
+document.getElementById("addDemoButton")
+    .addEventListener("click", () => {
+
+        const action = document.getElementById("demoAction").value;
+        const target = document.getElementById("demoTarget").value.trim();
+        const details = document.getElementById("demoDetails").value.trim();
+
+        if (!target || !details) {
+            alert("Please enter target name and activity details.");
+            return;
+        }
+
+        audit.add({
+            actor: "Demo Admin",
+            action,
+            target,
+            details
+        });
+
+        document.getElementById("demoTarget").value = "";
+        document.getElementById("demoDetails").value = "";
+
+        render();
+    });
+
+document.getElementById("exportButton")
+    .addEventListener("click", () => {
+
+        const search = document.getElementById("searchInput").value;
+        const action = document.getElementById("actionFilter").value;
+        const from = document.getElementById("dateFrom").value;
+        const to = document.getElementById("dateTo").value;
+
+        if (from && to && from > to) {
+            alert("Start date cannot be after end date.");
+            return;
+        }
+
+        const records = audit.filter({search, action, from, to});
+        const csv = "\uFEFF" + audit.exportCSV(records);
+        const blob = new Blob([csv], {type: "text/csv;charset=utf-8;"});
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "bazar-ghor-demo-activity-log.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    });
+
+document.getElementById("clearButton")
+    .addEventListener("click", () => {
+
+        const confirmed = confirm(
+            "Clear all demo activity logs from this browser?"
+        );
+
+        if (!confirmed) return;
+
+        audit.clear();
+        render();
+    });
+
+render();
+</script>
+
+</body>
+</html>

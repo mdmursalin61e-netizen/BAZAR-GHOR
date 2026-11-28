@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Notifications | BAZAR GHOR</title>
+
+<meta name="description"
+content="View your BAZAR GHOR order and account notifications.">
+
+<style>
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --bg: #f4f6fb;
+    --text: #172033;
+    --muted: #64748b;
+    --border: #e5eaf2;
+    --green: #168a55;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px 6%;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 23px;
+}
+
+main {
+    max-width: 850px;
+    margin: 32px auto;
+    padding: 0 18px;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.heading h2 { margin: 0; }
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 15px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 13px;
+}
+
+.notice {
+    background: #fff7df;
+    color: #765600;
+    border: 1px solid #f2dfaa;
+    border-radius: 9px;
+    padding: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.notification {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+}
+
+.symbol {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    background: #eaf0ff;
+    border-radius: 10px;
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+.notification h3 {
+    margin: 0 0 7px;
+    font-size: 15px;
+}
+
+.notification p {
+    color: var(--muted);
+    margin: 0 0 8px;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.time {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.unread {
+    border-left: 4px solid var(--blue);
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 35px 15px;
+}
+
+@media(max-width:550px) {
+    .card { padding: 15px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="../index.html">
+        <h1>BAZAR GHOR</h1>
+    </a>
+</header>
+
+<main>
+
+    <div class="heading">
+        <h2>My Notifications</h2>
+        <button id="readAllButton" type="button">
+            Mark All as Read
+        </button>
+    </div>
+
+    <div class="notice">
+        This is a notification center preview.
+        Your private account notifications will appear here
+        after secure customer authentication and backend integration.
+    </div>
+
+    <section id="notificationList">
+
+        <div class="card">
+            <div class="notification">
+                <div class="symbol">🔔</div>
+                <div>
+                    <h3>Welcome to BAZAR GHOR</h3>
+                    <p>
+                        Your notification center is ready.
+                        Real account notifications will appear here
+                        after backend integration.
+                    </p>
+                    <span class="time">Preview notification</span>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <p id="message" class="time"></p>
+
+</main>
+
+<script>
+"use strict";
+
+document.getElementById("readAllButton").addEventListener("click", function() {
+    document.getElementById("message").textContent =
+        "Read status will be updated after backend integration.";
+});
+</script>
+
+</body>
+</html>

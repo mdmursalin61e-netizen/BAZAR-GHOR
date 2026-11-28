@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>My Account | BAZAR GHOR</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#192b3d;
+}
+header{
+    background:#10243a;
+    color:#fff;
+    padding:17px 5%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+header a{
+    color:#fff;
+    background:#2457d6;
+    padding:10px 15px;
+    text-decoration:none;
+    border-radius:7px;
+}
+.container{
+    max-width:1150px;
+    width:92%;
+    margin:30px auto;
+}
+.heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+.heading h1{margin:0;font-size:27px}
+.muted{color:#718096;font-size:13px;line-height:1.6}
+.layout{
+    display:grid;
+    grid-template-columns:230px minmax(0,1fr);
+    gap:20px;
+}
+.sidebar,.panel{
+    background:#fff;
+    border:1px solid #e6ebf2;
+    border-radius:12px;
+    padding:20px;
+}
+.sidebar button{
+    display:block;
+    width:100%;
+    margin:5px 0;
+    padding:12px;
+    background:#f2f5fa;
+    border:0;
+    border-radius:8px;
+    text-align:left;
+    font-weight:bold;
+    color:#34445b;
+    cursor:pointer;
+}
+.sidebar button.active{
+    background:#e7f0ff;
+    color:#1769aa;
+}
+.sidebar .logout{
+    background:#fff0f0;
+    color:#b42332;
+    margin-top:20px;
+}
+.section{display:none}
+.section.active{display:block}
+.panel h2{margin:0 0 16px;font-size:21px}
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
+}
+.field{margin-bottom:12px}
+.field.full{grid-column:1/-1}
+label{
+    display:block;
+    margin-bottom:6px;
+    font-size:13px;
+    font-weight:bold;
+}
+input,textarea,select{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccd5e2;
+    border-radius:8px;
+    outline:none;
+    font:inherit;
+    background:#fff;
+}
+input:focus,textarea:focus{
+    border-color:#1769aa;
+    box-shadow:0 0 0 3px rgba(23,105,170,.08);
+}
+textarea{min-height:100px;resize:vertical}
+button.primary{
+    background:#1769aa;
+    color:white;
+    border:0;
+    border-radius:8px;
+    padding:12px 18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+button.secondary{
+    background:#edf2f8;
+    color:#24364d;
+    border:0;
+    border-radius:7px;
+    padding:9px 12px;
+    font-weight:bold;
+    cursor:pointer;
+}
+button.danger{
+    background:#fff0f0;
+    color:#b42332;
+    border:0;
+    border-radius:7px;
+    padding:9px 12px;
+    font-weight:bold;
+    cursor:pointer;
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+.status{
+    display:none;
+    padding:12px;
+    margin:14px 0;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.5;
+}
+.address-list,.order-list{
+    display:grid;
+    gap:12px;
+    margin-top:18px;
+}
+.address-card,.order-card{
+    border:1px solid #e3e9f1;
+    border-radius:10px;
+    padding:16px;
+    overflow-wrap:anywhere;
+}
+.card-top{
+    display:flex;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+}
+.pill{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    background:#e9f2ff;
+    color:#1769aa;
+    font-size:11px;
+    font-weight:bold;
+}
+.default-pill{background:#e4f7ed;color:#168653}
+.actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:13px;
+}
+.order-meta{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:9px 0;
+}
+.timeline{
+    margin-top:12px;
+    padding-left:15px;
+    border-left:2px solid #dce7f4;
+}
+.timeline-item{
+    padding:2px 0 12px 10px;
+    font-size:12px;
+    color:#53647a;
+}
+.empty{
+    text-align:center;
+    padding:25px;
+    background:#f7f9fc;
+    color:#718096;
+    border-radius:9px;
+}
+.notice{
+    margin-top:16px;
+    padding:12px;
+    border-radius:8px;
+    background:#fff7e8;
+    color:#795614;
+    font-size:12px;
+    line-height:1.6;
+}
+@media(max-width:760px){
+    .layout{grid-template-columns:1fr}
+    .sidebar{display:flex;gap:7px;overflow:auto;padding:10px}
+    .sidebar button{width:auto;min-width:max-content;margin:0}
+    .sidebar .logout{margin:0}
+}
+@media(max-width:520px){
+    .container{width:94%;margin:20px auto}
+    .panel{padding:15px}
+    .form-grid{grid-template-columns:1fr}
+    .field.full{grid-column:auto}
+    .heading h1{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong>BAZAR GHOR | MY ACCOUNT</strong>
+    <a href="/">← Back to Shopping</a>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <div>
+            <h1>My Account</h1>
+            <p class="muted" id="welcomeText">Manage your profile, addresses and orders.</p>
+        </div>
+        <button class="secondary" id="refreshButton">Refresh Account</button>
+    </div>
+
+    <div id="globalStatus" class="status" role="status" aria-live="polite"></div>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+            <button class="active" data-section="profile">My Profile</button>
+            <button data-section="addresses">Delivery Addresses</button>
+            <button data-section="orders">My Orders</button>
+            <button class="logout" id="logoutButton">Logout</button>
+        </aside>
+
+        <section class="panel">
+
+            <!-- PROFILE -->
+
+            <div class="section active" id="profileSection">
+
+                <h2>Personal Information</h2>
+
+                <p class="muted">
+                    Update your customer account details.
+                </p>
+
+                <div id="profileStatus" class="status"></div>
+
+                <form id="profileForm">
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="customerName">Full Name</label>
+                            <input id="customerName" maxlength="150" required>
+                        </div>
+
+                        <div class="field">
+                            <label for="customerEmail">Email Address</label>
+                            <input id="customerEmail" type="email" readonly>
+                        </div>
+
+                        <div class="field">
+                            <label for="customerPhone">Phone Number</label>
+                            <input id="customerPhone" maxlength="30" required>
+                        </div>
+
+                        <div class="field full">
+                            <label for="customerAddress">Default / Main Address</label>
+                            <textarea id="customerAddress" maxlength="500"></textarea>
+                        </div>
+
+                    </div>
+
+                    <button class="primary" type="submit" id="profileSave">
+                        Save Profile
+                    </button>
+
+                </form>
+
+                <div class="notice">
+                    Email is displayed from your registered account.
+                    This page does not change your login email or password.
+                </div>
+
+            </div>
+
+
+            <!-- ADDRESSES -->
+
+            <div class="section" id="addressesSection">
+
+                <h2>My Delivery Addresses</h2>
+
+                <p class="muted">
+                    Save up to 10 delivery addresses for future orders.
+                </p>
+
+                <div id="addressStatus" class="status"></div>
+
+                <form id="addressForm">
+
+                    <input type="hidden" id="addressId">
+
+                    <div class="form-grid">
+
+                        <div class="field">
+                            <label for="addressLabel">Address Label</label>
+                            <select id="addressLabel">
+                                <option value="Home">Home</option>
+                                <option value="Office">Office</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="recipientName">Recipient Name</label>
+                            <input id="recipientName" maxlength="150" required>
+                        </div>
+
+                        <div class="field full">
+                            <label for="recipientPhone">Contact Phone</label>
+                            <input id="recipientPhone" type="tel" maxlength="30" required>
+                        </div>
+
+                        <div class="field full">
+                            <label for="addressLine">Full Delivery Address</label>
+                            <textarea id="addressLine"
+                                maxlength="500"
+                                placeholder="House, road, area, upazila, district and division..."
+                                required></textarea>
+                        </div>
+
+                        <div class="field full">
+                            <label>
+                                <input type="checkbox" id="makeDefault"
+                                    style="width:auto">
+                                Set as default delivery address
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="primary" id="addressSave">
+                        Save Address
+                    </button>
+
+                    <button type="button" class="secondary" id="cancelEdit"
+                        style="display:none">
+                        Cancel Edit
+                    </button>
+
+                </form>
+
+                <div class="address-list" id="addressList">
+                    <div class="empty">Loading addresses...</div>
+                </div>
+
+            </div>
+
+
+            <!-- ORDERS -->
+
+            <div class="section" id="ordersSection">
+
+                <h2>My Orders & Tracking</h2>
+
+                <p class="muted">
+                    View order history, payment status and delivery progress.
+                </p>
+
+                <div id="ordersStatus" class="status"></div>
+
+                <div class="order-list" id="orderList">
+                    <div class="empty">Loading orders...</div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script>
+"use strict";
+
+const TOKEN_KEY = "bazarGhorCustomerToken";
+
+const $ = id => document.getElementById(id);
+
+let customerAddresses = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[character]));
+}
+
+function getToken() {
+    try {
+        return localStorage.getItem(TOKEN_KEY) || "";
+    } catch {
+        return "";
+    }
+}
+
+function showStatus(id, message, success = false) {
+    const box = $(id);
+
+    box.textContent = message;
+    box.style.display = "block";
+    box.style.background = success ? "#e5f7ed" : "#fff0f0";
+    box.style.color = success ? "#126b42" : "#ad2636";
+}
+
+async function api(url, options = {}) {
+
+    const token = getToken();
+
+    if (!token) {
+        throw new Error("Please login from the BAZAR GHOR homepage.");
+    }
+
+    const headers = {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+    };
+
+    const response = await fetch(url, {
+        method: options.method || "GET",
+        headers,
+        credentials: "include",
+        cache: "no-store",
+        body: options.body
+            ? JSON.stringify(options.body)
+            : undefined
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+        localStorage.removeItem(TOKEN_KEY);
+        throw new Error("Your session expired. Please login again.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function formatDate(value) {
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-BD", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+function money(value) {
+    return Number(value || 0).toLocaleString("en-BD", {
+        maximumFractionDigits: 2
+    });
+}
+
+
+// SECTION NAVIGATION
+
+document.querySelectorAll("[data-section]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll("[data-section]")
+            .forEach(item => item.classList.remove("active"));
+
+        document.querySelectorAll(".section")
+            .forEach(item => item.classList.remove("active"));
+
+        button.classList.add("active");
+
+        $(button.dataset.section + "Section")
+            .classList.add("active");
+
+    });
+
+});
+
+
+// LOAD PROFILE
+
+async function loadProfile() {
+
+    const data = await api("/api/customer/me");
+    const customer = data.customer || {};
+
+    $("customerName").value = customer.name || "";
+    $("customerEmail").value = customer.email || "";
+    $("customerPhone").value = customer.phone || "";
+    $("customerAddress").value = customer.address || "";
+
+    $("welcomeText").textContent =
+        "Welcome, " + (customer.name || "Customer") +
+        ". Manage your BAZAR GHOR account.";
+
+}
+
+
+// UPDATE PROFILE
+
+$("profileForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button = $("profileSave");
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        await api("/api/customer/profile", {
+            method: "PUT",
+            body: {
+                name: $("customerName").value.trim(),
+                phone: $("customerPhone").value.trim(),
+                address: $("customerAddress").value.trim()
+            }
+        });
+
+        showStatus(
+            "profileStatus",
+            "Your profile has been updated successfully.",
+            true
+        );
+
+        await loadProfile();
+
+    } catch (error) {
+
+        showStatus("profileStatus", error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Profile";
+
+    }
+
+});
+
+
+// LOAD ADDRESSES
+
+async function loadAddresses() {
+
+    $("addressList").innerHTML =
+        '<div class="empty">Loading delivery addresses...</div>';
+
+    const data = await api("/api/customer/addresses");
+
+    customerAddresses = Array.isArray(data.addresses)
+        ? data.addresses
+        : [];
+
+    renderAddresses();
+
+}
+
+function renderAddresses() {
+
+    const list = $("addressList");
+
+    if (!customerAddresses.length) {
+
+        list.innerHTML =
+            '<div class="empty">No saved delivery addresses yet.</div>';
+
+        return;
+    }
+
+    list.innerHTML = customerAddresses.map(address => `
+
+        <article class="address-card">
+
+            <div class="card-top">
+
+                <strong>${escapeHTML(address.label)}</strong>
+
+                ${
+                    address.is_default
+                        ? '<span class="pill default-pill">Default Address</span>'
+                        : '<span class="pill">Saved Address</span>'
+                }
+
+            </div>
+
+            <p style="margin-top:12px">
+                <strong>${escapeHTML(address.recipient_name)}</strong>
+            </p>
+
+            <p class="muted">${escapeHTML(address.phone)}</p>
+
+            <p style="margin-top:7px">
+                ${escapeHTML(address.address_line)}
+            </p>
+
+            <div class="actions">
+
+                <button
+                    type="button"
+                    class="secondary"
+                    data-edit="${address.id}">
+                    Edit
+                </button>
+
+                ${
+                    address.is_default
+                    ? ""
+                    : `
+                        <button
+                            type="button"
+                            class="secondary"
+                            data-default="${address.id}">
+                            Make Default
+                        </button>
+                    `
+                }
+
+                <button
+                    type="button"
+                    class="danger"
+                    data-delete="${address.id}">
+                    Delete
+                </button>
+
+            </div>
+
+        </article>
+
+    `).join("");
+
+}
+
+
+// ADD / EDIT ADDRESS
+
+function resetAddressForm() {
+
+    $("addressForm").reset();
+    $("addressId").value = "";
+    $("addressSave").textContent = "Save Address";
+    $("cancelEdit").style.display = "none";
+
+}
+
+$("cancelEdit").addEventListener("click", resetAddressForm);
+
+$("addressForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button = $("addressSave");
+    const id = $("addressId").value;
+
+    const body = {
+        label: $("addressLabel").value,
+        recipient_name: $("recipientName").value.trim(),
+        phone: $("recipientPhone").value.trim(),
+        address_line: $("addressLine").value.trim(),
+        is_default: $("makeDefault").checked
+    };
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (id) {
+
+            await api("/api/customer/addresses/" + encodeURIComponent(id), {
+                method: "PUT",
+                body
+            });
+
+        } else {
+
+            await api("/api/customer/addresses", {
+                method: "POST",
+                body
+            });
+
+        }
+
+        showStatus(
+            "addressStatus",
+            "Delivery address saved successfully.",
+            true
+        );
+
+        resetAddressForm();
+
+        await loadAddresses();
+
+    } catch (error) {
+
+        showStatus("addressStatus", error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Address";
+
+    }
+
+});
+
+
+// ADDRESS ACTIONS
+
+$("addressList").addEventListener("click", async event => {
+
+    const editButton = event.target.closest("[data-edit]");
+    const defaultButton = event.target.closest("[data-default]");
+    const deleteButton = event.target.closest("[data-delete]");
+
+    if (editButton) {
+
+        const address = customerAddresses.find(
+            item => String(item.id) === editButton.dataset.edit
+        );
+
+        if (!address) return;
+
+        $("addressId").value = address.id;
+        $("addressLabel").value = address.label;
+        $("recipientName").value = address.recipient_name;
+        $("recipientPhone").value = address.phone;
+        $("addressLine").value = address.address_line;
+        $("makeDefault").checked = address.is_default;
+
+        $("addressSave").textContent = "Update Address";
+        $("cancelEdit").style.display = "inline-block";
+
+        $("addressForm").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+        return;
+    }
+
+    if (defaultButton) {
+
+        try {
+
+            await api(
+                "/api/customer/addresses/" +
+                encodeURIComponent(defaultButton.dataset.default) +
+                "/default",
+                { method: "PATCH" }
+            );
+
+            await loadAddresses();
+
+            showStatus(
+                "addressStatus",
+                "Default address updated.",
+                true
+            );
+
+        } catch (error) {
+
+            showStatus("addressStatus", error.message);
+
+        }
+
+        return;
+    }
+
+    if (deleteButton) {
+
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this delivery address?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            await api(
+                "/api/customer/addresses/" +
+                encodeURIComponent(deleteButton.dataset.delete),
+                { method: "DELETE" }
+            );
+
+            await loadAddresses();
+
+            showStatus(
+                "addressStatus",
+                "Address deleted successfully.",
+                true
+            );
+
+        } catch (error) {
+
+            showStatus("addressStatus", error.message);
+
+        }
+
+    }
+
+});
+
+
+// LOAD CUSTOMER ORDERS
+
+async function loadOrders() {
+
+    $("orderList").innerHTML =
+        '<div class="empty">Loading orders...</div>';
+
+    const data = await api("/api/customer/orders");
+
+    const orders = Array.isArray(data.orders)
+        ? data.orders
+        : [];
+
+    if (!orders.length) {
+
+        $("orderList").innerHTML =
+            '<div class="empty">You have not placed any orders yet.</div>';
+
+        return;
+    }
+
+    $("orderList").innerHTML = orders.map(order => {
+
+        const items = Array.isArray(order.items)
+            ? order.items
+            : [];
+
+        const timeline = Array.isArray(order.timeline)
+            ? order.timeline
+            : [];
+
+        const itemHTML = items.map(item => `
+            <p class="muted">
+                ${escapeHTML(item.product_name)}
+                × ${escapeHTML(item.quantity)}
+            </p>
+        `).join("");
+
+        const timelineHTML = timeline.map(event => `
+            <div class="timeline-item">
+
+                <strong>${escapeHTML(event.event_type || "Update")}</strong>
+
+                <div>
+                    ${escapeHTML(event.new_value || "")}
+                </div>
+
+                <div>${escapeHTML(event.note || "")}</div>
+
+                <small>${escapeHTML(formatDate(event.created_at))}</small>
+
+            </div>
+        `).join("");
+
+        return `
+
+            <article class="order-card">
+
+                <div class="card-top">
+
+                    <strong>Order #${escapeHTML(order.order_number)}</strong>
+
+                    <strong>৳${money(order.total_amount)}</strong>
+
+                </div>
+
+                <div class="order-meta">
+
+                    <span class="pill">
+                        Order: ${escapeHTML(order.status)}
+                    </span>
+
+                    <span class="pill">
+                        Delivery: ${escapeHTML(order.delivery_status)}
+                    </span>
+
+                    <span class="pill">
+                        Payment: ${escapeHTML(order.payment_status)}
+                    </span>
+
+                </div>
+
+                <p class="muted">
+                    Ordered: ${escapeHTML(formatDate(order.created_at))}
+                </p>
+
+                ${itemHTML}
+
+                ${
+                    order.tracking_number
+                    ? `
+                        <p class="muted">
+                            Tracking Number:
+                            <strong>${escapeHTML(order.tracking_number)}</strong>
+                        </p>
+                    `
+                    : ""
+                }
+
+                ${
+                    timeline.length
+                    ? `
+                        <div class="timeline">
+                            ${timelineHTML}
+                        </div>
+                    `
+                    : '<p class="muted">No additional tracking updates yet.</p>'
+                }
+
+            </article>
+
+        `;
+
+    }).join("");
+
+}
+
+
+// REFRESH ALL ACCOUNT DATA
+
+async function loadAccount() {
+
+    if (!getToken()) {
+
+        showStatus(
+            "globalStatus",
+            "You are not logged in. Please login from the BAZAR GHOR homepage."
+        );
+
+        return;
+    }
+
+    try {
+
+        await loadProfile();
+        await loadAddresses();
+        await loadOrders();
+
+        $("globalStatus").style.display = "none";
+
+    } catch (error) {
+
+        showStatus("globalStatus", error.message);
+
+    }
+
+}
+
+
+// CUSTOMER LOGOUT
+
+$("logoutButton").addEventListener("click", () => {
+
+    const confirmed = window.confirm(
+        "Do you want to logout from your account?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        localStorage.removeItem(TOKEN_KEY);
+    } catch (error) {
+        console.error(error);
+    }
+
+    window.location.replace("/");
+
+});
+
+
+// REFRESH BUTTON
+
+$("refreshButton").addEventListener("click", loadAccount);
+
+
+// INITIAL LOAD
+
+loadAccount();
+
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

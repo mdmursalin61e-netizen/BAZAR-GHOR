@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Order Management | BAZAR GHOR</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#17243a;
+}
+
+header{
+    background:#101c3a;
+    color:white;
+    padding:18px 4%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+header a{
+    color:white;
+    background:#2457d6;
+    text-decoration:none;
+    padding:10px 14px;
+    border-radius:7px;
+}
+
+main{
+    max-width:1400px;
+    width:94%;
+    margin:30px auto;
+}
+
+.heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+}
+
+h1{font-size:27px;margin:0 0 7px}
+h2{font-size:19px;margin:0 0 15px}
+
+.muted{color:#718096;font-size:13px;line-height:1.6}
+
+button{
+    border:0;
+    border-radius:7px;
+    padding:10px 14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.primary{background:#2457d6;color:white}
+.secondary{background:#edf2f8;color:#26364a}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
+}
+
+.stat{
+    background:white;
+    border:1px solid #e6ebf2;
+    border-radius:12px;
+    padding:19px;
+}
+
+.stat-label{font-size:13px;color:#718096}
+.stat-value{font-size:28px;font-weight:800;margin-top:10px}
+
+.panel{
+    background:white;
+    padding:22px;
+    border:1px solid #e6ebf2;
+    border-radius:12px;
+    margin-bottom:22px;
+}
+
+.toolbar{
+    display:grid;
+    grid-template-columns:minmax(180px,2fr) minmax(150px,1fr) auto auto;
+    gap:10px;
+    margin:18px 0;
+}
+
+input,select{
+    min-width:0;
+    width:100%;
+    padding:11px;
+    border:1px solid #ccd5e2;
+    border-radius:7px;
+    background:white;
+    font:inherit;
+}
+
+.table-wrap{overflow-x:auto}
+
+table{
+    width:100%;
+    min-width:850px;
+    border-collapse:collapse;
+}
+
+th,td{
+    text-align:left;
+    padding:13px 10px;
+    border-bottom:1px solid #edf0f5;
+    font-size:13px;
+}
+
+th{background:#f7f9fc;color:#64748b}
+
+.status{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+    background:#edf2f8;
+    white-space:nowrap;
+}
+
+.status.pending{background:#fff3d8;color:#93610b}
+.status.processing{background:#e5efff;color:#2457a8}
+.status.delivered{background:#e1f7e9;color:#147342}
+.status.cancelled{background:#ffe8e8;color:#b42332}
+
+.action{
+    padding:8px 11px;
+    background:#e9f0ff;
+    color:#2155bd;
+}
+
+.message{
+    display:none;
+    margin:14px 0;
+    padding:13px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.empty{
+    padding:25px;
+    text-align:center;
+    color:#718096;
+}
+
+.pagination{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+}
+
+.pagination button{background:#edf2f8;color:#23364c}
+
+.footer{
+    text-align:center;
+    color:#8a95a5;
+    font-size:12px;
+    padding:20px;
+}
+
+@media(max-width:750px){
+    .stats{grid-template-columns:1fr 1fr}
+    .toolbar{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:480px){
+    main{width:94%;margin:20px auto}
+    .stats{gap:8px}
+    .stat{padding:13px}
+    .stat-value{font-size:22px}
+    .toolbar{grid-template-columns:1fr}
+    .panel{padding:14px}
+    h1{font-size:23px}
+}
+
+@media print{
+    header,.heading,.stats,.panel,.footer{
+        display:none!important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong>BAZAR GHOR | ORDER MANAGEMENT</strong>
+    <a href="/pages/dashboard.html">← Dashboard</a>
+</header>
+
+<main>
+
+    <section class="heading">
+
+        <div>
+            <h1>Order Management</h1>
+            <div class="muted">
+                Manage order information and generate customer invoices.
+            </div>
+        </div>
+
+        <button class="primary" id="refreshButton">
+            ↻ Refresh Orders
+        </button>
+
+    </section>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section class="stats">
+
+        <div class="stat">
+            <div class="stat-label">Loaded Orders</div>
+            <div class="stat-value" id="totalOrders">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Pending Orders</div>
+            <div class="stat-value" id="pendingOrders">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Loaded Order Value</div>
+            <div class="stat-value" id="orderValue">—</div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>All Orders</h2>
+
+        <div class="muted">
+            Search, filter, export and print order invoices.
+        </div>
+
+        <div class="toolbar">
+
+            <input type="search"
+                id="search"
+                placeholder="Search order number, customer or phone">
+
+            <select id="statusFilter">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="delivered">Delivered</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+
+            <button class="secondary" id="exportButton">
+                Export CSV
+            </button>
+
+            <button class="secondary" onclick="window.print()">
+                Print Page
+            </button>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Invoice</th>
+                    </tr>
+                </thead>
+
+                <tbody id="orderRows">
+                    <tr>
+                        <td colspan="8" class="empty">
+                            Loading orders...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="pagination">
+
+            <span class="muted" id="pageInfo">
+                No orders loaded.
+            </span>
+
+            <div style="display:flex;gap:8px">
+                <button id="previousButton">Previous</button>
+                <button id="nextButton">Next</button>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="footer">
+        BAZAR GHOR Order Management System
+    </div>
+
+</main>
+
+<script>
+"use strict";
+
+let allOrders = [];
+let currentPage = 1;
+
+const PAGE_SIZE = 20;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+}
+
+function field(object, names, fallback = ""){
+
+    for(const name of names){
+
+        const value = object?.[name];
+
+        if(value !== undefined && value !== null){
+            return value;
+        }
+    }
+
+    return fallback;
+}
+
+function amount(value){
+
+    const number = Number(value || 0);
+
+    return Number.isFinite(number)
+        ? number
+        : 0;
+}
+
+function money(value){
+    return amount(value).toLocaleString("en-BD",{
+        maximumFractionDigits:2
+    });
+}
+
+function orderNumber(order){
+
+    return String(field(order,[
+        "order_number",
+        "orderNumber",
+        "order_code",
+        "order_id",
+        "id"
+    ],"Unknown"));
+}
+
+function customerName(order){
+
+    return field(order,[
+        "customer_name",
+        "customerName",
+        "name"
+    ],"Customer");
+}
+
+function customerPhone(order){
+
+    return field(order,[
+        "customer_phone",
+        "customerPhone",
+        "phone"
+    ],"—");
+}
+
+function orderStatus(order){
+
+    return String(field(order,[
+        "status",
+        "order_status",
+        "orderStatus"
+    ],"Unknown")).toLowerCase();
+}
+
+function paymentStatus(order){
+
+    return field(order,[
+        "payment_status",
+        "paymentStatus",
+        "payment_method"
+    ],"—");
+}
+
+function totalAmount(order){
+
+    return amount(field(order,[
+        "total_amount",
+        "totalAmount",
+        "order_total",
+        "total",
+        "grand_total"
+    ],0));
+}
+
+function orderDate(order){
+
+    const value = field(order,[
+        "created_at",
+        "createdAt",
+        "order_date",
+        "date"
+    ]);
+
+    if(!value) return "—";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? "—"
+        : date.toLocaleDateString("en-BD");
+}
+
+function showMessage(text,success=false){
+
+    const box = $("message");
+
+    box.textContent = text;
+    box.style.display = "block";
+
+    box.style.background = success
+        ? "#e2f7eb"
+        : "#ffe7e7";
+
+    box.style.color = success
+        ? "#147342"
+        : "#ad2535";
+}
+
+async function loadOrders(){
+
+    const button = $("refreshButton");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    try{
+
+        const response = await fetch(
+            "/api/admin/orders",
+            {
+                method:"GET",
+                credentials:"include",
+                cache:"no-store",
+                headers:{
+                    "Accept":"application/json"
+                }
+            }
+        );
+
+        if(response.status === 401 || response.status === 403){
+
+            window.location.href="/pages/admin.html";
+
+            return;
+        }
+
+        if(!response.ok){
+
+            throw new Error(
+                "Orders API returned HTTP " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        const possibleOrders =
+            result.orders ||
+            result.data?.orders ||
+            result.data ||
+            result.results;
+
+        if(!Array.isArray(possibleOrders)){
+
+            throw new Error(
+                "The existing Orders API did not return an order list."
+            );
+        }
+
+        allOrders = possibleOrders;
+
+        currentPage = 1;
+
+        renderOrders();
+
+        showMessage(
+            "Order information loaded successfully.",
+            true
+        );
+
+    }catch(error){
+
+        console.error("Order Management:",error);
+
+        showMessage(error.message);
+
+        $("orderRows").innerHTML=`
+            <tr>
+                <td colspan="8" class="empty">
+                    Orders could not be loaded.
+                </td>
+            </tr>
+        `;
+
+    }finally{
+
+        button.disabled=false;
+        button.textContent="↻ Refresh Orders";
+
+    }
+
+}
+
+function filteredOrders(){
+
+    const search = $("search").value.trim().toLowerCase();
+    const status = $("statusFilter").value;
+
+    return allOrders.filter(order=>{
+
+        const searchable = [
+            orderNumber(order),
+            customerName(order),
+            customerPhone(order)
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = searchable.includes(search);
+
+        const currentStatus = orderStatus(order);
+
+        const matchesStatus =
+            status === "all" ||
+            currentStatus === status;
+
+        return matchesSearch && matchesStatus;
+
+    });
+
+}
+
+function updateStats(){
+
+    const pending = allOrders.filter(order=>
+        orderStatus(order)==="pending"
+    ).length;
+
+    const totalValue = allOrders.reduce(
+        (sum,order)=>sum+totalAmount(order),
+        0
+    );
+
+    $("totalOrders").textContent=allOrders.length;
+
+    $("pendingOrders").textContent=pending;
+
+    $("orderValue").textContent="৳"+money(totalValue);
+
+}
+
+function renderOrders(){
+
+    updateStats();
+
+    const filtered = filteredOrders();
+
+    const totalPages = Math.max(
+        1,
+        Math.ceil(filtered.length/PAGE_SIZE)
+    );
+
+    if(currentPage>totalPages){
+        currentPage=totalPages;
+    }
+
+    const start=(currentPage-1)*PAGE_SIZE;
+
+    const visible=filtered.slice(
+        start,
+        start+PAGE_SIZE
+    );
+
+    if(!visible.length){
+
+        $("orderRows").innerHTML=`
+            <tr>
+                <td colspan="8" class="empty">
+                    No matching orders found.
+                </td>
+            </tr>
+        `;
+
+    }else{
+
+        $("orderRows").innerHTML=visible.map(order=>{
+
+            const status=orderStatus(order);
+
+            const statusClass=[
+                "pending",
+                "processing",
+                "delivered",
+                "cancelled"
+            ].includes(status) ? status : "";
+
+            return `
+
+                <tr>
+
+                    <td>
+                        <strong>#${escapeHTML(orderNumber(order))}</strong>
+                    </td>
+
+                    <td>${escapeHTML(customerName(order))}</td>
+
+                    <td>${escapeHTML(customerPhone(order))}</td>
+
+                    <td>${escapeHTML(orderDate(order))}</td>
+
+                    <td><strong>৳${money(totalAmount(order))}</strong></td>
+
+                    <td>${escapeHTML(paymentStatus(order))}</td>
+
+                    <td>
+                        <span class="status ${statusClass}">
+                            ${escapeHTML(status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        <button class="action"
+                            data-invoice="${escapeHTML(orderNumber(order))}">
+                            Print Invoice
+                        </button>
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+    $("pageInfo").textContent =
+        `Showing ${filtered.length ? start+1 : 0}–${Math.min(start+PAGE_SIZE,filtered.length)} of ${filtered.length} orders`;
+
+    $("previousButton").disabled=currentPage<=1;
+
+    $("nextButton").disabled=currentPage>=totalPages;
+
+}
+
+function csvCell(value){
+
+    let text = String(value ?? "");
+
+    if(/^[=+\-@\t\r]/.test(text)){
+        text = "'" + text;
+    }
+
+    return '"' + text.replace(/"/g,'""') + '"';
+
+}
+
+function exportOrders(){
+
+    const headers=[
+        "Order Number",
+        "Customer",
+        "Phone",
+        "Date",
+        "Total",
+        "Payment",
+        "Status"
+    ];
+
+    const rows=filteredOrders().map(order=>[
+        orderNumber(order),
+        customerName(order),
+        customerPhone(order),
+        orderDate(order),
+        totalAmount(order),
+        paymentStatus(order),
+        orderStatus(order)
+    ]);
+
+    const csv=[
+        headers.map(csvCell).join(","),
+        ...rows.map(row=>row.map(csvCell).join(","))
+    ].join("\r\n");
+
+    const blob=new Blob(
+        ["\uFEFF"+csv],
+        {type:"text/csv;charset=utf-8"}
+    );
+
+    const url=URL.createObjectURL(blob);
+
+    const link=document.createElement("a");
+
+    link.href=url;
+    link.download="bazar-ghor-orders.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+// PRINT CUSTOMER INVOICE
+
+function printInvoice(order){
+
+    const items = Array.isArray(order.items)
+        ? order.items
+        : Array.isArray(order.order_items)
+            ? order.order_items
+            : [];
+
+    const lineItems = items.length
+        ? items.map(item=>{
+
+            const name=field(item,[
+                "product_name",
+                "productName",
+                "name"
+            ],"Product");
+
+            const quantity=amount(field(item,[
+                "quantity",
+                "qty"
+            ],1));
+
+            const price=amount(field(item,[
+                "price",
+                "unit_price",
+                "unitPrice"
+            ],0));
+
+            return `
+                <tr>
+                    <td>${escapeHTML(name)}</td>
+                    <td>${quantity}</td>
+                    <td>৳${money(price)}</td>
+                    <td>৳${money(price*quantity)}</td>
+                </tr>
+            `;
+
+        }).join("")
+        : `
+            <tr>
+                <td colspan="4">
+                    Product details were not supplied by the Orders API.
+                </td>
+            </tr>
+        `;
+
+    const address=field(order,[
+        "shipping_address",
+        "delivery_address",
+        "address"
+    ],"—");
+
+    const invoiceWindow=window.open(
+        "",
+        "_blank",
+        "width=850,height=700"
+    );
+
+    if(!invoiceWindow){
+
+        showMessage(
+            "Please allow pop-ups to print the invoice."
+        );
+
+        return;
+    }
+
+    const html=`
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BAZAR GHOR Invoice</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    color:#17243a;
+    padding:35px;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    border-bottom:2px solid #10243a;
+    padding-bottom:20px;
+}
+
+h1{
+    margin:0;
+    color:#10243a;
+}
+
+h2{
+    margin-top:30px;
+    font-size:17px;
+}
+
+.meta{
+    color:#627189;
+    line-height:1.8;
+    font-size:13px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:25px;
+}
+
+th,td{
+    border-bottom:1px solid #e1e6ee;
+    padding:12px;
+    text-align:left;
+    font-size:13px;
+}
+
+th{
+    background:#f3f6fa;
+}
+
+.total{
+    text-align:right;
+    font-size:22px;
+    font-weight:bold;
+    margin-top:25px;
+}
+
+.note{
+    margin-top:40px;
+    color:#77849a;
+    border-top:1px solid #e1e6ee;
+    padding-top:15px;
+    font-size:12px;
+}
+
+@media print{
+    body{padding:0}
+    .no-print{display:none}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="top">
+
+    <div>
+        <h1>BAZAR GHOR</h1>
+        <div class="meta">
+            Bangladesh | Online Shopping
+        </div>
+    </div>
+
+    <div>
+        <h2>INVOICE</h2>
+        <div class="meta">
+            Order: #${escapeHTML(orderNumber(order))}
+            <br>
+            Date: ${escapeHTML(orderDate(order))}
+        </div>
+    </div>
+
+</div>
+
+<h2>Customer Information</h2>
+
+<div class="meta">
+    Name: ${escapeHTML(customerName(order))}
+    <br>
+    Phone: ${escapeHTML(customerPhone(order))}
+    <br>
+    Address: ${escapeHTML(address)}
+</div>
+
+<h2>Order Items</h2>
+
+<table>
+
+<thead>
+    <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Total</th>
+    </tr>
+</thead>
+
+<tbody>
+    ${lineItems}
+</tbody>
+
+</table>
+
+<div class="total">
+    Total: ৳${money(totalAmount(order))}
+</div>
+
+<div class="meta">
+    Payment Method:
+    ${escapeHTML(field(order,["payment_method","paymentMethod"],"—"))}
+
+    <br>
+
+    Payment Status:
+    ${escapeHTML(paymentStatus(order))}
+</div>
+
+<div class="note">
+    Thank you for shopping with BAZAR GHOR.
+</div>
+
+<button class="no-print"
+    style="padding:12px 20px;margin-top:25px"
+    onclick="window.print()">
+    Print / Save as PDF
+</button>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>
+`;
+
+    invoiceWindow.document.open();
+    invoiceWindow.document.write(html);
+    invoiceWindow.document.close();
+
+}
+
+
+// EVENT HANDLERS
+
+$("orderRows").addEventListener("click",event=>{
+
+    const button=event.target.closest("[data-invoice]");
+
+    if(!button) return;
+
+    const order=allOrders.find(item=>
+        orderNumber(item)===button.dataset.invoice
+    );
+
+    if(order) printInvoice(order);
+
+});
+
+$("search").addEventListener("input",()=>{
+    currentPage=1;
+    renderOrders();
+});
+
+$("statusFilter").addEventListener("change",()=>{
+    currentPage=1;
+    renderOrders();
+});
+
+$("previousButton").addEventListener("click",()=>{
+    if(currentPage>1){
+        currentPage--;
+        renderOrders();
+    }
+});
+
+$("nextButton").addEventListener("click",()=>{
+    currentPage++;
+    renderOrders();
+});
+
+$("refreshButton").addEventListener("click",loadOrders);
+
+$("exportButton").addEventListener("click",exportOrders);
+
+loadOrders();
+
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

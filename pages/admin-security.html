@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Security | BAZAR GHOR</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f1f4f9;
+    color: #17243a;
+}
+
+header {
+    background: #10243a;
+    color: white;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    background: #2457d6;
+    padding: 10px 14px;
+    border-radius: 7px;
+}
+
+.container {
+    max-width: 650px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 28px;
+    border-radius: 13px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.06);
+}
+
+h1 {
+    margin-top: 0;
+    font-size: 25px;
+}
+
+.description {
+    color: #68758b;
+    line-height: 1.6;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 18px 0 7px;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd4e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    padding: 13px 18px;
+    border: 0;
+    border-radius: 7px;
+    background: #2457d6;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.notice {
+    background: #fff3d6;
+    color: #815500;
+    padding: 13px;
+    border-radius: 7px;
+    line-height: 1.6;
+    margin-top: 20px;
+}
+
+#message {
+    display: none;
+    padding: 13px;
+    margin-top: 15px;
+    border-radius: 7px;
+}
+
+@media(max-width:600px) {
+    .container {
+        margin: 15px auto;
+    }
+
+    .card {
+        padding: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <strong>BAZAR GHOR | Admin Security</strong>
+    <a href="/pages/dashboard.html">← Dashboard</a>
+</header>
+
+<main class="container">
+
+<section class="card">
+
+    <h1>Change Admin Password</h1>
+
+    <p class="description">
+        Update your administrator password to protect your account.
+    </p>
+
+    <form id="passwordForm">
+
+        <label for="currentPassword">Current Password</label>
+        <input
+            type="password"
+            id="currentPassword"
+            autocomplete="current-password"
+            required
+        >
+
+        <label for="newPassword">New Password</label>
+        <input
+            type="password"
+            id="newPassword"
+            minlength="12"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+        >
+
+        <label for="confirmPassword">Confirm New Password</label>
+        <input
+            type="password"
+            id="confirmPassword"
+            minlength="12"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+        >
+
+        <button type="submit" id="saveButton">
+            Change Password
+        </button>
+
+    </form>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <div class="notice">
+        Security requirement: Use a unique password with at least
+        12 characters. Never share your password or save it in public
+        project files.
+    </div>
+
+</section>
+
+</main>
+
+<script>
+const form = document.getElementById("passwordForm");
+const message = document.getElementById("message");
+const saveButton = document.getElementById("saveButton");
+
+function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.display = "block";
+    message.style.background = success ? "#d9f7e7" : "#ffe0e0";
+    message.style.color = success ? "#126b3e" : "#a52222";
+}
+
+async function verifyAdmin() {
+    try {
+        const response = await fetch("/api/admin/me", {
+            credentials: "include",
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            window.location.replace("/pages/admin.html");
+        }
+    } catch {
+        showMessage("Could not verify admin session.");
+    }
+}
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Updating...";
+
+    try {
+        const response = await fetch(
+            "/api/admin/change-password",
+            {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    currentPassword:
+                        document.getElementById("currentPassword").value,
+
+                    newPassword:
+                        document.getElementById("newPassword").value,
+
+                    confirmPassword:
+                        document.getElementById("confirmPassword").value
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Password change failed.");
+        }
+
+        form.reset();
+
+        showMessage(
+            "Password changed successfully. Please login again.",
+            true
+        );
+
+        saveButton.textContent = "Password Updated";
+
+        setTimeout(() => {
+            window.location.replace("/pages/admin.html");
+        }, 1800);
+
+    } catch (error) {
+        showMessage(error.message);
+        saveButton.disabled = false;
+        saveButton.textContent = "Change Password";
+    }
+});
+
+async function logout() {
+    await fetch("/api/admin/logout", {
+        method: "POST",
+        credentials: "include"
+    });
+
+    window.location.href = "/pages/admin.html";
+}
+
+verifyAdmin();
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

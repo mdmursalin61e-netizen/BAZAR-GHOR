@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Product Search | BAZAR GHOR</title>
+
+<meta name="description"
+content="Search and filter products on BAZAR GHOR.">
+
+<style>
+
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --bg: #f4f6fb;
+    --border: #e5eaf2;
+    --muted: #64748b;
+    --green: #138a55;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: #172033;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px 5%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 23px;
+}
+
+header p {
+    margin-bottom: 0;
+    color: #cbd5e1;
+    font-size: 13px;
+}
+
+main {
+    max-width: 1250px;
+    margin: 28px auto;
+    padding: 0 18px;
+}
+
+.notice {
+    padding: 14px;
+    background: #fff7df;
+    border: 1px solid #f2dfaa;
+    border-radius: 9px;
+    color: #765600;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.suggestions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    z-index: 10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px #00000012;
+}
+
+.suggestion {
+    padding: 12px 15px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+}
+
+.suggestion:hover {
+    background: #f0f5ff;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 19px;
+}
+
+.panel h2 {
+    font-size: 18px;
+    margin: 0 0 18px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccd5e2;
+    border-radius: 7px;
+    background: white;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    background: var(--blue);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.clear {
+    width: 100%;
+    background: #e9eefb;
+    color: var(--navy);
+    margin-top: 18px;
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+.results-header h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.product {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.product img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    background: #edf1f7;
+}
+
+.product-content {
+    padding: 13px;
+}
+
+.product h3 {
+    font-size: 15px;
+    margin: 0 0 9px;
+}
+
+.price {
+    color: var(--blue);
+    font-weight: bold;
+    font-size: 17px;
+}
+
+.category {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.stock {
+    font-size: 12px;
+    color: var(--green);
+    margin-top: 8px;
+}
+
+.empty {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    text-align: center;
+    color: var(--muted);
+}
+
+@media(max-width:850px) {
+    .products {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width:650px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .products {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width:380px) {
+    .products {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR</h1>
+    <p>Advanced Product Search & Filtering</p>
+</header>
+
+<main>
+
+<div class="notice">
+    <strong>Prototype notice:</strong>
+    This page currently uses demonstration products.
+    Connect the existing product API to display real store inventory.
+</div>
+
+<div class="search-box">
+
+    <input
+        id="searchInput"
+        type="search"
+        placeholder="Search products, brands or categories..."
+        autocomplete="off"
+    >
+
+    <div id="suggestions" class="suggestions" hidden></div>
+
+</div>
+
+<div class="layout">
+
+    <aside class="panel">
+
+        <h2>Filters</h2>
+
+        <label>Category</label>
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+        </select>
+
+        <label>Minimum Price (৳)</label>
+        <input id="minPrice" type="number" min="0" placeholder="0">
+
+        <label>Maximum Price (৳)</label>
+        <input id="maxPrice" type="number" min="0" placeholder="No limit">
+
+        <label>Stock Availability</label>
+        <select id="stockFilter">
+            <option value="all">All Products</option>
+            <option value="available">In Stock</option>
+            <option value="unavailable">Out of Stock</option>
+        </select>
+
+        <label>Sort Products</label>
+        <select id="sortFilter">
+            <option value="newest">Newest</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+        </select>
+
+        <button id="clearFilters" class="clear">
+            Clear All Filters
+        </button>
+
+    </aside>
+
+    <section>
+
+        <div class="results-header">
+            <h2>Products</h2>
+            <span id="resultCount">0 products</span>
+        </div>
+
+        <div id="products" class="products"></div>
+
+    </section>
+
+</div>
+
+</main>
+
+<script src="../assets/product-search.js"></script>
+
+<script>
+"use strict";
+
+/*
+ * DEMONSTRATION DATA ONLY.
+ * Replace this array with products returned by the real backend API.
+ */
+
+const products = [
+    {
+        id: 1,
+        name: "Smart Watch",
+        price: 1200,
+        stock: 15,
+        category: "Electronics",
+        brand: "Generic",
+        description: "Smart watch with modern features",
+        image: "",
+        createdAt: "2026-11-20"
+    },
+    {
+        id: 2,
+        name: "Wireless Headphones",
+        price: 1800,
+        stock: 8,
+        category: "Electronics",
+        brand: "Generic",
+        description: "Wireless audio headphones",
+        image: "",
+        createdAt: "2026-11-22"
+    },
+    {
+        id: 3,
+        name: "Cotton T-Shirt",
+        price: 450,
+        stock: 30,
+        category: "Fashion",
+        brand: "Generic",
+        description: "Comfortable casual cotton t-shirt",
+        image: "",
+        createdAt: "2026-11-24"
+    },
+    {
+        id: 4,
+        name: "Travel Backpack",
+        price: 950,
+        stock: 0,
+        category: "Accessories",
+        brand: "Generic",
+        description: "Everyday travel backpack",
+        image: "",
+        createdAt: "2026-11-25"
+    },
+    {
+        id: 5,
+        name: "Office Keyboard",
+        price: 750,
+        stock: 12,
+        category: "Electronics",
+        brand: "Generic",
+        description: "Keyboard for office and study",
+        image: "",
+        createdAt: "2026-11-26"
+    },
+    {
+        id: 6,
+        name: "School Notebook",
+        price: 120,
+        stock: 50,
+        category: "Stationery",
+        brand: "Generic",
+        description: "Notebook for everyday study",
+        image: "",
+        createdAt: "2026-11-27"
+    }
+];
+
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const minPrice = document.getElementById("minPrice");
+const maxPrice = document.getElementById("maxPrice");
+const stockFilter = document.getElementById("stockFilter");
+const sortFilter = document.getElementById("sortFilter");
+const suggestions = document.getElementById("suggestions");
+const productsContainer = document.getElementById("products");
+
+const categories = window.BazarGhorSearch.getCategories(products);
+
+categories.forEach(category => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    categoryFilter.appendChild(option);
+});
+
+function getFilters() {
+    return {
+        query: searchInput.value,
+        category: categoryFilter.value,
+        minPrice: minPrice.value,
+        maxPrice: maxPrice.value,
+        stock: stockFilter.value,
+        sort: sortFilter.value
+    };
+}
+
+function renderProducts() {
+
+    const results = window.BazarGhorSearch.search(
+        products,
+        getFilters()
+    );
+
+    productsContainer.replaceChildren();
+
+    document.getElementById("resultCount").textContent =
+        results.length + " products found";
+
+    if (!results.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No matching products found.";
+        productsContainer.appendChild(empty);
+        return;
+    }
+
+    results.forEach(product => {
+
+        const card = document.createElement("article");
+        card.className = "product";
+
+        if (product.image) {
+            const image = document.createElement("img");
+            image.src = product.image;
+            image.alt = product.name;
+            image.loading = "lazy";
+            card.appendChild(image);
+        }
+
+        const content = document.createElement("div");
+        content.className = "product-content";
+
+        const name = document.createElement("h3");
+        name.textContent = product.name;
+
+        const price = document.createElement("div");
+        price.className = "price";
+        price.textContent = "৳" + product.price;
+
+        const category = document.createElement("div");
+        category.className = "category";
+        category.textContent = product.category;
+
+        const stock = document.createElement("div");
+        stock.className = "stock";
+        stock.textContent = Number(product.stock) > 0
+            ? "In Stock: " + product.stock
+            : "Out of Stock";
+
+        content.append(name, price, category, stock);
+        card.appendChild(content);
+        productsContainer.appendChild(card);
+    });
+}
+
+function renderSuggestions() {
+
+    const matches = window.BazarGhorSearch.suggestions(
+        products,
+        searchInput.value
+    );
+
+    suggestions.replaceChildren();
+
+    if (!matches.length) {
+        suggestions.hidden = true;
+        return;
+    }
+
+    matches.forEach(product => {
+        const item = document.createElement("div");
+        item.className = "suggestion";
+        item.textContent = product.name;
+
+        item.addEventListener("click", () => {
+            searchInput.value = product.name;
+            suggestions.hidden = true;
+            renderProducts();
+        });
+
+        suggestions.appendChild(item);
+    });
+
+    suggestions.hidden = false;
+}
+
+[
+    searchInput,
+    categoryFilter,
+    minPrice,
+    maxPrice,
+    stockFilter,
+    sortFilter
+].forEach(element => {
+
+    element.addEventListener("input", () => {
+        renderProducts();
+
+        if (element === searchInput) {
+            renderSuggestions();
+        }
+    });
+
+    element.addEventListener("change", renderProducts);
+});
+
+document.getElementById("clearFilters").addEventListener("click", () => {
+
+    const defaults = window.BazarGhorSearch.clearFilters();
+
+    searchInput.value = defaults.query;
+    categoryFilter.value = defaults.category;
+    minPrice.value = defaults.minPrice;
+    maxPrice.value = defaults.maxPrice;
+    stockFilter.value = defaults.stock;
+    sortFilter.value = defaults.sort;
+
+    suggestions.hidden = true;
+
+    renderProducts();
+});
+
+document.addEventListener("click", event => {
+    if (!event.target.closest(".search-box")) {
+        suggestions.hidden = true;
+    }
+});
+
+renderProducts();
+
+</script>
+
+</body>
+</html>

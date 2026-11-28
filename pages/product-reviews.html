@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Product Reviews | BAZAR GHOR</title>
+
+<style>
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --background: #f4f6fb;
+    --surface: #ffffff;
+    --text: #202b42;
+    --muted: #68758d;
+    --border: #e3e8f1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px;
+}
+
+.header-inner {
+    max-width: 1050px;
+    margin: auto;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1050px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+h1, h2, h3 {
+    margin-top: 0;
+}
+
+.muted {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.rating {
+    color: #e6a000;
+    font-size: 27px;
+    letter-spacing: 3px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin: 8px 0 16px;
+    font: inherit;
+}
+
+textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+label {
+    font-weight: bold;
+}
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.stars {
+    display: flex;
+    gap: 8px;
+    margin: 10px 0 20px;
+}
+
+.stars button {
+    padding: 5px;
+    background: transparent;
+    color: #c4cad5;
+    font-size: 32px;
+}
+
+.stars button.selected {
+    color: #e6a000;
+}
+
+.review-item {
+    border-top: 1px solid var(--border);
+    padding: 18px 0;
+}
+
+.verified {
+    color: #16804a;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status {
+    padding: 12px;
+    border-radius: 8px;
+    background: #eef3ff;
+    margin-top: 15px;
+    display: none;
+}
+
+@media(max-width:600px) {
+    .card {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="/">BAZAR GHOR</a>
+        <span style="float:right">Customer Reviews</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="card">
+        <h1>Customer Reviews</h1>
+        <p class="muted">
+            Share your genuine shopping experience.
+            Your feedback helps other customers.
+        </p>
+
+        <div class="rating" id="averageRating">☆☆☆☆☆</div>
+
+        <p class="muted" id="reviewSummary">
+            Product rating information will appear here.
+        </p>
+    </section>
+
+    <section class="card">
+
+        <h2>Write a Review</h2>
+
+        <p class="muted">
+            Sign in with your customer account before submitting a review.
+        </p>
+
+        <form id="reviewForm">
+
+            <label for="productId">Product ID</label>
+            <input
+                id="productId"
+                type="number"
+                min="1"
+                required
+                placeholder="Enter product ID"
+            >
+
+            <label>Choose Your Rating</label>
+
+            <div class="stars" id="starPicker">
+                <button type="button" data-rating="1" aria-label="1 star">★</button>
+                <button type="button" data-rating="2" aria-label="2 stars">★</button>
+                <button type="button" data-rating="3" aria-label="3 stars">★</button>
+                <button type="button" data-rating="4" aria-label="4 stars">★</button>
+                <button type="button" data-rating="5" aria-label="5 stars">★</button>
+            </div>
+
+            <input id="rating" type="hidden" value="0">
+
+            <label for="reviewTitle">Review Title</label>
+            <input
+                id="reviewTitle"
+                maxlength="150"
+                placeholder="Write a short title"
+                required
+            >
+
+            <label for="reviewText">Your Review</label>
+            <textarea
+                id="reviewText"
+                maxlength="3000"
+                placeholder="Share your experience..."
+                required
+            ></textarea>
+
+            <button type="submit">Submit Review</button>
+
+            <div class="status" id="formStatus" role="status"></div>
+
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Customer Feedback</h2>
+
+        <div id="reviewsList">
+            <p class="muted">
+                Approved customer reviews will appear here
+                after the review API is connected.
+            </p>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+const starButtons = document.querySelectorAll(
+    "#starPicker button"
+);
+
+const ratingInput = document.getElementById("rating");
+
+starButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const selected = Number(button.dataset.rating);
+
+        ratingInput.value = String(selected);
+
+        starButtons.forEach(star => {
+
+            star.classList.toggle(
+                "selected",
+                Number(star.dataset.rating) <= selected
+            );
+
+        });
+
+    });
+
+});
+
+document.getElementById("reviewForm").addEventListener(
+    "submit",
+    event => {
+
+        event.preventDefault();
+
+        const status = document.getElementById("formStatus");
+
+        if (Number(ratingInput.value) < 1) {
+
+            status.textContent = "Please select a star rating.";
+            status.style.display = "block";
+
+            return;
+
+        }
+
+        status.textContent =
+            "Review interface is ready. Backend connection and customer login are required before submission.";
+
+        status.style.display = "block";
+
+    }
+);
+</script>
+
+</body>
+</html>

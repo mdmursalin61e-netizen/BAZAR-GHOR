@@ -582,7 +582,215 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
         }
     );
 
+
+// =====================================
+// ADMIN: SUPPLIER DIRECTORY MANAGEMENT
+// =====================================
+
+function readSupplierPayload(body = {}) {
+    const text = value =>
+        typeof value === "string" ? value.trim() : "";
+
     return {
+        supplier_name: text(body.supplier_name),
+        business_name: text(body.business_name),
+        phone: text(body.phone),
+        whatsapp: text(body.whatsapp),
+        district: text(body.district),
+        address: text(body.address),
+        notes: text(body.notes),
+        status: body.status === undefined ? "active" : body.status
+    };
+}
+
+function validateSupplierPayload(data) {
+    return Boolean(
+        data.supplier_name &&
+        data.supplier_name.length <= 150 &&
+        data.business_name.length <= 180 &&
+        data.phone.length <= 30 &&
+        data.whatsapp.length <= 30 &&
+        data.district.length <= 100 &&
+        data.address.length <= 5000 &&
+        data.notes.length <= 5000 &&
+        ["active", "inactive"].includes(data.status)
+    );
+}
+
+// LIST SUPPLIERS
+router.get("/admin/suppliers", requireAdmin, async (req, res) => {
+    try {
+        const suppliers = await sql`
+            SELECT
+                id, supplier_name, business_name,
+                phone, whatsapp, address, district,
+                status, notes, created_at, updated_at
+            FROM suppliers
+            ORDER BY id DESC
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, suppliers });
+
+    } catch (error) {
+        console.error("Admin supplier list error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not load suppliers."
+        });
+    }
+});
+
+// CREATE SUPPLIER
+router.post("/admin/suppliers", requireAdmin, async (req, res) => {
+    try {
+        const data = readSupplierPayload(req.body || {});
+
+        if (!validateSupplierPayload(data)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide valid supplier information."
+            });
+        }
+
+        const inserted = await sql`
+            INSERT INTO suppliers (
+                supplier_name, business_name, phone,
+                whatsapp, address, district, status, notes
+            )
+            VALUES (
+                ${data.supplier_name},
+                ${data.business_name || null},
+                ${data.phone || null},
+                ${data.whatsapp || null},
+                ${data.address || null},
+                ${data.district || null},
+                ${data.status},
+                ${data.notes || null}
+            )
+            RETURNING *
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(201).json({
+            success: true,
+            message: "Supplier added successfully.",
+            supplier: inserted[0]
+        });
+
+    } catch (error) {
+        console.error("Admin create supplier error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not create supplier."
+        });
+    }
+});
+
+// UPDATE SUPPLIER
+router.put("/admin/suppliers/:id", requireAdmin, async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        if (!/^[1-9]\d*$/.test(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid supplier ID."
+            });
+        }
+
+        const data = readSupplierPayload(req.body || {});
+
+        if (!validateSupplierPayload(data)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide valid supplier information."
+            });
+        }
+
+        const updated = await sql`
+            UPDATE suppliers
+            SET
+                supplier_name = ${data.supplier_name},
+                business_name = ${data.business_name || null},
+                phone = ${data.phone || null},
+                whatsapp = ${data.whatsapp || null},
+                address = ${data.address || null},
+                district = ${data.district || null},
+                status = ${data.status},
+                notes = ${data.notes || null},
+                updated_at = NOW()
+            WHERE id = ${id}
+            RETURNING *
+        `;
+
+        if (!updated.length) {
+            return res.status(404).json({
+                success: false,
+                message: "Supplier not found."
+            });
+        }
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({
+            success: true,
+            message: "Supplier updated successfully.",
+            supplier: updated[0]
+        });
+
+    } catch (error) {
+        console.error("Admin update supplier error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not update supplier."
+        });
+    }
+});
+
+// DEACTIVATE SUPPLIER - PRESERVE ALL HISTORY
+router.delete("/admin/suppliers/:id", requireAdmin, async (req, res) => {
+    try {
+        const id = req.params.id;
+
+        if (!/^[1-9]\d*$/.test(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid supplier ID."
+            });
+        }
+
+        const updated = await sql`
+            UPDATE suppliers
+            SET status = 'inactive',
+                updated_at = NOW()
+            WHERE id = ${id}
+            RETURNING id, status
+        `;
+
+        if (!updated.length) {
+            return res.status(404).json({
+                success: false,
+                message: "Supplier not found."
+            });
+        }
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({
+            success: true,
+            message: "Supplier deactivated. Existing records were preserved.",
+            supplier: updated[0]
+        });
+
+    } catch (error) {
+        console.error("Admin deactivate supplier error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Could not deactivate supplier."
+        });
+    }
+});
+
+return {
         router,
         requireSupplier
     };

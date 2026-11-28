@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+
+<title>Delivery Management | BAZAR GHOR</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#192b3d;
+}
+
+header{
+    background:#10243a;
+    color:#fff;
+    padding:18px 4%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+header a{
+    color:white;
+    background:#2457d6;
+    text-decoration:none;
+    padding:10px 14px;
+    border-radius:7px;
+}
+
+main{
+    max-width:1350px;
+    width:94%;
+    margin:30px auto;
+}
+
+.heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+}
+
+h1{font-size:27px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 14px}
+
+.muted{
+    color:#718096;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:13px;
+    margin-bottom:20px;
+}
+
+.stat{
+    background:white;
+    padding:18px;
+    border:1px solid #e5eaf2;
+    border-radius:11px;
+}
+
+.stat-label{font-size:12px;color:#718096}
+.stat-value{font-size:26px;font-weight:800;margin-top:9px}
+
+.panel{
+    background:white;
+    padding:21px;
+    border:1px solid #e5eaf2;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+.toolbar{
+    display:grid;
+    grid-template-columns:minmax(180px,2fr) minmax(140px,1fr) auto;
+    gap:10px;
+    margin:17px 0;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:11px;
+    border:1px solid #ccd5e2;
+    border-radius:7px;
+    font:inherit;
+    background:white;
+}
+
+textarea{
+    min-height:90px;
+    resize:vertical;
+}
+
+button{
+    border:0;
+    border-radius:7px;
+    padding:11px 14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.primary{background:#2457d6;color:white}
+.secondary{background:#edf2f8;color:#26364a}
+.success{background:#e2f7eb;color:#147342}
+
+.table-wrap{overflow-x:auto}
+
+table{
+    width:100%;
+    min-width:850px;
+    border-collapse:collapse;
+}
+
+th,td{
+    text-align:left;
+    padding:13px 10px;
+    border-bottom:1px solid #edf0f5;
+    font-size:12px;
+    vertical-align:middle;
+}
+
+th{background:#f7f9fc;color:#65738a}
+
+.badge{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    font-size:10px;
+    background:#e8f0ff;
+    color:#2457a8;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.message{
+    display:none;
+    padding:13px;
+    border-radius:8px;
+    margin:14px 0;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.empty{
+    text-align:center;
+    padding:25px;
+    color:#718096;
+}
+
+.note{
+    background:#fff6e4;
+    color:#765516;
+    padding:13px;
+    border-radius:8px;
+    font-size:12px;
+    line-height:1.7;
+    margin-top:15px;
+}
+
+dialog{
+    border:0;
+    border-radius:13px;
+    padding:0;
+    width:min(550px,94%);
+    box-shadow:0 15px 50px #0003;
+}
+
+dialog::backdrop{background:#10243a88}
+
+.modal{padding:23px}
+
+.field{margin:14px 0}
+
+.field label{
+    display:block;
+    font-weight:bold;
+    font-size:12px;
+    margin-bottom:7px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:9px;
+    margin-top:18px;
+}
+
+.footer{
+    padding:22px;
+    text-align:center;
+    color:#8893a4;
+    font-size:12px;
+}
+
+@media(max-width:800px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+@media(max-width:550px){
+    main{margin:20px auto}
+    h1{font-size:23px}
+    .toolbar{grid-template-columns:1fr}
+    .grid{grid-template-columns:1fr}
+    .panel{padding:15px}
+    .stat{padding:13px}
+    .stat-value{font-size:22px}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <strong>BAZAR GHOR | DELIVERY MANAGEMENT</strong>
+    <a href="/pages/dashboard.html">← Dashboard</a>
+</header>
+
+<main>
+
+    <section class="heading">
+
+        <div>
+            <h1>Courier & Delivery Management</h1>
+
+            <div class="muted">
+                Manage courier information and customer delivery progress.
+            </div>
+        </div>
+
+        <button class="primary" id="refreshButton">
+            ↻ Refresh Orders
+        </button>
+
+    </section>
+
+    <div id="notice" class="message" role="status" aria-live="polite"></div>
+
+    <section class="stats">
+
+        <div class="stat">
+            <div class="stat-label">Total Orders</div>
+            <div class="stat-value" id="totalCount">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Pending Delivery</div>
+            <div class="stat-value" id="pendingCount">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">In Transit</div>
+            <div class="stat-value" id="transitCount">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Delivered</div>
+            <div class="stat-value" id="deliveredCount">—</div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Delivery Records</h2>
+
+        <div class="muted">
+            Search orders and update delivery information.
+        </div>
+
+        <div class="toolbar">
+
+            <input
+                id="search"
+                type="search"
+                placeholder="Search order, customer or tracking number"
+            >
+
+            <select id="filter">
+                <option value="all">All Delivery Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="order_confirmed">Order Confirmed</option>
+                <option value="processing">Processing</option>
+                <option value="ready_for_dispatch">Ready for Dispatch</option>
+                <option value="shipped">Shipped</option>
+                <option value="out_for_delivery">Out for Delivery</option>
+                <option value="delivered">Delivered</option>
+                <option value="delivery_failed">Delivery Failed</option>
+                <option value="returned">Returned</option>
+            </select>
+
+            <button class="secondary" id="clearButton">
+                Clear
+            </button>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Courier</th>
+                        <th>Tracking Number</th>
+                        <th>Delivery Status</th>
+                        <th>Updated</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="deliveryRows">
+                    <tr>
+                        <td colspan="8" class="empty">
+                            Loading deliveries...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="note">
+        <strong>Tracking Notice:</strong>
+        Status and location updates entered here are manual Admin updates.
+        Automatic parcel scanning and GPS tracking require an approved
+        courier integration. Never enter an estimated location as verified
+        live GPS.
+    </div>
+
+    <div class="footer">
+        BAZAR GHOR Courier & Delivery Management
+    </div>
+
+</main>
+
+
+<dialog id="deliveryDialog">
+
+    <form class="modal" id="deliveryForm">
+
+        <h2>Update Delivery</h2>
+
+        <p class="muted" id="selectedOrder"></p>
+
+        <input type="hidden" id="orderId">
+
+        <div class="grid">
+
+            <div class="field">
+                <label for="courier">Courier Partner</label>
+                <select id="courier">
+                    <option value="">Select Courier</option>
+                    <option value="Steadfast">Steadfast Courier</option>
+                    <option value="Pathao">Pathao Courier</option>
+                    <option value="eCourier">eCourier</option>
+                    <option value="Other">Other / Manual</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="trackingNumber">Tracking Number</label>
+                <input id="trackingNumber" maxlength="120">
+            </div>
+
+            <div class="field">
+                <label for="deliveryStatus">Delivery Status</label>
+                <select id="deliveryStatus" required>
+                    <option value="pending">Pending</option>
+                    <option value="order_confirmed">Order Confirmed</option>
+                    <option value="approved">Approved</option>
+                    <option value="processing">Processing</option>
+                    <option value="ready_for_dispatch">Ready for Dispatch</option>
+                    <option value="ready_for_delivery">Ready for Delivery</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="out_for_delivery">Out for Delivery</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="delivery_failed">Delivery Failed</option>
+                    <option value="returned">Returned</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label for="location">Current Delivery Location</label>
+                <input id="location" maxlength="300"
+                    placeholder="Verified location or transit hub">
+            </div>
+
+            <div class="field">
+                <label for="deliveryName">Delivery Person Name (Optional)</label>
+                <input id="deliveryName" maxlength="150">
+            </div>
+
+            <div class="field">
+                <label for="deliveryPhone">Delivery Contact (Optional)</label>
+                <input id="deliveryPhone" maxlength="30">
+            </div>
+
+        </div>
+
+        <div class="field">
+            <label for="deliveryNote">Customer-facing Update Note</label>
+            <textarea id="deliveryNote" maxlength="1000"
+                placeholder="Describe the verified delivery update..."></textarea>
+        </div>
+
+        <div class="actions">
+
+            <button type="button" class="secondary" id="cancelButton">
+                Cancel
+            </button>
+
+            <button type="submit" class="primary" id="saveButton">
+                Save Delivery Update
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<script>
+
+"use strict";
+
+let orders = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+}
+
+function formatDate(value) {
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? "—"
+        : date.toLocaleString("en-BD");
+}
+
+function showNotice(text, success = false) {
+    const box = $("notice");
+
+    box.textContent = text;
+    box.style.display = "block";
+    box.style.background = success ? "#e2f7eb" : "#ffe7e7";
+    box.style.color = success ? "#147342" : "#ad2535";
+}
+
+async function adminApi(url, options = {}) {
+
+    const response = await fetch(url, {
+        method: options.method || "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: options.body
+            ? JSON.stringify(options.body)
+            : undefined
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401 || response.status === 403) {
+        window.location.href = "/pages/admin.html";
+        throw new Error("Admin session expired.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Delivery request failed.");
+    }
+
+    return data;
+}
+
+function statusLabel(status) {
+    return String(status || "pending")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function visibleOrders() {
+
+    const q = $("search").value.trim().toLowerCase();
+    const filter = $("filter").value;
+
+    return orders.filter(order => {
+
+        const searchable = [
+            order.id,
+            order.order_number,
+            order.customer_name,
+            order.customer_phone,
+            order.tracking_number,
+            order.courier_name
+        ].join(" ").toLowerCase();
+
+        const status = String(order.delivery_status || "pending");
+
+        return searchable.includes(q) &&
+            (filter === "all" || status === filter);
+    });
+
+}
+
+function updateStats() {
+
+    $("totalCount").textContent = orders.length;
+
+    $("pendingCount").textContent = orders.filter(o =>
+        ["pending", "order_confirmed", "approved", "processing"]
+        .includes(o.delivery_status)
+    ).length;
+
+    $("transitCount").textContent = orders.filter(o =>
+        ["ready_for_dispatch", "ready_for_delivery", "shipped", "out_for_delivery"]
+        .includes(o.delivery_status)
+    ).length;
+
+    $("deliveredCount").textContent = orders.filter(o =>
+        o.delivery_status === "delivered"
+    ).length;
+
+}
+
+function renderOrders() {
+
+    updateStats();
+
+    const list = visibleOrders();
+
+    if (!list.length) {
+        $("deliveryRows").innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">
+                    No matching delivery records found.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    $("deliveryRows").innerHTML = list.map(order => `
+
+        <tr>
+
+            <td>
+                <strong>#${escapeHTML(order.order_number || order.id)}</strong>
+            </td>
+
+            <td>${escapeHTML(order.customer_name)}</td>
+
+            <td>${escapeHTML(order.customer_phone)}</td>
+
+            <td>${escapeHTML(order.courier_name || "Not assigned")}</td>
+
+            <td>${escapeHTML(order.tracking_number || "Not assigned")}</td>
+
+            <td>
+                <span class="badge">
+                    ${escapeHTML(statusLabel(order.delivery_status))}
+                </span>
+            </td>
+
+            <td>${escapeHTML(formatDate(order.delivery_updated_at))}</td>
+
+            <td>
+                <button
+                    class="primary"
+                    data-edit="${escapeHTML(order.id)}">
+                    Update
+                </button>
+            </td>
+
+        </tr>
+
+    `).join("");
+
+}
+
+async function loadOrders() {
+
+    const button = $("refreshButton");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    try {
+
+        const result = await adminApi("/api/admin/orders");
+
+        orders = Array.isArray(result.orders)
+            ? result.orders
+            : [];
+
+        renderOrders();
+
+        showNotice(
+            "Delivery records loaded successfully.",
+            true
+        );
+
+    } catch (error) {
+
+        showNotice(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "↻ Refresh Orders";
+
+    }
+
+}
+
+function openEditor(order) {
+
+    $("orderId").value = order.id;
+
+    $("selectedOrder").textContent =
+        "Order #" + (order.order_number || order.id) +
+        " — " + (order.customer_name || "Customer");
+
+    $("courier").value = [
+        "Steadfast",
+        "Pathao",
+        "eCourier",
+        "Other"
+    ].includes(order.courier_name)
+        ? order.courier_name
+        : (order.courier_name ? "Other" : "");
+
+    $("trackingNumber").value = order.tracking_number || "";
+
+    $("deliveryStatus").value =
+        order.delivery_status || "pending";
+
+    $("location").value = order.delivery_location || "";
+
+    $("deliveryName").value = order.delivery_name || "";
+
+    $("deliveryPhone").value = order.delivery_phone || "";
+
+    $("deliveryNote").value = order.delivery_note || "";
+
+    $("deliveryDialog").showModal();
+
+}
+
+$("deliveryRows").addEventListener("click", event => {
+
+    const button = event.target.closest("[data-edit]");
+
+    if (!button) return;
+
+    const order = orders.find(
+        item => String(item.id) === button.dataset.edit
+    );
+
+    if (order) openEditor(order);
+
+});
+
+$("deliveryForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const id = $("orderId").value;
+    const button = $("saveButton");
+
+    const body = {
+        courier_name: $("courier").value,
+        tracking_number: $("trackingNumber").value.trim(),
+        delivery_status: $("deliveryStatus").value,
+        delivery_location: $("location").value.trim(),
+        delivery_name: $("deliveryName").value.trim(),
+        delivery_phone: $("deliveryPhone").value.trim(),
+        delivery_note: $("deliveryNote").value.trim()
+    };
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        await adminApi(
+            "/api/admin/orders/" + encodeURIComponent(id) + "/delivery",
+            {
+                method: "PATCH",
+                body
+            }
+        );
+
+        $("deliveryDialog").close();
+
+        showNotice(
+            "Delivery information updated successfully.",
+            true
+        );
+
+        await loadOrders();
+
+    } catch (error) {
+
+        showNotice(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Delivery Update";
+
+    }
+
+});
+
+$("cancelButton").addEventListener("click", () => {
+    $("deliveryDialog").close();
+});
+
+$("refreshButton").addEventListener("click", loadOrders);
+
+$("search").addEventListener("input", renderOrders);
+
+$("filter").addEventListener("change", renderOrders);
+
+$("clearButton").addEventListener("click", () => {
+    $("search").value = "";
+    $("filter").value = "all";
+    renderOrders();
+});
+
+loadOrders();
+
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

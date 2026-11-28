@@ -18,3 +18,18 @@ npm-debug.log*
 # System files
 .DS_Store
 Thumbs.db
+# BAZAR GHOR Database Backups
+backups/database/
+*.dump
+*.backup
+*.bak
+# Local temporary and backup files
+*.backup*
+*.pre-publish-backup
+*.before-*
+*server-backup.js
+database-check-temp.js
+
+*-backup*
+
+erver.js*

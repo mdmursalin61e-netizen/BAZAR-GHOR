@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Review Management | BAZAR GHOR</title>
+
+<style>
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --background: #f4f6fb;
+    --surface: #ffffff;
+    --border: #e3e8f1;
+    --muted: #68758d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: #202b42;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+}
+
+.stat {
+    background: #f7f9ff;
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    margin-top: 8px;
+}
+
+.muted {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.review {
+    border-top: 1px solid var(--border);
+    padding: 18px 0;
+}
+
+button {
+    border: 0;
+    padding: 11px 16px;
+    border-radius: 7px;
+    margin: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.approve {
+    background: #e4f7ed;
+    color: #147443;
+}
+
+.reject {
+    background: #fff0f0;
+    color: #b42318;
+}
+
+@media(max-width:650px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="/pages/admin.html">
+        <strong>BAZAR GHOR</strong> | Admin Review Management
+    </a>
+</header>
+
+<main class="container">
+
+    <h1>Customer Review Management</h1>
+
+    <p class="muted">
+        Review moderation dashboard.
+        Only authorized administrators should access this page.
+    </p>
+
+    <section class="card">
+
+        <div class="stats">
+
+            <div class="stat">
+                Pending Reviews
+                <strong id="pendingCount">—</strong>
+            </div>
+
+            <div class="stat">
+                Approved Reviews
+                <strong id="approvedCount">—</strong>
+            </div>
+
+            <div class="stat">
+                Rejected Reviews
+                <strong id="rejectedCount">—</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Review Moderation</h2>
+
+        <div id="reviewList">
+
+            <p class="muted">
+                Admin review API is not connected yet.
+                Review records will appear here after backend integration.
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Security Notice</h2>
+
+        <p class="muted">
+            This page is not an authentication system.
+            Protect all review-management APIs with existing
+            server-side administrator authentication and authorization.
+            Hiding this page or its URL does not secure an API.
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+</html>

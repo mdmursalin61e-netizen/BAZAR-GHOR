@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Notification Management | BAZAR GHOR</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f4f6fb;
+    font-family: Arial, sans-serif;
+    color: #172033;
+}
+
+header {
+    background: #101c3a;
+    color: white;
+    padding: 20px 5%;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 22px;
+}
+
+main {
+    max-width: 950px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e5eaf2;
+    border-radius: 13px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.notice {
+    background: #fff7df;
+    border: 1px solid #f2dfaa;
+    color: #765600;
+    border-radius: 9px;
+    padding: 14px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.field label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e5eaf2;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.full { grid-column: 1 / -1; }
+
+button {
+    background: #2457d6;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 13px 18px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.message {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+@media(max-width:600px) {
+    .grid { grid-template-columns: 1fr; }
+    .full { grid-column: auto; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR - Notification Management</h1>
+</header>
+
+<main>
+
+    <div class="notice">
+        Prototype only. This page does not send real notifications.
+        Admin authentication, recipient authorization and backend
+        delivery integrations are required before production use.
+    </div>
+
+    <section class="card">
+
+        <h2>Prepare Customer Notification</h2>
+
+        <form id="notificationForm" class="grid">
+
+            <div class="field">
+                <label>Customer ID</label>
+                <input name="customer_id" type="number"
+                       min="1" required
+                       placeholder="Internal customer ID">
+            </div>
+
+            <div class="field">
+                <label>Related Order ID (Optional)</label>
+                <input name="order_id" type="number"
+                       min="1" placeholder="Internal order ID">
+            </div>
+
+            <div class="field">
+                <label>Notification Type</label>
+                <select name="notification_type" required>
+                    <option value="order_confirmation">Order Confirmation</option>
+                    <option value="order_processing">Order Processing</option>
+                    <option value="order_shipped">Order Shipped</option>
+                    <option value="order_delivered">Order Delivered</option>
+                    <option value="order_cancelled">Order Cancelled</option>
+                    <option value="payment_update">Payment Update</option>
+                    <option value="promotion">Promotion</option>
+                    <option value="general">General</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Notification Channel</label>
+                <select name="channel">
+                    <option value="in_app">In-App</option>
+                    <option value="email">Email</option>
+                    <option value="sms">SMS</option>
+                    <option value="whatsapp">WhatsApp</option>
+                </select>
+            </div>
+
+            <div class="field full">
+                <label>Notification Title</label>
+                <input name="title" maxlength="200"
+                       required placeholder="Enter notification title">
+            </div>
+
+            <div class="field full">
+                <label>Notification Message</label>
+                <textarea name="message" required
+                          placeholder="Write your message"></textarea>
+            </div>
+
+            <div class="full">
+                <button type="submit">
+                    Prepare Notification
+                </button>
+            </div>
+
+        </form>
+
+        <p id="message" class="message"></p>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+document.getElementById("notificationForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const data = Object.fromEntries(new FormData(this).entries());
+
+    const customerId = Number(data.customer_id);
+    const orderId = data.order_id ? Number(data.order_id) : null;
+
+    if (!Number.isSafeInteger(customerId) || customerId <= 0) {
+        document.getElementById("message").textContent =
+            "Please enter a valid customer ID.";
+        return;
+    }
+
+    if (orderId !== null &&
+        (!Number.isSafeInteger(orderId) || orderId <= 0)) {
+        document.getElementById("message").textContent =
+            "Please enter a valid order ID.";
+        return;
+    }
+
+    document.getElementById("message").textContent =
+        "Notification draft validated. Backend delivery integration is required to send it.";
+
+    console.log("Notification draft:", data);
+});
+</script>
+
+</body>
+</html>

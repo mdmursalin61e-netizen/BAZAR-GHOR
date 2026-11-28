@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "BAZAR GHOR - Bangladesh Online Shopping",
+  "short_name": "BAZAR GHOR",
+  "description": "Your everyday shopping destination in Bangladesh.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f6fb",
+  "theme_color": "#10243a",
+  "icons": [
+    {
+      "src": "/assets/bazar-ghor-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
