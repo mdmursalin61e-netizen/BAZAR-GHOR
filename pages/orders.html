@@ -1082,23 +1082,55 @@ async function loadSupplierOptions(orderId, item) {
                 Number(handoff.order_item_id) === Number(item.id)
         );
 
-        if (existing) {
+        const reassigning = Boolean(
+            existing && existing.status === "admin_rejected"
+        );
+
+        if (existing && !reassigning) {
             renderExistingHandoff(box, existing);
             return;
         }
 
         if (showingArchived) {
-            box.textContent =
-                "Archived order: no new supplier assignment.";
+            if (existing) {
+                renderExistingHandoff(box, existing);
+                const archivedNote = document.createElement("p");
+                archivedNote.className = "handoff-note";
+                archivedNote.textContent =
+                    "Archived order: no new supplier assignment.";
+                box.appendChild(archivedNote);
+            } else {
+                box.textContent =
+                    "Archived order: no new supplier assignment.";
+            }
             return;
         }
 
         if (!options.length) {
-            box.textContent =
-                "No approved and available supplier found.";
+            if (reassigning) {
+                renderExistingHandoff(box, existing);
+                const unavailable = document.createElement("p");
+                unavailable.className = "handoff-note";
+                unavailable.textContent =
+                    "No other approved and available supplier found.";
+                box.appendChild(unavailable);
+            } else {
+                box.textContent =
+                    "No approved and available supplier found.";
+            }
             return;
         }
 
+        if (reassigning) {
+            renderExistingHandoff(box, existing);
+            const reassignNote = document.createElement("p");
+            reassignNote.className = "handoff-note";
+            reassignNote.textContent =
+                "Previous supplier rejection is saved. Select another approved supplier below.";
+            box.appendChild(reassignNote);
+        } else {
+            box.replaceChildren();
+        }
         const select = document.createElement("select");
         select.id = `supplier-select-${Number(item.id)}`;
 
@@ -1137,7 +1169,7 @@ async function loadSupplierOptions(orderId, item) {
             );
         });
 
-        box.replaceChildren(select, sendButton);
+        box.append(select, sendButton);
 
     } catch (error) {
         box.textContent =

@@ -1547,7 +1547,7 @@ await step("return_requests status index", () => sql`
         CREATE TABLE IF NOT EXISTS supplier_order_handoffs (
             id BIGSERIAL PRIMARY KEY,
             order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
-            order_item_id BIGINT NOT NULL UNIQUE REFERENCES order_items(id) ON DELETE CASCADE,
+            order_item_id BIGINT NOT NULL REFERENCES order_items(id) ON DELETE CASCADE,
             supplier_id BIGINT NOT NULL REFERENCES suppliers(id),
             supplier_product_id BIGINT NOT NULL REFERENCES supplier_products(id),
             quantity INTEGER NOT NULL CHECK (quantity > 0),
@@ -1568,6 +1568,68 @@ await step("return_requests status index", () => sql`
         )
     `);
 
+    // Permit multiple historical handoffs, but only one active handoff per order item.
+    await runOnce("supplier_handoff_reassignment_v1", async () => {
+        // Create replacement indexes before dropping the old UNIQUE constraint.
+        await sql`
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_supplier_handoffs_one_active_per_item
+            ON supplier_order_handoffs(order_item_id)
+            WHERE status IN ('sent', 'accepted', 'rejected', 'admin_approved')
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_supplier_handoffs_item_supplier_status
+            ON supplier_order_handoffs(order_item_id, supplier_id, status)
+        `;
+
+        await sql`
+            ALTER TABLE supplier_order_handoffs
+            DROP CONSTRAINT IF EXISTS supplier_order_handoffs_order_item_id_key
+        `;
+    });
+
+    // Add detail columns missing from older supplier handoff tables.
+    await runOnce("supplier_handoff_detail_columns_v1", async () => {
+        await sql`ALTER TABLE supplier_order_handoffs ADD COLUMN IF NOT EXISTS quantity INTEGER`;
+        await sql`ALTER TABLE supplier_order_handoffs ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_order_handoffs ADD COLUMN IF NOT EXISTS subtotal NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_order_handoffs ADD COLUMN IF NOT EXISTS sent_by_admin_id BIGINT`;
+
+        // Backfill existing handoffs from their original order items.
+        await sql`
+            UPDATE supplier_order_handoffs h
+            SET quantity = oi.quantity,
+                unit_price = oi.unit_price,
+                subtotal = oi.line_total
+            FROM order_items oi
+            WHERE oi.id = h.order_item_id
+        `;
+
+        await sql`
+            ALTER TABLE supplier_order_handoffs
+                ALTER COLUMN quantity SET NOT NULL,
+                ALTER COLUMN unit_price SET DEFAULT 0,
+                ALTER COLUMN unit_price SET NOT NULL,
+                ALTER COLUMN subtotal SET DEFAULT 0,
+                ALTER COLUMN subtotal SET NOT NULL
+        `;
+
+        const quantityConstraint = await sql`
+            SELECT 1
+            FROM pg_constraint
+            WHERE conname = 'supplier_order_handoffs_quantity_check'
+              AND conrelid = 'public.supplier_order_handoffs'::regclass
+            LIMIT 1
+        `;
+
+        if (!quantityConstraint.length) {
+            await sql`
+                ALTER TABLE supplier_order_handoffs
+                ADD CONSTRAINT supplier_order_handoffs_quantity_check
+                CHECK (quantity > 0)
+            `;
+        }
+    });
     await step("supplier handoff indexes", async () => {
         await sql`
             CREATE INDEX IF NOT EXISTS idx_supplier_handoffs_supplier_status
@@ -2996,6 +3058,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             return bad(res, "Store delivery charge is not configured correctly.", 503);
         }
 
+        const orderNumber = "BG-" + crypto.randomBytes(8).toString("hex").toUpperCase();
         const trackingNumber =
             "BG-" + crypto.randomBytes(4).toString("hex").toUpperCase();
 
@@ -3123,6 +3186,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             created_order AS (
                 INSERT INTO orders (
                     customer_id,
+                    order_number,
                     customer_name,
                     customer_phone,
                     customer_email,
@@ -3142,6 +3206,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                 )
                 SELECT
                     ${customerId},
+                    ${orderNumber},
                     ${customerName},
                     ${customerPhone},
                     ${customerEmail || null},
@@ -4890,6 +4955,13 @@ app.get(
                   AND sp.approval_status = 'approved'
                   AND sp.stock_available >= ${item.quantity}
                   AND s.status = 'active'
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM supplier_order_handoffs previous
+                      WHERE previous.order_item_id = ${item.id}
+                        AND previous.supplier_id = s.id
+                        AND previous.status = 'admin_rejected'
+                  )
                   AND COALESCE(sp.admin_approval_note, '') NOT IN (
                       'Deleted by Admin',
                       'Deleted by Supplier',
@@ -4949,6 +5021,13 @@ app.post(
                       AND oi.order_id = ${orderId}
                       AND o.status NOT IN ('cancelled', 'rejected')
                       AND s.status = 'active'
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM supplier_order_handoffs previous
+                          WHERE previous.order_item_id = oi.id
+                            AND previous.supplier_id = s.id
+                            AND previous.status = 'admin_rejected'
+                      )
                       AND sp.approval_status = 'approved'
                       AND sp.stock_available >= oi.quantity
                       AND COALESCE(sp.admin_approval_note, '') NOT IN (
@@ -4982,7 +5061,9 @@ app.post(
                         'sent',
                         ${req.admin.id}
                     FROM target
-                    ON CONFLICT (order_item_id) DO NOTHING
+                    ON CONFLICT (order_item_id)
+                    WHERE status IN ('sent', 'accepted', 'rejected', 'admin_approved')
+                    DO NOTHING
                     RETURNING *
                 )
 
