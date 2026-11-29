@@ -1,170 +1,438 @@
 "use strict";
 
-(async function () {
+/* BAZAR_GHOR_PWA_INSTALL_V2 */
 
-    // Service Worker Registration
-    if (
-        "serviceWorker" in navigator &&
-        window.isSecureContext
-    ) {
+(function () {
+
+    const INSTALLED_KEY = "bazarGhorPwaInstalled";
+
+    const userAgent = navigator.userAgent || "";
+
+    const isIOS =
+        /iPad|iPhone|iPod/i.test(userAgent) ||
+        (
+            navigator.platform === "MacIntel" &&
+            navigator.maxTouchPoints > 1
+        );
+
+    const isAndroid = /Android/i.test(userAgent);
+
+    let deferredPrompt = null;
+    let banner = null;
+    let guide = null;
+
+    function isInstalled() {
+        const standalone =
+            window.matchMedia("(display-mode: standalone)").matches ||
+            window.matchMedia("(display-mode: fullscreen)").matches ||
+            navigator.standalone === true;
+
+        if (standalone) {
+            try {
+                localStorage.setItem(INSTALLED_KEY, "1");
+            } catch {}
+            return true;
+        }
+
         try {
-            await navigator.serviceWorker.register(
-                "/service-worker.js",
-                { scope: "/" }
-            );
-        } catch (error) {
-            console.error(
-                "BAZAR GHOR Service Worker registration failed:",
-                error
-            );
+            return localStorage.getItem(INSTALLED_KEY) === "1";
+        } catch {
+            return false;
         }
     }
 
-    // App Installation
-    let deferredPrompt = null;
+    function hideBanner() {
+        if (banner) {
+            banner.remove();
+            banner = null;
+        }
+    }
 
-    let installBanner = null;
+    function addStyles() {
+        if (document.getElementById("bazarGhorPwaStyles")) return;
 
-    function createInstallBanner() {
+        const style = document.createElement("style");
+        style.id = "bazarGhorPwaStyles";
 
-        if (installBanner) return;
-
-        installBanner = document.createElement("div");
-
-        installBanner.id = "bazarGhorInstallBanner";
-
-        installBanner.innerHTML = `
-            <div style="
+        style.textContent = `
+            #bazarGhorPwaBanner {
                 position:fixed;
-                left:16px;
-                right:16px;
-                bottom:16px;
-                z-index:99999;
-                max-width:500px;
+                z-index:99998;
+                left:14px;
+                right:14px;
+                bottom:calc(14px + env(safe-area-inset-bottom));
+                max-width:520px;
                 margin:auto;
-                padding:15px;
                 display:flex;
                 align-items:center;
-                justify-content:space-between;
                 gap:12px;
-                flex-wrap:wrap;
-                background:#10243a;
-                color:white;
-                border-radius:12px;
-                box-shadow:0 8px 30px rgba(0,0,0,.2);
+                padding:13px;
+                color:#fff;
+                background:linear-gradient(125deg,#10243a,#174b78);
+                border:1px solid rgba(255,255,255,.15);
+                border-radius:15px;
+                box-shadow:0 12px 38px rgba(0,0,0,.24);
                 font-family:Arial,sans-serif;
-            ">
-                <div>
-                    <strong>Install BAZAR GHOR</strong>
-                    <div style="
-                        margin-top:5px;
-                        font-size:12px;
-                        color:#d6e2f2;
-                    ">
-                        Add our shopping app to your device.
-                    </div>
+            }
+
+            #bazarGhorPwaBanner .bgh-pwa-icon {
+                width:47px;
+                height:47px;
+                border-radius:11px;
+                flex:0 0 47px;
+                object-fit:cover;
+                background:#fff;
+            }
+
+            #bazarGhorPwaBanner .bgh-pwa-copy {
+                min-width:0;
+                flex:1;
+            }
+
+            #bazarGhorPwaBanner .bgh-pwa-copy strong {
+                display:block;
+                font-size:14px;
+                line-height:1.4;
+            }
+
+            #bazarGhorPwaBanner .bgh-pwa-copy small {
+                display:block;
+                color:#dbe8f7;
+                font-size:11px;
+                line-height:1.5;
+                margin-top:3px;
+            }
+
+            #bazarGhorPwaBanner button {
+                border:0;
+                cursor:pointer;
+                font-weight:700;
+                border-radius:9px;
+                touch-action:manipulation;
+            }
+
+            #bazarGhorPwaBanner .bgh-pwa-install {
+                flex:0 0 auto;
+                padding:11px 13px;
+                background:#f3b63f;
+                color:#10243a;
+                font-size:12px;
+            }
+
+            #bazarGhorPwaBanner .bgh-pwa-close {
+                width:31px;
+                height:31px;
+                flex:0 0 31px;
+                background:rgba(255,255,255,.13);
+                color:white;
+                font-size:19px;
+            }
+
+            #bazarGhorPwaGuide {
+                position:fixed;
+                inset:0;
+                z-index:99999;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                padding:18px;
+                background:rgba(5,15,28,.72);
+                font-family:Arial,sans-serif;
+            }
+
+            #bazarGhorPwaGuide .bgh-guide-card {
+                width:100%;
+                max-width:420px;
+                max-height:85vh;
+                overflow:auto;
+                padding:22px;
+                border-radius:17px;
+                background:white;
+                color:#192b3d;
+                box-shadow:0 20px 65px rgba(0,0,0,.28);
+            }
+
+            #bazarGhorPwaGuide h3 {
+                margin:0 0 10px;
+                color:#10243a;
+                font-size:20px;
+            }
+
+            #bazarGhorPwaGuide p,
+            #bazarGhorPwaGuide li {
+                font-size:13px;
+                line-height:1.8;
+            }
+
+            #bazarGhorPwaGuide ol {
+                padding-left:21px;
+                margin:12px 0;
+            }
+
+            #bazarGhorPwaGuide .bgh-guide-note {
+                padding:10px;
+                border-radius:9px;
+                background:#eef5fc;
+                color:#24435f;
+                font-size:12px;
+                line-height:1.7;
+            }
+
+            #bazarGhorPwaGuide button {
+                width:100%;
+                margin-top:14px;
+                padding:12px;
+                border:0;
+                border-radius:9px;
+                background:#1769aa;
+                color:#fff;
+                font-weight:700;
+                font-size:13px;
+                cursor:pointer;
+            }
+
+            @media(max-width:420px) {
+                #bazarGhorPwaBanner {
+                    left:8px;
+                    right:8px;
+                    gap:8px;
+                    padding:10px;
+                }
+
+                #bazarGhorPwaBanner .bgh-pwa-icon {
+                    width:39px;
+                    height:39px;
+                    flex-basis:39px;
+                }
+
+                #bazarGhorPwaBanner .bgh-pwa-copy strong {
+                    font-size:12px;
+                }
+
+                #bazarGhorPwaBanner .bgh-pwa-copy small {
+                    font-size:10px;
+                }
+
+                #bazarGhorPwaBanner .bgh-pwa-install {
+                    padding:10px 9px;
+                    font-size:11px;
+                }
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+    function openGuide() {
+        if (guide) return;
+
+        const overlay = document.createElement("div");
+        overlay.id = "bazarGhorPwaGuide";
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-label", "Install BAZAR GHOR");
+
+        let instructions = "";
+
+        if (isIOS) {
+            instructions = `
+                <p>iPhone বা iPad-এ Home Screen-এ BAZAR GHOR যোগ করতে:</p>
+                <ol>
+                    <li>Safari-তে BAZAR GHOR ওয়েবসাইট খুলুন।</li>
+                    <li>Share বাটনে চাপ দিন।</li>
+                    <li>Add to Home Screen নির্বাচন করুন।</li>
+                    <li>Add চাপ দিন।</li>
+                </ol>
+                <div class="bgh-guide-note">
+                    iPhone-এ ওয়েবসাইট নিজে থেকে Install Prompt খুলতে পারে না।
+                    এই ধাপগুলো অনুসরণ করতে হবে।
                 </div>
-
-                <div style="display:flex;gap:8px">
-
-                    <button id="bazarGhorInstall"
-                        style="
-                            border:0;
-                            padding:10px 14px;
-                            border-radius:7px;
-                            background:#2457d6;
-                            color:white;
-                            font-weight:bold;
-                            cursor:pointer;
-                        ">
-                        Install
-                    </button>
-
-                    <button id="bazarGhorDismiss"
-                        style="
-                            border:0;
-                            padding:10px;
-                            border-radius:7px;
-                            background:#33465f;
-                            color:white;
-                            cursor:pointer;
-                        ">
-                        ×
-                    </button>
-
+            `;
+        } else if (isAndroid) {
+            instructions = `
+                <p>Android ফোনে BAZAR GHOR ইনস্টল করতে:</p>
+                <ol>
+                    <li>Chrome-এ BAZAR GHOR ওয়েবসাইট খুলুন।</li>
+                    <li>উপরের তিন ডট মেনুতে চাপ দিন।</li>
+                    <li>Install app অথবা Add to Home Screen নির্বাচন করুন।</li>
+                    <li>Install বা Add চাপ দিয়ে নিশ্চিত করুন।</li>
+                </ol>
+                <div class="bgh-guide-note">
+                    উপযুক্ত ব্রাউজার ও Install সুবিধা পাওয়া গেলে
+                    সরাসরি Install বাটন থেকেও ইনস্টল করা যাবে।
                 </div>
+            `;
+        } else {
+            instructions = `
+                <p>কম্পিউটার বা অন্য ব্রাউজারে:</p>
+                <ol>
+                    <li>BAZAR GHOR ওয়েবসাইট খুলুন।</li>
+                    <li>Browser-এর Install App আইকন বা মেনু খুঁজুন।</li>
+                    <li>Install নির্বাচন করে নিশ্চিত করুন।</li>
+                </ol>
+                <div class="bgh-guide-note">
+                    Install সুবিধা ব্রাউজারভেদে আলাদা হতে পারে।
+                </div>
+            `;
+        }
+
+        overlay.innerHTML = `
+            <div class="bgh-guide-card">
+                <h3>Install BAZAR GHOR</h3>
+                ${instructions}
+                <button type="button" id="bghGuideClose">ঠিক আছে</button>
             </div>
         `;
 
-        document.body.appendChild(installBanner);
+        document.body.appendChild(overlay);
+        guide = overlay;
 
-        document.getElementById(
-            "bazarGhorInstall"
-        ).addEventListener("click", installApplication);
+        overlay.querySelector("#bghGuideClose").addEventListener("click", function () {
+            overlay.remove();
+            guide = null;
+        });
 
-        document.getElementById(
-            "bazarGhorDismiss"
-        ).addEventListener("click", () => {
-            installBanner.remove();
-            installBanner = null;
-
-            try {
-                sessionStorage.setItem(
-                    "bazarGhorInstallDismissed",
-                    "true"
-                );
-            } catch {}
+        overlay.addEventListener("click", function (event) {
+            if (event.target === overlay) {
+                overlay.remove();
+                guide = null;
+            }
         });
     }
 
-    async function installApplication() {
+    function createBanner() {
+        if (banner || isInstalled()) return;
 
-        if (!deferredPrompt) return;
+        addStyles();
 
-        deferredPrompt.prompt();
+        const element = document.createElement("section");
+        element.id = "bazarGhorPwaBanner";
 
-        await deferredPrompt.userChoice;
+        const actionText = isIOS
+            ? "Install Steps"
+            : deferredPrompt
+                ? "Install App"
+                : "Install";
 
+        element.innerHTML = `
+            <img class="bgh-pwa-icon"
+                 src="/assets/pwa/icon-192.png"
+                 alt="BAZAR GHOR App Icon">
+
+            <div class="bgh-pwa-copy">
+                <strong>Install BAZAR GHOR</strong>
+                <small>ফোনের Home Screen থেকে সহজে শপিং করুন।</small>
+            </div>
+
+            <button class="bgh-pwa-install" type="button">
+                ${actionText}
+            </button>
+
+            <button class="bgh-pwa-close"
+                    type="button"
+                    aria-label="Dismiss install invitation">
+                ×
+            </button>
+        `;
+
+        document.body.appendChild(element);
+        banner = element;
+
+        element.querySelector(".bgh-pwa-install").addEventListener(
+            "click",
+            installOrGuide
+        );
+
+        element.querySelector(".bgh-pwa-close").addEventListener(
+            "click",
+            function () {
+                hideBanner();
+            }
+        );
+    }
+
+    async function installOrGuide() {
+        if (!deferredPrompt) {
+            openGuide();
+            return;
+        }
+
+        const installEvent = deferredPrompt;
         deferredPrompt = null;
 
-        if (installBanner) {
-            installBanner.remove();
-            installBanner = null;
+        try {
+            await installEvent.prompt();
+
+            const result = await installEvent.userChoice;
+
+            if (result && result.outcome === "accepted") {
+                hideBanner();
+            } else {
+                hideBanner();
+            }
+
+        } catch (error) {
+            console.warn("BAZAR GHOR install prompt:", error);
+            openGuide();
         }
     }
 
-    window.addEventListener(
-        "beforeinstallprompt",
-        event => {
+    // Service Worker Registration
+    if ("serviceWorker" in navigator && window.isSecureContext) {
+        window.addEventListener("load", function () {
+            navigator.serviceWorker.register(
+                "/service-worker.js",
+                { scope: "/" }
+            ).then(function (registration) {
+                console.info(
+                    "BAZAR GHOR PWA Service Worker ready.",
+                    registration.scope
+                );
+            }).catch(function (error) {
+                console.error(
+                    "BAZAR GHOR Service Worker registration failed:",
+                    error
+                );
+            });
+        });
+    }
 
-            event.preventDefault();
+    // Native browser installation event: mainly Chromium browsers.
+    window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        deferredPrompt = event;
 
-            deferredPrompt = event;
-
-            let dismissed = false;
-
-            try {
-                dismissed = sessionStorage.getItem(
-                    "bazarGhorInstallDismissed"
-                ) === "true";
-            } catch {}
-
-            if (!dismissed) {
-                createInstallBanner();
-            }
+        if (banner) {
+            const button = banner.querySelector(".bgh-pwa-install");
+            if (button) button.textContent = "Install App";
         }
-    );
+    });
 
-    window.addEventListener(
-        "appinstalled",
-        () => {
-            deferredPrompt = null;
+    window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        try {
+            localStorage.setItem(INSTALLED_KEY, "1");
+        } catch {}
+        hideBanner();
+    });
 
-            if (installBanner) {
-                installBanner.remove();
-                installBanner = null;
-            }
+    // Show an optional, dismissible invitation.
+    function startInstallInvitation() {
+        if (!isInstalled()) {
+            createBanner();
         }
-    );
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+                window.setTimeout(startInstallInvitation, 1800);
+            },
+            { once: true }
+        );
+    } else {
+        window.setTimeout(startInstallInvitation, 1800);
+    }
 
 })();

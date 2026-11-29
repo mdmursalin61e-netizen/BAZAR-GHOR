@@ -663,6 +663,25 @@ function renderMessages(){
                 ? "READ"
                 : "UNREAD";
 
+        const replies = Array.isArray(message.replies)
+            ? message.replies
+            : [];
+
+        const repliesHtml = replies.length
+            ? `
+                <div class="reply-box">
+                    <strong>Full Ticket Conversation</strong>
+                    ${replies.map(reply => `
+                        <div class="reply-text">
+                            <strong>${escapeHTML(reply.sender_role === "admin" ? "BAZAR GHOR SUPPORT" : "CUSTOMER")}</strong>
+                            <div>${escapeHTML(reply.message || "")}</div>
+                            <div class="muted">${escapeHTML(formatDate(reply.created_at))}</div>
+                        </div>
+                    `).join("")}
+                </div>
+            `
+            : "";
+
         return `
 
             <article class="message-card">
@@ -708,30 +727,8 @@ function renderMessages(){
                 <div class="message-body">
                     ${escapeHTML(message.message || "")}
                 </div>
-
-
-                ${
-                    message.admin_reply
-                    ? `
-                        <div class="reply-box">
-
-                            <strong>Admin Reply</strong>
-
-                            <div class="reply-text">
-                                ${escapeHTML(message.admin_reply)}
-                            </div>
-
-                            <div class="muted">
-                                Replied: ${escapeHTML(formatDate(message.replied_at))}
-                            </div>
-
-                        </div>
-                    `
-                    : ""
-                }
-
-
-                <div class="actions">
+                ${repliesHtml}
+<div class="actions">
 
                     <button
                         class="primary"
@@ -797,6 +794,37 @@ function renderMessages(){
 
 }
 
+
+
+$("messageList").addEventListener("change", async event => {
+    const select = event.target.closest("[data-ticket-status]");
+    if (!select) return;
+
+    const id = select.dataset.ticketStatus;
+
+    try {
+        select.disabled = true;
+
+        await api(
+            "/api/admin/messages/" +
+            encodeURIComponent(id) +
+            "/ticket-status",
+            {
+                method:"PATCH",
+                body:{status:select.value}
+            }
+        );
+
+        await loadMessages();
+
+        showNotice("Support ticket status updated.", true);
+
+    } catch (error) {
+        showNotice(error.message);
+    } finally {
+        select.disabled = false;
+    }
+});
 
 $("messageList").addEventListener("click",async event=>{
 

@@ -164,6 +164,23 @@ th{background:#f7f9fc;color:#65738a}
 .out{background:#ffe7e7;color:#ad2535}
 .inactive{background:#edf0f4;color:#667085}
 
+
+.threshold-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 155px;
+}
+
+.threshold-control input {
+    width: 72px;
+    padding: 8px;
+}
+
+.threshold-control button {
+    padding: 8px 9px;
+    white-space: nowrap;
+}
 .small-btn{
     background:#e9f0ff;
     color:#2155bd;
@@ -312,12 +329,9 @@ dialog::backdrop{background:#101c3a88}
                 <option value="inactive">Inactive Products</option>
             </select>
 
-            <input id="threshold"
-                type="number"
-                min="1"
-                max="100000"
-                value="5"
-                title="Low stock threshold">
+            <div class="muted" style="padding:10px">
+                Each product has its own saved low-stock alert threshold.
+            </div>
 
             <button class="secondary" id="exportButton">
                 Export CSV
@@ -333,6 +347,7 @@ dialog::backdrop{background:#101c3a88}
                         <th>Category</th>
                         <th>Price</th>
                         <th>Stock</th>
+                        <th>Low Stock Alert</th>
                         <th>Status</th>
                         <th>Action</th>
                     </tr>
@@ -524,10 +539,18 @@ function getStock(product) {
         : 0;
 }
 
+function getProductThreshold(product) {
+    const value = Number(product.low_stock_threshold);
+
+    return Number.isSafeInteger(value) && value >= 0 && value <= 100000
+        ? value
+        : 5;
+}
+
 function stockStatus(product) {
 
     const stock = getStock(product);
-    const threshold = Math.max(1, Number($("threshold").value) || 5);
+    const threshold = getProductThreshold(product);
 
     if (product.is_active === false) {
         return { label:"Inactive", className:"inactive" };
@@ -556,7 +579,7 @@ function renderStats() {
 
     $("lowCount").textContent = active.filter(p =>
         getStock(p) > 0 &&
-        getStock(p) <= Math.max(1, Number($("threshold").value) || 5)
+        getStock(p) <= getProductThreshold(p)
     ).length;
 
     $("outCount").textContent = active.filter(p =>
@@ -598,7 +621,7 @@ function renderProducts() {
 
     if (!filtered.length) {
         $("productRows").innerHTML =
-            '<tr><td colspan="6" class="empty">No matching products found.</td></tr>';
+            '<tr><td colspan="7" class="empty">No matching products found.</td></tr>';
 
         return;
     }
@@ -639,6 +662,25 @@ function renderProducts() {
                 <td>৳${money(product.price)}</td>
 
                 <td><strong>${money(stock)}</strong></td>
+
+                <td>
+                    <div class="threshold-control">
+                        <input
+                            type="number"
+                            min="0"
+                            max="100000"
+                            step="1"
+                            id="threshold-${escapeHTML(product.id)}"
+                            value="${getProductThreshold(product)}"
+                            aria-label="Low stock threshold for ${escapeHTML(product.name)}"
+                        >
+                        <button
+                            type="button"
+                            class="small-btn"
+                            data-save-threshold="${escapeHTML(product.id)}"
+                        >Save</button>
+                    </div>
+                </td>
 
                 <td>
                     <span class="pill ${status.className}">
@@ -703,17 +745,35 @@ async function loadInventory() {
 
     try {
 
-        const [productData, historyData] = await Promise.all([
+        const [productData, historyData, thresholdData] = await Promise.all([
 
             adminApi("/api/admin/products"),
 
-            adminApi("/api/admin/inventory/movements?limit=50")
+            adminApi("/api/admin/inventory/movements?limit=50"),
+
+            adminApi("/api/admin/inventory/thresholds")
 
         ]);
 
-        products = Array.isArray(productData.products)
+        const thresholdMap = new Map(
+            (Array.isArray(thresholdData.thresholds)
+                ? thresholdData.thresholds
+                : []
+            ).map(item => [
+                String(item.product_id),
+                Number(item.low_stock_threshold)
+            ])
+        );
+
+        products = (Array.isArray(productData.products)
             ? productData.products
-            : [];
+            : []
+        ).map(product => ({
+            ...product,
+            low_stock_threshold: thresholdMap.has(String(product.id))
+                ? thresholdMap.get(String(product.id))
+                : 5
+        }));
 
         movements = Array.isArray(historyData.movements)
             ? historyData.movements
@@ -742,9 +802,84 @@ async function loadInventory() {
 }
 
 
+
+// SAVE INDIVIDUAL PRODUCT LOW-STOCK THRESHOLD
+
+async function saveThreshold(productId) {
+
+    const input = $("threshold-" + productId);
+    const button = document.querySelector(
+        `[data-save-threshold="${CSS.escape(String(productId))}"]`
+    );
+
+    if (!input || !button) return;
+
+    const threshold = Number(input.value);
+
+    if (
+        !Number.isSafeInteger(threshold) ||
+        threshold < 0 ||
+        threshold > 100000
+    ) {
+        showMessage("Threshold must be a whole number from 0 to 100000.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        const result = await adminApi(
+            "/api/admin/products/" +
+            encodeURIComponent(productId) +
+            "/stock-threshold",
+            {
+                method: "PUT",
+                body: {
+                    low_stock_threshold: threshold
+                }
+            }
+        );
+
+        const product = products.find(
+            p => String(p.id) === String(productId)
+        );
+
+        if (product) {
+            product.low_stock_threshold = threshold;
+        }
+
+        renderStats();
+        renderProducts();
+
+        showMessage(
+            result.message || "Stock alert threshold saved.",
+            true
+        );
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save";
+
+    }
+}
+
 // OPEN STOCK ADJUSTMENT
 
 $("productRows").addEventListener("click", event => {
+
+    const thresholdButton = event.target.closest("[data-save-threshold]");
+
+    if (thresholdButton) {
+        saveThreshold(thresholdButton.dataset.saveThreshold);
+        return;
+    }
 
     const button = event.target.closest("[data-adjust]");
 
@@ -848,10 +983,7 @@ $("search").addEventListener("input", renderProducts);
 
 $("filter").addEventListener("change", renderProducts);
 
-$("threshold").addEventListener("input", () => {
-    renderStats();
-    renderProducts();
-});
+
 
 
 // EXPORT CURRENT INVENTORY AS CSV
@@ -864,6 +996,7 @@ $("exportButton").addEventListener("click", () => {
         "Category",
         "Price",
         "Stock Quantity",
+        "Low Stock Threshold",
         "Status"
     ];
 
@@ -876,6 +1009,7 @@ $("exportButton").addEventListener("click", () => {
         product.category,
         product.price,
         getStock(product),
+        getProductThreshold(product),
         stockStatus(product).label
     ]);
 

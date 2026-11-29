@@ -431,6 +431,7 @@ select, .admin-note-input {
     <div class="header-actions">
         <a class="nav-btn" href="/pages/dashboard.html">Dashboard</a>
         <a class="nav-btn" href="/pages/products.html">Products</a>
+        <a class="nav-btn" href="/pages/returns.html">Returns &amp; Refunds</a>
         <button class="logout" onclick="logout()">Logout</button>
     </div>
 </header>
@@ -500,7 +501,7 @@ select, .admin-note-input {
     <div class="modal-content">
         <div class="modal-header">
             <h2>Order Details, Approval, Delivery &amp; Supplier Handover</h2>
-            <button class="close-btn" onclick="closeDetails()">✕</button>
+            <button class="close-btn" onclick="closeDetails()">âœ•</button>
         </div>
 
         <div id="detailsContent">Loading details...</div>
@@ -647,8 +648,8 @@ function renderOrders(orders) {
         const id = Number(order.id);
         const approvalVal = order.approval_status || "pending";
         const deliveryVal = order.delivery_status || order.supplier_progress || "pending";
-        const courierInfo = order.tracking_code
-            ? `${order.courier_name || "Courier"} (${order.tracking_code})`
+        const courierInfo = order.tracking_number
+            ? `${order.courier_name || "Courier"} (${order.tracking_number})`
             : (order.courier_name || "-");
 
         const activeActions = `
@@ -704,7 +705,7 @@ function renderOrders(orders) {
 
                 <td>${escapeHTML(order.customer_phone || "-")}</td>
 
-                <td>৳${escapeHTML(order.total_amount ?? "0")}</td>
+                <td>à§³${escapeHTML(order.total_amount ?? "0")}</td>
 
                 <td>
                     ${
@@ -775,9 +776,14 @@ async function loadSupplierHandoffs() {
 
 async function loadOrderTrackingTimeline(orderId) {
     try {
-        const data = await requestJSON(`/api/orders/${encodeURIComponent(orderId)}/tracking`);
+        const data = await requestJSON(
+            `/api/admin/orders/${encodeURIComponent(orderId)}/tracking`
+        );
+
         return Array.isArray(data.events) ? data.events : [];
-    } catch {
+
+    } catch (error) {
+        console.error("Admin tracking timeline error:", error);
         return [];
     }
 }
@@ -813,9 +819,9 @@ async function viewDetails(id) {
             ? items.map(item => `
                 <tr>
                     <td>${escapeHTML(item.product_name)}</td>
-                    <td>৳${escapeHTML(item.unit_price)}</td>
+                    <td>à§³${escapeHTML(item.unit_price)}</td>
                     <td>${escapeHTML(item.quantity)}</td>
-                    <td>৳${escapeHTML(item.subtotal)}</td>
+                    <td>à§³${escapeHTML(item.subtotal)}</td>
                     <td>
                         <div class="handoff-box"
                              id="supplier-box-${Number(item.id)}">
@@ -837,11 +843,11 @@ async function viewDetails(id) {
                 <div class="timeline-item">
                     <strong>${escapeHTML(ev.event_type || "update")}</strong>:
                     ${escapeHTML(ev.new_value || ev.status || "")}
-                    ${ev.note ? `— ${escapeHTML(ev.note)}` : ""}
+                    ${ev.note ? `â€” ${escapeHTML(ev.note)}` : ""}
                     <div class="muted">${escapeHTML(formatDate(ev.created_at))}</div>
                 </div>
             `).join("")
-            : `<p class="muted">Order created (${escapeHTML(formatDate(order.created_at))}) · Status: ${escapeHTML(order.status || "pending")}</p>`;
+            : `<p class="muted">Order created (${escapeHTML(formatDate(order.created_at))}) Â· Status: ${escapeHTML(order.status || "pending")}</p>`;
 
         content.innerHTML = `
             <div class="detail-grid">
@@ -937,10 +943,10 @@ async function viewDetails(id) {
                         value="${escapeHTML(order.courier_name || "")}">
                     <input type="text" id="modal-tracking-code" class="delivery-input"
                         placeholder="Courier tracking code"
-                        value="${escapeHTML(order.tracking_code || "")}">
+                        value="${escapeHTML(order.tracking_number || "")}">
                     <input type="text" id="modal-gps-location" class="delivery-input"
                         placeholder="GPS / Current location (e.g. Dhaka Hub or 22.89, 89.90)"
-                        value="${escapeHTML(order.gps_location || order.current_location || "")}">
+                        value="${escapeHTML(order.delivery_location || order.current_location || "")}">
                 </div>
                 <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
                     <button type="button" class="details-btn" onclick="saveDeliveryAndCourier(${order.id})">
@@ -960,7 +966,7 @@ async function viewDetails(id) {
             <h3>Ordered Products &amp; Supplier Assignment</h3>
 
             <p class="muted" style="margin-top:8px;">
-                প্রতিটি পণ্যের জন্য Admin একজন Supplier নির্বাচন করে পাঠাতে পারবেন।
+                à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦ªà¦£à§à¦¯à§‡à¦° à¦œà¦¨à§à¦¯ Admin à¦à¦•à¦œà¦¨ Supplier à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ à¦•à¦°à§‡ à¦ªà¦¾à¦ à¦¾à¦¤à§‡ à¦ªà¦¾à¦°à¦¬à§‡à¦¨à¥¤
             </p>
 
             <div class="items-wrapper">
@@ -979,7 +985,7 @@ async function viewDetails(id) {
             </div>
 
             <div class="total-line">
-                Total: ৳${escapeHTML(order.total_amount ?? "0")}
+                Total: à§³${escapeHTML(order.total_amount ?? "0")}
             </div>
         `;
 
@@ -1025,8 +1031,8 @@ async function saveDeliveryAndCourier(orderId) {
             body: JSON.stringify({
                 delivery_status: deliveryStatus,
                 courier_name: courierName.trim(),
-                tracking_code: trackingCode.trim(),
-                gps_location: gpsLocation.trim()
+                tracking_number: trackingCode.trim(),
+                delivery_location: gpsLocation.trim()
             })
         });
         showMessage(data.message || "Delivery & GPS updated.", true);
@@ -1401,11 +1407,9 @@ async function updateOrder(id) {
 
     try {
         const data = await requestJSON(`/api/admin/orders/${id}/status`, {
-            method: "PUT",
+            method: "PATCH",
             body: JSON.stringify({
-                status: statusElement.value,
-                payment_status: paymentElement.value,
-                approval_status: approvalElement ? approvalElement.value : undefined
+                status: statusElement.value
             })
         });
 
@@ -1501,7 +1505,7 @@ function filterOrders() {
             order.customer_name,
             order.customer_phone,
             order.customer_email,
-            order.tracking_code,
+            order.tracking_number,
             order.courier_name
         ].map(v => String(v ?? "").toLowerCase()).join(" ");
         return hay.includes(query);

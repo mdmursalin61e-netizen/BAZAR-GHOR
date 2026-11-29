@@ -3,287 +3,171 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Customer Support | BAZAR GHOR</title>
-
-<meta name="description"
-content="Contact BAZAR GHOR customer support and prepare a support ticket.">
-
 <style>
-:root {
-    --navy: #101c3a;
-    --blue: #2457d6;
-    --bg: #f4f6fb;
-    --text: #172033;
-    --muted: #64748b;
-    --border: #e5eaf2;
-}
-
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font-family: Arial, sans-serif;
-}
-
-header {
-    background: var(--navy);
-    color: white;
-    padding: 20px 6%;
-}
-
-header a {
-    color: white;
-    text-decoration: none;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 23px;
-}
-
-main {
-    max-width: 850px;
-    margin: 32px auto;
-    padding: 0 18px;
-}
-
-.hero {
-    background: linear-gradient(120deg, #101c3a, #2457d6);
-    padding: 28px;
-    border-radius: 15px;
-    color: white;
-    margin-bottom: 20px;
-}
-
-.hero h2 {
-    margin: 0 0 10px;
-}
-
-.hero p {
-    color: #e1eaff;
-    line-height: 1.7;
-}
-
-.card {
-    background: white;
-    padding: 23px;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    margin-bottom: 18px;
-}
-
-.notice {
-    background: #fff7df;
-    color: #765600;
-    border: 1px solid #f2dfaa;
-    padding: 13px;
-    border-radius: 9px;
-    line-height: 1.6;
-    margin-bottom: 18px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-}
-
-.field label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 7px;
-}
-
-.field input,
-.field select,
-.field textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font: inherit;
-}
-
-.field textarea {
-    min-height: 130px;
-    resize: vertical;
-}
-
-.full { grid-column: 1 / -1; }
-
-button {
-    background: var(--blue);
-    color: white;
-    border: 0;
-    border-radius: 8px;
-    padding: 13px 18px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.message {
-    color: var(--muted);
-    line-height: 1.6;
-}
-
-.faq {
-    border-bottom: 1px solid var(--border);
-    padding: 14px 0;
-}
-
-.faq:last-child { border: 0; }
-
-.faq h3 {
-    font-size: 15px;
-    margin: 0 0 7px;
-}
-
-.faq p {
-    color: var(--muted);
-    line-height: 1.6;
-    font-size: 13px;
-    margin: 0;
-}
-
-@media(max-width:600px) {
-    .grid { grid-template-columns: 1fr; }
-    .full { grid-column: auto; }
-    .card { padding: 17px; }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#172033;font-family:Arial,sans-serif}
+header{background:#101c3a;color:#fff;padding:20px 6%}
+header a{color:#fff;text-decoration:none}
+main{max-width:850px;margin:32px auto;padding:0 18px}
+.hero{background:linear-gradient(120deg,#101c3a,#2457d6);padding:28px;border-radius:15px;color:#fff;margin-bottom:20px}
+.hero p{line-height:1.7;color:#e1eaff}
+.card{background:#fff;padding:23px;border:1px solid #e5eaf2;border-radius:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #e5eaf2;border-radius:8px;font:inherit}
+.field textarea{min-height:140px;resize:vertical}
+.full{grid-column:1/-1}
+button{background:#2457d6;color:#fff;border:0;border-radius:8px;padding:13px 18px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+#formMessage{line-height:1.6;overflow-wrap:anywhere}
+.success{color:#087443}
+.error{color:#b42318}
+.muted{color:#64748b;font-size:13px;line-height:1.6}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:17px}}
 </style>
 </head>
-
 <body>
-
-<header>
-    <a href="../index.html">
-        <h1>BAZAR GHOR</h1>
-    </a>
-</header>
-
+<header><a href="../index.html"><h1>BAZAR GHOR</h1></a></header>
 <main>
+<section class="hero">
+<h2>Customer Support</h2>
+<p>Send a real support message about your order, payment, delivery or shopping experience. Your request will be saved in our support database.</p>
+</section>
 
-    <section class="hero">
-        <h2>How Can We Help You?</h2>
-        <p>
-            Prepare a support request about your order, payment,
-            delivery or shopping experience.
-        </p>
-    </section>
+<section class="card">
+<h2>Create Support Request</h2>
+<p class="muted">If you are logged in, your customer account will be linked automatically. You can also contact support without logging in.</p>
 
-    <section class="card">
-
-        <div class="notice">
-            This is a frontend prototype. Your support request
-            will not be submitted until the secure backend API
-            and customer authentication are connected.
-        </div>
-
-        <h2>Create Support Ticket</h2>
-
-        <form id="supportForm" class="grid">
-
-            <div class="field">
-                <label>Subject</label>
-                <input name="subject" maxlength="200"
-                       required placeholder="What do you need help with?">
-            </div>
-
-            <div class="field">
-                <label>Order Number (Optional)</label>
-                <input name="order_number"
-                       placeholder="Enter order number">
-            </div>
-
-            <div class="field">
-                <label>Category</label>
-                <select name="category" required>
-                    <option value="order">Order</option>
-                    <option value="payment">Payment</option>
-                    <option value="delivery">Delivery</option>
-                    <option value="product">Product</option>
-                    <option value="refund">Refund</option>
-                    <option value="account">Account</option>
-                    <option value="general">General</option>
-                </select>
-            </div>
-
-            <div class="field">
-                <label>Priority</label>
-                <select name="priority">
-                    <option value="normal">Normal</option>
-                    <option value="low">Low</option>
-                    <option value="high">High</option>
-                    <option value="urgent">Urgent</option>
-                </select>
-            </div>
-
-            <div class="field full">
-                <label>Describe Your Issue</label>
-                <textarea name="message" required
-                          placeholder="Explain how we can help..."></textarea>
-            </div>
-
-            <div class="full">
-                <button type="submit">Prepare Support Ticket</button>
-            </div>
-
-        </form>
-
-        <p id="formMessage" class="message"></p>
-
-    </section>
-
-    <section class="card">
-        <h2>Frequently Asked Questions</h2>
-
-        <div class="faq">
-            <h3>How can I track my order?</h3>
-            <p>Use the order tracking page when tracking services are connected.</p>
-        </div>
-
-        <div class="faq">
-            <h3>What if my payment needs verification?</h3>
-            <p>Keep your transaction reference and contact official support.</p>
-        </div>
-
-        <div class="faq">
-            <h3>How can I ask about delivery?</h3>
-            <p>Create a support request and select the Delivery category.</p>
-        </div>
-
-        <div class="faq">
-            <h3>How can I ask about a refund?</h3>
-            <p>Create a support request and select the Refund category.</p>
-        </div>
-    </section>
-
+<form id="supportForm" class="grid">
+<div class="field">
+<label for="name">Your Name</label>
+<input id="name" name="name" maxlength="150" required autocomplete="name">
+</div>
+<div class="field">
+<label for="email">Email Address</label>
+<input id="email" name="email" type="email" maxlength="255" required autocomplete="email">
+</div>
+<div class="field">
+<label for="phone">Phone Number</label>
+<input id="phone" name="phone" maxlength="30" autocomplete="tel">
+</div>
+<div class="field">
+<label for="order_id">Order ID (Optional)</label>
+<input id="order_id" name="order_id" type="number" min="1" step="1" placeholder="Enter numeric order ID">
+</div>
+<div class="field">
+<label for="category">Category</label>
+<select id="category" name="category">
+<option value="General">General</option>
+<option value="Order">Order</option>
+<option value="Payment">Payment</option>
+<option value="Delivery">Delivery</option>
+<option value="Product">Product</option>
+<option value="Refund">Refund</option>
+<option value="Account">Account</option>
+</select>
+</div>
+<div class="field">
+<label for="priority">Priority</label>
+<select id="priority" name="priority">
+<option value="Normal">Normal</option>
+<option value="Low">Low</option>
+<option value="High">High</option>
+</select>
+</div>
+<div class="field full">
+<label for="subject">Subject</label>
+<input id="subject" name="subject" maxlength="160" required placeholder="Briefly describe your issue">
+</div>
+<div class="field full">
+<label for="message">Describe Your Issue</label>
+<textarea id="message" name="message" maxlength="2000" required placeholder="Explain how our support team can help..."></textarea>
+</div>
+<div class="full">
+<button id="submitButton" type="submit">Send Support Message</button>
+</div>
+</form>
+<p id="formMessage" role="status" aria-live="polite"></p>
+</section>
 </main>
 
 <script>
 "use strict";
 
-document.getElementById("supportForm").addEventListener("submit", function(event) {
+const form = document.getElementById("supportForm");
+const statusBox = document.getElementById("formMessage");
+const submitButton = document.getElementById("submitButton");
+
+form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    const data = Object.fromEntries(new FormData(this).entries());
+    if (!form.reportValidity()) return;
 
-    if (!data.subject.trim() || !data.message.trim()) {
-        document.getElementById("formMessage").textContent =
-            "Please enter a subject and describe your issue.";
+    const data = Object.fromEntries(new FormData(form).entries());
+    const orderId = data.order_id.trim();
+
+    if (orderId && (!/^[1-9]\d*$/.test(orderId))) {
+        statusBox.className = "error";
+        statusBox.textContent = "Please enter a valid numeric Order ID.";
         return;
     }
 
-    document.getElementById("formMessage").textContent =
-        "Your information is valid, but no ticket has been submitted. Backend integration is pending.";
+    const subject = "[" + data.category + " | " + data.priority + "] " + data.subject.trim();
 
-    console.log("Support ticket draft:", data);
+    const payload = {
+        name: data.name.trim(),
+        email: data.email.trim(),
+        phone: data.phone.trim(),
+        subject: subject,
+        message: data.message.trim(),
+        order_id: orderId || null
+    };
+
+    let token = "";
+    try {
+        token = localStorage.getItem("bazarGhorCustomerToken") || "";
+    } catch (error) {
+        token = "";
+    }
+
+    const headers = {"Content-Type": "application/json"};
+    if (token) headers.Authorization = "Bearer " + token;
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+    statusBox.className = "muted";
+    statusBox.textContent = "Submitting your support message...";
+
+    try {
+        const response = await fetch("/api/contact", {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json().catch(function() {
+            return {};
+        });
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Your message could not be submitted.");
+        }
+
+        statusBox.className = "success";
+        statusBox.textContent = "Your support message was submitted successfully. Reference ID: " +
+            (result.data && result.data.id ? result.data.id : "Submitted") +
+            ". You can view replies from My Account > My Support Messages.";
+
+        form.reset();
+    } catch (error) {
+        statusBox.className = "error";
+        statusBox.textContent = error.message || "Network error. Please try again.";
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Send Support Message";
+    }
 });
 </script>
-
 </body>
 </html>

@@ -70,6 +70,23 @@ header a{
     color:#34445b;
     cursor:pointer;
 }
+.sidebar a.sidebar-link{
+    display:block;
+    width:100%;
+    margin:5px 0;
+    padding:12px;
+    background:#f2f5fa;
+    border:0;
+    border-radius:8px;
+    text-align:left;
+    font-weight:bold;
+    color:#34445b;
+    text-decoration:none;
+}
+.sidebar a.sidebar-link:hover{
+    background:#e7f0ff;
+    color:#1769aa;
+}
 .sidebar button.active{
     background:#e7f0ff;
     color:#1769aa;
@@ -231,7 +248,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 <header>
     <strong>BAZAR GHOR | MY ACCOUNT</strong>
-    <a href="/">← Back to Shopping</a>
+    <a href="/">â† Back to Shopping</a>
 </header>
 
 <main class="container">
@@ -252,6 +269,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
             <button class="active" data-section="profile">My Profile</button>
             <button data-section="addresses">Delivery Addresses</button>
             <button data-section="orders">My Orders</button>
+            <a class="sidebar-link" href="/pages/my-support-messages.html">My Support Messages</a>
+<button type="button" onclick="window.location.href='/pages/returns.html'">Returns & Refunds</button>
             <button class="logout" id="logoutButton">Logout</button>
         </aside>
 
@@ -414,6 +433,7 @@ const TOKEN_KEY = "bazarGhorCustomerToken";
 const $ = id => document.getElementById(id);
 
 let customerAddresses = [];
+let customerReturnRequests = [];
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -482,7 +502,7 @@ async function api(url, options = {}) {
 function formatDate(value) {
     const date = new Date(value);
 
-    if (Number.isNaN(date.getTime())) return "—";
+    if (Number.isNaN(date.getTime())) return "â€”";
 
     return date.toLocaleString("en-BD", {
         dateStyle: "medium",
@@ -845,6 +865,113 @@ $("addressList").addEventListener("click", async event => {
 });
 
 
+
+// BAZAR_GHOR_REAL_ORDER_INVOICE_V1
+
+function openOrderInvoice(orderId) {
+    const id = Number(orderId);
+
+    if (!Number.isSafeInteger(id) || id < 1) {
+        alert("Invalid order ID.");
+        return;
+    }
+
+    const url =
+        "/pages/order-invoice.html?order_id=" +
+        encodeURIComponent(String(id));
+
+    window.open(url, "_blank", "noopener");
+}
+
+// END BAZAR_GHOR_REAL_ORDER_INVOICE_V1
+
+// BAZAR GHOR RETURNS REFUNDS MODULE
+// CUSTOMER: CREATE A RETURN OR REFUND REQUEST
+
+async function requestOrderReturn(orderId, itemId, maximumQuantity) {
+
+    const quantityInput = prompt(
+        "How many units do you want to request?",
+        String(maximumQuantity)
+    );
+
+    if (quantityInput === null) return;
+
+    const quantity = Number(quantityInput);
+
+    if (
+        !Number.isInteger(quantity) ||
+        quantity < 1 ||
+        quantity > maximumQuantity
+    ) {
+        showStatus(
+            "ordersStatus",
+            "Please enter a valid quantity."
+        );
+        return;
+    }
+
+    const typeInput = prompt(
+        "Type RETURN for product return + refund, or REFUND for refund only.",
+        "RETURN"
+    );
+
+    if (typeInput === null) return;
+
+    const requestType = typeInput.trim().toLowerCase();
+
+    if (!["return", "refund"].includes(requestType)) {
+        showStatus(
+            "ordersStatus",
+            "Please type RETURN or REFUND."
+        );
+        return;
+    }
+
+    const reason = prompt(
+        "Please explain why you are requesting a return/refund."
+    );
+
+    if (reason === null) return;
+
+    if (!reason.trim() || reason.trim().length > 250) {
+        showStatus(
+            "ordersStatus",
+            "Please enter a reason (maximum 250 characters)."
+        );
+        return;
+    }
+
+    try {
+
+        await api(
+            `/api/customer/orders/${orderId}/return-requests`,
+            {
+                method: "POST",
+                body: {
+                    order_item_id: itemId,
+                    quantity,
+                    request_type: requestType,
+                    reason: reason.trim()
+                }
+            }
+        );
+
+        showStatus(
+            "ordersStatus",
+            "Your return/refund request was submitted successfully.",
+            true
+        );
+
+        await loadOrders();
+
+    } catch (error) {
+
+        showStatus("ordersStatus", error.message);
+
+    }
+}
+
 // LOAD CUSTOMER ORDERS
 
 async function loadOrders() {
@@ -852,7 +979,14 @@ async function loadOrders() {
     $("orderList").innerHTML =
         '<div class="empty">Loading orders...</div>';
 
-    const data = await api("/api/customer/orders");
+    const [data, returnData] = await Promise.all([
+        api("/api/customer/orders"),
+        api("/api/customer/returns")
+    ]);
+
+    customerReturnRequests = Array.isArray(returnData.requests)
+        ? returnData.requests
+        : [];
 
     const orders = Array.isArray(data.orders)
         ? data.orders
@@ -879,7 +1013,7 @@ async function loadOrders() {
         const itemHTML = items.map(item => `
             <p class="muted">
                 ${escapeHTML(item.product_name)}
-                × ${escapeHTML(item.quantity)}
+                Ã— ${escapeHTML(item.quantity)}
             </p>
         `).join("");
 
@@ -907,7 +1041,7 @@ async function loadOrders() {
 
                     <strong>Order #${escapeHTML(order.order_number)}</strong>
 
-                    <strong>৳${money(order.total_amount)}</strong>
+                    <strong>à§³${money(order.total_amount)}</strong>
 
                 </div>
 
@@ -932,6 +1066,16 @@ async function loadOrders() {
                 </p>
 
                 ${itemHTML}
+
+                <div class="actions">
+                    <button
+                        type="button"
+                        class="secondary"
+                        onclick="openOrderInvoice(${Number(order.id)})"
+                    >
+                        Print / Save Invoice PDF
+                    </button>
+                </div>
 
                 ${
                     order.tracking_number

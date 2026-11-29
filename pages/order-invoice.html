@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#10243a">
+
+<title>Order Invoice | BAZAR GHOR</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 25px 15px;
+    font-family: Arial, sans-serif;
+    background: #f2f5fa;
+    color: #202b3c;
+}
+
+.toolbar {
+    max-width: 850px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.toolbar a,
+.toolbar button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.toolbar a {
+    background: #e4eaf3;
+    color: #26364a;
+}
+
+.toolbar button {
+    background: #2457d6;
+    color: white;
+}
+
+.invoice {
+    background: white;
+    max-width: 850px;
+    margin: auto;
+    padding: 45px;
+    border: 1px solid #e5eaf1;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.05);
+}
+
+.brand-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    padding-bottom: 25px;
+    border-bottom: 2px solid #10243a;
+}
+
+.brand {
+    color: #10243a;
+    font-size: 27px;
+    font-weight: 900;
+}
+
+.brand-sub {
+    color: #718096;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.invoice-title {
+    text-align: right;
+}
+
+.invoice-title h1 {
+    font-size: 25px;
+    margin: 0;
+    color: #10243a;
+}
+
+.invoice-title p {
+    color: #718096;
+    font-size: 12px;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    padding: 25px 0;
+}
+
+.info-box h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #718096;
+    margin-bottom: 10px;
+}
+
+.info-box p {
+    margin: 5px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.order-meta {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    background: #f5f7fb;
+    border-radius: 9px;
+    padding: 16px;
+    margin-bottom: 25px;
+}
+
+.meta-item {
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.meta-item span {
+    color: #718096;
+    display: block;
+}
+
+.meta-item strong {
+    color: #26364a;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 500px;
+}
+
+th,
+td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #edf0f5;
+    text-align: left;
+    font-size: 12px;
+}
+
+th {
+    background: #f5f7fb;
+    color: #526078;
+}
+
+.numeric {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.totals {
+    width: 100%;
+    max-width: 320px;
+    margin: 20px 0 20px auto;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 9px 0;
+    font-size: 13px;
+}
+
+.grand-total {
+    border-top: 2px solid #10243a;
+    margin-top: 8px;
+    padding-top: 14px;
+    font-size: 17px;
+    font-weight: 900;
+    color: #10243a;
+}
+
+.status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 5px 9px;
+    background: #e8efff;
+    color: #234b9a;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.footer {
+    margin-top: 35px;
+    border-top: 1px solid #e5eaf1;
+    padding-top: 20px;
+    color: #718096;
+    font-size: 11px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+.loading,
+.error {
+    max-width: 850px;
+    margin: 40px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.error {
+    color: #a52222;
+}
+
+@media(max-width:600px) {
+
+    body {
+        padding: 12px;
+    }
+
+    .invoice {
+        padding: 22px 16px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .brand-row {
+        flex-direction: column;
+    }
+
+    .invoice-title {
+        text-align: left;
+    }
+
+    .order-meta {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media print {
+
+    @page {
+        size: A4;
+        margin: 15mm;
+    }
+
+    body {
+        background: white;
+        padding: 0;
+    }
+
+    .toolbar {
+        display: none !important;
+    }
+
+    .invoice {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .table-wrap {
+        overflow: visible;
+    }
+
+    table {
+        min-width: 0;
+    }
+
+    th,
+    td {
+        font-size: 10px;
+        padding: 9px 7px;
+    }
+
+    .order-meta,
+    .info-grid {
+        break-inside: avoid;
+    }
+
+    .footer {
+        break-inside: avoid;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="toolbar">
+
+    <a href="/pages/my-account.html">
+        ← My Account
+    </a>
+
+    <button id="printButton" type="button">
+        Print / Save PDF
+    </button>
+
+</div>
+
+<div id="loading" class="loading">
+    Loading your secure invoice...
+</div>
+
+<div id="error" class="error" hidden>
+    Unable to load invoice.
+</div>
+
+<main id="invoice" class="invoice" hidden>
+
+    <div class="brand-row">
+
+        <div>
+            <div class="brand">BAZAR GHOR</div>
+            <div class="brand-sub">
+                Bangladesh | Online Shopping
+            </div>
+        </div>
+
+        <div class="invoice-title">
+            <h1>INVOICE</h1>
+            <p id="invoiceNumber">Order Invoice</p>
+        </div>
+
+    </div>
+
+    <div class="info-grid">
+
+        <div class="info-box">
+            <h3>Customer Information</h3>
+            <p><strong id="customerName"></strong></p>
+            <p id="customerPhone"></p>
+            <p id="customerEmail"></p>
+        </div>
+
+        <div class="info-box">
+            <h3>Delivery Address</h3>
+            <p id="shippingAddress"></p>
+        </div>
+
+    </div>
+
+    <div class="order-meta">
+
+        <div class="meta-item">
+            <span>Order Date</span>
+            <strong id="orderDate"></strong>
+        </div>
+
+        <div class="meta-item">
+            <span>Order Status</span>
+            <strong id="orderStatus"></strong>
+        </div>
+
+        <div class="meta-item">
+            <span>Payment Method</span>
+            <strong id="paymentMethod"></strong>
+        </div>
+
+        <div class="meta-item">
+            <span>Payment Status</span>
+            <strong id="paymentStatus"></strong>
+        </div>
+
+        <div class="meta-item">
+            <span>Delivery Status</span>
+            <strong id="deliveryStatus"></strong>
+        </div>
+
+        <div class="meta-item">
+            <span>Tracking Number</span>
+            <strong id="trackingNumber"></strong>
+        </div>
+
+    </div>
+
+    <h3>Order Items</h3>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th class="numeric">Unit Price</th>
+                    <th class="numeric">Total</th>
+                </tr>
+            </thead>
+
+            <tbody id="itemRows"></tbody>
+
+        </table>
+
+    </div>
+
+    <div class="totals">
+
+        <div class="total-row">
+            <span>Subtotal</span>
+            <strong id="subtotal"></strong>
+        </div>
+
+        <div class="total-row">
+            <span>Delivery Charge</span>
+            <strong id="deliveryCharge"></strong>
+        </div>
+
+        <div class="total-row grand-total">
+            <span>Grand Total</span>
+            <strong id="grandTotal"></strong>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Thank you for shopping with BAZAR GHOR.
+        <br>
+        This invoice is generated from your actual order records.
+        <br>
+        Payment status is shown as recorded in the BAZAR GHOR order system.
+    </div>
+
+</main>
+
+<script>
+"use strict";
+
+const TOKEN_KEY = "bazarGhorCustomerToken";
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function money(value) {
+
+    const amount = Number(value);
+
+    if (!Number.isFinite(amount)) {
+        return "৳0.00";
+    }
+
+    return "৳" + amount.toLocaleString("en-BD", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+
+}
+
+function dateText(value) {
+
+    if (!value) return "—";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "—";
+    }
+
+    return date.toLocaleString("en-BD", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+
+}
+
+function cleanLabel(value) {
+
+    return String(value || "—")
+        .replaceAll("_", " ")
+        .replace(/\b\w/g, char => char.toUpperCase());
+
+}
+
+function showError(message) {
+
+    $("loading").hidden = true;
+
+    $("error").hidden = false;
+    $("error").textContent = message;
+
+}
+
+async function loadInvoice() {
+
+    try {
+
+        const token = localStorage.getItem(TOKEN_KEY);
+
+        if (!token) {
+            throw new Error("Please login to your customer account first.");
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const orderId = params.get("order_id");
+
+        if (!orderId || !/^[1-9]\d*$/.test(orderId)) {
+            throw new Error("Invalid order reference.");
+        }
+
+        const response = await fetch(
+            "/api/customer/orders/" +
+            encodeURIComponent(orderId) +
+            "/invoice",
+            {
+                method: "GET",
+                credentials: "include",
+                cache: "no-store",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+            localStorage.removeItem(TOKEN_KEY);
+            throw new Error("Your session expired. Please login again.");
+        }
+
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "Invoice could not be loaded.");
+        }
+
+        const invoice = data.invoice;
+
+        if (!invoice || !invoice.order) {
+            throw new Error("Invalid invoice response.");
+        }
+
+        const order = invoice.order;
+        const items = Array.isArray(invoice.items)
+            ? invoice.items
+            : [];
+
+        if (!items.length) {
+            throw new Error("This order has no invoice items.");
+        }
+
+        $("invoiceNumber").textContent =
+            "Invoice: #" + (order.order_number || order.id);
+
+        $("customerName").textContent =
+            order.customer_name || "—";
+
+        $("customerPhone").textContent =
+            order.customer_phone || "—";
+
+        $("customerEmail").textContent =
+            order.customer_email || "";
+
+        $("shippingAddress").textContent =
+            order.shipping_address || "—";
+
+        $("orderDate").textContent =
+            dateText(order.created_at);
+
+        $("orderStatus").textContent =
+            cleanLabel(order.status);
+
+        $("paymentMethod").textContent =
+            cleanLabel(order.payment_method);
+
+        $("paymentStatus").textContent =
+            cleanLabel(order.payment_status);
+
+        $("deliveryStatus").textContent =
+            cleanLabel(order.delivery_status);
+
+        $("trackingNumber").textContent =
+            order.tracking_number || "—";
+
+        $("itemRows").innerHTML = items.map(item => {
+
+            const quantity = Number(item.quantity) || 0;
+            const unitPrice = Number(item.unit_price) || 0;
+
+            const lineTotal = item.line_total !== null &&
+                item.line_total !== undefined
+                    ? Number(item.line_total)
+                    : unitPrice * quantity;
+
+            return `
+                <tr>
+                    <td>${escapeHTML(item.product_name)}</td>
+                    <td>${escapeHTML(quantity)}</td>
+                    <td class="numeric">${money(unitPrice)}</td>
+                    <td class="numeric">${money(lineTotal)}</td>
+                </tr>
+            `;
+
+        }).join("");
+
+        $("subtotal").textContent =
+            money(order.subtotal);
+
+        $("deliveryCharge").textContent =
+            money(order.delivery_charge);
+
+        $("grandTotal").textContent =
+            money(order.total_amount);
+
+        document.title =
+            "Invoice #" + (order.order_number || order.id) +
+            " | BAZAR GHOR";
+
+        $("loading").hidden = true;
+        $("invoice").hidden = false;
+
+    } catch (error) {
+
+        console.error("Invoice loading error:", error);
+        showError(error.message || "Unable to load invoice.");
+
+    }
+
+}
+
+$("printButton").addEventListener("click", () => {
+
+    if ($("invoice").hidden) return;
+
+    window.print();
+
+});
+
+loadInvoice();
+</script>
+
+</body>
+</html>

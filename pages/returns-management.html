@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Returns Management | BAZAR GHOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#202b3c}
+header{background:#101c35;color:white;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;background:#243b6b;padding:10px 14px;border-radius:7px}
+main{max-width:1500px;margin:25px auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card{background:white;border:1px solid #e4e9f1;border-radius:12px;padding:18px;margin:15px 0;box-shadow:0 3px 12px rgba(0,0,0,.03)}
+.notice{background:#fff7e6;border-left:4px solid #dfa22c;padding:13px;border-radius:7px;font-size:13px;line-height:1.6}
+.muted{color:#718096;font-size:13px;line-height:1.6}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d5dce7;border-radius:7px;font:inherit;background:#fff}
+textarea{min-height:75px;resize:vertical}
+label{display:block;font-size:12px;font-weight:bold;margin:10px 0 5px}
+button{border:0;border-radius:7px;padding:11px 15px;background:#2457d6;color:#fff;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.status{display:inline-block;padding:6px 10px;border-radius:20px;background:#e8efff;color:#234b9a;font-size:12px;font-weight:bold}
+.message{padding:12px;border-radius:8px;margin:12px 0;display:none}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+@media(max-width:700px){.grid,.fields{grid-template-columns:1fr}main{padding:0 12px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+    <strong>BAZAR GHOR | Return & Refund Management</strong>
+    <a href="/pages/dashboard.html">Admin Dashboard</a>
+</header>
+
+<main>
+    <div class="top">
+        <div>
+            <h1>Return Requests</h1>
+            <p class="muted">Review customer requests and record actual refund confirmations.</p>
+        </div>
+        <button id="refreshButton" type="button">Refresh Requests</button>
+    </div>
+
+    <div class="notice">
+        গুরুত্বপূর্ণ: `Refunded` শুধু তখনই নির্বাচন করবেন, যখন গ্রাহককে সত্যিই টাকা ফেরত দেওয়া হয়েছে।
+        Refund-এর Method এবং Transaction Reference/Receipt Number দিতে হবে।
+        এই পেজ কোনো bKash, Nagad বা Bank Transfer স্বয়ংক্রিয়ভাবে সম্পন্ন করে না।
+    </div>
+
+    <div id="pageMessage" class="message" role="status" aria-live="polite"></div>
+
+    <div class="card">
+        <label for="statusFilter">Filter by Status</label>
+        <select id="statusFilter">
+            <option value="">All Requests</option>
+            <option value="requested">Requested</option>
+            <option value="under_review">Under Review</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="item_received">Item Received</option>
+            <option value="refund_pending">Refund Pending</option>
+            <option value="refunded">Refunded</option>
+        </select>
+    </div>
+
+    <div id="requestList">
+        <div class="card">Loading return requests...</div>
+    </div>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+}
+
+function money(value) {
+    return Number(value || 0).toLocaleString("en-BD", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+function dateText(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
+function label(value) {
+    return String(value || "").replaceAll("_", " ")
+        .replace(/\b\w/g, char => char.toUpperCase());
+}
+
+function showMessage(message, success = false) {
+    const box = $("pageMessage");
+    box.textContent = message;
+    box.style.display = "block";
+    box.style.background = success ? "#e5f7ed" : "#fff0f0";
+    box.style.color = success ? "#126b42" : "#ad2636";
+}
+
+async function requestJSON(url, options = {}) {
+    const response = await fetch(url, {
+        method: options.method || "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: options.body ? JSON.stringify(options.body) : undefined
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+        window.location.replace("/pages/admin.html");
+        throw new Error("Admin login required.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function nextStatuses(current) {
+    const map = {
+        requested: ["under_review", "approved", "rejected"],
+        under_review: ["approved", "rejected"],
+        approved: ["item_received", "refund_pending"],
+        item_received: ["refund_pending"],
+        refund_pending: ["refunded"],
+        rejected: [],
+        refunded: []
+    };
+    return map[current] || [];
+}
+
+function renderRequests(requests) {
+    if (!requests.length) {
+        $("requestList").innerHTML =
+            '<div class="card">No return requests found.</div>';
+        return;
+    }
+
+    $("requestList").innerHTML = requests.map(item => {
+        const choices = nextStatuses(item.status);
+        const options = choices.map(status => `
+            <option value="${escapeHTML(status)}">${escapeHTML(label(status))}</option>
+        `).join("");
+
+        return `
+            <article class="card">
+                <div class="top">
+                    <h3>${escapeHTML(item.product_name)}</h3>
+                    <span class="status">${escapeHTML(label(item.status))}</span>
+                </div>
+
+                <div class="grid">
+                    <div>
+                        <p class="muted">
+                            Order: #${escapeHTML(item.order_number || item.order_id)}
+                            <br>Customer: ${escapeHTML(item.customer_name)}
+                            <br>Phone: ${escapeHTML(item.customer_phone)}
+                            <br>Payment Method: ${escapeHTML(item.payment_method || "—")}
+                            <br>Payment Status: ${escapeHTML(item.payment_status || "—")}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="muted">
+                            Return Quantity: ${escapeHTML(item.quantity)}
+                            <br>Purchased Quantity: ${escapeHTML(item.purchased_quantity)}
+                            <br>Requested Amount: ৳${money(item.requested_amount)}
+                            <br>Reason: ${escapeHTML(label(item.reason))}
+                            <br>Submitted: ${escapeHTML(dateText(item.created_at))}
+                        </p>
+                    </div>
+                </div>
+
+                <p><strong>Customer Details:</strong></p>
+                <p class="muted">${escapeHTML(item.request_details)}</p>
+
+                ${
+                    item.admin_note
+                        ? `<p class="muted"><strong>Previous Admin Note:</strong> ${escapeHTML(item.admin_note)}</p>`
+                        : ""
+                }
+
+                ${
+                    item.refund_confirmed_at
+                        ? `<p class="muted">
+                            Refund method: ${escapeHTML(item.refund_method)}
+                            <br>Refund reference: ${escapeHTML(item.refund_reference)}
+                            <br>Confirmed: ${escapeHTML(dateText(item.refund_confirmed_at))}
+                           </p>`
+                        : ""
+                }
+
+                <div class="fields">
+                    <div>
+                        <label for="next-${item.id}">Next Status</label>
+                        <select id="next-${item.id}" ${choices.length ? "" : "disabled"}>
+                            ${options || '<option value="">No further action</option>'}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="method-${item.id}">Refund Method (final step)</label>
+                        <select id="method-${item.id}">
+                            <option value="bkash">bKash</option>
+                            <option value="nagad">Nagad</option>
+                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="cash">Cash</option>
+                            <option value="original_payment_method">Original Payment Method</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="reference-${item.id}">Refund Reference / Receipt</label>
+                        <input id="reference-${item.id}" maxlength="160"
+                            placeholder="Required when marking Refunded">
+                    </div>
+                </div>
+
+                <label for="note-${item.id}">Admin Note</label>
+                <textarea id="note-${item.id}" maxlength="2000"
+                    placeholder="Review decision or customer update"></textarea>
+
+                <div class="actions">
+                    <button type="button"
+                        onclick="saveRequest(${Number(item.id)})"
+                        ${choices.length ? "" : "disabled"}>
+                        Save Status
+                    </button>
+                    ${
+                        choices.length
+                            ? '<span class="muted">Only the listed next steps are allowed.</span>'
+                            : '<span class="muted">This request is closed.</span>'
+                    }
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+async function loadReturns() {
+    $("requestList").innerHTML = '<div class="card">Loading return requests...</div>';
+
+    try {
+        const status = $("statusFilter").value;
+        const suffix = status ? "?status=" + encodeURIComponent(status) : "";
+        const data = await requestJSON("/api/admin/returns" + suffix);
+        renderRequests(Array.isArray(data.requests) ? data.requests : []);
+    } catch (error) {
+        $("requestList").innerHTML =
+            `<div class="card">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+async function saveRequest(id) {
+    const next = $("next-" + id).value;
+
+    if (!next) return;
+
+    const note = $("note-" + id).value.trim();
+    const reference = $("reference-" + id).value.trim();
+    const method = $("method-" + id).value;
+
+    let confirmRefund = false;
+
+    if (next === "refunded") {
+        if (!reference) {
+            showMessage("Refunded করার আগে Transaction Reference/Receipt Number দিন।");
+            return;
+        }
+
+        confirmRefund = window.confirm(
+            "আপনি কি নিশ্চিত যে গ্রাহককে সত্যিই টাকা ফেরত দেওয়া হয়েছে?"
+        );
+
+        if (!confirmRefund) return;
+    }
+
+    try {
+        const result = await requestJSON("/api/admin/returns/" + encodeURIComponent(id), {
+            method: "PATCH",
+            body: {
+                status: next,
+                admin_note: note,
+                refund_method: method,
+                refund_reference: reference,
+                confirm_refund: confirmRefund
+            }
+        });
+
+        showMessage(result.message || "Return request updated.", true);
+        await loadReturns();
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+$("refreshButton").addEventListener("click", loadReturns);
+$("statusFilter").addEventListener("change", loadReturns);
+
+loadReturns();
+</script>
+</body>
+</html>

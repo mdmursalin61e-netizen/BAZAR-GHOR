@@ -1158,12 +1158,12 @@
         container.replaceChildren(createElement("p", "empty", "Loading orders..."));
 
         try {
-            const result = await apiRequest("/api/admin/supplier/orders");
+            const result = await apiRequest("/api/supplier/handoffs");
             myOrders = Array.isArray(result.orders) ? result.orders : [];
             setText("totalOrders", myOrders.length, "0");
 
             const approvedSales = myOrders
-                .filter(order => order.status === "admin_approved")
+                .filter(order => order.handoff_status === "admin_approved")
                 .reduce((total, order) => total + Number(order.subtotal || 0), 0);
 
             setText("totalSales", money(approvedSales));
@@ -1335,7 +1335,7 @@
         if (rejectBtn) rejectBtn.disabled = true;
 
         try {
-            await apiRequest(`/api/admin/supplier/orders/${handoffId}/respond`, {
+            await apiRequest(`/api/supplier/handoffs/${handoffId}/respond`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -1390,7 +1390,7 @@
             updateBtn.disabled = true;
             try {
                 const targetOrderId = order.order_id || handoffId;
-                await apiRequest(`/api/supplier/orders/${targetOrderId}/delivery-status`, {
+                await apiRequest(`/api/supplier/handoffs/${handoffId}/delivery-status`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({

@@ -3,197 +3,300 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Notifications | BAZAR GHOR</title>
-
-<meta name="description"
-content="View your BAZAR GHOR order and account notifications.">
-
+<meta name="theme-color" content="#101c3a">
+<title>My Notifications | BAZAR GHOR</title>
 <style>
-:root {
-    --navy: #101c3a;
-    --blue: #2457d6;
-    --bg: #f4f6fb;
-    --text: #172033;
-    --muted: #64748b;
-    --border: #e5eaf2;
-    --green: #168a55;
-}
-
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    color: var(--text);
-    background: var(--bg);
-}
-
-header {
-    background: var(--navy);
-    color: white;
-    padding: 20px 6%;
-}
-
-header a {
-    color: white;
-    text-decoration: none;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 23px;
-}
-
-main {
-    max-width: 850px;
-    margin: 32px auto;
-    padding: 0 18px;
-}
-
-.heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-}
-
-.heading h2 { margin: 0; }
-
-button {
-    background: var(--blue);
-    color: white;
-    border: 0;
-    border-radius: 8px;
-    padding: 11px 15px;
-    cursor: pointer;
-    font-weight: bold;
-}
-
-.card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 13px;
-}
-
-.notice {
-    background: #fff7df;
-    color: #765600;
-    border: 1px solid #f2dfaa;
-    border-radius: 9px;
-    padding: 14px;
-    line-height: 1.6;
-    margin-bottom: 20px;
-}
-
-.notification {
-    display: flex;
-    gap: 13px;
-    align-items: flex-start;
-}
-
-.symbol {
-    width: 42px;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    background: #eaf0ff;
-    border-radius: 10px;
-    flex-shrink: 0;
-    font-size: 20px;
-}
-
-.notification h3 {
-    margin: 0 0 7px;
-    font-size: 15px;
-}
-
-.notification p {
-    color: var(--muted);
-    margin: 0 0 8px;
-    line-height: 1.6;
-    font-size: 13px;
-}
-
-.time {
-    color: var(--muted);
-    font-size: 11px;
-}
-
-.unread {
-    border-left: 4px solid var(--blue);
-}
-
-.empty {
-    text-align: center;
-    color: var(--muted);
-    padding: 35px 15px;
-}
-
-@media(max-width:550px) {
-    .card { padding: 15px; }
-}
+:root{--navy:#101c3a;--blue:#2457d6;--bg:#f4f6fb;--text:#172033;--muted:#64748b;--border:#e5eaf2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:var(--bg)}
+header{background:var(--navy);color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:white;text-decoration:none}
+header h1{font-size:21px;margin:0}
+header .back{background:#2457d6;padding:10px 13px;border-radius:7px}
+main{max-width:900px;margin:30px auto;padding:0 16px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.heading h2{margin:0}
+button{border:0;border-radius:8px;padding:11px 14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:var(--blue);color:white}
+.secondary{background:#e8edf5;color:#24364d}
+.danger{background:#fff0f0;color:#b42332}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stat{background:white;border:1px solid var(--border);border-radius:10px;padding:14px 18px;min-width:130px}
+.stat strong{display:block;font-size:23px;color:var(--blue)}
+.stat span{font-size:12px;color:var(--muted)}
+.notification{background:white;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:12px;display:flex;gap:13px;align-items:flex-start}
+.notification.unread{border-left:4px solid var(--blue)}
+.symbol{width:42px;height:42px;display:grid;place-items:center;background:#eaf0ff;border-radius:10px;flex-shrink:0;font-size:20px}
+.content{flex:1;min-width:0}
+.content h3{margin:0 0 7px;font-size:16px;overflow-wrap:anywhere}
+.content p{margin:0 0 10px;color:#53647a;line-height:1.6;font-size:14px;overflow-wrap:anywhere}
+.meta{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{font-size:12px;padding:8px 11px}
+.empty,.loading{background:white;border:1px solid var(--border);border-radius:12px;padding:35px 15px;text-align:center;color:var(--muted)}
+.status{display:none;padding:12px;border-radius:8px;margin:14px 0;line-height:1.5;font-size:13px}
+.status.show{display:block}
+.status.error{background:#fee2e2;color:#991b1b}
+.status.success{background:#dcfce7;color:#166534}
+@media(max-width:500px){.notification{padding:13px}.symbol{width:35px;height:35px}}
 </style>
 </head>
-
 <body>
+<div style="max-width:900px;margin:12px auto;padding:0 12px;">
+<a href="/pages/push-notification-settings.html"
+style="display:block;padding:13px 15px;border-radius:10px;background:#edf5fc;color:#1769aa;font-weight:bold;text-decoration:none;">
+🔔 Manage Push Notification Settings
+</a>
+</div>
 
 <header>
-    <a href="../index.html">
-        <h1>BAZAR GHOR</h1>
-    </a>
+    <a href="../index.html"><h1>BAZAR GHOR</h1></a>
+    <a class="back" href="my-account.html">My Account</a>
 </header>
 
 <main>
-
     <div class="heading">
         <h2>My Notifications</h2>
-        <button id="readAllButton" type="button">
-            Mark All as Read
-        </button>
+        <button class="primary" id="refreshButton" type="button">Refresh</button>
     </div>
 
-    <div class="notice">
-        This is a notification center preview.
-        Your private account notifications will appear here
-        after secure customer authentication and backend integration.
+    <div class="stats">
+        <div class="stat"><strong id="totalCount">—</strong><span>Total Notifications</span></div>
+        <div class="stat"><strong id="unreadCount">—</strong><span>Unread Notifications</span></div>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <div class="heading">
+        <span style="color:#64748b;font-size:13px">Your private account notifications</span>
+        <button class="secondary" id="readAllButton" type="button">Mark All as Read</button>
     </div>
 
     <section id="notificationList">
-
-        <div class="card">
-            <div class="notification">
-                <div class="symbol">🔔</div>
-                <div>
-                    <h3>Welcome to BAZAR GHOR</h3>
-                    <p>
-                        Your notification center is ready.
-                        Real account notifications will appear here
-                        after backend integration.
-                    </p>
-                    <span class="time">Preview notification</span>
-                </div>
-            </div>
-        </div>
-
+        <div class="loading">Loading your notifications...</div>
     </section>
-
-    <p id="message" class="time"></p>
-
 </main>
 
 <script>
 "use strict";
 
-document.getElementById("readAllButton").addEventListener("click", function() {
-    document.getElementById("message").textContent =
-        "Read status will be updated after backend integration.";
-});
-</script>
+const TOKEN_KEY = "bazarGhorCustomerToken";
+const list = document.getElementById("notificationList");
+const statusBox = document.getElementById("status");
+const refreshButton = document.getElementById("refreshButton");
+const readAllButton = document.getElementById("readAllButton");
 
+let notifications = [];
+
+function showStatus(message, type = "success") {
+    statusBox.textContent = message;
+    statusBox.className = "status show " + type;
+}
+
+function getToken() {
+    try {
+        return localStorage.getItem(TOKEN_KEY) || "";
+    } catch {
+        return "";
+    }
+}
+
+async function api(url, options = {}) {
+    const token = getToken();
+
+    if (!token) {
+        window.location.replace("register.html");
+        throw new Error("Please login to view your notifications.");
+    }
+
+    const response = await fetch(url, {
+        method: options.method || "GET",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+        },
+        credentials: "include",
+        cache: "no-store",
+        body: options.body ? JSON.stringify(options.body) : undefined
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401) {
+        localStorage.removeItem(TOKEN_KEY);
+        window.location.replace("register.html");
+        throw new Error("Your session expired. Please login again.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function formatDate(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Date unavailable";
+    return date.toLocaleString("en-BD", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+function iconFor(type) {
+    const icons = {
+        order_confirmation: "📦",
+        order_processing: "🛒",
+        order_shipped: "🚚",
+        order_delivered: "✅",
+        order_cancelled: "⚠️",
+        payment_update: "💳",
+        promotion: "🎁",
+        general: "🔔",
+        order: "📦",
+        delivery: "🚚"
+    };
+    return icons[type] || "🔔";
+}
+
+function render() {
+    document.getElementById("totalCount").textContent = notifications.length;
+    document.getElementById("unreadCount").textContent =
+        notifications.filter(item => !item.is_read).length;
+
+    readAllButton.disabled =
+        !notifications.some(item => !item.is_read);
+
+    if (!notifications.length) {
+        list.innerHTML = '<div class="empty">You have no notifications yet.</div>';
+        return;
+    }
+
+    list.replaceChildren();
+
+    notifications.forEach(item => {
+        const article = document.createElement("article");
+        article.className = "notification" + (item.is_read ? "" : " unread");
+
+        const symbol = document.createElement("div");
+        symbol.className = "symbol";
+        symbol.textContent = iconFor(item.notification_type);
+
+        const content = document.createElement("div");
+        content.className = "content";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title || "Notification";
+
+        const message = document.createElement("p");
+        message.textContent = item.message || "";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.textContent =
+            formatDate(item.created_at) +
+            (item.is_read ? " · Read" : " · Unread") +
+            (item.order_id ? " · Order #" + item.order_id : "");
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        if (!item.is_read) {
+            const readButton = document.createElement("button");
+            readButton.className = "secondary";
+            readButton.textContent = "Mark as Read";
+            readButton.addEventListener("click", () => markRead(item.id));
+            actions.appendChild(readButton);
+        }
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "danger";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => deleteNotification(item.id));
+        actions.appendChild(deleteButton);
+
+        content.append(title, message, meta, actions);
+        article.append(symbol, content);
+        list.appendChild(article);
+    });
+}
+
+async function loadNotifications() {
+    refreshButton.disabled = true;
+    list.innerHTML = '<div class="loading">Loading notifications...</div>';
+
+    try {
+        const [notificationData, countData] = await Promise.all([
+            api("/api/customer/notifications?limit=100"),
+            api("/api/customer/notifications/unread-count")
+        ]);
+
+        notifications = Array.isArray(notificationData.notifications)
+            ? notificationData.notifications
+            : [];
+
+        document.getElementById("totalCount").textContent = notifications.length;
+        document.getElementById("unreadCount").textContent =
+            Number(countData.unread_count || 0);
+
+        render();
+        statusBox.className = "status";
+    } catch (error) {
+        list.innerHTML = '<div class="empty">Could not load notifications.</div>';
+        showStatus(error.message, "error");
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+async function markRead(id) {
+    try {
+        await api("/api/customer/notifications/" + encodeURIComponent(id) + "/read", {
+            method: "PATCH"
+        });
+        showStatus("Notification marked as read.");
+        await loadNotifications();
+    } catch (error) {
+        showStatus(error.message, "error");
+    }
+}
+
+async function markAllRead() {
+    readAllButton.disabled = true;
+
+    try {
+        const data = await api("/api/customer/notifications/read-all", {
+            method: "PATCH"
+        });
+        showStatus("Updated " + Number(data.updated_count || 0) + " notification(s).");
+        await loadNotifications();
+    } catch (error) {
+        showStatus(error.message, "error");
+    } finally {
+        readAllButton.disabled = false;
+    }
+}
+
+async function deleteNotification(id) {
+    if (!window.confirm("Delete this notification from your account?")) return;
+
+    try {
+        await api("/api/customer/notifications/" + encodeURIComponent(id), {
+            method: "DELETE"
+        });
+        showStatus("Notification deleted.");
+        await loadNotifications();
+    } catch (error) {
+        showStatus(error.message, "error");
+    }
+}
+
+refreshButton.addEventListener("click", loadNotifications);
+readAllButton.addEventListener("click", markAllRead);
+
+loadNotifications();
+</script>
 </body>
 </html>

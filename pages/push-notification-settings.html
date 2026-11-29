@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<title>Notification Settings | BAZAR GHOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#192b3d;font-family:Arial,sans-serif}
+header{background:#10243a;color:white;padding:17px 5%}
+header a{color:white;text-decoration:none}
+main{max-width:650px;margin:35px auto;padding:0 15px}
+.card{background:white;border:1px solid #e5eaf2;border-radius:15px;padding:22px;box-shadow:0 7px 25px rgba(16,36,58,.06)}
+h2{margin-top:0;color:#10243a}
+p{font-size:14px;line-height:1.8;color:#63748a}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#1769aa;color:white;font-size:14px;font-weight:bold;cursor:pointer;margin-top:10px}
+button.secondary{background:#eaf1f8;color:#10243a}
+button:disabled{opacity:.55;cursor:not-allowed}
+#status{margin-top:15px;padding:12px;border-radius:9px;background:#f1f5f9;font-size:13px;line-height:1.7;overflow-wrap:anywhere}
+#status.success{background:#e8f7ef;color:#12623e}
+#status.error{background:#fff0f0;color:#a42020}
+.note{font-size:12px}
+</style>
+</head>
+<body>
+<header><a href="/"><strong>BAZAR GHOR</strong></a></header>
+<main>
+<section class="card">
+<h2>Push Notification Settings</h2>
+<p>Receive important order updates and shopping notifications from BAZAR GHOR on this device.</p>
+<p class="note">Notifications are optional. You can turn them off at any time.</p>
+
+<div id="status" role="status" aria-live="polite">Checking notification support...</div>
+
+<button id="enableButton" type="button" disabled>Enable Notifications</button>
+<button id="testButton" class="secondary" type="button" disabled>Send Test Notification</button>
+<button id="disableButton" class="secondary" type="button" disabled>Turn Off Notifications</button>
+
+<p class="note">
+For iPhone/iPad, first add BAZAR GHOR to your Home Screen and open it from its app icon. Web Push requires iOS/iPadOS 16.4 or later.
+</p>
+<p><a href="/pages/notifications.html">Back to My Notifications</a></p>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const statusBox = document.getElementById("status");
+const enableButton = document.getElementById("enableButton");
+const testButton = document.getElementById("testButton");
+const disableButton = document.getElementById("disableButton");
+
+let publicKey = "";
+let currentSubscription = null;
+let customerToken = "";
+
+function showStatus(message, type) {
+    statusBox.textContent = message;
+    statusBox.className = type || "";
+}
+
+function authHeaders(json) {
+    const result = {};
+    if (json) result["Content-Type"] = "application/json";
+    if (customerToken) result.Authorization = "Bearer " + customerToken;
+    return result;
+}
+
+function decodePublicKey(value) {
+    const padding = "=".repeat((4 - value.length % 4) % 4);
+    const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    const bytes = new Uint8Array(raw.length);
+
+    for (let i = 0; i < raw.length; i++) {
+        bytes[i] = raw.charCodeAt(i);
+    }
+
+    return bytes;
+}
+
+async function api(url, options) {
+    const response = await fetch(url, options || {});
+    const result = await response.json().catch(function () {
+        return {};
+    });
+
+    if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Request failed.");
+    }
+
+    return result;
+}
+
+function isIOSDevice() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function isInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+        navigator.standalone === true;
+}
+
+async function initialize() {
+    try {
+        customerToken = localStorage.getItem("bazarGhorCustomerToken") || "";
+
+        if (!customerToken) {
+            showStatus("Please sign in to your customer account first.", "error");
+            return;
+        }
+
+        if (
+            !window.isSecureContext ||
+            !("serviceWorker" in navigator) ||
+            !("PushManager" in window) ||
+            !("Notification" in window)
+        ) {
+            showStatus("This browser does not support Web Push here. Use a supported browser over HTTPS.", "error");
+            return;
+        }
+
+        if (isIOSDevice() && !isInstalled()) {
+            showStatus("On iPhone/iPad, add BAZAR GHOR to the Home Screen first. Open it from the app icon to enable notifications.");
+            return;
+        }
+
+        const keyResult = await api("/api/push/public-key", {
+            cache: "no-store"
+        });
+
+        if (!keyResult.enabled || !keyResult.publicKey) {
+            showStatus("Push notification server configuration is not ready.", "error");
+            return;
+        }
+
+        publicKey = keyResult.publicKey;
+
+        await navigator.serviceWorker.register(
+            "/service-worker.js",
+            { scope: "/" }
+        );
+
+        const registration = await navigator.serviceWorker.ready;
+        currentSubscription = await registration.pushManager.getSubscription();
+
+        enableButton.disabled = Boolean(currentSubscription);
+        testButton.disabled = !currentSubscription;
+        disableButton.disabled = !currentSubscription;
+
+        if (currentSubscription) {
+            showStatus("Notifications are enabled for this device.", "success");
+        } else if (Notification.permission === "denied") {
+            showStatus("Notifications are blocked in browser/device settings. Allow them there to continue.", "error");
+        } else {
+            showStatus("Notifications are available. Tap Enable Notifications to give permission.");
+            enableButton.disabled = false;
+        }
+
+    } catch (error) {
+        showStatus(error.message || "Could not load notification settings.", "error");
+    }
+}
+
+enableButton.addEventListener("click", async function () {
+    enableButton.disabled = true;
+
+    try {
+        if (Notification.permission === "denied") {
+            throw new Error("Notifications are blocked. Change permission in browser or device settings.");
+        }
+
+        let permission = Notification.permission;
+
+        if (permission === "default") {
+            permission = await Notification.requestPermission();
+        }
+
+        if (permission !== "granted") {
+            throw new Error("Notification permission was not granted.");
+        }
+
+        const registration = await navigator.serviceWorker.ready;
+        let subscription = await registration.pushManager.getSubscription();
+
+        if (!subscription) {
+            subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: decodePublicKey(publicKey)
+            });
+        }
+
+        const result = await api("/api/customer/push-subscriptions", {
+            method: "POST",
+            headers: authHeaders(true),
+            body: JSON.stringify({
+                subscription: subscription.toJSON()
+            })
+        });
+
+        currentSubscription = subscription;
+        enableButton.disabled = true;
+        testButton.disabled = false;
+        disableButton.disabled = false;
+
+        showStatus(result.message || "Notifications enabled successfully.", "success");
+
+    } catch (error) {
+        showStatus(error.message || "Could not enable notifications.", "error");
+        enableButton.disabled = false;
+    }
+});
+
+testButton.addEventListener("click", async function () {
+    testButton.disabled = true;
+
+    try {
+        const result = await api("/api/customer/push/test", {
+            method: "POST",
+            headers: authHeaders(true)
+        });
+
+        showStatus(result.message || "Test notification submitted to push service.", "success");
+
+    } catch (error) {
+        showStatus(error.message || "Test notification failed.", "error");
+    } finally {
+        testButton.disabled = !currentSubscription;
+    }
+});
+
+disableButton.addEventListener("click", async function () {
+    disableButton.disabled = true;
+
+    try {
+        if (currentSubscription) {
+            const endpoint = currentSubscription.endpoint;
+
+            await api("/api/customer/push-subscriptions", {
+                method: "DELETE",
+                headers: authHeaders(true),
+                body: JSON.stringify({ endpoint: endpoint })
+            });
+
+            await currentSubscription.unsubscribe();
+            currentSubscription = null;
+        }
+
+        enableButton.disabled = false;
+        testButton.disabled = true;
+        disableButton.disabled = true;
+
+        showStatus("Notifications have been turned off for this device.", "success");
+
+    } catch (error) {
+        showStatus(error.message || "Could not disable notifications.", "error");
+        disableButton.disabled = false;
+    }
+});
+
+initialize();
+</script>
+</body>
+</html>

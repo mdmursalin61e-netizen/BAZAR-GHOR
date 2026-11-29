@@ -1,8 +1,20 @@
 "use strict";
 
-const CACHE_VERSION = "bazar-ghor-public-v1";
+/* BAZAR_GHOR_PWA_INSTALL_V2 */
+
+const CACHE_VERSION = "bazar-ghor-pwa-v3";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
+
+const APP_SHELL = [
+    "/",
+    "/offline.html",
+    "/manifest.webmanifest",
+    "/assets/pwa/icon-192.png",
+    "/assets/pwa/icon-512.png",
+    "/assets/pwa/icon-maskable-512.png",
+    "/assets/pwa/apple-touch-icon.png"
+];
 
 const PUBLIC_PAGES = [
     "/",
@@ -24,19 +36,28 @@ const PRIVATE_PATHS = [
     "/pages/messages",
     "/pages/orders",
     "/pages/my-account",
+    "/pages/my-support-messages",
+    "/pages/notifications",
+    "/pages/notification-management",
     "/pages/admin-security",
     "/pages/supplier",
     "/pages/checkout",
-    "/pages/cart"
+    "/pages/cart",
+    "/pages/customer-support",
+    "/pages/register",
+    "/pages/login",
+    "/pages/push-notification-settings",
 ];
 
-self.addEventListener("install", event => {
+self.addEventListener("install", function (event) {
     event.waitUntil(
-        (async () => {
+        (async function () {
             const cache = await caches.open(PAGE_CACHE);
 
             await Promise.allSettled(
-                PUBLIC_PAGES.map(path => cache.add(path))
+                APP_SHELL.map(function (url) {
+                    return cache.add(url);
+                })
             );
 
             await self.skipWaiting();
@@ -44,19 +65,23 @@ self.addEventListener("install", event => {
     );
 });
 
-self.addEventListener("activate", event => {
+self.addEventListener("activate", function (event) {
     event.waitUntil(
-        (async () => {
+        (async function () {
             const keys = await caches.keys();
 
             await Promise.all(
                 keys
-                    .filter(key =>
-                        key.startsWith("bazar-ghor-") &&
-                        key !== STATIC_CACHE &&
-                        key !== PAGE_CACHE
-                    )
-                    .map(key => caches.delete(key))
+                    .filter(function (key) {
+                        return (
+                            key.startsWith("bazar-ghor-") &&
+                            key !== STATIC_CACHE &&
+                            key !== PAGE_CACHE
+                        );
+                    })
+                    .map(function (key) {
+                        return caches.delete(key);
+                    })
             );
 
             await self.clients.claim();
@@ -64,8 +89,7 @@ self.addEventListener("activate", event => {
     );
 });
 
-self.addEventListener("fetch", event => {
-
+self.addEventListener("fetch", function (event) {
     const request = event.request;
 
     if (request.method !== "GET") return;
@@ -74,24 +98,31 @@ self.addEventListener("fetch", event => {
 
     if (url.origin !== self.location.origin) return;
 
-    // Never cache APIs or private account pages.
-    if (PRIVATE_PATHS.some(path =>
-        url.pathname.startsWith(path)
-    )) {
+    // Never intercept APIs or private pages.
+    if (
+        PRIVATE_PATHS.some(function (path) {
+            return url.pathname.startsWith(path);
+        })
+    ) {
         return;
     }
 
-    // Cache only approved public navigation pages.
+    // Always fetch the latest service worker and installer script.
+    if (
+        url.pathname === "/service-worker.js" ||
+        url.pathname === "/pwa-install.js"
+    ) {
+        return;
+    }
+
+    // Network-first navigation for approved public pages only.
     if (
         request.mode === "navigate" &&
         PUBLIC_PAGES.includes(url.pathname)
     ) {
-
         event.respondWith(
-            (async () => {
-
+            (async function () {
                 try {
-
                     const response = await fetch(request);
 
                     if (
@@ -108,82 +139,119 @@ self.addEventListener("fetch", event => {
 
                     return response;
 
-                } catch {
+                } catch (error) {
+                    const cache = await caches.open(PAGE_CACHE);
 
-                    const cached = await caches.match(request);
+                    const exactMatch = await cache.match(request);
+                    if (exactMatch) return exactMatch;
 
-                    if (cached) return cached;
+                    const pathMatch = await cache.match(url.pathname);
+                    if (pathMatch) return pathMatch;
 
-                    return (
-                        await caches.match("/offline.html")
-                    ) || new Response(
+                    const offlinePage = await cache.match("/offline.html");
+                    if (offlinePage) return offlinePage;
+
+                    return new Response(
                         "You are offline. Please reconnect.",
                         {
                             status: 503,
                             headers: {
-                                "Content-Type": "text/plain"
+                                "Content-Type": "text/plain; charset=utf-8"
                             }
                         }
                     );
                 }
-
             })()
         );
 
         return;
     }
 
-    // Cache public same-origin static files only.
-    const isStaticAsset =
-        url.pathname.startsWith("/assets/") ||
-        /\.(css|js|svg|png|jpg|jpeg|webp|woff2)$/i.test(
-            url.pathname
-        );
+    // Cache local public assets only. Do not cache uploads or API results.
+    if (url.pathname.startsWith("/assets/")) {
+        event.respondWith(
+            (async function () {
+                const cache = await caches.open(STATIC_CACHE);
+                const cached = await cache.match(request);
 
-    if (!isStaticAsset) return;
+                const networkRequest = fetch(request).then(
+                    async function (response) {
+                        if (
+                            response &&
+                            response.ok &&
+                            response.type === "basic"
+                        ) {
+                            await cache.put(
+                                request,
+                                response.clone()
+                            );
+                        }
 
-    event.respondWith(
-        (async () => {
-
-            const cache = await caches.open(STATIC_CACHE);
-
-            const cached = await cache.match(request);
-
-            const networkRequest = fetch(request)
-                .then(async response => {
-
-                    if (
-                        response &&
-                        response.ok &&
-                        response.type === "basic"
-                    ) {
-                        await cache.put(
-                            request,
-                            response.clone()
-                        );
+                        return response;
                     }
-
-                    return response;
-                });
-
-            if (cached) {
-                event.waitUntil(
-                    networkRequest.catch(() => null)
                 );
 
-                return cached;
-            }
+                if (cached) {
+                    event.waitUntil(
+                        networkRequest.catch(function () {
+                            return null;
+                        })
+                    );
 
-            try {
-                return await networkRequest;
-            } catch {
-                return new Response(
-                    "Static resource unavailable.",
-                    { status: 503 }
-                );
-            }
+                    return cached;
+                }
 
-        })()
+                try {
+                    return await networkRequest;
+                } catch (error) {
+                    return new Response(
+                        "Public asset unavailable.",
+                        { status: 503 }
+                    );
+                }
+            })()
+        );
+    }
+});
+// BAZAR_GHOR_WEB_PUSH_V1
+
+self.addEventListener("push", function (event) {
+    let payload = {};
+
+    try {
+        payload = event.data ? event.data.json() : {};
+    } catch (error) {
+        payload = {
+            body: event.data ? event.data.text() : ""
+        };
+    }
+
+    const title = String(payload.title || "BAZAR GHOR");
+    const body = String(payload.body || "You have a new notification.");
+
+    const options = {
+        body: body,
+        icon: "/assets/pwa/icon-192.png",
+        badge: "/assets/pwa/icon-192.png",
+        data: {
+            url: "/pages/notifications.html"
+        }
+    };
+
+    event.waitUntil(
+        self.registration.showNotification(title, options)
     );
+});
 
+self.addEventListener("notificationclick", function (event) {
+    event.notification.close();
+
+    const target = new URL(
+        "/pages/notifications.html",
+        self.location.origin
+    ).href;
+
+    event.waitUntil(
+        clients.openWindow(target)
+    );
 });

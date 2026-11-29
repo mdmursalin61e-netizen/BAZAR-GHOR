@@ -33,3 +33,7 @@ database-check-temp.js
 *-backup*
 
 erver.js*
+
+backups/
+.bazar-ghor-backups/
+tall.js

@@ -9,6 +9,7 @@ const crypto = require("crypto");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const multer = require("multer");
+const webpush = require("web-push");
 const { sql, testConnection } = require("./db");
 const createSupplierProductsRouter = require("./supplier-products");
 const createSupplierAuth = require("./supplier-auth");
@@ -29,6 +30,27 @@ const DUMMY_PASSWORD_HASH = bcrypt.hashSync("dummy-password-for-timing", 10);
 const BCRYPT_ROUNDS = 10;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* BAZAR_GHOR_WEB_PUSH_V1 */
+
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || "";
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || "";
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT || "";
+
+const WEB_PUSH_ENABLED = Boolean(
+    VAPID_PUBLIC_KEY &&
+    VAPID_PRIVATE_KEY &&
+    VAPID_SUBJECT
+);
+
+if (WEB_PUSH_ENABLED) {
+    webpush.setVapidDetails(
+        VAPID_SUBJECT,
+        VAPID_PUBLIC_KEY,
+        VAPID_PRIVATE_KEY
+    );
+}
+
 
 // =====================================
 // STATUS DEFINITIONS & LIMITS (FORM RULES)
@@ -564,6 +586,68 @@ async function optionalCustomer(req, res, next) {
 // Create a notification without interrupting the main
 // Order / Delivery operation if notification storage fails.
 
+async function sendCustomerWebPush(customerId, title, message, orderId = null) {
+    if (!WEB_PUSH_ENABLED || !customerId) {
+        return { sent: 0, failed: 0 };
+    }
+
+    const subscriptions = await sql`
+        SELECT id, endpoint, p256dh, auth
+        FROM customer_push_subscriptions
+        WHERE customer_id = ${customerId}
+    `;
+
+    let sent = 0;
+    let failed = 0;
+
+    const payload = JSON.stringify({
+        title: String(title || "BAZAR GHOR").slice(0, 120),
+        body: String(message || "You have a new notification.").slice(0, 240),
+        icon: "/assets/pwa/icon-192.png",
+        badge: "/assets/pwa/icon-192.png",
+        data: {
+            url: "/pages/notifications.html",
+            order_id: orderId || null
+        }
+    });
+
+    for (const sub of subscriptions) {
+        try {
+            await webpush.sendNotification(
+                {
+                    endpoint: sub.endpoint,
+                    keys: {
+                        p256dh: sub.p256dh,
+                        auth: sub.auth
+                    }
+                },
+                payload,
+                { TTL: 3600, urgency: "normal" }
+            );
+
+            sent++;
+
+        } catch (error) {
+            failed++;
+
+            const statusCode = Number(error.statusCode || error.status || 0);
+
+            if (statusCode === 404 || statusCode === 410) {
+                await sql`
+                    DELETE FROM customer_push_subscriptions
+                    WHERE id = ${sub.id}
+                `.catch(() => null);
+            } else {
+                console.error(
+                    "Web Push delivery failed:",
+                    statusCode || "unknown status"
+                );
+            }
+        }
+    }
+
+    return { sent, failed };
+}
 async function createCustomerNotification(
     customerId,
     orderId,
@@ -597,6 +681,15 @@ async function createCustomerNotification(
                 ${cleanType}
             )
         `;
+        void sendCustomerWebPush(
+            customerId,
+            cleanTitle,
+            cleanMessage,
+            orderId || null
+        ).catch(error => {
+            console.error("Customer Web Push error:", error.message);
+        });
+
 
     } catch (error) {
 
@@ -844,6 +937,152 @@ app.delete(
 // END CUSTOMER NOTIFICATION CENTER
 // =====================================================
 
+
+// =====================================================
+// ADMIN REAL CUSTOMER NOTIFICATION MANAGEMENT
+// =====================================================
+
+// List actual, active customer accounts for the admin.
+app.get(
+    "/api/admin/notification-recipients",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const requestedLimit = Number(req.query.limit || 300);
+            const limit = Number.isInteger(requestedLimit)
+                ? Math.min(Math.max(requestedLimit, 1), 500)
+                : 300;
+
+            const customers = await sql`
+                SELECT id, name, email, phone
+                FROM customers
+                WHERE is_archived = FALSE
+                ORDER BY id DESC
+                LIMIT ${limit}
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                customers
+            });
+        } catch (error) {
+            console.error("Admin notification recipients error:", error);
+            return bad(res, "Could not load customer list.", 500);
+        }
+    }
+);
+
+
+// Send a real in-app notification to one customer or all active customers.
+app.post(
+    "/api/admin/notifications/send",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const target = str(req.body?.target);
+            const title = str(req.body?.title);
+            const message = str(req.body?.message);
+            const notificationType = str(
+                req.body?.notification_type || "general"
+            );
+
+            const allowedTypes = [
+                "general",
+                "promotion",
+                "order",
+                "delivery",
+                "payment_update"
+            ];
+
+            if (!["single", "all"].includes(target)) {
+                return bad(res, "Choose a valid notification recipient.");
+            }
+
+            if (!title || title.length > 160) {
+                return bad(res, "Title is required and must be within 160 characters.");
+            }
+
+            if (!message || message.length > 2000) {
+                return bad(res, "Message is required and must be within 2000 characters.");
+            }
+
+            if (!allowedTypes.includes(notificationType)) {
+                return bad(res, "Invalid notification type.");
+            }
+
+            let inserted;
+
+            if (target === "single") {
+                const customerId = String(req.body?.customer_id || "");
+
+                if (!isValidId(customerId)) {
+                    return bad(res, "Enter a valid customer ID.");
+                }
+
+                inserted = await sql`
+                    INSERT INTO customer_notifications (
+                        customer_id,
+                        title,
+                        message,
+                        notification_type
+                    )
+                    SELECT
+                        id,
+                        ${title},
+                        ${message},
+                        ${notificationType}
+                    FROM customers
+                    WHERE id = ${customerId}
+                      AND is_archived = FALSE
+                    RETURNING id, customer_id, created_at
+                `;
+
+                if (!inserted.length) {
+                    return bad(res, "Active customer not found.", 404);
+                }
+            } else {
+                inserted = await sql`
+                    INSERT INTO customer_notifications (
+                        customer_id,
+                        title,
+                        message,
+                        notification_type
+                    )
+                    SELECT
+                        id,
+                        ${title},
+                        ${message},
+                        ${notificationType}
+                    FROM customers
+                    WHERE is_archived = FALSE
+                    RETURNING id, customer_id, created_at
+                `;
+
+                if (!inserted.length) {
+                    return bad(res, "There are no active customers to notify.", 400);
+                }
+            }
+
+            return res.status(201).json({
+                success: true,
+                message: "In-app notification saved successfully.",
+                recipient_count: inserted.length,
+                notifications: inserted
+            });
+
+        } catch (error) {
+            console.error("Admin notification send error:", error);
+            return bad(res, "Could not send notification.", 500);
+        }
+    }
+);
+
+// =====================================================
+// END ADMIN REAL CUSTOMER NOTIFICATION MANAGEMENT
+// =====================================================
+
 // SUPPLIER AUTHENTICATION + PRODUCT ROUTER
 // =====================================
 
@@ -852,6 +1091,16 @@ app.use("/api", supplierAuth.router);
 
 app.use(
     "/api/admin",
+    createSupplierProductsRouter({
+        sql,
+        requireAdmin,
+        requireSupplier: supplierAuth.requireSupplier,
+        clearPublicCache
+    })
+);
+
+app.use(
+    "/api",
     createSupplierProductsRouter({
         sql,
         requireAdmin,
@@ -884,6 +1133,36 @@ app.use("/uploads", express.static(uploadDirectory, {
     etag: true,
     lastModified: true
 }));
+
+/* BAZAR_GHOR_PWA_ROUTES_V2 */
+
+// PWA Web App Manifest
+app.get("/manifest.webmanifest", (req, res) => {
+    res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache");
+    return res.sendFile(path.join(__dirname, "..", "manifest.webmanifest"));
+});
+
+// PWA install invitation script
+app.get("/pwa-install.js", (req, res) => {
+    res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache");
+    return res.sendFile(path.join(__dirname, "..", "pwa-install.js"));
+});
+
+// Root-scope service worker
+app.get("/service-worker.js", (req, res) => {
+    res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Service-Worker-Allowed", "/");
+    return res.sendFile(path.join(__dirname, "..", "service-worker.js"));
+});
+
+// Offline fallback page
+app.get("/offline.html", (req, res) => {
+    res.setHeader("Cache-Control", "no-cache");
+    return res.sendFile(path.join(__dirname, "..", "offline.html"));
+});
 
 app.get("/", (req, res) => {
     res.setHeader("Cache-Control", "no-cache");
@@ -1060,6 +1339,79 @@ async function runMigrations() {
         ON customer_notifications(customer_id, is_read)
         WHERE is_read = FALSE
     `);
+
+// BAZAR_GHOR_RETURN_REFUND_V1_MIGRATION
+await step("return_requests table", () => sql`
+    CREATE TABLE IF NOT EXISTS return_requests (
+        id BIGSERIAL PRIMARY KEY,
+        order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        order_item_id BIGINT NOT NULL REFERENCES order_items(id) ON DELETE CASCADE,
+        customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+        product_id BIGINT,
+        product_name TEXT NOT NULL,
+        quantity INTEGER NOT NULL CHECK (quantity > 0),
+        unit_price NUMERIC(12,2) NOT NULL CHECK (unit_price >= 0),
+        requested_amount NUMERIC(12,2) NOT NULL CHECK (requested_amount >= 0),
+        reason VARCHAR(60) NOT NULL,
+        request_details TEXT,
+        status VARCHAR(30) NOT NULL DEFAULT 'requested'
+            CHECK (status IN (
+                'requested',
+                'under_review',
+                'approved',
+                'rejected',
+                'item_received',
+                'refund_pending',
+                'refunded'
+            )),
+        admin_note TEXT,
+        reviewed_by BIGINT,
+        reviewed_at TIMESTAMPTZ,
+        refund_method VARCHAR(40),
+        refund_reference VARCHAR(160),
+        refund_confirmed_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+`);
+
+await step("return_requests open item index", () => sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_return_requests_open_item
+    ON return_requests(order_item_id)
+    WHERE status <> 'rejected'
+`);
+
+await step("return_requests customer index", () => sql`
+    CREATE INDEX IF NOT EXISTS idx_return_requests_customer
+    ON return_requests(customer_id, created_at DESC)
+`);
+
+await step("return_requests status index", () => sql`
+    CREATE INDEX IF NOT EXISTS idx_return_requests_status
+    ON return_requests(status, created_at DESC)
+`);
+// END BAZAR_GHOR_RETURN_REFUND_V1_MIGRATION
+
+    // ---- customer web push subscriptions ----
+    await step("customer_push_subscriptions table", () => sql`
+        CREATE TABLE IF NOT EXISTS customer_push_subscriptions (
+            id BIGSERIAL PRIMARY KEY,
+            customer_id BIGINT NOT NULL
+                REFERENCES customers(id) ON DELETE CASCADE,
+            endpoint TEXT NOT NULL UNIQUE,
+            p256dh TEXT NOT NULL,
+            auth TEXT NOT NULL,
+            user_agent TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            last_used_at TIMESTAMPTZ
+        )
+    `);
+
+    await step("customer_push_subscriptions customer index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_customer_push_subscriptions_customer
+        ON customer_push_subscriptions(customer_id)
+    `);
 // ---- orders: approval + delivery + GPS/courier + payment verification ----
     await step("orders.approval_status", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'pending'`);
     await step("orders.approval_note", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_note TEXT`);
@@ -1087,9 +1439,348 @@ async function runMigrations() {
     await step("orders.payment_verified_at", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_verified_at TIMESTAMPTZ`);
     await step("orders.payment_verified_by", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_verified_by TEXT`);
     await step("orders.payment_note", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_note TEXT`);
+    await step("orders.is_archived", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE`);
     await step("idx orders customer", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id)`);
     await step("idx orders tracking", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_tracking_number ON orders (tracking_number)`);
+    // ================================================
+    // SUPPLIER ORDER MANAGEMENT - DATABASE MIGRATIONS
+    // ================================================
+
+    await step("orders core data columns", async () => {
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_name VARCHAR(150)`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_phone VARCHAR(30)`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email VARCHAR(255)`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_address TEXT`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(30) NOT NULL DEFAULT 'cod'`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference TEXT`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS note TEXT`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE`;
+    });
+
+    await step("order_items base table", async () => {
+        await sql`
+            CREATE TABLE IF NOT EXISTS order_items (
+                id BIGSERIAL PRIMARY KEY,
+                order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+                product_id BIGINT REFERENCES products(id) ON DELETE SET NULL,
+                product_name VARCHAR(200),
+                quantity INTEGER NOT NULL DEFAULT 1,
+                unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+                line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        `;
+
+        await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS product_name VARCHAR(200)`;
+        await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS quantity INTEGER NOT NULL DEFAULT 1`;
+        await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS line_total NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+    });
+
+    await step("suppliers directory table", () => sql`
+        CREATE TABLE IF NOT EXISTS suppliers (
+            id BIGSERIAL PRIMARY KEY,
+            supplier_name VARCHAR(150) NOT NULL,
+            business_name VARCHAR(180),
+            phone VARCHAR(30),
+            whatsapp VARCHAR(30),
+            district VARCHAR(100),
+            address TEXT,
+            status VARCHAR(20) NOT NULL DEFAULT 'active',
+            notes TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("supplier_users table", () => sql`
+        CREATE TABLE IF NOT EXISTS supplier_users (
+            id BIGSERIAL PRIMARY KEY,
+            supplier_id BIGINT NOT NULL REFERENCES suppliers(id) ON DELETE CASCADE,
+            username VARCHAR(100) NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("supplier_products table", () => sql`
+        CREATE TABLE IF NOT EXISTS supplier_products (
+            id BIGSERIAL PRIMARY KEY,
+            supplier_id BIGINT NOT NULL REFERENCES suppliers(id) ON DELETE CASCADE,
+            product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+            supplier_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+            selling_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            delivery_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+            other_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+            stock_available INTEGER NOT NULL DEFAULT 0,
+            sku VARCHAR(100),
+            proposed_selling_price NUMERIC(12,2),
+            approval_status VARCHAR(30) NOT NULL DEFAULT 'pending',
+            admin_approval_note TEXT,
+            bazar_ghor_profit_percentage NUMERIC(6,2) NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            UNIQUE (supplier_id, product_id)
+        )
+    `);
+
+    await step("supplier_products compatibility columns", async () => {
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS supplier_cost NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS selling_price NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS delivery_cost NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS other_cost NUMERIC(12,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS stock_available INTEGER NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS sku VARCHAR(100)`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS proposed_selling_price NUMERIC(12,2)`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS approval_status VARCHAR(30) NOT NULL DEFAULT 'pending'`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS admin_approval_note TEXT`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS bazar_ghor_profit_percentage NUMERIC(6,2) NOT NULL DEFAULT 0`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+        await sql`ALTER TABLE supplier_products ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+    });
+
+    await step("supplier_order_handoffs table", () => sql`
+        CREATE TABLE IF NOT EXISTS supplier_order_handoffs (
+            id BIGSERIAL PRIMARY KEY,
+            order_id BIGINT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+            order_item_id BIGINT NOT NULL UNIQUE REFERENCES order_items(id) ON DELETE CASCADE,
+            supplier_id BIGINT NOT NULL REFERENCES suppliers(id),
+            supplier_product_id BIGINT NOT NULL REFERENCES supplier_products(id),
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+            status VARCHAR(30) NOT NULL DEFAULT 'sent',
+            supplier_response_note TEXT,
+            admin_note TEXT,
+            delivery_status VARCHAR(40) NOT NULL DEFAULT 'not_started',
+            delivery_note TEXT,
+            sent_by_admin_id BIGINT,
+            sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            responded_at TIMESTAMPTZ,
+            reviewed_at TIMESTAMPTZ,
+            delivery_updated_at TIMESTAMPTZ,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("supplier handoff indexes", async () => {
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_supplier_handoffs_supplier_status
+            ON supplier_order_handoffs(supplier_id, status, sent_at DESC)
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_supplier_handoffs_order
+            ON supplier_order_handoffs(order_id)
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_supplier_users_supplier
+            ON supplier_users(supplier_id)
+        `;
+    });
+
+    // END SUPPLIER ORDER MANAGEMENT MIGRATIONS
+
+    // BAZAR GHOR RETURNS REFUNDS MODULE
+    // Ensure order_items has a stable unique ID.
+    await step("returns: order_items compatibility", async () => {
+
+        await sql`
+            CREATE TABLE IF NOT EXISTS order_items (
+                id BIGSERIAL PRIMARY KEY,
+                order_id BIGINT NOT NULL
+                    REFERENCES orders(id) ON DELETE CASCADE,
+                product_id BIGINT,
+                product_name TEXT NOT NULL,
+                quantity INTEGER NOT NULL CHECK (quantity > 0),
+                unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+                line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        `;
+
+        await sql`
+            ALTER TABLE order_items
+            ADD COLUMN IF NOT EXISTS id BIGINT
+            GENERATED BY DEFAULT AS IDENTITY
+        `;
+
+        await sql`
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_order_items_unique_id
+            ON order_items(id)
+        `;
+    });
+
+    // Customer return and refund requests.
+    await step("returns: return_requests table", async () => {
+
+        await sql`
+            CREATE TABLE IF NOT EXISTS return_requests (
+                id BIGSERIAL PRIMARY KEY,
+
+                order_id BIGINT NOT NULL
+                    REFERENCES orders(id) ON DELETE CASCADE,
+
+                order_item_id BIGINT NOT NULL
+                    REFERENCES order_items(id) ON DELETE CASCADE,
+
+                customer_id BIGINT NOT NULL
+                    REFERENCES customers(id) ON DELETE CASCADE,
+
+                request_type VARCHAR(20) NOT NULL
+                    CHECK (request_type IN ('return', 'refund')),
+
+                requested_quantity INTEGER NOT NULL
+                    CHECK (requested_quantity > 0),
+
+                reason VARCHAR(250) NOT NULL,
+
+                status VARCHAR(30) NOT NULL DEFAULT 'requested'
+                    CHECK (
+                        status IN (
+                            'requested',
+                            'approved',
+                            'rejected',
+                            'return_received',
+                            'refund_pending',
+                            'refunded'
+                        )
+                    ),
+
+                admin_note TEXT,
+                reviewed_by TEXT,
+                reviewed_at TIMESTAMPTZ,
+
+                refund_method VARCHAR(40),
+                refund_transaction_reference VARCHAR(150),
+                refund_amount NUMERIC(12,2),
+                refunded_at TIMESTAMPTZ,
+
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        `;
+
+        await sql`
+            CREATE UNIQUE INDEX IF NOT EXISTS
+                idx_return_requests_one_active_per_item
+            ON return_requests(order_item_id)
+            WHERE status <> 'rejected'
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_return_requests_customer
+            ON return_requests(customer_id, created_at DESC)
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_return_requests_status
+            ON return_requests(status, created_at DESC)
+        `;
+    });
     await step("idx order_items order", () => sql`CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id)`);
+
+// BAZAR_GHOR_ATOMIC_STOCK_V1_MIGRATION
+
+await step("order_stock_ledger table", () => sql`
+    CREATE TABLE IF NOT EXISTS order_stock_ledger (
+        id BIGSERIAL PRIMARY KEY,
+        order_id BIGINT NOT NULL
+            REFERENCES orders(id) ON DELETE CASCADE,
+        order_item_id BIGINT NOT NULL
+            REFERENCES order_items(id) ON DELETE CASCADE,
+        product_id BIGINT NOT NULL,
+        quantity INTEGER NOT NULL CHECK (quantity > 0),
+        movement_type VARCHAR(20) NOT NULL
+            CHECK (movement_type IN ('deducted', 'restocked')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (order_item_id, movement_type)
+    )
+`);
+
+await step("order_stock_ledger order index", () => sql`
+    CREATE INDEX IF NOT EXISTS idx_order_stock_ledger_order
+    ON order_stock_ledger(order_id, created_at DESC)
+`);
+
+await step("order_stock_ledger product index", () => sql`
+    CREATE INDEX IF NOT EXISTS idx_order_stock_ledger_product
+    ON order_stock_ledger(product_id, created_at DESC)
+`);
+
+await step("order stock restoration function", () => sql`
+    CREATE OR REPLACE FUNCTION bazar_ghor_restore_stock_on_cancel()
+    RETURNS TRIGGER
+    LANGUAGE plpgsql
+    AS $bgh$
+    BEGIN
+        IF NEW.status IN ('cancelled', 'rejected')
+           AND COALESCE(OLD.status, '') NOT IN ('cancelled', 'rejected')
+        THEN
+
+            WITH inserted_returns AS (
+                INSERT INTO order_stock_ledger (
+                    order_id,
+                    order_item_id,
+                    product_id,
+                    quantity,
+                    movement_type
+                )
+                SELECT
+                    oi.order_id,
+                    oi.id,
+                    oi.product_id,
+                    oi.quantity,
+                    'restocked'
+                FROM order_items oi
+                INNER JOIN order_stock_ledger deducted
+                    ON deducted.order_item_id = oi.id
+                   AND deducted.movement_type = 'deducted'
+                WHERE oi.order_id = NEW.id
+                ON CONFLICT (order_item_id, movement_type)
+                DO NOTHING
+                RETURNING product_id, quantity
+            ),
+            quantities AS (
+                SELECT
+                    product_id,
+                    SUM(quantity)::INTEGER AS quantity
+                FROM inserted_returns
+                GROUP BY product_id
+            )
+            UPDATE products p
+            SET stock_quantity = p.stock_quantity + quantities.quantity
+            FROM quantities
+            WHERE p.id = quantities.product_id;
+
+        END IF;
+
+        RETURN NEW;
+    END;
+    $bgh$;
+`);
+
+await step("drop old order stock trigger", () => sql`
+    DROP TRIGGER IF EXISTS trg_bazar_ghor_restore_stock
+    ON orders
+`);
+
+await step("create order stock restoration trigger", () => sql`
+    CREATE TRIGGER trg_bazar_ghor_restore_stock
+    AFTER UPDATE OF status ON orders
+    FOR EACH ROW
+    EXECUTE FUNCTION bazar_ghor_restore_stock_on_cancel()
+`);
+
+// END BAZAR_GHOR_ATOMIC_STOCK_V1_MIGRATION
+
+
 
     // ---- products: category + multiple image gallery (max 4) + links (max 25) ----
     await step("products.category", () => sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS category TEXT`);
@@ -1162,11 +1853,135 @@ async function runMigrations() {
         ON inventory_movements(created_at DESC)
     `);
 
-    // ---- messages: customer link + admin reply ----
+
+// BAZAR_GHOR_PRODUCT_STOCK_THRESHOLDS_V1
+
+await step("product_stock_thresholds table", () => sql`
+    CREATE TABLE IF NOT EXISTS product_stock_thresholds (
+        product_id BIGINT PRIMARY KEY
+            REFERENCES products(id) ON DELETE CASCADE,
+        low_stock_threshold INTEGER NOT NULL DEFAULT 5
+            CHECK (low_stock_threshold BETWEEN 0 AND 100000),
+        updated_by BIGINT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+`);
+
+await step("product_stock_thresholds default records", () => sql`
+    INSERT INTO product_stock_thresholds (
+        product_id,
+        low_stock_threshold
+    )
+    SELECT id, 5
+    FROM products
+    ON CONFLICT (product_id) DO NOTHING
+`);
+
+// END BAZAR_GHOR_PRODUCT_STOCK_THRESHOLDS_V1
+
+// ---- messages: customer link + admin reply ----
     await step("messages.customer_id", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS customer_id BIGINT`);
     await step("messages.order_id", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS order_id BIGINT`);
     await step("messages.admin_reply", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS admin_reply TEXT`);
     await step("messages.replied_at", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS replied_at TIMESTAMPTZ`);
+    // ================================================
+    // REAL CUSTOMER SUPPORT TICKETS AND CONVERSATIONS
+    // ================================================
+
+    await step("messages.category", () => sql`
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS category VARCHAR(40) NOT NULL DEFAULT 'general'
+    `);
+
+    await step("messages.priority", () => sql`
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS priority VARCHAR(20) NOT NULL DEFAULT 'normal'
+    `);
+
+    await step("messages.ticket_number", () => sql`
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS ticket_number VARCHAR(40)
+    `);
+
+    await step("messages.ticket_status", () => sql`
+        ALTER TABLE messages
+        ADD COLUMN IF NOT EXISTS ticket_status VARCHAR(30) NOT NULL DEFAULT 'open'
+    `);
+
+    await step("messages ticket number backfill", async () => {
+        await sql`
+            UPDATE messages
+            SET ticket_number =
+                'BGH-SUP-' || LPAD(id::TEXT, 8, '0')
+            WHERE ticket_number IS NULL
+               OR TRIM(ticket_number) = ''
+        `;
+    });
+
+    await step("messages ticket number unique index", () => sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_messages_ticket_number
+        ON messages(ticket_number)
+        WHERE ticket_number IS NOT NULL
+    `);
+
+    await step("messages ticket status index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_messages_ticket_status
+        ON messages(ticket_status, created_at DESC)
+    `);
+
+    await step("support_ticket_replies table", () => sql`
+        CREATE TABLE IF NOT EXISTS support_ticket_replies (
+            id BIGSERIAL PRIMARY KEY,
+            ticket_id BIGINT NOT NULL
+                REFERENCES messages(id) ON DELETE CASCADE,
+            sender_role VARCHAR(20) NOT NULL
+                CHECK (sender_role IN ('customer', 'admin')),
+            sender_id BIGINT,
+            message TEXT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("support ticket replies indexes", async () => {
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_support_replies_ticket
+            ON support_ticket_replies(ticket_id, created_at ASC, id ASC)
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_support_replies_sender
+            ON support_ticket_replies(sender_role, sender_id, created_at DESC)
+        `;
+    });
+
+    // Preserve all replies that were stored before threaded support existed.
+    await step("support legacy admin reply migration", () => sql`
+        INSERT INTO support_ticket_replies (
+            ticket_id,
+            sender_role,
+            sender_id,
+            message,
+            created_at
+        )
+        SELECT
+            m.id,
+            'admin',
+            NULL,
+            m.admin_reply,
+            COALESCE(m.replied_at, NOW())
+        FROM messages m
+        WHERE COALESCE(TRIM(m.admin_reply), '') <> ''
+          AND NOT EXISTS (
+              SELECT 1
+              FROM support_ticket_replies r
+              WHERE r.ticket_id = m.id
+                AND r.sender_role = 'admin'
+                AND r.message = m.admin_reply
+          )
+    `);
+
+    // END REAL CUSTOMER SUPPORT MIGRATIONS
+
     await step("idx messages customer", () => sql`CREATE INDEX IF NOT EXISTS idx_messages_customer_id ON messages (customer_id)`);
 
     // ---- settings, order events (timeline + GPS/courier), supplier messages ----
@@ -2053,11 +2868,20 @@ app.delete("/api/customer/addresses/:id", requireCustomer, async (req, res) => {
 // CUSTOMER ORDERS & ORDER TRACKING TIMELINE
 // =====================================
 
+// BAZAR_GHOR_ATOMIC_STOCK_V1_ORDER_API
+
 app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
     try {
         const body = req.body || {};
         const items = Array.isArray(body.items) ? body.items : [];
-        if (!items.length) return bad(res, "Your cart is empty.");
+
+        if (!items.length) {
+            return bad(res, "Your cart is empty.");
+        }
+
+        if (items.length > 50) {
+            return bad(res, "Too many different items in one order.");
+        }
 
         const customerName = str(body.customer_name || (req.customer && req.customer.name));
         const customerPhone = normalizePhone(body.customer_phone || (req.customer && req.customer.phone));
@@ -2067,22 +2891,33 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
         const paymentReference = str(body.payment_reference || "");
         const note = str(body.note || "");
 
-        if (!customerName || customerName.length > 150) return bad(res, "Please enter your name.");
-        if (!isValidPhone(customerPhone)) return bad(res, "Please enter a valid phone number.");
+        if (!customerName || customerName.length > 150) {
+            return bad(res, "Please enter your name.");
+        }
+
+        if (!isValidPhone(customerPhone)) {
+            return bad(res, "Please enter a valid phone number.");
+        }
+
         if (customerEmail && (!EMAIL_REGEX.test(customerEmail) || customerEmail.length > 255)) {
             return bad(res, "Please enter a valid email address.");
         }
+
         if (!shippingAddress || shippingAddress.length > 500) {
             return bad(res, "Please enter a shipping address.");
         }
 
+        if (note.length > 1000) {
+            return bad(res, "Order note is too long.");
+        }
+
         const allowedMethods = ["cod", ...ONLINE_METHODS];
+
         if (!allowedMethods.includes(paymentMethod)) {
             return bad(res, "Unsupported payment method.");
         }
 
-        // Online payment disabled until official merchant gateway
-        // credentials and server-side provider verification are integrated.
+        // Online payment remains disabled until official merchant verification is integrated.
         if (ONLINE_METHODS.includes(paymentMethod)) {
             return bad(
                 res,
@@ -2090,110 +2925,354 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                 503
             );
         }
-        if (ONLINE_METHODS.includes(paymentMethod) && !paymentReference) {
-            return bad(res, `Please enter your ${paymentMethod.toUpperCase()} transaction reference.`);
-        }
 
-        let subtotal = 0;
-        const resolvedItems = [];
-        let primarySupplierId = null;
+        // Aggregate duplicate product IDs so the same product cannot
+        // bypass stock validation by appearing multiple times in the cart.
+        const requestedMap = new Map();
 
         for (const rawItem of items) {
-            const productId = rawItem && rawItem.product_id;
-            const qty = Number(rawItem && rawItem.quantity);
-            if (!productId || !/^\d+$/.test(String(productId)) || !Number.isInteger(qty) || qty < 1 || qty > 100) {
+            const productId = Number(rawItem && rawItem.product_id);
+            const quantity = Number(rawItem && rawItem.quantity);
+
+            if (
+                !Number.isSafeInteger(productId) ||
+                productId < 1 ||
+                !Number.isSafeInteger(quantity) ||
+                quantity < 1 ||
+                quantity > 100
+            ) {
                 return bad(res, "Invalid item or quantity in cart.");
             }
 
-            const prodRows = await sql`
-                SELECT
-                    id, name, price, discount_enabled, discount_percent, stock_quantity, is_active, supplier_id
-                FROM products
-                WHERE id = ${productId}
+            const totalQuantity = (requestedMap.get(productId) || 0) + quantity;
+
+            if (totalQuantity > 100) {
+                return bad(res, "Maximum quantity per product is 100.");
+            }
+
+            requestedMap.set(productId, totalQuantity);
+        }
+
+        const requestedItems = Array.from(requestedMap.entries()).map(
+            ([productId, quantity]) => ({
+                product_id: productId,
+                quantity
+            })
+        );
+
+        // Resolve customer account before creating the order.
+        let customerId = req.customer ? req.customer.id : null;
+
+        if (!customerId) {
+            const existingCustomer = await sql`
+                SELECT id
+                FROM customers
+                WHERE phone = ${customerPhone}
                 LIMIT 1
             `;
-            if (!prodRows.length || !prodRows[0].is_active) {
-                return bad(res, "One of the selected products is unavailable.");
+
+            if (existingCustomer.length) {
+                customerId = existingCustomer[0].id;
+            } else {
+                const createdCustomer = await sql`
+                    INSERT INTO customers (name, email, phone, address)
+                    VALUES (
+                        ${customerName},
+                        ${customerEmail || null},
+                        ${customerPhone},
+                        ${shippingAddress}
+                    )
+                    RETURNING id
+                `;
+
+                customerId = createdCustomer[0].id;
             }
-
-            const p = prodRows[0];
-            if (Number(p.stock_quantity) < qty) {
-                return bad(res, `Insufficient stock for ${p.name}.`);
-            }
-
-            const unitPrice = (p.discount_enabled && Number(p.discount_percent) > 0)
-                ? Number((Number(p.price) * (1 - Number(p.discount_percent) / 100)).toFixed(2))
-                : Number(p.price);
-
-            const lineTotal = Number((unitPrice * qty).toFixed(2));
-            subtotal = Number((subtotal + lineTotal).toFixed(2));
-
-            if (!primarySupplierId && p.supplier_id) {
-                primarySupplierId = p.supplier_id;
-            }
-
-            resolvedItems.push({
-                product_id: p.id,
-                product_name: p.name,
-                quantity: qty,
-                unit_price: unitPrice,
-                line_total: lineTotal
-            });
         }
 
         const settings = await getSettings();
         const deliveryCharge = Number(settings.delivery_charge) || 0;
-        const totalAmount = Number((subtotal + deliveryCharge).toFixed(2));
 
-        const paymentStatus = ONLINE_METHODS.includes(paymentMethod) ? "pending_verification" : "unpaid";
-
-        let customerId = req.customer ? req.customer.id : null;
-        if (!customerId) {
-            const existingCust = await sql`
-                SELECT id FROM customers WHERE phone = ${customerPhone} LIMIT 1
-            `;
-            if (existingCust.length) {
-                customerId = existingCust[0].id;
-            } else {
-                const createdCust = await sql`
-                    INSERT INTO customers (name, email, phone, address)
-                    VALUES (${customerName}, ${customerEmail || null}, ${customerPhone}, ${shippingAddress})
-                    RETURNING id
-                `;
-                customerId = createdCust[0].id;
-            }
+        if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
+            return bad(res, "Store delivery charge is not configured correctly.", 503);
         }
 
-        const trackingNumber = "BG-" + crypto.randomBytes(4).toString("hex").toUpperCase();
+        const trackingNumber =
+            "BG-" + crypto.randomBytes(4).toString("hex").toUpperCase();
 
-        const createdOrder = await sql`
-            INSERT INTO orders (
-                customer_id, customer_name, customer_phone, customer_email, shipping_address,
-                subtotal, delivery_charge, total_amount,
-                payment_method, payment_reference, payment_status,
-                status, approval_status, delivery_status, tracking_number, note, supplier_id
+        // One PostgreSQL statement:
+        // 1. Aggregate requested quantities.
+        // 2. Lock all matching product rows.
+        // 3. Validate all products and stock.
+        // 4. Deduct stock only when every requested item is available.
+        // 5. Create the order and order items.
+        // 6. Record every stock deduction.
+        //
+        // If any database operation fails, this statement is rolled back.
+
+        const stockResult = await sql`
+            WITH requested AS MATERIALIZED (
+                SELECT product_id, quantity
+                FROM jsonb_to_recordset(${JSON.stringify(requestedItems)}::jsonb)
+                    AS request_item(product_id BIGINT, quantity INTEGER)
+            ),
+
+            requested_totals AS MATERIALIZED (
+                SELECT
+                    product_id,
+                    SUM(quantity)::INTEGER AS quantity
+                FROM requested
+                GROUP BY product_id
+            ),
+
+            locked_products AS MATERIALIZED (
+                SELECT
+                    p.id,
+                    p.name,
+                    p.price,
+                    p.discount_enabled,
+                    p.discount_percent,
+                    p.stock_quantity,
+                    p.is_active,
+                    p.supplier_id,
+                    requested_totals.quantity AS requested_quantity
+                FROM products p
+                INNER JOIN requested_totals
+                    ON requested_totals.product_id = p.id
+                ORDER BY p.id
+                FOR UPDATE OF p
+            ),
+
+            validation AS MATERIALIZED (
+                SELECT
+                    (
+                        (SELECT COUNT(*) FROM locked_products)
+                        =
+                        (SELECT COUNT(*) FROM requested_totals)
+                    ) AS all_found,
+
+                    COALESCE(
+                        (
+                            SELECT BOOL_AND(
+                                is_active IS TRUE
+                                AND stock_quantity >= requested_quantity
+                            )
+                            FROM locked_products
+                        ),
+                        FALSE
+                    ) AS all_available
+            ),
+
+            priced AS MATERIALIZED (
+                SELECT
+                    id AS product_id,
+                    name AS product_name,
+                    supplier_id,
+                    requested_quantity AS quantity,
+
+                    CASE
+                        WHEN discount_enabled IS TRUE
+                             AND COALESCE(discount_percent, 0) > 0
+                        THEN ROUND(
+                            price::numeric *
+                            (1 - discount_percent::numeric / 100),
+                            2
+                        )
+                        ELSE price::numeric
+                    END AS unit_price
+
+                FROM locked_products
+            ),
+
+            line_totals AS MATERIALIZED (
+                SELECT
+                    product_id,
+                    product_name,
+                    supplier_id,
+                    quantity,
+                    unit_price,
+                    ROUND(unit_price * quantity, 2) AS line_total
+                FROM priced
+            ),
+
+            stock_updated AS (
+                UPDATE products p
+                SET stock_quantity = p.stock_quantity - line_totals.quantity
+                FROM line_totals
+                CROSS JOIN validation
+                WHERE p.id = line_totals.product_id
+                  AND validation.all_found
+                  AND validation.all_available
+                  AND p.stock_quantity >= line_totals.quantity
+                RETURNING p.id
+            ),
+
+            stock_gate AS (
+                SELECT COUNT(*)::INTEGER AS deducted_count
+                FROM stock_updated
+            ),
+
+            order_summary AS (
+                SELECT
+                    COALESCE(SUM(line_total), 0)::NUMERIC(12,2) AS subtotal,
+                    MIN(supplier_id) FILTER (
+                        WHERE supplier_id IS NOT NULL
+                    ) AS primary_supplier_id
+                FROM line_totals
+            ),
+
+            created_order AS (
+                INSERT INTO orders (
+                    customer_id,
+                    customer_name,
+                    customer_phone,
+                    customer_email,
+                    shipping_address,
+                    subtotal,
+                    delivery_charge,
+                    total_amount,
+                    payment_method,
+                    payment_reference,
+                    payment_status,
+                    status,
+                    approval_status,
+                    delivery_status,
+                    tracking_number,
+                    note,
+                    supplier_id
+                )
+                SELECT
+                    ${customerId},
+                    ${customerName},
+                    ${customerPhone},
+                    ${customerEmail || null},
+                    ${shippingAddress},
+                    order_summary.subtotal,
+                    ${deliveryCharge},
+                    order_summary.subtotal + ${deliveryCharge},
+                    ${paymentMethod},
+                    ${paymentReference || null},
+                    'unpaid',
+                    'pending',
+                    'pending',
+                    'pending',
+                    ${trackingNumber},
+                    ${note || null},
+                    order_summary.primary_supplier_id
+                FROM order_summary
+                CROSS JOIN validation
+                CROSS JOIN stock_gate
+                WHERE validation.all_found
+                  AND validation.all_available
+                  AND stock_gate.deducted_count =
+                      (SELECT COUNT(*) FROM requested_totals)
+                RETURNING *
+            ),
+
+            created_items AS (
+                INSERT INTO order_items (
+                    order_id,
+                    product_id,
+                    product_name,
+                    quantity,
+                    unit_price,
+                    line_total
+                )
+                SELECT
+                    created_order.id,
+                    line_totals.product_id,
+                    line_totals.product_name,
+                    line_totals.quantity,
+                    line_totals.unit_price,
+                    line_totals.line_total
+                FROM created_order
+                CROSS JOIN line_totals
+                RETURNING
+                    id,
+                    order_id,
+                    product_id,
+                    product_name,
+                    quantity,
+                    unit_price,
+                    line_total
+            ),
+
+            stock_ledger AS (
+                INSERT INTO order_stock_ledger (
+                    order_id,
+                    order_item_id,
+                    product_id,
+                    quantity,
+                    movement_type
+                )
+                SELECT
+                    order_id,
+                    id,
+                    product_id,
+                    quantity,
+                    'deducted'
+                FROM created_items
+                RETURNING order_item_id
             )
-            VALUES (
-                ${customerId}, ${customerName}, ${customerPhone}, ${customerEmail || null}, ${shippingAddress},
-                ${subtotal}, ${deliveryCharge}, ${totalAmount},
-                ${paymentMethod}, ${paymentReference || null}, ${paymentStatus},
-                'pending', 'pending', 'pending', ${trackingNumber}, ${note || null}, ${primarySupplierId}
-            )
-            RETURNING *
+
+            SELECT
+                (
+                    SELECT row_to_json(created_order)
+                    FROM created_order
+                ) AS order_data,
+
+                COALESCE(
+                    (
+                        SELECT json_agg(row_to_json(created_items))
+                        FROM created_items
+                    ),
+                    '[]'::json
+                ) AS order_items,
+
+                (SELECT all_found FROM validation) AS all_found,
+                (SELECT all_available FROM validation) AS all_available,
+                (SELECT COUNT(*) FROM stock_ledger) AS ledger_count
         `;
 
-        const order = createdOrder[0];
+        const result = stockResult[0] || {};
 
-        for (const item of resolvedItems) {
-            await sql`
-                INSERT INTO order_items (order_id, product_id, product_name, quantity, unit_price, line_total)
-                VALUES (${order.id}, ${item.product_id}, ${item.product_name}, ${item.quantity}, ${item.unit_price}, ${item.line_total})
-            `;
-            await sql`
-                UPDATE products
-                SET stock_quantity = GREATEST(stock_quantity - ${item.quantity}, 0)
-                WHERE id = ${item.product_id}
-            `;
+        if (!result.order_data) {
+            if (result.all_found === false) {
+                return bad(
+                    res,
+                    "One or more products are unavailable. Please refresh your cart.",
+                    409
+                );
+            }
+
+            if (result.all_available === false) {
+                return bad(
+                    res,
+                    "Insufficient stock for one or more products. Please update your cart.",
+                    409
+                );
+            }
+
+            return bad(
+                res,
+                "The order could not be created safely. Please try again.",
+                409
+            );
+        }
+
+        const order = typeof result.order_data === "string"
+            ? JSON.parse(result.order_data)
+            : result.order_data;
+
+        const resolvedItems = typeof result.order_items === "string"
+            ? JSON.parse(result.order_items)
+            : (Array.isArray(result.order_items) ? result.order_items : []);
+
+        if (Number(result.ledger_count) !== requestedItems.length) {
+            console.error("Order stock ledger count mismatch:", {
+                orderId: order.id,
+                expected: requestedItems.length,
+                actual: result.ledger_count
+            });
         }
 
         clearPublicCache("products");
@@ -2205,10 +3284,12 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             "pending",
             note || "Order placed and awaiting admin approval.",
             `customer:${customerId}`,
-            { delivery_location: shippingAddress, tracking_number: trackingNumber }
+            {
+                delivery_location: shippingAddress,
+                tracking_number: trackingNumber
+            }
         );
 
-        // notify:order-created
         await createCustomerNotification(
             customerId,
             order.id,
@@ -2219,6 +3300,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
         );
 
         res.setHeader("Cache-Control", "no-store");
+
         return res.status(201).json({
             success: true,
             message: "Order placed successfully.",
@@ -2227,11 +3309,15 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                 items: resolvedItems
             }
         });
+
     } catch (error) {
-        console.error("Create order error:", error);
-        return bad(res, "Could not place order.", 500);
+        console.error("Atomic order creation error:", error);
+        return bad(res, "Could not place order. Please try again.", 500);
     }
 });
+
+// END BAZAR_GHOR_ATOMIC_STOCK_V1_ORDER_API
+
 
 app.get("/api/customer/orders", requireCustomer, async (req, res) => {
     try {
@@ -2284,6 +3370,472 @@ app.get("/api/customer/orders", requireCustomer, async (req, res) => {
     }
 });
 
+
+// BAZAR_GHOR_RETURN_REFUND_V1_CUSTOMER_API
+
+// Get delivered order items that can be submitted for return.
+app.get("/api/customer/returns/eligible-items", requireCustomer, async (req, res) => {
+    try {
+        const items = await sql`
+            SELECT
+                oi.id AS order_item_id,
+                oi.order_id,
+                o.order_number,
+                oi.product_name,
+                oi.quantity,
+                oi.unit_price,
+                o.delivered_at
+            FROM order_items oi
+            INNER JOIN orders o ON o.id = oi.order_id
+            WHERE o.customer_id = ${req.customer.id}
+              AND (
+                  LOWER(COALESCE(o.delivery_status, '')) = 'delivered'
+                  OR LOWER(COALESCE(o.status, '')) = 'delivered'
+              )
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM return_requests rr
+                  WHERE rr.order_item_id = oi.id
+                    AND rr.status <> 'rejected'
+              )
+            ORDER BY COALESCE(o.delivered_at, o.created_at) DESC, oi.id DESC
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, items });
+
+    } catch (error) {
+        console.error("Eligible return items error:", error);
+        return bad(res, "Could not load eligible order items.", 500);
+    }
+});
+
+
+// Get the signed-in customer's return requests.
+app.get("/api/customer/returns", requireCustomer, async (req, res) => {
+    try {
+        const requests = await sql`
+            SELECT
+                rr.*,
+                o.order_number
+            FROM return_requests rr
+            INNER JOIN orders o ON o.id = rr.order_id
+            WHERE rr.customer_id = ${req.customer.id}
+            ORDER BY rr.created_at DESC, rr.id DESC
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, requests });
+
+    } catch (error) {
+        console.error("Customer returns list error:", error);
+        return bad(res, "Could not load your return requests.", 500);
+    }
+});
+
+
+// Submit a return request for an item from the customer's own delivered order.
+app.post("/api/customer/returns", requireCustomer, async (req, res) => {
+    try {
+        const body = req.body || {};
+        const itemId = String(body.order_item_id || "");
+        const quantity = Number(body.quantity);
+        const reason = str(body.reason).toLowerCase();
+        const details = str(body.details);
+
+        if (!isValidId(itemId)) {
+            return bad(res, "Please select a valid order item.");
+        }
+
+        if (!Number.isSafeInteger(quantity) || quantity < 1) {
+            return bad(res, "Please enter a valid return quantity.");
+        }
+
+        const allowedReasons = [
+            "damaged",
+            "wrong_item",
+            "missing_parts",
+            "not_as_described",
+            "other"
+        ];
+
+        if (!allowedReasons.includes(reason)) {
+            return bad(res, "Please select a valid return reason.");
+        }
+
+        if (details.length < 10 || details.length > 2000) {
+            return bad(res, "Please describe the problem using 10 to 2000 characters.");
+        }
+
+        const orderItems = await sql`
+            SELECT
+                oi.id,
+                oi.order_id,
+                oi.product_id,
+                oi.product_name,
+                oi.quantity,
+                oi.unit_price,
+                o.customer_id,
+                o.order_number,
+                o.status,
+                o.delivery_status
+            FROM order_items oi
+            INNER JOIN orders o ON o.id = oi.order_id
+            WHERE oi.id = ${itemId}
+              AND o.customer_id = ${req.customer.id}
+            LIMIT 1
+        `;
+
+        if (!orderItems.length) {
+            return bad(res, "Order item not found in your account.", 404);
+        }
+
+        const item = orderItems[0];
+
+        const delivered =
+            String(item.delivery_status || "").toLowerCase() === "delivered" ||
+            String(item.status || "").toLowerCase() === "delivered";
+
+        if (!delivered) {
+            return bad(res, "Returns can only be requested for delivered orders.");
+        }
+
+        if (quantity > Number(item.quantity)) {
+            return bad(res, "Return quantity cannot exceed the purchased quantity.");
+        }
+
+        const unitPrice = Number(item.unit_price);
+
+        if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+            return bad(res, "The original order price could not be verified.", 409);
+        }
+
+        const requestedAmount = Number((unitPrice * quantity).toFixed(2));
+
+        const created = await sql`
+            INSERT INTO return_requests (
+                order_id,
+                order_item_id,
+                customer_id,
+                product_id,
+                product_name,
+                quantity,
+                unit_price,
+                requested_amount,
+                reason,
+                request_details
+            )
+            VALUES (
+                ${item.order_id},
+                ${item.id},
+                ${req.customer.id},
+                ${item.product_id || null},
+                ${item.product_name},
+                ${quantity},
+                ${unitPrice},
+                ${requestedAmount},
+                ${reason},
+                ${details}
+            )
+            RETURNING *
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.status(201).json({
+            success: true,
+            message: "Your return request has been submitted for review.",
+            request: created[0]
+        });
+
+    } catch (error) {
+        if (
+            error &&
+            (
+                error.code === "23505" ||
+                String(error.message || "").includes("idx_return_requests_open_item")
+            )
+        ) {
+            return bad(res, "A return request already exists for this order item.", 409);
+        }
+
+        console.error("Create return request error:", error);
+        return bad(res, "Could not submit your return request.", 500);
+    }
+});
+
+// END BAZAR_GHOR_RETURN_REFUND_V1_CUSTOMER_API
+
+
+
+// BAZAR_GHOR_REAL_ORDER_INVOICE_V1
+
+app.get(
+    "/api/customer/orders/:id/invoice",
+    requireCustomer,
+    async (req, res) => {
+        try {
+            const orderId = String(req.params.id);
+
+            if (!isValidId(orderId)) {
+                return bad(res, "Invalid order ID.");
+            }
+
+            // The customer ID restriction prevents access to
+            // another customer's private order information.
+            const orders = await sql`
+                SELECT
+                    id,
+                    order_number,
+                    customer_id,
+                    customer_name,
+                    customer_phone,
+                    customer_email,
+                    shipping_address,
+                    subtotal,
+                    delivery_charge,
+                    total_amount,
+                    payment_method,
+                    payment_status,
+                    status,
+                    delivery_status,
+                    tracking_number,
+                    created_at
+                FROM orders
+                WHERE id = ${orderId}
+                  AND customer_id = ${req.customer.id}
+                LIMIT 1
+            `;
+
+            if (!orders.length) {
+                return bad(res, "Order not found in your account.", 404);
+            }
+
+            const order = orders[0];
+
+            const items = await sql`
+                SELECT
+                    id,
+                    product_id,
+                    product_name,
+                    quantity,
+                    unit_price,
+                    line_total
+                FROM order_items
+                WHERE order_id = ${order.id}
+                ORDER BY id ASC
+            `;
+
+            if (!items.length) {
+                return bad(res, "Order invoice items could not be found.", 404);
+            }
+
+            res.setHeader("Cache-Control", "private, no-store, max-age=0");
+            res.setHeader("Pragma", "no-cache");
+
+            return res.json({
+                success: true,
+                invoice: {
+                    order,
+                    items
+                }
+            });
+
+        } catch (error) {
+            console.error("Customer invoice error:", error);
+            return bad(res, "Could not load this order invoice.", 500);
+        }
+    }
+);
+
+// END BAZAR_GHOR_REAL_ORDER_INVOICE_V1
+
+
+    // BAZAR GHOR RETURNS REFUNDS MODULE
+    // CUSTOMER: VIEW OWN RETURN REQUESTS
+    app.get("/api/customer/returns", requireCustomer, async (req, res) => {
+        try {
+            const requests = await sql`
+                SELECT
+                    rr.*,
+                    o.order_number,
+                    oi.product_name,
+                    oi.quantity AS purchased_quantity,
+                    oi.unit_price
+                FROM return_requests rr
+                INNER JOIN orders o ON o.id = rr.order_id
+                INNER JOIN order_items oi ON oi.id = rr.order_item_id
+                WHERE rr.customer_id = ${req.customer.id}
+                ORDER BY rr.created_at DESC
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                requests
+            });
+
+        } catch (error) {
+            console.error("Customer returns list error:", error);
+            return bad(res, "Could not load return requests.", 500);
+        }
+    });
+
+
+    // CUSTOMER: CREATE RETURN OR REFUND REQUEST
+    app.post(
+        "/api/customer/orders/:id/return-requests",
+        requireCustomer,
+        async (req, res) => {
+
+            try {
+                const orderId = String(req.params.id);
+                const itemId = String(req.body?.order_item_id || "");
+
+                const quantity = Number(req.body?.quantity);
+                const requestType = str(req.body?.request_type).toLowerCase();
+                const reason = str(req.body?.reason);
+
+                if (!isValidId(orderId) || !isValidId(itemId)) {
+                    return bad(res, "Invalid order or product item ID.");
+                }
+
+                if (
+                    !Number.isSafeInteger(quantity) ||
+                    quantity < 1 ||
+                    quantity > 100
+                ) {
+                    return bad(res, "Please provide a valid return quantity.");
+                }
+
+                if (!["return", "refund"].includes(requestType)) {
+                    return bad(res, "Invalid return or refund request type.");
+                }
+
+                if (!reason || reason.length > 250) {
+                    return bad(res, "Please provide a reason (maximum 250 characters).");
+                }
+
+                // Only the logged-in customer's delivered order is eligible.
+                const eligibleItems = await sql`
+                    SELECT
+                        oi.id,
+                        oi.order_id,
+                        oi.quantity,
+                        o.customer_id,
+                        o.order_number
+                    FROM order_items oi
+                    INNER JOIN orders o ON o.id = oi.order_id
+                    WHERE oi.id = ${itemId}
+                      AND oi.order_id = ${orderId}
+                      AND o.customer_id = ${req.customer.id}
+                      AND (
+                          o.status = 'delivered'
+                          OR o.delivery_status = 'delivered'
+                      )
+                    LIMIT 1
+                `;
+
+                if (!eligibleItems.length) {
+                    return bad(
+                        res,
+                        "Only your own delivered order items can be returned.",
+                        409
+                    );
+                }
+
+                const item = eligibleItems[0];
+
+                if (quantity > Number(item.quantity)) {
+                    return bad(
+                        res,
+                        "Requested quantity cannot exceed the purchased quantity.",
+                        409
+                    );
+                }
+
+                const existing = await sql`
+                    SELECT id
+                    FROM return_requests
+                    WHERE order_item_id = ${itemId}
+                      AND status <> 'rejected'
+                    LIMIT 1
+                `;
+
+                if (existing.length) {
+                    return bad(
+                        res,
+                        "A return or refund request already exists for this product in this order.",
+                        409
+                    );
+                }
+
+                const created = await sql`
+                    INSERT INTO return_requests (
+                        order_id,
+                        order_item_id,
+                        customer_id,
+                        request_type,
+                        requested_quantity,
+                        reason,
+                        status
+                    )
+                    VALUES (
+                        ${orderId},
+                        ${itemId},
+                        ${req.customer.id},
+                        ${requestType},
+                        ${quantity},
+                        ${reason},
+                        'requested'
+                    )
+                    RETURNING *
+                `;
+
+                if (!created.length) {
+                    return bad(res, "Could not create the request.", 500);
+                }
+
+                await recordOrderEvent(
+                    orderId,
+                    "return_refund_request",
+                    null,
+                    "requested",
+                    reason,
+                    `customer:${req.customer.id}`
+                );
+
+                await createCustomerNotification(
+                    req.customer.id,
+                    orderId,
+                    "Return / Refund Request Received",
+                    "Your return or refund request for order " +
+                        String(item.order_number || orderId) +
+                        " has been submitted for review.",
+                    "order"
+                );
+
+                return res.status(201).json({
+                    success: true,
+                    message: "Your return/refund request was submitted.",
+                    request: created[0]
+                });
+
+            } catch (error) {
+
+                if (error && error.code === "23505") {
+                    return bad(
+                        res,
+                        "A return/refund request already exists for this item.",
+                        409
+                    );
+                }
+
+                console.error("Customer return request error:", error);
+                return bad(res, "Could not submit your return/refund request.", 500);
+            }
+        }
+    );
 // Public / Customer / Tracking Timeline endpoint (by order ID or tracking number)
 app.get("/api/orders/track", publicTrackingLimiter, async (req, res) => {
     try {
@@ -2374,6 +3926,179 @@ app.get("/api/orders/track", publicTrackingLimiter, async (req, res) => {
 });
 
 // =====================================
+// =====================================
+// CUSTOMER WEB PUSH API
+// =====================================
+
+app.get("/api/push/public-key", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+        success: true,
+        enabled: WEB_PUSH_ENABLED,
+        publicKey: WEB_PUSH_ENABLED ? VAPID_PUBLIC_KEY : null
+    });
+});
+
+app.get("/api/customer/push-subscriptions/status", requireCustomer, async (req, res) => {
+    try {
+        const rows = await sql`
+            SELECT COUNT(*)::int AS subscription_count
+            FROM customer_push_subscriptions
+            WHERE customer_id = ${req.customer.id}
+        `;
+
+        return res.json({
+            success: true,
+            enabled: WEB_PUSH_ENABLED,
+            subscribed: Number(rows[0]?.subscription_count || 0) > 0,
+            subscription_count: Number(rows[0]?.subscription_count || 0)
+        });
+
+    } catch (error) {
+        console.error("Push status error:", error.message);
+        return bad(res, "Could not load notification settings.", 500);
+    }
+});
+
+app.post("/api/customer/push-subscriptions", requireCustomer, async (req, res) => {
+    try {
+        if (!WEB_PUSH_ENABLED) {
+            return bad(res, "Push notifications are not configured.", 503);
+        }
+
+        const sub = req.body?.subscription || req.body || {};
+        const endpoint = str(sub.endpoint);
+        const p256dh = str(sub.keys?.p256dh);
+        const auth = str(sub.keys?.auth);
+
+        if (!endpoint || endpoint.length > 2048 || !p256dh || !auth) {
+            return bad(res, "Invalid browser push subscription.");
+        }
+
+        let parsed;
+
+        try {
+            parsed = new URL(endpoint);
+        } catch {
+            return bad(res, "Invalid push endpoint.");
+        }
+
+        if (parsed.protocol !== "https:") {
+            return bad(res, "Push endpoint must use HTTPS.");
+        }
+
+        const host = parsed.hostname.toLowerCase();
+
+        const allowedPushHost =
+            host === "fcm.googleapis.com" ||
+            host === "updates.push.services.mozilla.com" ||
+            host === "push.services.mozilla.com" ||
+            host.endsWith(".push.services.mozilla.com") ||
+            host === "web.push.apple.com" ||
+            host.endsWith(".push.apple.com") ||
+            host.endsWith(".notify.windows.com");
+
+        if (!allowedPushHost) {
+            return bad(res, "This browser push provider is not supported.");
+        }
+
+        if (p256dh.length > 500 || auth.length > 500) {
+            return bad(res, "Invalid push encryption keys.");
+        }
+
+        await sql`
+            INSERT INTO customer_push_subscriptions (
+                customer_id,
+                endpoint,
+                p256dh,
+                auth,
+                user_agent,
+                updated_at
+            )
+            VALUES (
+                ${req.customer.id},
+                ${endpoint},
+                ${p256dh},
+                ${auth},
+                ${str(req.headers["user-agent"]).slice(0, 500)},
+                NOW()
+            )
+            ON CONFLICT (endpoint)
+            DO UPDATE SET
+                customer_id = EXCLUDED.customer_id,
+                p256dh = EXCLUDED.p256dh,
+                auth = EXCLUDED.auth,
+                user_agent = EXCLUDED.user_agent,
+                updated_at = NOW()
+        `;
+
+        return res.status(201).json({
+            success: true,
+            message: "Push subscription saved."
+        });
+
+    } catch (error) {
+        console.error("Save push subscription error:", error.message);
+        return bad(res, "Could not save push subscription.", 500);
+    }
+});
+
+app.delete("/api/customer/push-subscriptions", requireCustomer, async (req, res) => {
+    try {
+        const endpoint = str(req.body?.endpoint);
+
+        if (!endpoint || endpoint.length > 2048) {
+            return bad(res, "A valid subscription endpoint is required.");
+        }
+
+        await sql`
+            DELETE FROM customer_push_subscriptions
+            WHERE customer_id = ${req.customer.id}
+              AND endpoint = ${endpoint}
+        `;
+
+        return res.json({
+            success: true,
+            message: "Push subscription removed."
+        });
+
+    } catch (error) {
+        console.error("Remove push subscription error:", error.message);
+        return bad(res, "Could not remove push subscription.", 500);
+    }
+});
+
+app.post("/api/customer/push/test", requireCustomer, async (req, res) => {
+    try {
+        if (!WEB_PUSH_ENABLED) {
+            return bad(res, "Push notifications are not configured.", 503);
+        }
+
+        const result = await sendCustomerWebPush(
+            req.customer.id,
+            "BAZAR GHOR Test Notification",
+            "Push notifications are working on this device.",
+            null
+        );
+
+        if (!result.sent) {
+            return bad(res, "No active push subscription found.", 404);
+        }
+
+        return res.json({
+            success: true,
+            message: "Test notification submitted to the browser push service.",
+            sent: result.sent,
+            failed: result.failed
+        });
+
+    } catch (error) {
+        console.error("Push test error:", error.message);
+        return bad(res, "Could not send test notification.", 500);
+    }
+});
+
 // CONTACT MESSAGES
 // =====================================
 
@@ -2417,6 +4142,302 @@ app.post("/api/contact", contactLimiter, optionalCustomer, async (req, res) => {
 });
 
 // =====================================
+
+// =====================================================
+// REAL CUSTOMER SUPPORT TICKET API
+// =====================================================
+
+// CUSTOMER: LIST OWN TICKETS AND FULL CONVERSATIONS
+app.get("/api/customer/messages", requireCustomer, async (req, res) => {
+    try {
+        const messages = await sql`
+            SELECT
+                m.id,
+                m.ticket_number,
+                m.order_id,
+                m.subject,
+                m.message,
+                m.category,
+                m.priority,
+                m.status,
+                m.ticket_status,
+                m.admin_reply,
+                m.replied_at,
+                m.created_at,
+                m.updated_at,
+
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'id', r.id,
+                                'sender_role', r.sender_role,
+                                'message', r.message,
+                                'created_at', r.created_at
+                            )
+                            ORDER BY r.created_at ASC, r.id ASC
+                        )
+                        FROM support_ticket_replies r
+                        WHERE r.ticket_id = m.id
+                    ),
+                    '[]'::json
+                ) AS replies
+
+            FROM messages m
+            WHERE m.customer_id = ${req.customer.id}
+            ORDER BY m.updated_at DESC NULLS LAST, m.id DESC
+            LIMIT 100
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            messages
+        });
+
+    } catch (error) {
+        console.error("Customer support list error:", error);
+        return bad(res, "Could not load your support tickets.", 500);
+    }
+});
+
+// CUSTOMER: CREATE A REAL SUPPORT TICKET
+app.post("/api/customer/messages", requireCustomer, async (req, res) => {
+    try {
+        const body = req.body || {};
+
+        const subject = str(body.subject);
+        const message = str(body.message);
+        const category = str(body.category || "general").toLowerCase();
+        const priority = str(body.priority || "normal").toLowerCase();
+
+        const allowedCategories = [
+            "order",
+            "payment",
+            "delivery",
+            "product",
+            "refund",
+            "account",
+            "general"
+        ];
+
+        const allowedPriorities = [
+            "low",
+            "normal",
+            "high"
+        ];
+
+        if (!subject || subject.length > 200) {
+            return bad(res, "Please provide a valid ticket subject.");
+        }
+
+        if (!message || message.length < 5 || message.length > 5000) {
+            return bad(res, "Message must contain 5 to 5000 characters.");
+        }
+
+        if (!allowedCategories.includes(category)) {
+            return bad(res, "Invalid support category.");
+        }
+
+        if (!allowedPriorities.includes(priority)) {
+            return bad(res, "Invalid support priority.");
+        }
+
+        let orderId = null;
+
+        if (
+            body.order_id !== undefined &&
+            body.order_id !== null &&
+            String(body.order_id).trim() !== ""
+        ) {
+            const rawOrderId = String(body.order_id).trim();
+
+            if (!isValidId(rawOrderId)) {
+                return bad(res, "Invalid order ID.");
+            }
+
+            const ownOrder = await sql`
+                SELECT id
+                FROM orders
+                WHERE id = ${rawOrderId}
+                  AND customer_id = ${req.customer.id}
+                LIMIT 1
+            `;
+
+            if (!ownOrder.length) {
+                return bad(
+                    res,
+                    "This order does not belong to your account.",
+                    403
+                );
+            }
+
+            orderId = ownOrder[0].id;
+        }
+
+        const ticketNumber =
+            "BGH-SUP-" +
+            crypto.randomBytes(5).toString("hex").toUpperCase();
+
+        const inserted = await sql`
+            INSERT INTO messages (
+                customer_id,
+                order_id,
+                name,
+                phone,
+                email,
+                subject,
+                message,
+                status,
+                category,
+                priority,
+                ticket_number,
+                ticket_status
+            )
+            VALUES (
+                ${req.customer.id},
+                ${orderId},
+                ${req.customer.name},
+                ${req.customer.phone},
+                ${req.customer.email || null},
+                ${subject},
+                ${message},
+                'unread',
+                ${category},
+                ${priority},
+                ${ticketNumber},
+                'open'
+            )
+            RETURNING
+                id,
+                ticket_number,
+                subject,
+                category,
+                priority,
+                ticket_status,
+                created_at
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.status(201).json({
+            success: true,
+            message: "Support ticket created successfully.",
+            ticket: inserted[0]
+        });
+
+    } catch (error) {
+        console.error("Create customer ticket error:", error);
+        return bad(res, "Could not create your support ticket.", 500);
+    }
+});
+
+// CUSTOMER: REPLY TO OWN TICKET
+app.post(
+    "/api/customer/messages/:id/replies",
+    requireCustomer,
+    async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            const message = str(req.body?.message);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid support ticket ID.");
+            }
+
+            if (!message || message.length < 2 || message.length > 5000) {
+                return bad(res, "Reply must contain 2 to 5000 characters.");
+            }
+
+            const result = await sql`
+                WITH owned_ticket AS MATERIALIZED (
+                    SELECT id
+                    FROM messages
+                    WHERE id = ${id}
+                      AND customer_id = ${req.customer.id}
+                    FOR UPDATE
+                ),
+
+                inserted_reply AS (
+                    INSERT INTO support_ticket_replies (
+                        ticket_id,
+                        sender_role,
+                        sender_id,
+                        message
+                    )
+                    SELECT
+                        id,
+                        'customer',
+                        ${req.customer.id},
+                        ${message}
+                    FROM owned_ticket
+                    RETURNING ticket_id
+                ),
+
+                updated_ticket AS (
+                    UPDATE messages
+                    SET
+                        status = 'unread',
+                        ticket_status = 'open',
+                        updated_at = NOW()
+                    WHERE id IN (
+                        SELECT ticket_id FROM inserted_reply
+                    )
+                    RETURNING id
+                )
+
+                SELECT id FROM updated_ticket
+            `;
+
+            if (!result.length) {
+                return bad(res, "Support ticket not found.", 404);
+            }
+
+            return res.status(201).json({
+                success: true,
+                message: "Your reply was sent successfully."
+            });
+
+        } catch (error) {
+            console.error("Customer ticket reply error:", error);
+            return bad(res, "Could not send your reply.", 500);
+        }
+    }
+);
+
+// END REAL CUSTOMER SUPPORT TICKET API
+
+// CUSTOMER: VIEW OWN SUPPORT MESSAGES
+app.get("/api/customer/messages", requireCustomer, async (req, res) => {
+    try {
+        const rows = await sql`
+            SELECT
+                id,
+                order_id,
+                subject,
+                message,
+                status,
+                admin_reply,
+                created_at,
+                replied_at
+            FROM messages
+            WHERE customer_id = ${req.customer.id}
+            ORDER BY created_at DESC, id DESC
+            LIMIT 100
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            messages: rows
+        });
+    } catch (error) {
+        console.error("Customer support messages error:", error);
+        return bad(res, "Could not load your support messages.", 500);
+    }
+});
 // ADMIN MESSAGES API ROUTES
 // =====================================
 
@@ -2424,21 +4445,44 @@ app.post("/api/contact", contactLimiter, optionalCustomer, async (req, res) => {
 app.get("/api/admin/messages", requireAdmin, async (req, res) => {
     try {
         const rows = await sql`
-            SELECT *
-            FROM messages
-            ORDER BY created_at DESC
+            SELECT
+                m.*,
+
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'id', r.id,
+                                'sender_role', r.sender_role,
+                                'sender_id', r.sender_id,
+                                'message', r.message,
+                                'created_at', r.created_at
+                            )
+                            ORDER BY r.created_at ASC, r.id ASC
+                        )
+                        FROM support_ticket_replies r
+                        WHERE r.ticket_id = m.id
+                    ),
+                    '[]'::json
+                ) AS replies
+
+            FROM messages m
+            ORDER BY m.created_at DESC, m.id DESC
+            LIMIT 500
         `;
+
+        res.setHeader("Cache-Control", "no-store");
 
         return res.json({
             success: true,
             messages: rows
         });
+
     } catch (error) {
-        console.error("Get messages error:", error);
+        console.error("Get admin messages error:", error);
         return bad(res, "Could not load messages.", 500);
     }
 });
-
 
 // 2. GET SINGLE MESSAGE
 app.get("/api/admin/messages/:id", requireAdmin, async (req, res) => {
@@ -2450,9 +4494,27 @@ app.get("/api/admin/messages/:id", requireAdmin, async (req, res) => {
         }
 
         const rows = await sql`
-            SELECT *
-            FROM messages
-            WHERE id = ${Number(id)}
+            SELECT
+                m.*,
+                COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'id', r.id,
+                                'sender_role', r.sender_role,
+                                'sender_id', r.sender_id,
+                                'message', r.message,
+                                'created_at', r.created_at
+                            )
+                            ORDER BY r.created_at ASC, r.id ASC
+                        )
+                        FROM support_ticket_replies r
+                        WHERE r.ticket_id = m.id
+                    ),
+                    '[]'::json
+                ) AS replies
+            FROM messages m
+            WHERE m.id = ${Number(id)}
             LIMIT 1
         `;
 
@@ -2464,12 +4526,12 @@ app.get("/api/admin/messages/:id", requireAdmin, async (req, res) => {
             success: true,
             message: rows[0]
         });
+
     } catch (error) {
-        console.error("Get single message error:", error);
+        console.error("Get single admin message error:", error);
         return bad(res, "Could not load message.", 500);
     }
 });
-
 
 // 3. UPDATE MESSAGE STATUS
 app.patch("/api/admin/messages/:id/status", requireAdmin, async (req, res) => {
@@ -2509,6 +4571,70 @@ app.patch("/api/admin/messages/:id/status", requireAdmin, async (req, res) => {
 
 
 // 4. DELETE MESSAGE
+
+// ADMIN: UPDATE REAL SUPPORT TICKET STATUS
+app.patch(
+    "/api/admin/messages/:id/ticket-status",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            const status = str(req.body?.status).toLowerCase();
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid ticket ID.");
+            }
+
+            const allowed = [
+                "open",
+                "in_progress",
+                "waiting_customer",
+                "resolved",
+                "closed"
+            ];
+
+            if (!allowed.includes(status)) {
+                return bad(res, "Invalid ticket status.");
+            }
+
+            const updated = await sql`
+                UPDATE messages
+                SET
+                    ticket_status = ${status},
+                    updated_at = NOW()
+                WHERE id = ${id}
+                RETURNING id, ticket_number, ticket_status, customer_id
+            `;
+
+            if (!updated.length) {
+                return bad(res, "Ticket not found.", 404);
+            }
+
+            if (updated[0].customer_id) {
+                await createCustomerNotification(
+                    updated[0].customer_id,
+                    updated[0].id,
+                    "Support ticket updated",
+                    "Your ticket " +
+                        String(updated[0].ticket_number || updated[0].id) +
+                        " status is now " + status.replaceAll("_", " ") + ".",
+                    "support"
+                );
+            }
+
+            return res.json({
+                success: true,
+                message: "Ticket status updated.",
+                ticket: updated[0]
+            });
+
+        } catch (error) {
+            console.error("Admin ticket status error:", error);
+            return bad(res, "Could not update ticket status.", 500);
+        }
+    }
+);
+
 app.delete("/api/admin/messages/:id", requireAdmin, async (req, res) => {
     try {
         const id = String(req.params.id);
@@ -2548,71 +4674,723 @@ app.patch(
     "/api/admin/messages/:id/reply",
     requireAdmin,
     async (req, res) => {
-
         try {
-
             const id = String(req.params.id);
+            const reply = str(req.body?.reply);
 
             if (!isValidId(id)) {
                 return bad(res, "Invalid message ID.");
             }
 
-            const reply = str(req.body?.reply);
-
-            if (!reply || reply.trim().length < 2) {
-                return bad(res, "Please write a valid reply.");
-            }
-
-            if (reply.length > 5000) {
-                return bad(res, "Reply cannot exceed 5000 characters.");
+            if (!reply || reply.length < 2 || reply.length > 5000) {
+                return bad(res, "Reply must contain 2 to 5000 characters.");
             }
 
             const updated = await sql`
-                UPDATE messages
-                SET
-                    admin_reply = ${reply.trim()},
-                    replied_at = NOW(),
-                    status = 'read'
-                WHERE id = ${Number(id)}
-                RETURNING
-                    id,
-                    name,
-                    email,
-                    phone,
-                    subject,
-                    message,
-                    status,
-                    admin_reply,
-                    replied_at,
-                    created_at
+                WITH changed_ticket AS (
+                    UPDATE messages
+                    SET
+                        admin_reply = ${reply},
+                        replied_at = NOW(),
+                        status = 'read',
+                        ticket_status = 'waiting_customer',
+                        updated_at = NOW()
+                    WHERE id = ${id}
+                    RETURNING
+                        id,
+                        customer_id,
+                        name,
+                        email,
+                        phone,
+                        subject,
+                        message,
+                        status,
+                        ticket_number,
+                        ticket_status,
+                        admin_reply,
+                        replied_at,
+                        created_at
+                ),
+
+                inserted_reply AS (
+                    INSERT INTO support_ticket_replies (
+                        ticket_id,
+                        sender_role,
+                        sender_id,
+                        message
+                    )
+                    SELECT
+                        id,
+                        'admin',
+                        ${req.admin.id},
+                        ${reply}
+                    FROM changed_ticket
+                    RETURNING ticket_id
+                )
+
+                SELECT
+                    changed_ticket.*,
+                    (SELECT COUNT(*) FROM inserted_reply) AS reply_saved
+                FROM changed_ticket
             `;
 
             if (!updated.length) {
-                return bad(res, "Message not found.", 404);
+                return bad(res, "Support ticket not found.", 404);
+            }
+
+            const ticket = updated[0];
+
+            if (ticket.customer_id) {
+                await createCustomerNotification(
+                    ticket.customer_id,
+                    ticket.id,
+                    "New support reply",
+                    "BAZAR GHOR Support replied to ticket " +
+                        String(ticket.ticket_number || ticket.id) + ".",
+                    "support"
+                );
             }
 
             return res.json({
                 success: true,
                 message: "Admin reply saved successfully.",
-                data: updated[0]
+                data: ticket
             });
 
         } catch (error) {
+            console.error("Admin support reply error:", error);
+            return bad(res, "Could not save support reply.", 500);
+        }
+    }
+);
+// =====================================================
+// END CUSTOMER SUPPORT REPLY API
+// =====================================================
 
-            console.error("Admin message reply error:", error);
 
-            return bad(
-                res,
-                "Could not save the message reply.",
-                500
-            );
+// =====================================================
+// AUTO IMPROVEMENT: SUPPLIER ORDER HANDOFF SYSTEM
+// =====================================================
+
+// ADMIN: LIST ALL SUPPLIER HANDOFFS
+app.get("/api/admin/supplier-order-handoffs", requireAdmin, async (req, res) => {
+    try {
+        const handoffs = await sql`
+            SELECT
+                h.*,
+                s.supplier_name,
+                s.business_name,
+                o.order_number,
+                oi.product_name
+            FROM supplier_order_handoffs h
+            INNER JOIN suppliers s ON s.id = h.supplier_id
+            INNER JOIN orders o ON o.id = h.order_id
+            INNER JOIN order_items oi ON oi.id = h.order_item_id
+            ORDER BY h.sent_at DESC, h.id DESC
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, handoffs });
+
+    } catch (error) {
+        console.error("Supplier handoff list error:", error);
+        return bad(res, "Could not load supplier handoffs.", 500);
+    }
+});
+
+// ADMIN: GET ORDER ITEMS
+app.get("/api/admin/orders/:id/items", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) {
+            return bad(res, "Invalid order ID.");
+        }
+
+        const items = await sql`
+            SELECT
+                id,
+                order_id,
+                product_id,
+                product_name,
+                quantity,
+                unit_price,
+                line_total,
+                line_total AS subtotal
+            FROM order_items
+            WHERE order_id = ${req.params.id}
+            ORDER BY id ASC
+        `;
+
+        return res.json({ success: true, items });
+
+    } catch (error) {
+        console.error("Admin order items error:", error);
+        return bad(res, "Could not load order items.", 500);
+    }
+});
+
+// ADMIN: GET ORDER TRACKING TIMELINE
+app.get("/api/admin/orders/:id/tracking", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) {
+            return bad(res, "Invalid order ID.");
+        }
+
+        const events = await sql`
+            SELECT *
+            FROM order_events
+            WHERE order_id = ${req.params.id}
+            ORDER BY created_at ASC, id ASC
+        `;
+
+        return res.json({ success: true, events });
+
+    } catch (error) {
+        console.error("Admin order tracking error:", error);
+        return bad(res, "Could not load tracking information.", 500);
+    }
+});
+
+// ADMIN: SUPPLIER OPTIONS FOR ONE ORDER ITEM
+app.get(
+    "/api/admin/orders/:orderId/items/:itemId/supplier-options",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const { orderId, itemId } = req.params;
+
+            if (!isValidId(String(orderId)) || !isValidId(String(itemId))) {
+                return bad(res, "Invalid order or item ID.");
+            }
+
+            const items = await sql`
+                SELECT id, order_id, product_id, quantity
+                FROM order_items
+                WHERE id = ${itemId}
+                  AND order_id = ${orderId}
+                LIMIT 1
+            `;
+
+            if (!items.length) {
+                return bad(res, "Order item not found.", 404);
+            }
+
+            const item = items[0];
+
+            const suppliers = await sql`
+                SELECT
+                    sp.id AS supplier_product_id,
+                    sp.supplier_id,
+                    sp.product_id,
+                    sp.stock_available,
+                    s.supplier_name,
+                    s.business_name
+                FROM supplier_products sp
+                INNER JOIN suppliers s ON s.id = sp.supplier_id
+                WHERE sp.product_id = ${item.product_id}
+                  AND sp.approval_status = 'approved'
+                  AND sp.stock_available >= ${item.quantity}
+                  AND s.status = 'active'
+                  AND COALESCE(sp.admin_approval_note, '') NOT IN (
+                      'Deleted by Admin',
+                      'Deleted by Supplier',
+                      'Deactivated by Admin'
+                  )
+                ORDER BY sp.stock_available DESC, s.supplier_name ASC
+            `;
+
+            return res.json({ success: true, suppliers });
+
+        } catch (error) {
+            console.error("Supplier options error:", error);
+            return bad(res, "Could not load supplier options.", 500);
         }
     }
 );
 
-// =====================================================
-// END CUSTOMER SUPPORT REPLY API
-// =====================================================
+// ADMIN: SEND ORDER ITEM TO SUPPLIER
+app.post(
+    "/api/admin/orders/:orderId/items/:itemId/handoff",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const { orderId, itemId } = req.params;
+            const supplierProductId = String(
+                req.body?.supplier_product_id || ""
+            );
+
+            if (
+                !isValidId(String(orderId)) ||
+                !isValidId(String(itemId)) ||
+                !isValidId(supplierProductId)
+            ) {
+                return bad(res, "Invalid order, item, or supplier product.");
+            }
+
+            // Lock the order item and supplier stock while creating
+            // a unique handoff. One item can only have one handoff.
+            const inserted = await sql`
+                WITH target AS MATERIALIZED (
+                    SELECT
+                        oi.id AS order_item_id,
+                        oi.order_id,
+                        oi.product_id,
+                        oi.quantity,
+                        oi.unit_price,
+                        sp.id AS supplier_product_id,
+                        sp.supplier_id
+                    FROM order_items oi
+                    INNER JOIN orders o ON o.id = oi.order_id
+                    INNER JOIN supplier_products sp
+                        ON sp.id = ${supplierProductId}
+                       AND sp.product_id = oi.product_id
+                    INNER JOIN suppliers s
+                        ON s.id = sp.supplier_id
+                    WHERE oi.id = ${itemId}
+                      AND oi.order_id = ${orderId}
+                      AND o.status NOT IN ('cancelled', 'rejected')
+                      AND s.status = 'active'
+                      AND sp.approval_status = 'approved'
+                      AND sp.stock_available >= oi.quantity
+                      AND COALESCE(sp.admin_approval_note, '') NOT IN (
+                          'Deleted by Admin',
+                          'Deleted by Supplier',
+                          'Deactivated by Admin'
+                      )
+                    FOR UPDATE OF oi, sp
+                ),
+
+                new_handoff AS (
+                    INSERT INTO supplier_order_handoffs (
+                        order_id,
+                        order_item_id,
+                        supplier_id,
+                        supplier_product_id,
+                        quantity,
+                        unit_price,
+                        subtotal,
+                        status,
+                        sent_by_admin_id
+                    )
+                    SELECT
+                        order_id,
+                        order_item_id,
+                        supplier_id,
+                        supplier_product_id,
+                        quantity,
+                        unit_price,
+                        ROUND(unit_price * quantity, 2),
+                        'sent',
+                        ${req.admin.id}
+                    FROM target
+                    ON CONFLICT (order_item_id) DO NOTHING
+                    RETURNING *
+                )
+
+                SELECT * FROM new_handoff
+            `;
+
+            if (!inserted.length) {
+                return bad(
+                    res,
+                    "Handoff could not be created. Check supplier stock or whether this item was already assigned.",
+                    409
+                );
+            }
+
+            const handoff = inserted[0];
+
+            await recordOrderEvent(
+                handoff.order_id,
+                "supplier_handoff_sent",
+                null,
+                "sent",
+                "Order item sent to supplier #" + handoff.supplier_id,
+                `admin:${req.admin.id}`
+            );
+
+            return res.status(201).json({
+                success: true,
+                message: "Order item sent to supplier successfully.",
+                handoff
+            });
+
+        } catch (error) {
+            console.error("Create supplier handoff error:", error);
+            return bad(res, "Could not send order item to supplier.", 500);
+        }
+    }
+);
+
+// SUPPLIER: LIST ONLY OWN HANDOFFS
+app.get(
+    "/api/supplier/handoffs",
+    supplierAuth.requireSupplier,
+    async (req, res) => {
+        try {
+            const orders = await sql`
+                SELECT
+                    h.id,
+                    h.id AS handoff_id,
+                    h.order_id,
+                    h.order_item_id,
+                    h.supplier_id,
+                    h.status,
+                    h.status AS handoff_status,
+                    h.quantity,
+                    h.unit_price,
+                    h.subtotal,
+                    h.supplier_response_note,
+                    h.admin_note,
+                    h.delivery_status,
+                    h.delivery_note AS supplier_note,
+                    h.delivery_updated_at,
+                    h.sent_at,
+                    o.order_number,
+                    oi.product_name,
+
+                    CASE
+                        WHEN h.status = 'admin_approved'
+                        THEN o.customer_name
+                        ELSE NULL
+                    END AS customer_name,
+
+                    CASE
+                        WHEN h.status = 'admin_approved'
+                        THEN o.customer_phone
+                        ELSE NULL
+                    END AS customer_phone,
+
+                    CASE
+                        WHEN h.status = 'admin_approved'
+                        THEN o.shipping_address
+                        ELSE NULL
+                    END AS delivery_address
+
+                FROM supplier_order_handoffs h
+                INNER JOIN orders o ON o.id = h.order_id
+                INNER JOIN order_items oi ON oi.id = h.order_item_id
+
+                WHERE h.supplier_id = ${req.supplier.id}
+
+                ORDER BY h.sent_at DESC, h.id DESC
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({ success: true, orders });
+
+        } catch (error) {
+            console.error("Supplier handoff list error:", error);
+            return bad(res, "Could not load your supplier orders.", 500);
+        }
+    }
+);
+
+// SUPPLIER: ACCEPT OR REJECT HANDOFF
+app.patch(
+    "/api/supplier/handoffs/:id/respond",
+    supplierAuth.requireSupplier,
+    async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            const decision = str(req.body?.decision).toLowerCase();
+            const responseNote = str(req.body?.response_note).slice(0, 2000);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid handoff ID.");
+            }
+
+            if (!["accepted", "rejected"].includes(decision)) {
+                return bad(res, "Invalid supplier decision.");
+            }
+
+            if (decision === "rejected" && !responseNote) {
+                return bad(res, "Please provide a rejection reason.");
+            }
+
+            const updated = await sql`
+                UPDATE supplier_order_handoffs
+                SET
+                    status = ${decision},
+                    supplier_response_note = ${responseNote || null},
+                    responded_at = NOW(),
+                    updated_at = NOW()
+                WHERE id = ${id}
+                  AND supplier_id = ${req.supplier.id}
+                  AND status = 'sent'
+                RETURNING *
+            `;
+
+            if (!updated.length) {
+                return bad(
+                    res,
+                    "Handoff not found, already answered, or not assigned to your supplier account.",
+                    404
+                );
+            }
+
+            const handoff = updated[0];
+
+            await recordOrderEvent(
+                handoff.order_id,
+                "supplier_response",
+                "sent",
+                decision,
+                responseNote || "Supplier responded to the order.",
+                `supplier:${req.supplier.id}`
+            );
+
+            return res.json({
+                success: true,
+                message: decision === "accepted"
+                    ? "Order accepted. Waiting for Admin review."
+                    : "Order rejected.",
+                handoff
+            });
+
+        } catch (error) {
+            console.error("Supplier response error:", error);
+            return bad(res, "Could not save supplier response.", 500);
+        }
+    }
+);
+
+// ADMIN: FINAL REVIEW OF SUPPLIER RESPONSE
+app.patch(
+    "/api/admin/supplier-order-handoffs/:id/review",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            const decision = str(req.body?.decision).toLowerCase();
+            const note = str(req.body?.note).slice(0, 1000);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid handoff ID.");
+            }
+
+            if (!["approved", "rejected"].includes(decision)) {
+                return bad(res, "Decision must be approved or rejected.");
+            }
+
+            let updated = [];
+
+            if (decision === "approved") {
+                // Stock is reserved exactly once when Admin approves.
+                // A repeated approval cannot subtract stock again.
+                updated = await sql`
+                    WITH target AS MATERIALIZED (
+                        SELECT
+                            id,
+                            order_id,
+                            supplier_id,
+                            supplier_product_id,
+                            quantity
+                        FROM supplier_order_handoffs
+                        WHERE id = ${id}
+                          AND status = 'accepted'
+                        FOR UPDATE
+                    ),
+
+                    stock_change AS (
+                        UPDATE supplier_products sp
+                        SET
+                            stock_available = sp.stock_available - target.quantity,
+                            updated_at = NOW()
+                        FROM target
+                        WHERE sp.id = target.supplier_product_id
+                          AND sp.supplier_id = target.supplier_id
+                          AND sp.stock_available >= target.quantity
+                        RETURNING sp.id
+                    ),
+
+                    changed AS (
+                        UPDATE supplier_order_handoffs h
+                        SET
+                            status = 'admin_approved',
+                            admin_note = ${note || null},
+                            delivery_status = 'preparing',
+                            reviewed_at = NOW(),
+                            delivery_updated_at = NOW(),
+                            updated_at = NOW()
+                        FROM target
+                        WHERE h.id = target.id
+                          AND EXISTS (SELECT 1 FROM stock_change)
+                        RETURNING h.*
+                    )
+
+                    SELECT * FROM changed
+                `;
+
+                if (!updated.length) {
+                    return bad(
+                        res,
+                        "Approval failed. The supplier may no longer have enough stock, or this handoff was already reviewed.",
+                        409
+                    );
+                }
+
+            } else {
+                updated = await sql`
+                    UPDATE supplier_order_handoffs
+                    SET
+                        status = 'admin_rejected',
+                        admin_note = ${note || null},
+                        reviewed_at = NOW(),
+                        updated_at = NOW()
+                    WHERE id = ${id}
+                      AND status = 'rejected'
+                    RETURNING *
+                `;
+
+                if (!updated.length) {
+                    return bad(
+                        res,
+                        "Only a supplier-rejected handoff can receive Final Reject.",
+                        409
+                    );
+                }
+            }
+
+            const handoff = updated[0];
+
+            await recordOrderEvent(
+                handoff.order_id,
+                "supplier_handoff_review",
+                decision === "approved" ? "accepted" : "rejected",
+                handoff.status,
+                note || (
+                    decision === "approved"
+                        ? "Admin approved supplier handoff."
+                        : "Admin rejected supplier handoff."
+                ),
+                `admin:${req.admin.id}`
+            );
+
+            const orderRows = await sql`
+                SELECT customer_id
+                FROM orders
+                WHERE id = ${handoff.order_id}
+                LIMIT 1
+            `;
+
+            if (orderRows.length && orderRows[0].customer_id) {
+                await createCustomerNotification(
+                    orderRows[0].customer_id,
+                    handoff.order_id,
+                    decision === "approved"
+                        ? "Supplier confirmed your product"
+                        : "Supplier update",
+                    decision === "approved"
+                        ? "The supplier has confirmed your ordered product. It is now being prepared."
+                        : "The supplier could not fulfil an item in your order. The Admin has reviewed the response.",
+                    "order"
+                );
+            }
+
+            return res.json({
+                success: true,
+                message: decision === "approved"
+                    ? "Supplier handoff approved. Supplier stock reserved."
+                    : "Supplier rejection reviewed.",
+                handoff
+            });
+
+        } catch (error) {
+            console.error("Supplier handoff review error:", error);
+            return bad(res, "Could not review supplier handoff.", 500);
+        }
+    }
+);
+
+// SUPPLIER: UPDATE DELIVERY STATUS FOR ONE APPROVED HANDOFF
+app.patch(
+    "/api/supplier/handoffs/:id/delivery-status",
+    supplierAuth.requireSupplier,
+    async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            const status = str(req.body?.delivery_status || req.body?.status).toLowerCase();
+            const note = str(req.body?.note).slice(0, 1000);
+
+            if (!isValidId(id)) {
+                return bad(res, "Invalid handoff ID.");
+            }
+
+            const allowedStatuses = [
+                "preparing",
+                "ready_for_dispatch",
+                "shipped",
+                "delivered"
+            ];
+
+            if (!allowedStatuses.includes(status)) {
+                return bad(res, "Invalid delivery status.");
+            }
+
+            const updated = await sql`
+                UPDATE supplier_order_handoffs
+                SET
+                    delivery_status = ${status},
+                    delivery_note = ${note || null},
+                    delivery_updated_at = NOW(),
+                    updated_at = NOW()
+                WHERE id = ${id}
+                  AND supplier_id = ${req.supplier.id}
+                  AND status = 'admin_approved'
+                RETURNING *
+            `;
+
+            if (!updated.length) {
+                return bad(
+                    res,
+                    "This handoff is not approved or does not belong to your supplier account.",
+                    404
+                );
+            }
+
+            const handoff = updated[0];
+
+            await recordOrderEvent(
+                handoff.order_id,
+                "supplier_item_delivery",
+                null,
+                status,
+                note || "Supplier updated item delivery progress.",
+                `supplier:${req.supplier.id}`
+            );
+
+            const orderRows = await sql`
+                SELECT customer_id
+                FROM orders
+                WHERE id = ${handoff.order_id}
+                LIMIT 1
+            `;
+
+            if (orderRows.length && orderRows[0].customer_id) {
+                await createCustomerNotification(
+                    orderRows[0].customer_id,
+                    handoff.order_id,
+                    "Product delivery update",
+                    "A supplier updated the delivery progress of an item in your order to " +
+                        status.replaceAll("_", " ") + ".",
+                    "delivery"
+                );
+            }
+
+            return res.json({
+                success: true,
+                message: "Delivery progress updated.",
+                handoff
+            });
+
+        } catch (error) {
+            console.error("Supplier item delivery error:", error);
+            return bad(res, "Could not update delivery progress.", 500);
+        }
+    }
+);
+
+// END AUTO IMPROVEMENT: SUPPLIER ORDER HANDOFF SYSTEM
 
 // SUPPLIER ORDER PROGRESS & PRODUCT LINKS ROUTES
 // =====================================
@@ -3575,6 +6353,114 @@ app.delete("/api/admin/customers/:id", requireAdmin, async (req, res) => {
 // ADMIN INVENTORY MANAGEMENT API
 // =====================================================
 
+
+// BAZAR_GHOR_PRODUCT_STOCK_THRESHOLDS_V1_API
+
+// Return saved low-stock thresholds for every product.
+app.get(
+    "/api/admin/inventory/thresholds",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const thresholds = await sql`
+                SELECT
+                    p.id AS product_id,
+                    COALESCE(t.low_stock_threshold, 5)::INTEGER
+                        AS low_stock_threshold,
+                    t.updated_at
+                FROM products p
+                LEFT JOIN product_stock_thresholds t
+                    ON t.product_id = p.id
+                ORDER BY p.id DESC
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                thresholds
+            });
+
+        } catch (error) {
+            console.error("Stock thresholds list error:", error);
+            return bad(res, "Could not load stock alert thresholds.", 500);
+        }
+    }
+);
+
+
+// Save an individual product's low-stock alert threshold.
+app.put(
+    "/api/admin/products/:id/stock-threshold",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            const productId = String(req.params.id);
+            const threshold = Number(req.body?.low_stock_threshold);
+
+            if (!isValidId(productId)) {
+                return bad(res, "Invalid product ID.");
+            }
+
+            if (
+                !Number.isSafeInteger(threshold) ||
+                threshold < 0 ||
+                threshold > 100000
+            ) {
+                return bad(
+                    res,
+                    "Threshold must be a whole number between 0 and 100000."
+                );
+            }
+
+            const saved = await sql`
+                INSERT INTO product_stock_thresholds (
+                    product_id,
+                    low_stock_threshold,
+                    updated_by,
+                    updated_at
+                )
+                SELECT
+                    p.id,
+                    ${threshold},
+                    ${req.admin.id},
+                    NOW()
+                FROM products p
+                WHERE p.id = ${productId}
+
+                ON CONFLICT (product_id)
+                DO UPDATE SET
+                    low_stock_threshold = EXCLUDED.low_stock_threshold,
+                    updated_by = EXCLUDED.updated_by,
+                    updated_at = NOW()
+
+                RETURNING
+                    product_id,
+                    low_stock_threshold,
+                    updated_at
+            `;
+
+            if (!saved.length) {
+                return bad(res, "Product not found.", 404);
+            }
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                message: "Product stock alert threshold saved.",
+                threshold: saved[0]
+            });
+
+        } catch (error) {
+            console.error("Stock threshold update error:", error);
+            return bad(res, "Could not save stock alert threshold.", 500);
+        }
+    }
+);
+
+// END BAZAR_GHOR_PRODUCT_STOCK_THRESHOLDS_V1_API
+
 // GET STOCK MOVEMENT HISTORY
 app.get(
     "/api/admin/inventory/movements",
@@ -4063,23 +6949,343 @@ app.delete("/api/admin/links/:linkId", requireAdmin, async (req, res) => {
 });
 
 // =====================================
+    // BAZAR GHOR RETURNS REFUNDS MODULE
+    // ADMIN: LIST ALL RETURN AND REFUND REQUESTS
+    app.get("/api/admin/returns", requireAdmin, async (req, res) => {
+
+        try {
+            const requests = await sql`
+                SELECT
+                    rr.*,
+
+                    o.order_number,
+                    o.customer_name,
+                    o.customer_phone,
+                    o.payment_method,
+                    o.payment_status,
+
+                    oi.product_name,
+                    oi.quantity AS purchased_quantity,
+                    oi.unit_price,
+
+                    (
+                        oi.unit_price * rr.requested_quantity
+                    )::numeric(12,2) AS request_amount
+
+                FROM return_requests rr
+
+                INNER JOIN orders o
+                    ON o.id = rr.order_id
+
+                INNER JOIN order_items oi
+                    ON oi.id = rr.order_item_id
+
+                ORDER BY
+                    CASE
+                        WHEN rr.status = 'requested' THEN 0
+                        WHEN rr.status = 'refund_pending' THEN 1
+                        ELSE 2
+                    END,
+                    rr.created_at DESC
+
+                LIMIT 500
+            `;
+
+            res.setHeader("Cache-Control", "no-store");
+
+            return res.json({
+                success: true,
+                requests
+            });
+
+        } catch (error) {
+            console.error("Admin returns list error:", error);
+            return bad(res, "Could not load return requests.", 500);
+        }
+    });
+
+
+    // ADMIN: REVIEW RETURN / REFUND REQUEST
+    app.patch(
+        "/api/admin/returns/:id",
+        requireAdmin,
+        async (req, res) => {
+
+            try {
+                const id = String(req.params.id);
+
+                if (!isValidId(id)) {
+                    return bad(res, "Invalid return request ID.");
+                }
+
+                const action = str(req.body?.action).toLowerCase();
+                const adminNote = str(req.body?.admin_note || "").slice(0, 500);
+
+                const rows = await sql`
+                    SELECT
+                        rr.*,
+                        o.order_number,
+                        o.customer_name,
+                        oi.product_name
+                    FROM return_requests rr
+                    INNER JOIN orders o ON o.id = rr.order_id
+                    INNER JOIN order_items oi ON oi.id = rr.order_item_id
+                    WHERE rr.id = ${id}
+                    LIMIT 1
+                `;
+
+                if (!rows.length) {
+                    return bad(res, "Return request not found.", 404);
+                }
+
+                const current = rows[0];
+
+                let nextStatus = "";
+
+                if (action === "approve") {
+
+                    if (current.status !== "requested") {
+                        return bad(res, "Only new requests can be approved.", 409);
+                    }
+
+                    nextStatus = "approved";
+
+                } else if (action === "reject") {
+
+                    if (current.status !== "requested") {
+                        return bad(res, "Only new requests can be rejected.", 409);
+                    }
+
+                    nextStatus = "rejected";
+
+                } else if (action === "mark_return_received") {
+
+                    if (
+                        current.request_type !== "return" ||
+                        current.status !== "approved"
+                    ) {
+                        return bad(
+                            res,
+                            "Only an approved physical return can be marked received.",
+                            409
+                        );
+                    }
+
+                    nextStatus = "return_received";
+
+                } else if (action === "start_refund") {
+
+                    const eligible =
+                        (
+                            current.request_type === "refund" &&
+                            current.status === "approved"
+                        ) ||
+                        (
+                            current.request_type === "return" &&
+                            current.status === "return_received"
+                        );
+
+                    if (!eligible) {
+                        return bad(
+                            res,
+                            "This request is not ready for refund processing.",
+                            409
+                        );
+                    }
+
+                    nextStatus = "refund_pending";
+
+                } else if (action === "confirm_refund") {
+
+                    if (current.status !== "refund_pending") {
+                        return bad(
+                            res,
+                            "Only pending refunds can be confirmed.",
+                            409
+                        );
+                    }
+
+                    if (req.body?.manual_confirmation !== true) {
+                        return bad(
+                            res,
+                            "Please explicitly confirm that the actual refund transfer has been completed."
+                        );
+                    }
+
+                    const refundMethod = str(req.body?.refund_method).toLowerCase();
+
+                    const allowedMethods = [
+                        "bkash",
+                        "nagad",
+                        "bank_transfer",
+                        "cash"
+                    ];
+
+                    if (!allowedMethods.includes(refundMethod)) {
+                        return bad(res, "Please select a valid refund method.");
+                    }
+
+                    const reference = str(
+                        req.body?.refund_transaction_reference || ""
+                    );
+
+                    if (reference.length < 3 || reference.length > 150) {
+                        return bad(
+                            res,
+                            "A valid refund transaction/reference number is required."
+                        );
+                    }
+
+                    const updatedRefund = await sql`
+                        UPDATE return_requests rr
+
+                        SET
+                            status = 'refunded',
+                            admin_note = COALESCE(${adminNote || null}, admin_note),
+                            reviewed_by = ${req.admin.email || req.admin.name || "admin"},
+                            reviewed_at = NOW(),
+
+                            refund_method = ${refundMethod},
+                            refund_transaction_reference = ${reference},
+
+                            refund_amount = (
+                                SELECT
+                                    oi.unit_price * rr.requested_quantity
+                                FROM order_items oi
+                                WHERE oi.id = rr.order_item_id
+                            ),
+
+                            refunded_at = NOW(),
+                            updated_at = NOW()
+
+                        WHERE rr.id = ${id}
+                          AND rr.status = 'refund_pending'
+
+                        RETURNING *
+                    `;
+
+                    if (!updatedRefund.length) {
+                        return bad(
+                            res,
+                            "The request changed. Refresh and try again.",
+                            409
+                        );
+                    }
+
+                    nextStatus = "refunded";
+
+                    await recordOrderEvent(
+                        current.order_id,
+                        "return_refund",
+                        current.status,
+                        nextStatus,
+                        "Refund confirmed. Reference: " + reference,
+                        `admin:${req.admin.id}`
+                    );
+
+                    await createCustomerNotification(
+                        current.customer_id,
+                        current.order_id,
+                        "Refund Completed",
+                        "Your refund for " + current.product_name +
+                            " has been marked completed by the administrator.",
+                        "order"
+                    );
+
+                    return res.json({
+                        success: true,
+                        message: "Refund completion recorded.",
+                        request: updatedRefund[0]
+                    });
+
+                } else {
+
+                    return bad(res, "Invalid return/refund action.");
+                }
+
+                const updated = await sql`
+                    UPDATE return_requests
+                    SET
+                        status = ${nextStatus},
+                        admin_note = COALESCE(${adminNote || null}, admin_note),
+                        reviewed_by = ${req.admin.email || req.admin.name || "admin"},
+                        reviewed_at = NOW(),
+                        updated_at = NOW()
+
+                    WHERE id = ${id}
+                      AND status = ${current.status}
+
+                    RETURNING *
+                `;
+
+                if (!updated.length) {
+                    return bad(
+                        res,
+                        "The request was already changed by another administrator. Refresh the page.",
+                        409
+                    );
+                }
+
+                await recordOrderEvent(
+                    current.order_id,
+                    "return_refund",
+                    current.status,
+                    nextStatus,
+                    adminNote || `Return/refund request updated to ${nextStatus}.`,
+                    `admin:${req.admin.id}`
+                );
+
+                await createCustomerNotification(
+                    current.customer_id,
+                    current.order_id,
+                    "Return / Refund Status Updated",
+                    "Your request for " + current.product_name +
+                        " is now " + nextStatus + ".",
+                    "order"
+                );
+
+                return res.json({
+                    success: true,
+                    message: `Request status updated to ${nextStatus}.`,
+                    request: updated[0]
+                });
+
+            } catch (error) {
+                console.error("Admin return review error:", error);
+                return bad(res, "Could not update the return/refund request.", 500);
+            }
+        }
+    );
 // ADMIN ORDER APPROVAL, DELIVERY & GPS / COURIER API
 // =====================================
 
 app.get("/api/admin/orders", requireAdmin, async (req, res) => {
     try {
-        const orders = await sql`SELECT * FROM orders ORDER BY id DESC`;
+        const archived = String(req.query.archived || "false").toLowerCase() === "true";
+
+        const orders = await sql`
+            SELECT *
+            FROM orders
+            WHERE COALESCE(is_archived, FALSE) = ${archived}
+            ORDER BY id DESC
+        `;
+
         const orderIds = orders.map(o => o.id);
         let eventsByOrder = new Map();
 
         if (orderIds.length > 0) {
             const events = await sql`
-                SELECT * FROM order_events
+                SELECT *
+                FROM order_events
                 WHERE order_id = ANY(${orderIds})
                 ORDER BY created_at ASC, id ASC
             `;
+
             for (const ev of events) {
-                if (!eventsByOrder.has(String(ev.order_id))) eventsByOrder.set(String(ev.order_id), []);
+                if (!eventsByOrder.has(String(ev.order_id))) {
+                    eventsByOrder.set(String(ev.order_id), []);
+                }
+
                 eventsByOrder.get(String(ev.order_id)).push(ev);
             }
         }
@@ -4089,7 +7295,13 @@ app.get("/api/admin/orders", requireAdmin, async (req, res) => {
             timeline: eventsByOrder.get(String(o.id)) || []
         }));
 
-        return res.json({ success: true, orders: enriched });
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            orders: enriched
+        });
+
     } catch (error) {
         console.error("Admin orders list error:", error);
         return bad(res, "Could not load orders.", 500);
@@ -4097,7 +7309,338 @@ app.get("/api/admin/orders", requireAdmin, async (req, res) => {
 });
 
 
+// BAZAR_GHOR_RETURN_REFUND_V1_ADMIN_API
+
+// Admin: list return requests.
+app.get("/api/admin/returns", requireAdmin, async (req, res) => {
+    try {
+        const filterStatus = str(req.query.status).toLowerCase();
+
+        const allowedFilters = [
+            "",
+            "requested",
+            "under_review",
+            "approved",
+            "rejected",
+            "item_received",
+            "refund_pending",
+            "refunded"
+        ];
+
+        if (!allowedFilters.includes(filterStatus)) {
+            return bad(res, "Invalid return status filter.");
+        }
+
+        const requests = await sql`
+            SELECT
+                rr.*,
+                o.order_number,
+                o.payment_method,
+                o.payment_status,
+                c.name AS customer_name,
+                c.phone AS customer_phone,
+                oi.quantity AS purchased_quantity
+            FROM return_requests rr
+            INNER JOIN orders o ON o.id = rr.order_id
+            INNER JOIN customers c ON c.id = rr.customer_id
+            LEFT JOIN order_items oi ON oi.id = rr.order_item_id
+            WHERE (${filterStatus || null}::text IS NULL OR rr.status = ${filterStatus})
+            ORDER BY
+                CASE WHEN rr.status = 'requested' THEN 0 ELSE 1 END,
+                rr.created_at DESC,
+                rr.id DESC
+            LIMIT 500
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, requests });
+
+    } catch (error) {
+        console.error("Admin returns list error:", error);
+        return bad(res, "Could not load return requests.", 500);
+    }
+});
+
+
+// Admin: review a request and move it through the return/refund workflow.
+app.patch("/api/admin/returns/:id", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) {
+            return bad(res, "Invalid return request ID.");
+        }
+
+        const nextStatus = str(req.body?.status).toLowerCase();
+        const note = str(req.body?.admin_note);
+
+        const transitions = {
+            requested: ["under_review", "approved", "rejected"],
+            under_review: ["approved", "rejected"],
+            approved: ["item_received", "refund_pending"],
+            item_received: ["refund_pending"],
+            refund_pending: ["refunded"],
+            rejected: [],
+            refunded: []
+        };
+
+        const rows = await sql`
+            SELECT *
+            FROM return_requests
+            WHERE id = ${req.params.id}
+            LIMIT 1
+        `;
+
+        if (!rows.length) {
+            return bad(res, "Return request not found.", 404);
+        }
+
+        const current = rows[0].status;
+
+        if (!transitions[current] || !transitions[current].includes(nextStatus)) {
+            return bad(res, "This return status transition is not allowed.", 409);
+        }
+
+        if (note.length > 2000) {
+            return bad(res, "Admin note is too long.");
+        }
+
+        if (nextStatus === "rejected" && note.length < 5) {
+            return bad(res, "Please explain why this request is rejected.");
+        }
+
+        let refundMethod = null;
+        let refundReference = null;
+
+        if (nextStatus === "refunded") {
+            if (req.body?.confirm_refund !== true) {
+                return bad(res, "Confirm that the refund was actually sent before marking it refunded.");
+            }
+
+            refundMethod = str(req.body?.refund_method).toLowerCase();
+            refundReference = str(req.body?.refund_reference);
+
+            const allowedMethods = [
+                "bkash",
+                "nagad",
+                "bank_transfer",
+                "cash",
+                "original_payment_method",
+                "other"
+            ];
+
+            if (!allowedMethods.includes(refundMethod)) {
+                return bad(res, "Select a valid refund method.");
+            }
+
+            if (refundReference.length < 3 || refundReference.length > 160) {
+                return bad(res, "Enter the refund transaction reference or receipt number.");
+            }
+        }
+
+        const updated = await sql`
+            UPDATE return_requests
+            SET
+                status = ${nextStatus},
+                admin_note = ${note || null},
+                reviewed_by = ${req.admin.id},
+                reviewed_at = NOW(),
+                refund_method = CASE
+                    WHEN ${nextStatus === "refunded"} THEN ${refundMethod}
+                    ELSE refund_method
+                END,
+                refund_reference = CASE
+                    WHEN ${nextStatus === "refunded"} THEN ${refundReference}
+                    ELSE refund_reference
+                END,
+                refund_confirmed_at = CASE
+                    WHEN ${nextStatus === "refunded"} THEN NOW()
+                    ELSE refund_confirmed_at
+                END,
+                updated_at = NOW()
+            WHERE id = ${req.params.id}
+              AND status = ${current}
+            RETURNING *
+        `;
+
+        if (!updated.length) {
+            return bad(res, "This request was updated by another admin. Refresh and try again.", 409);
+        }
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({
+            success: true,
+            message: "Return request updated successfully.",
+            request: updated[0]
+        });
+
+    } catch (error) {
+        console.error("Admin return update error:", error);
+        return bad(res, "Could not update the return request.", 500);
+    }
+});
+
+// END BAZAR_GHOR_RETURN_REFUND_V1_ADMIN_API
+
+
 // =====================================================
+
+// AUTO FIX: ADMIN ORDER COMPATIBILITY
+
+app.get("/api/admin/orders/:id/items", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid order ID.");
+
+        const items = await sql`
+            SELECT
+                id,
+                order_id,
+                product_id,
+                product_name,
+                quantity,
+                unit_price,
+                line_total,
+                line_total AS subtotal
+            FROM order_items
+            WHERE order_id = ${req.params.id}
+            ORDER BY id ASC
+        `;
+
+        return res.json({ success: true, items });
+
+    } catch (error) {
+        console.error("Admin order items error:", error);
+        return bad(res, "Could not load order items.", 500);
+    }
+});
+
+app.get("/api/admin/orders/:id/tracking", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid order ID.");
+
+        const events = await sql`
+            SELECT *
+            FROM order_events
+            WHERE order_id = ${req.params.id}
+            ORDER BY created_at ASC, id ASC
+        `;
+
+        return res.json({ success: true, events });
+
+    } catch (error) {
+        console.error("Admin order tracking error:", error);
+        return bad(res, "Could not load order tracking.", 500);
+    }
+});
+
+app.patch("/api/admin/orders/:id/archive", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid order ID.");
+
+        const rows = await sql`
+            UPDATE orders
+            SET is_archived = TRUE, updated_at = NOW()
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+
+        if (!rows.length) return bad(res, "Order not found.", 404);
+
+        return res.json({ success: true, message: "Order archived successfully." });
+
+    } catch (error) {
+        console.error("Archive order error:", error);
+        return bad(res, "Could not archive order.", 500);
+    }
+});
+
+app.patch("/api/admin/orders/:id/restore", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid order ID.");
+
+        const rows = await sql`
+            UPDATE orders
+            SET is_archived = FALSE, updated_at = NOW()
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+
+        if (!rows.length) return bad(res, "Order not found.", 404);
+
+        return res.json({ success: true, message: "Order restored successfully." });
+
+    } catch (error) {
+        console.error("Restore order error:", error);
+        return bad(res, "Could not restore order.", 500);
+    }
+});
+
+app.delete("/api/admin/orders/:id", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid order ID.");
+
+        const rows = await sql`
+            UPDATE orders
+            SET is_archived = TRUE, updated_at = NOW()
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+
+        if (!rows.length) return bad(res, "Order not found.", 404);
+
+        return res.json({
+            success: true,
+            message: "Order archived. Order history was preserved."
+        });
+
+    } catch (error) {
+        console.error("Archive order error:", error);
+        return bad(res, "Could not archive order.", 500);
+    }
+});
+
+// END AUTO FIX: ADMIN ORDER COMPATIBILITY
+
+
+// BAZAR_GHOR_ATOMIC_STOCK_V1_ADMIN_LEDGER_API
+
+app.get("/api/admin/inventory/order-stock-ledger", requireAdmin, async (req, res) => {
+    try {
+        const movements = await sql`
+            SELECT
+                l.id,
+                l.order_id,
+                l.order_item_id,
+                l.product_id,
+                l.quantity,
+                l.movement_type,
+                l.created_at,
+                oi.product_name,
+                o.order_number,
+                o.customer_name
+            FROM order_stock_ledger l
+            INNER JOIN orders o
+                ON o.id = l.order_id
+            INNER JOIN order_items oi
+                ON oi.id = l.order_item_id
+            ORDER BY l.created_at DESC, l.id DESC
+            LIMIT 500
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            movements
+        });
+
+    } catch (error) {
+        console.error("Admin stock ledger error:", error);
+        return bad(res, "Could not load stock movement history.", 500);
+    }
+});
+
+// END BAZAR_GHOR_ATOMIC_STOCK_V1_ADMIN_LEDGER_API
+
+
 // ADMIN PAYMENT MANAGEMENT & MANUAL VERIFICATION API
 // =====================================================
 
