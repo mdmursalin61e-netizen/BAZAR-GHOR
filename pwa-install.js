@@ -231,15 +231,15 @@
         overlay.id = "bazarGhorPwaGuide";
         overlay.setAttribute("role", "dialog");
         overlay.setAttribute("aria-modal", "true");
-        overlay.setAttribute("aria-label", "Install ঘরের বাজার");
+        overlay.setAttribute("aria-label", "Install বাজার ঘর");
 
         let instructions = "";
 
         if (isIOS) {
             instructions = `
-                <p>iPhone বা iPad-এ Home Screen-এ ঘরের বাজার যোগ করতে:</p>
+                <p>iPhone বা iPad-এ Home Screen-এ বাজার ঘর যোগ করতে:</p>
                 <ol>
-                    <li>Safari-তে ঘরের বাজার ওয়েবসাইট খুলুন।</li>
+                    <li>Safari-তে বাজার ঘর ওয়েবসাইট খুলুন।</li>
                     <li>Share বাটনে চাপ দিন।</li>
                     <li>Add to Home Screen নির্বাচন করুন।</li>
                     <li>Add চাপ দিন।</li>
@@ -251,9 +251,9 @@
             `;
         } else if (isAndroid) {
             instructions = `
-                <p>Android ফোনে ঘরের বাজার ইনস্টল করতে:</p>
+                <p>Android ফোনে বাজার ঘর ইনস্টল করতে:</p>
                 <ol>
-                    <li>Chrome-এ ঘরের বাজার ওয়েবসাইট খুলুন।</li>
+                    <li>Chrome-এ বাজার ঘর ওয়েবসাইট খুলুন।</li>
                     <li>উপরের তিন ডট মেনুতে চাপ দিন।</li>
                     <li>Install app অথবা Add to Home Screen নির্বাচন করুন।</li>
                     <li>Install বা Add চাপ দিয়ে নিশ্চিত করুন।</li>
@@ -267,7 +267,7 @@
             instructions = `
                 <p>কম্পিউটার বা অন্য ব্রাউজারে:</p>
                 <ol>
-                    <li>ঘরের বাজার ওয়েবসাইট খুলুন।</li>
+                    <li>বাজার ঘর ওয়েবসাইট খুলুন।</li>
                     <li>Browser-এর Install App আইকন বা মেনু খুঁজুন।</li>
                     <li>Install নির্বাচন করে নিশ্চিত করুন।</li>
                 </ol>
@@ -279,7 +279,7 @@
 
         overlay.innerHTML = `
             <div class="bgh-guide-card">
-                <h3>Install ঘরের বাজার</h3>
+                <h3>Install বাজার ঘর</h3>
                 ${instructions}
                 <button type="button" id="bghGuideClose">ঠিক আছে</button>
             </div>
@@ -321,10 +321,10 @@
         element.innerHTML = `
             <img class="bgh-pwa-icon"
                  src="${APP_LOGO}"
-                 alt="ঘরের বাজার App Icon">
+                 alt="বাজার ঘর App Icon">
 
             <div class="bgh-pwa-copy">
-                <strong>Install ঘরের বাজার</strong>
+                <strong>Install বাজার ঘর</strong>
                 <small>ফোনের Home Screen থেকে সহজে শপিং করুন।</small>
             </div>
 
@@ -376,7 +376,7 @@
             }
 
         } catch (error) {
-            console.warn("ঘরের বাজার install prompt:", error);
+            console.warn("বাজার ঘর install prompt:", error);
             openGuide();
         }
     }
@@ -389,12 +389,12 @@
                 { scope: "/" }
             ).then(function (registration) {
                 console.info(
-                    "ঘরের বাজার PWA Service Worker ready.",
+                    "বাজার ঘর PWA Service Worker ready.",
                     registration.scope
                 );
             }).catch(function (error) {
                 console.error(
-                    "ঘরের বাজার Service Worker registration failed:",
+                    "বাজার ঘর Service Worker registration failed:",
                     error
                 );
             });
