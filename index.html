@@ -4264,6 +4264,76 @@ body.bazar-contact-open .bazar-contact-modal{
   }
 }
 </style>
+<style id="bazar-ghor-three-category-cart-layout-v1">
+/* A slim, mobile-first row with exactly three category buttons. */
+.category-showcase,
+.category-showcase.bazar-category-panel {
+  display:block!important;
+  width:100%;
+  margin:0 auto 9px!important;
+  padding:5px!important;
+  border:1px solid #e5ebf5!important;
+  border-radius:11px!important;
+  background:#fff!important;
+  box-shadow:0 2px 9px rgba(20,45,85,.05)!important;
+}
+.category-showcase-intro { display:none!important; }
+.category-showcase-scroll {
+  display:block;
+  width:100%;
+  min-width:0;
+  overflow:visible;
+}
+#categoryButtons {
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  width:100%;
+  gap:5px!important;
+  margin:0!important;
+  padding:0!important;
+}
+#categoryButtons .category,
+#categoryButtons .category:nth-child(1),
+#categoryButtons .category:nth-child(2),
+#categoryButtons .category:nth-child(3) {
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  min-height:34px!important;
+  padding:6px 3px!important;
+  border:1px solid #e1e8f3!important;
+  border-radius:8px!important;
+  background:#f4f7fc!important;
+  color:#30415f!important;
+  box-shadow:none!important;
+  font-family:inherit;
+  font-size:11px!important;
+  font-weight:800;
+  line-height:1.2;
+  text-align:center;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#categoryButtons .category.active {
+  color:#fff!important;
+  border-color:#1555bd!important;
+  background:linear-gradient(110deg,#1555bd,#2876dc)!important;
+  box-shadow:0 2px 7px rgba(21,85,189,.17)!important;
+}
+@media(min-width:651px) {
+  .category-showcase { max-width:610px; margin-left:0!important; }
+  #categoryButtons { gap:8px!important; }
+  #categoryButtons .category { min-height:37px!important; font-size:12px!important; }
+}
+/* Never show the inline cart section; show it only as the cart drawer. */
+#cart.bazar-cart-drawer { display:none!important; }
+body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
+</style>
+
 </head>
 
 <body>
@@ -4310,19 +4380,9 @@ body.bazar-contact-open .bazar-contact-modal{
   </div>
 </header>
 
-<div class="promise-bar" aria-label="আমাদের সেবা">
-  <div><span>🛡️</span> নিরাপদ পেমেন্ট</div><i></i>
-  <div><span>🚚</span> দ্রুত ডেলিভারি</div><i></i>
-  <div><span>↩</span> সহজ রিটার্ন</div>
-</div>
 
 <main class="market-main">
   <section class="category-showcase" id="categories">
-    <div class="category-showcase-intro">
-      <span class="category-gift">🎁</span>
-      <strong>ক্যাটাগরি খুঁজুন</strong>
-      <small>পছন্দের পণ্য বাছুন</small>
-    </div>
     <div class="category-showcase-scroll">
       <div class="categories" id="categoryButtons">
         <button type="button" class="category active" data-category="All Products">সব পণ্য</button>
@@ -4373,7 +4433,7 @@ body.bazar-contact-open .bazar-contact-modal{
     <div class="services-grid" id="serviceList"><div class="msg-box">সেবা লোড হচ্ছে...</div></div>
   </section>
 
-  <section id="cart" class="market-section cart-section">
+  <section id="cart" class="market-section cart-section bazar-cart-drawer">
     <div class="market-section-heading">
       <div><h2><span>🛒</span> আমার কার্ট</h2><p>অর্ডার করার আগে পণ্যগুলো দেখে নিন</p></div>
     </div>
@@ -4403,6 +4463,12 @@ body.bazar-contact-open .bazar-contact-modal{
   </div>
   <div class="footer-bottom">© 2026 BAZAR GHOR. সর্বস্বত্ব সংরক্ষিত।</div>
 </footer>
+
+<div class="promise-bar" aria-label="আমাদের সেবা">
+  <div><span>🛡️</span> নিরাপদ পেমেন্ট</div><i></i>
+  <div><span>🚚</span> দ্রুত ডেলিভারি</div><i></i>
+  <div><span>↩</span> সহজ রিটার্ন</div>
+</div>
 
 <nav class="mobile-nav market-bottom-nav" aria-label="মোবাইল নেভিগেশন">
   <a href="#home"><span class="nav-icon">⌂</span><span>হোম</span></a>
@@ -4776,34 +4842,34 @@ function closeModal(id){
 /* Products & Categories */
 
 function bazarDisplayCategory(p){
-  const words=`${p.name||""} ${p.description||""}`.toLowerCase();
+  const words=`
+    ${p.name||""}
+    ${p.description||""}
+    ${p.category||""}
+  `.toLowerCase();
 
-  if(/\b(light|lamp|lighting|pendant)\b/.test(words))
-    return "Lighting";
+  // Keep clothing and fashion products together.
+  const clothingPattern =
+    /\b(apparel|clothes?|clothing|cloth|garment|fashion|textile|fabric|cotton|shirt|t[ -]?shirt|tshirt|polo|jeans|trouser|pants|shorts|dress|skirt|kurti|saree|salwar|kameez|panjabi|punjabi|hoodie|jacket|coat|sweater|socks|shoe|shoes|footwear|sandal|belt|cap|uniform|abaya|hijab|scarf|shawl|leggings|blouse|tie|gloves?)\b|জামা|কাপড়|কাপড়|পোশাক|শার্ট|টি-?শার্ট|প্যান্ট|জিন্স|পাঞ্জাবি|শাড়ি|শাড়ি|কুর্তি|জুতা|স্যান্ডেল|জ্যাকেট|হুডি|মোজা|টুপি|লুঙ্গি|ওড়না|ওড়না|আবায়া|হিজাব|স্কার্ফ/;
 
-  if(/\b(watch|smartwatch)\b/.test(words))
-    return "Smart Watches";
-
-  if(/\b(phone|smartphone|tablet|ipad)\b/.test(words))
-    return "Phones & Tablets";
-
-  if(/\b(earbuds|earphone|headphone|speaker|audio)\b/.test(words))
-    return "Audio";
-
-  if(/\b(laptop|computer|keyboard|mouse|monitor)\b/.test(words))
-    return "Computers & Accessories";
-
-  if(/\b(camera|dslr|webcam)\b/.test(words))
-    return "Cameras";
-
-  const original=String(p.category||"").trim();
-  return original || "Other Products";
+  // Everything that is not clothing goes into Gadget Items,
+  // including lighting products, lamps and machines.
+  return clothingPattern.test(words) ? "Cloth Items" : "Gadget Items";
 }
-function renderCategories(products){
-  const cats=["All Products",...new Set(products.map(bazarDisplayCategory).filter(Boolean))];
-  if(!cats.includes(selectedCategory)) selectedCategory="All Products";
-  $("categoryButtons").innerHTML=cats.map(c=>`
-    <button type="button" class="category ${c===selectedCategory ? "active":""}" data-category="${esc(c)}">${esc(c)}</button>
+
+function renderCategories(){
+  const categories=["All Products","Gadget Items","Cloth Items"];
+
+  if(!categories.includes(selectedCategory)){
+    selectedCategory="All Products";
+  }
+
+  $("categoryButtons").innerHTML=categories.map(category=>`
+    <button
+      type="button"
+      class="category ${category===selectedCategory ? "active":""}"
+      data-category="${category}"
+    >${category}</button>
   `).join("");
 }
 
@@ -5284,7 +5350,7 @@ function addToCart(id, btn){
     btn.classList.add("added");
   }
   updateCartCount(true);
-  showCartToast(`"${p.name}" কার্টে যোগ হয়েছে!`);
+
 }
 
 function changeQty(id,delta){
@@ -6245,7 +6311,7 @@ updateCartCount();
 renderCart();
 Promise.all([loadProducts(),loadServices(),loadSettings(),checkCustomer()]).then(renderCart);
 </script>
-<script src="/pwa-install.js" defer></script>
+<script src="/pwa-install.js?v=3" defer></script>
 <script src="/assets/performance.js" defer></script>
 <script src="/assets/seo.js" defer></script>
 <script id="BAZAR_GHOR_UX_CART_CONTACT_V1">
