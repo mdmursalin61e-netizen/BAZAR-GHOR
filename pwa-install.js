@@ -5,6 +5,7 @@
 (function () {
 
     const INSTALLED_KEY = "bazarGhorPwaInstalled";
+    const APP_LOGO = "/assets/bazar-ghor-logo.svg";
 
     const userAgent = navigator.userAgent || "";
 
@@ -117,6 +118,12 @@
                 background:#f3b63f;
                 color:#10243a;
                 font-size:12px;
+            }
+
+            #bazarGhorPwaBanner .bgh-pwa-install:disabled {
+                background:#dceee4;
+                color:#17623b;
+                cursor:default;
             }
 
             #bazarGhorPwaBanner .bgh-pwa-close {
@@ -301,22 +308,25 @@
     }
 
     function createBanner() {
-        if (banner || isInstalled()) return;
+        if (banner) return;
 
         addStyles();
 
         const element = document.createElement("section");
         element.id = "bazarGhorPwaBanner";
 
-        const actionText = isIOS
-            ? "Install Steps"
-            : deferredPrompt
-                ? "Install App"
-                : "Install";
+        const installed = isInstalled();
+        const actionText = installed
+            ? "অ্যাপ ইনস্টল আছে"
+            : isIOS
+                ? "Install Steps"
+                : deferredPrompt
+                    ? "Install App"
+                    : "Install";
 
         element.innerHTML = `
             <img class="bgh-pwa-icon"
-                 src="/assets/pwa/icon-192.png"
+                 src="${APP_LOGO}"
                  alt="BAZAR GHOR App Icon">
 
             <div class="bgh-pwa-copy">
@@ -324,7 +334,7 @@
                 <small>ফোনের Home Screen থেকে সহজে শপিং করুন।</small>
             </div>
 
-            <button class="bgh-pwa-install" type="button">
+            <button class="bgh-pwa-install" type="button" ${installed ? "disabled" : ""}>
                 ${actionText}
             </button>
 
