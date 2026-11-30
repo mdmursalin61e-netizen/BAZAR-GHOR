@@ -6245,7 +6245,7 @@ function renderSearchSuggestions(){
   if(!panel||!input)return;
 
   const query=input.value.trim().toLowerCase();
-  if(query.length<2 || !allProducts.length || document.body.classList.contains("search-results-mode")){
+  if(query.length<2 || !allProducts.length){
     hideSearchSuggestions();
     return;
   }
