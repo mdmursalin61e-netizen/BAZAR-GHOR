@@ -285,7 +285,9 @@ app.use((req, res, next) => {
 // IMAGE UPLOAD CONFIGURATION
 // =====================================
 
-const uploadDirectory = path.join(__dirname, "..", "uploads");
+const uploadDirectory = process.env.UPLOAD_DIR
+    ? path.resolve(process.env.UPLOAD_DIR)
+    : path.join(__dirname, "..", "uploads");
 
 if (!fs.existsSync(uploadDirectory)) {
     fs.mkdirSync(uploadDirectory, { recursive: true });
@@ -1477,6 +1479,21 @@ await step("return_requests status index", () => sql`
         await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12,2) NOT NULL DEFAULT 0`;
         await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS line_total NUMERIC(12,2) NOT NULL DEFAULT 0`;
         await sql`ALTER TABLE order_items ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+    });
+
+    await step("order_items product image snapshot column", () => sql`
+        ALTER TABLE order_items
+        ADD COLUMN IF NOT EXISTS product_image_url TEXT
+    `);
+
+    await runOnce("order_item_product_image_snapshot_v1", async () => {
+        await sql`
+            UPDATE order_items oi
+            SET product_image_url = NULLIF(p.image_url, '')
+            FROM products p
+            WHERE p.id = oi.product_id
+              AND COALESCE(oi.product_image_url, '') = ''
+        `;
     });
 
     await step("suppliers directory table", () => sql`
@@ -3097,6 +3114,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     p.stock_quantity,
                     p.is_active,
                     p.supplier_id,
+                    p.image_url,
                     requested_totals.quantity AS requested_quantity
                 FROM products p
                 INNER JOIN requested_totals
@@ -3130,6 +3148,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     id AS product_id,
                     name AS product_name,
                     supplier_id,
+                    image_url,
                     requested_quantity AS quantity,
 
                     CASE
@@ -3151,6 +3170,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     product_id,
                     product_name,
                     supplier_id,
+                    image_url,
                     quantity,
                     unit_price,
                     ROUND(unit_price * quantity, 2) AS line_total
@@ -3238,6 +3258,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     order_id,
                     product_id,
                     product_name,
+                    product_image_url,
                     quantity,
                     unit_price,
                     line_total
@@ -3246,6 +3267,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     created_order.id,
                     line_totals.product_id,
                     line_totals.product_name,
+                    line_totals.image_url,
                     line_totals.quantity,
                     line_totals.unit_price,
                     line_totals.line_total
@@ -3256,6 +3278,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     order_id,
                     product_id,
                     product_name,
+                    product_image_url,
                     quantity,
                     unit_price,
                     line_total
@@ -3682,6 +3705,7 @@ app.get(
                     id,
                     product_id,
                     product_name,
+                    product_image_url,
                     quantity,
                     unit_price,
                     line_total
@@ -4876,6 +4900,7 @@ app.get("/api/admin/orders/:id/items", requireAdmin, async (req, res) => {
                 order_id,
                 product_id,
                 product_name,
+                product_image_url,
                 quantity,
                 unit_price,
                 line_total,
@@ -5128,6 +5153,7 @@ app.get(
                     h.sent_at,
                     o.order_number,
                     oi.product_name,
+                    oi.product_image_url,
 
                     CASE
                         WHEN h.status = 'admin_approved'
@@ -7576,6 +7602,7 @@ app.get("/api/admin/orders/:id/items", requireAdmin, async (req, res) => {
                 order_id,
                 product_id,
                 product_name,
+                product_image_url,
                 quantity,
                 unit_price,
                 line_total,
