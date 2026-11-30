@@ -10,10 +10,9 @@ const APP_SHELL = [
     "/",
     "/offline.html",
     "/manifest.webmanifest",
-    "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand1",
-    "/assets/brand/bazar-ghor-icon-256.webp?v=20261130-brand1",
-    "/assets/brand/bazar-ghor-icon-maskable-512.webp?v=20261130-brand2",
+    "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2",
     "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2",
+    "/assets/brand/bazar-ghor-icon-maskable-512.webp?v=20261130-brand2",
     "/assets/brand/bazar-ghor-apple-touch.png",
     "/assets/brand/bazar-ghor-favicon-32.png"
 ];
@@ -234,7 +233,7 @@ self.addEventListener("push", function (event) {
     const options = {
         body: body,
         icon: "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2",
-        badge: "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand1",
+        badge: "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2",
         data: {
             url: "/pages/notifications.html"
         }
