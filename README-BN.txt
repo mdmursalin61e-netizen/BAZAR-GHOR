@@ -1,11 +1,11 @@
-ঘরের বাজার (Ghorer Bazar)
+বাজার ঘর (Bazar Ghor)
 ==========================
 
 বাংলাদেশের অনলাইন মার্কেটপ্লেস — Customer Storefront, Admin Panel এবং Supplier Portal।
 
 প্রকল্পের নাম/ব্র্যান্ড:
-- বাংলা: ঘরের বাজার
-- English: Ghorer Bazar
+- বাংলা: বাজার ঘর
+- English: Bazar Ghor
 - বর্তমান ব্যক্তিগত logo এবং PWA icon files assets/brand/ ফোল্ডারে রাখা আছে।
 - বিদ্যমান logo/image assets পরিবর্তন না করে ব্যবহার করতে হবে।
 
@@ -91,7 +91,7 @@ CI/CD ও Render:
 - Database migrations additive/idempotent হতে হবে, যাতে পুরোনো data অক্ষত থাকে।
 
 পরিবর্তনের নীতি:
-- ঘরের বাজারের নাম, ব্যক্তিগত logo এবং existing icon files অক্ষত রাখুন।
+- বাজার ঘরের নাম, ব্যক্তিগত logo এবং existing icon files অক্ষত রাখুন।
 - Daraz-এর marketplace usability pattern থেকে inspiration নেওয়া যাবে, কিন্তু Daraz-এর নাম/logo/asset ব্যবহার করা যাবে না।
 - Existing route, database schema, folder architecture এবং customer URLs অকারণে বদলাবেন না।
 - কোনো screen বা feature demo-only হলে সেটিকে production-ready বলে উপস্থাপন করবেন না।

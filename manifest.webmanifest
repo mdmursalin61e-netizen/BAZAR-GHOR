@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "ঘরের বাজার (Ghorer Bazar) - Online Shopping Bangladesh",
-  "short_name": "ঘরের বাজার",
-  "description": "ঘরের বাজারে দৈনন্দিন প্রয়োজনীয় পণ্য অনলাইনে খুঁজুন ও অর্ডার করুন।",
+  "name": "বাজার ঘর - Online Shopping Bangladesh",
+  "short_name": "বাজার ঘর",
+  "description": "বাজার ঘরে দৈনন্দিন প্রয়োজনীয় পণ্য অনলাইনে খুঁজুন ও অর্ডার করুন।",
   "lang": "bn-BD",
   "start_url": "/",
   "scope": "/",

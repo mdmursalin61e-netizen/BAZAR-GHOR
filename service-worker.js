@@ -227,7 +227,7 @@ self.addEventListener("push", function (event) {
         };
     }
 
-    const title = String(payload.title || "ঘরের বাজার");
+    const title = String(payload.title || "বাজার ঘর");
     const body = String(payload.body || "You have a new notification.");
 
     const options = {
