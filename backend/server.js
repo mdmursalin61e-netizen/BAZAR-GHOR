@@ -6599,9 +6599,20 @@ app.get("/api/admin/dashboard-stats", requireAdmin, async (req, res) => {
     try {
         const rows = await sql`
             SELECT
-                (SELECT COUNT(*)::int FROM products) AS total_products,
-                (SELECT COUNT(*)::int FROM orders) AS total_orders,
-                (SELECT COUNT(*)::int FROM customers) AS total_customers,
+                (SELECT COUNT(*)::int
+                    FROM products
+                    WHERE is_active = TRUE
+                      AND COALESCE(is_archived, FALSE) = FALSE
+                ) AS total_products,
+                (SELECT COUNT(*)::int
+                    FROM orders
+                    WHERE COALESCE(is_archived, FALSE) = FALSE
+                      AND COALESCE(is_deleted, FALSE) = FALSE
+                ) AS total_orders,
+                (SELECT COUNT(*)::int
+                    FROM customers
+                    WHERE COALESCE(is_archived, FALSE) = FALSE
+                ) AS total_customers,
                 (SELECT COUNT(*)::int FROM messages) AS total_messages
         `;
 
