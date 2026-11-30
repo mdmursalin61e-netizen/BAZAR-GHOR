@@ -381,6 +381,12 @@
             margin-bottom: 18px;
         }
 
+        .supplier-order-product-image{
+            display:block;width:76px;height:76px;object-fit:contain;
+            border:1px solid #e5e7eb;border-radius:9px;
+            background:#f8fafc;margin:0 0 12px;
+        }
+
         .order-card {
             border: 1px solid #e5e7eb;
             border-radius: 8px;
@@ -1217,6 +1223,15 @@
                 orderStatus.replaceAll("_", " ")
             );
             top.append(heading, status);
+
+            if (order.product_image_url) {
+                const productImage = document.createElement("img");
+                productImage.className = "supplier-order-product-image";
+                productImage.src = order.product_image_url;
+                productImage.alt = order.product_name || "Ordered product";
+                productImage.loading = "lazy";
+                card.appendChild(productImage);
+            }
 
             const details = createElement("div", "order-details");
             addOrderDetail(details, "Product", order.product_name);
