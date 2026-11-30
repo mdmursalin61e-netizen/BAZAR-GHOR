@@ -418,6 +418,9 @@ select, .admin-note-input {
     .detail-grid, .approval-row, .delivery-grid { grid-template-columns: 1fr; }
     .address-card { grid-column: auto; }
 }
+.order-product-cell{display:flex;align-items:center;gap:9px;min-width:160px}
+.order-product-cell img,.order-product-placeholder{width:46px;height:46px;object-fit:contain;border-radius:8px;background:#f4f6fb;flex-shrink:0}
+.order-product-cell span{overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -818,7 +821,7 @@ async function viewDetails(id) {
         const itemRows = items.length
             ? items.map(item => `
                 <tr>
-                    <td>${escapeHTML(item.product_name)}</td>
+                    <td><div class="order-product-cell">${item.product_image_url?`<img src="${escapeHTML(item.product_image_url)}" alt="${escapeHTML(item.product_name)}" loading="lazy">`:`<span class="order-product-placeholder">🛍️</span>`}<span>${escapeHTML(item.product_name)}</span></div></td>
                     <td>à§³${escapeHTML(item.unit_price)}</td>
                     <td>${escapeHTML(item.quantity)}</td>
                     <td>à§³${escapeHTML(item.subtotal)}</td>
