@@ -467,8 +467,11 @@ select, .admin-note-input {
             Active Orders
         </button>
 
-        <button id="archivedTab" class="tab" onclick="switchTab(true)">
+        <button id="archivedTab" class="tab" onclick="switchTab('archived')">
             Archived Orders
+        </button>
+        <button id="hiddenTab" class="tab" onclick="switchTab('deleted')">
+            Hidden Orders
         </button>
     </div>
 
@@ -514,6 +517,7 @@ select, .admin-note-input {
 <script>
 let allOrders = [];
 let showingArchived = false;
+let showingDeleted = false;
 let supplierHandoffs = [];
 
 function escapeHTML(value) {
@@ -595,11 +599,13 @@ async function logout() {
     }
 }
 
-function switchTab(archived) {
-    showingArchived = archived;
+function switchTab(view) {
+    showingArchived = view === true || view === "archived";
+    showingDeleted = view === "deleted";
 
-    document.getElementById("activeTab").classList.toggle("active", !archived);
-    document.getElementById("archivedTab").classList.toggle("active", archived);
+    document.getElementById("activeTab").classList.toggle("active", !showingArchived && !showingDeleted);
+    document.getElementById("archivedTab").classList.toggle("active", showingArchived);
+    document.getElementById("hiddenTab").classList.toggle("active", showingDeleted);
 
     loadOrders();
 }
@@ -612,8 +618,11 @@ async function loadOrders() {
     `;
 
     try {
+        const query = showingDeleted
+            ? "deleted=true"
+            : "archived=" + showingArchived;
         const data = await requestJSON(
-            `/api/admin/orders?archived=${showingArchived}`
+            `/api/admin/orders?${query}`
         );
 
         allOrders = Array.isArray(data.orders) ? data.orders : [];
@@ -638,9 +647,9 @@ function renderOrders(orders) {
         table.innerHTML = `
             <tr>
                 <td colspan="11" class="empty">
-                    ${showingArchived
-                        ? "No archived orders found."
-                        : "No active orders found."}
+                    ${showingDeleted
+                        ? "No hidden orders found."
+                        : (showingArchived ? "No archived orders found." : "No active orders found.")}
                 </td>
             </tr>
         `;
@@ -685,7 +694,18 @@ function renderOrders(orders) {
 
             <button class="delete-btn"
                 onclick="deleteOrder(${id})">
-                Delete Permanently
+                Move to Hidden
+            </button>
+        `;
+
+        const hiddenActions = `
+            <button class="details-btn"
+                onclick="viewDetails(${id})">
+                View Details
+            </button>
+            <button class="restore-btn"
+                onclick="restoreOrder(${id})">
+                Restore to Active
             </button>
         `;
 
@@ -752,7 +772,7 @@ function renderOrders(orders) {
 
                 <td>
                     <div class="action-buttons">
-                        ${showingArchived ? archivedActions : activeActions}
+                        ${showingDeleted ? hiddenActions : (showingArchived ? archivedActions : activeActions)}
                     </div>
                 </td>
             </tr>
@@ -1492,21 +1512,15 @@ async function deleteOrder(id) {
     if (!order) return;
 
     const confirmed = confirm(
-        `WARNING!\n\nPermanently delete order ${order.order_number}?\n\nThis cannot be undone. Its saved order items and related supplier handoffs will also be deleted.`
+        `Move order ${order.order_number} to Hidden Orders?\n\nIt will disappear from operational lists, but payment, delivery, item and audit history will remain saved. You can restore it later.`
     );
 
     if (!confirmed) return;
 
-    const secondConfirmation = confirm(
-        "Are you absolutely sure? This deletion is permanent."
-    );
-
-    if (!secondConfirmation) return;
-
     await performOrderAction(
         `/api/admin/orders/${id}`,
         "DELETE",
-        "Archived order permanently deleted."
+        "Order moved to Hidden Orders. History was preserved."
     );
 }
 

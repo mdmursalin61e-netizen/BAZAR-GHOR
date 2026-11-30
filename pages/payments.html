@@ -271,7 +271,11 @@ th{background:#f7f9fc;color:#65738a}
         <h2>Payment Records</h2>
 
         <div class="muted">
-            Search and review payment status for existing orders.
+            Search and review payment status for existing orders. Hiding a row does not erase its transaction or accounting history.
+        </div>
+        <div class="tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <button type="button" class="secondary" id="activePaymentsTab">Active Payment Records</button>
+            <button type="button" class="secondary" id="hiddenPaymentsTab">Hidden Payment Records</button>
         </div>
 
         <div class="toolbar">
@@ -343,6 +347,7 @@ th{background:#f7f9fc;color:#65738a}
 "use strict";
 
 let payments = [];
+let showingHiddenPayments = false;
 
 const $ = id => document.getElementById(id);
 
@@ -445,6 +450,8 @@ function filteredPayments() {
 
 function renderPayments() {
 
+    $("activePaymentsTab").classList.toggle("success", !showingHiddenPayments);
+    $("hiddenPaymentsTab").classList.toggle("success", showingHiddenPayments);
     updateStats();
 
     const records = filteredPayments();
@@ -510,7 +517,14 @@ function renderPayments() {
                         ${escapeHTML(status.replace(/_/g, " ").toUpperCase())}
                     </span>
                 </td>
-                <td>${actions}</td>
+                <td>
+                    <div class="actions">
+                        ${actions}
+                        ${showingHiddenPayments
+                            ? `<button class="success" data-payment-history="restore" data-id="${escapeHTML(p.id)}">Restore</button>`
+                            : `<button class="danger" data-payment-history="hide" data-id="${escapeHTML(p.id)}">Hide Record</button>`}
+                    </div>
+                </td>
             </tr>
         `;
 
@@ -527,7 +541,7 @@ async function loadPayments() {
 
     try {
 
-        const data = await api("/api/admin/payments");
+        const data = await api("/api/admin/payments?hidden=" + showingHiddenPayments);
 
         payments = Array.isArray(data.payments)
             ? data.payments
@@ -642,17 +656,49 @@ async function reviewPayment(id, action) {
 
 }
 
-$("paymentRows").addEventListener("click", event => {
+$("activePaymentsTab").addEventListener("click", () => {
+    showingHiddenPayments = false;
+    loadPayments();
+});
+$("hiddenPaymentsTab").addEventListener("click", () => {
+    showingHiddenPayments = true;
+    loadPayments();
+});
+
+$("paymentRows").addEventListener("click", async event => {
+    const historyButton = event.target.closest("[data-payment-history]");
+    if (historyButton) {
+        const id = historyButton.dataset.id;
+        const action = historyButton.dataset.paymentHistory;
+        const isHide = action === "hide";
+        const confirmed = window.confirm(
+            isHide
+                ? "Hide this payment row from the active list? The payment transaction, order and receipt history will remain saved."
+                : "Restore this payment row to the active payment list?"
+        );
+        if (!confirmed) return;
+
+        historyButton.disabled = true;
+        try {
+            await api(
+                "/api/admin/orders/" + encodeURIComponent(id) +
+                    (isHide ? "/payment-history/archive" : "/payment-history/restore"),
+                { method: "PATCH" }
+            );
+            notice(isHide
+                ? "Payment row hidden. Financial history was preserved."
+                : "Payment row restored.", true);
+            await loadPayments();
+        } catch (error) {
+            notice(error.message);
+            historyButton.disabled = false;
+        }
+        return;
+    }
 
     const button = event.target.closest("[data-action]");
-
     if (!button) return;
-
-    reviewPayment(
-        button.dataset.id,
-        button.dataset.action
-    );
-
+    reviewPayment(button.dataset.id, button.dataset.action);
 });
 
 function csvCell(value) {

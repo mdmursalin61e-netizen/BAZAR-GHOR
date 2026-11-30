@@ -609,11 +609,19 @@ function renderOrders() {
             <td>${escapeHTML(formatDate(order.delivery_updated_at))}</td>
 
             <td>
-                <button
-                    class="primary"
-                    data-edit="${escapeHTML(order.id)}">
-                    Update
-                </button>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button
+                        class="primary"
+                        data-edit="${escapeHTML(order.id)}">
+                        Update
+                    </button>
+                    ${["delivered","returned"].includes(String(order.delivery_status || "").toLowerCase())
+                        ? `<button type="button" data-archive-delivery="${escapeHTML(order.id)}"
+                            style="background:#c83245;color:#fff;border:0;border-radius:7px;padding:9px 11px;font-weight:700">
+                            Hide
+                          </button>`
+                        : ""}
+                </div>
             </td>
 
         </tr>
@@ -691,10 +699,27 @@ function openEditor(order) {
 
 }
 
-$("deliveryRows").addEventListener("click", event => {
+$("deliveryRows").addEventListener("click", async event => {
+    const archiveButton = event.target.closest("[data-archive-delivery]");
+    if (archiveButton) {
+        const id = archiveButton.dataset.archiveDelivery;
+        if (!confirm("Hide this completed delivery from the active delivery list? The order and payment history will be kept in Archived Orders.")) return;
+
+        archiveButton.disabled = true;
+        try {
+            await adminApi("/api/admin/orders/" + encodeURIComponent(id) + "/archive", {
+                method: "PATCH"
+            });
+            showNotice("Completed delivery hidden. Order and payment history were preserved.", true);
+            await loadOrders();
+        } catch (error) {
+            showNotice(error.message);
+            archiveButton.disabled = false;
+        }
+        return;
+    }
 
     const button = event.target.closest("[data-edit]");
-
     if (!button) return;
 
     const order = orders.find(
@@ -702,7 +727,6 @@ $("deliveryRows").addEventListener("click", event => {
     );
 
     if (order) openEditor(order);
-
 });
 
 $("deliveryForm").addEventListener("submit", async event => {
