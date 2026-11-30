@@ -1772,8 +1772,9 @@ body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BAZAR GHOR">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/pwa/favicon-32.png">
 <link rel="icon" type="image/svg+xml" href="/assets/bazar-ghor-icon.svg">
-<link rel="apple-touch-icon" href="/assets/bazar-ghor-icon.svg">
+<link rel="apple-touch-icon" href="/assets/pwa/apple-touch-icon.png">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://i.postimg.cc">
 <link rel="dns-prefetch" href="//images.unsplash.com">
@@ -6311,7 +6312,7 @@ updateCartCount();
 renderCart();
 Promise.all([loadProducts(),loadServices(),loadSettings(),checkCustomer()]).then(renderCart);
 </script>
-<script src="/pwa-install.js?v=3" defer></script>
+<script src="/pwa-install.js?v=4" defer></script>
 <script src="/assets/performance.js" defer></script>
 <script src="/assets/seo.js" defer></script>
 <script id="BAZAR_GHOR_UX_CART_CONTACT_V1">
