@@ -600,13 +600,20 @@
 
     <section class="panel">
 
-        <h2>All Products</h2>
+        <h2>Product Catalogue</h2>
+        <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+            <button type="button" id="activeProductsTab">Active Products</button>
+            <button type="button" id="archivedProductsTab" class="cancel">Archived Products</button>
+            <button type="button" id="archiveSelectedProducts" class="delete">Archive Selected</button>
+            <span class="hint" id="productViewHint">Archived items are hidden from customers and inventory; history is preserved.</span>
+        </div>
 
         <div class="table-wrap">
 
             <table>
                 <thead>
                     <tr>
+                        <th><input type="checkbox" id="selectAllProducts" aria-label="Select all products"></th>
                         <th>Image</th>
                         <th>Name</th>
                         <th>Original Price</th>
@@ -614,13 +621,14 @@
                         <th>Final Price</th>
                         <th>Own Stock</th>
                         <th>Links</th>
+                        <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
 
                 <tbody id="productList">
                     <tr>
-                        <td colspan="8">Loading products...</td>
+                        <td colspan="10">Loading products...</td>
                     </tr>
                 </tbody>
             </table>
@@ -835,6 +843,7 @@
 
     let editingId = null;
     let products = [];
+    let showingArchivedProducts = false;
 
     // Each item: { url, file, previewUrl }
     let productImages = [];
@@ -1294,17 +1303,17 @@
 
     async function loadProducts() {
         productList.innerHTML = `
-            <tr><td colspan="8">Loading products...</td></tr>
+            <tr><td colspan="10">Loading products...</td></tr>
         `;
 
         try {
-            const data = await api("/api/admin/products");
+            const data = await api("/api/admin/products?archived=" + showingArchivedProducts);
             products = data.products || [];
             renderProducts();
-            populateProductSelect();
+            if (!showingArchivedProducts) populateProductSelect();
         } catch (error) {
             productList.innerHTML = `
-                <tr><td colspan="8">${escapeHTML(error.message)}</td></tr>
+                <tr><td colspan="10">${escapeHTML(error.message)}</td></tr>
             `;
             supplierProductIdInput.innerHTML =
                 '<option value="">Could not load products</option>';
@@ -1312,9 +1321,17 @@
     }
 
     function renderProducts() {
+        document.getElementById("selectAllProducts").checked = false;
+        document.getElementById("archiveSelectedProducts").hidden = showingArchivedProducts;
+        document.getElementById("activeProductsTab").classList.toggle("cancel", showingArchivedProducts);
+        document.getElementById("archivedProductsTab").classList.toggle("cancel", !showingArchivedProducts);
+        document.getElementById("productViewHint").textContent = showingArchivedProducts
+            ? "Archived products are hidden from customers. Restore a product to publish it again."
+            : "Select one or more products to archive. Historical orders and stock records are retained.";
+
         if (products.length === 0) {
             productList.innerHTML = `
-                <tr><td colspan="8">No products found.</td></tr>
+                <tr><td colspan="10">${showingArchivedProducts ? "No archived products found." : "No active products found."}</td></tr>
             `;
             return;
         }
@@ -1330,6 +1347,7 @@
 
             return `
                 <tr>
+                    <td><input type="checkbox" class="product-select" value="${Number(p.id)}" aria-label="Select ${escapeHTML(p.name)}"></td>
                     <td>
                         ${mainImg
                             ? `<img class="product-image" src="${escapeHTML(mainImg)}" alt="${escapeHTML(p.name)}">`
@@ -1351,10 +1369,13 @@
                     <td class="discount-price">৳${money(finalPrice)}</td>
                     <td>${Number(p.stock_quantity || 0)}</td>
                     <td>${linkCount} / ${MAX_PRODUCT_LINKS}</td>
+                    <td>${showingArchivedProducts ? "Archived" : "Active"}</td>
                     <td>
                         <div class="actions">
-                            <button type="button" class="edit" onclick="startEditProduct(${p.id})">Edit</button>
-                            <button type="button" class="delete" onclick="deleteProduct(${p.id})">Delete</button>
+                            ${showingArchivedProducts
+                                ? `<button type="button" class="edit" onclick="restoreProduct(${p.id})">Restore</button>`
+                                : `<button type="button" class="edit" onclick="startEditProduct(${p.id})">Edit</button>
+                                   <button type="button" class="delete" onclick="deleteProduct(${p.id})">Archive</button>`}
                         </div>
                     </td>
                 </tr>
@@ -1409,15 +1430,65 @@
     });
 
     window.deleteProduct = async function(id) {
-        if (!confirm("Are you sure you want to delete this product?")) return;
+        if (!confirm("Archive this product? It will disappear from the public website and inventory, while its order and stock history remains saved.")) return;
         try {
-            await api(`/api/admin/products/${id}`, { method: "DELETE" });
-            showMessage("Product deleted.", true);
+            await api(`/api/admin/products/${id}/archive`, { method: "PATCH" });
+            showMessage("Product archived. Its historical records were preserved.", true);
             await loadProducts();
         } catch (error) {
             showMessage(error.message);
         }
     };
+
+    window.restoreProduct = async function(id) {
+        if (!confirm("Restore this product to the active catalogue?")) return;
+        try {
+            await api(`/api/admin/products/${id}/restore`, { method: "PATCH" });
+            showMessage("Product restored to the active catalogue.", true);
+            await loadProducts();
+        } catch (error) {
+            showMessage(error.message);
+        }
+    };
+
+    document.getElementById("activeProductsTab").addEventListener("click", () => {
+        showingArchivedProducts = false;
+        loadProducts();
+    });
+    document.getElementById("archivedProductsTab").addEventListener("click", () => {
+        showingArchivedProducts = true;
+        loadProducts();
+    });
+    document.getElementById("selectAllProducts").addEventListener("change", event => {
+        document.querySelectorAll(".product-select").forEach(input => {
+            input.checked = event.target.checked;
+        });
+    });
+    document.getElementById("archiveSelectedProducts").addEventListener("click", async () => {
+        const ids = Array.from(document.querySelectorAll(".product-select:checked"))
+            .map(input => input.value);
+        if (!ids.length) {
+            showMessage("Select at least one product first.");
+            return;
+        }
+        if (!confirm("Archive " + ids.length + " selected product(s)? Their order and stock history will be kept.")) return;
+        const button = document.getElementById("archiveSelectedProducts");
+        button.disabled = true;
+        let succeeded = 0;
+        try {
+            for (const id of ids) {
+                await api(`/api/admin/products/${encodeURIComponent(id)}/archive`, { method: "PATCH" });
+                succeeded++;
+            }
+            showMessage(succeeded + " product(s) archived. Historical records were preserved.", true);
+            await loadProducts();
+        } catch (error) {
+            showMessage(succeeded + " product(s) archived. " + error.message);
+            await loadProducts();
+        } finally {
+            button.disabled = false;
+        }
+    });
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
