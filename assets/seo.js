@@ -2,10 +2,10 @@
 
 (() => {
 
-    const SITE_NAME = "ঘরের বাজার (Ghorer Bazar)";
+    const SITE_NAME = "বাজার ঘর (Bazar Ghor)";
 
     const DEFAULT_DESCRIPTION =
-        "Shop trusted everyday products with Ghorer Bazar in Bangladesh. Discover useful products, clear prices and convenient delivery.";
+        "Shop trusted everyday products with Bazar Ghor in Bangladesh. Discover useful products, clear prices and convenient delivery.";
 
     const currentUrl = window.location.href.split("#")[0];
 
