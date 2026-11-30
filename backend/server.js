@@ -4834,7 +4834,6 @@ app.get("/api/customer/messages", requireCustomer, async (req, res) => {
                 m.admin_reply,
                 m.replied_at,
                 m.created_at,
-                m.updated_at,
 
                 COALESCE(
                     (
@@ -4855,7 +4854,7 @@ app.get("/api/customer/messages", requireCustomer, async (req, res) => {
 
             FROM messages m
             WHERE m.customer_id = ${req.customer.id}
-            ORDER BY m.updated_at DESC NULLS LAST, m.id DESC
+            ORDER BY m.created_at DESC, m.id DESC
             LIMIT 100
         `;
 
@@ -5078,36 +5077,8 @@ app.post(
 
 // END REAL CUSTOMER SUPPORT TICKET API
 
-// CUSTOMER: VIEW OWN SUPPORT MESSAGES
-app.get("/api/customer/messages", requireCustomer, async (req, res) => {
-    try {
-        const rows = await sql`
-            SELECT
-                id,
-                order_id,
-                subject,
-                message,
-                status,
-                admin_reply,
-                created_at,
-                replied_at
-            FROM messages
-            WHERE customer_id = ${req.customer.id}
-            ORDER BY created_at DESC, id DESC
-            LIMIT 100
-        `;
+// Single customer messages handler is defined in the ticket API above.
 
-        res.setHeader("Cache-Control", "no-store");
-
-        return res.json({
-            success: true,
-            messages: rows
-        });
-    } catch (error) {
-        console.error("Customer support messages error:", error);
-        return bad(res, "Could not load your support messages.", 500);
-    }
-});
 // ADMIN MESSAGES API ROUTES
 // =====================================
 
@@ -8334,7 +8305,7 @@ app.patch("/api/admin/orders/:id/archive", requireAdmin, async (req, res) => {
 
         const rows = await sql`
             UPDATE orders
-            SET is_archived = TRUE, updated_at = NOW()
+            SET is_archived = TRUE
             WHERE id = ${req.params.id}
               AND COALESCE(is_deleted, FALSE) = FALSE
             RETURNING id
@@ -8359,8 +8330,7 @@ app.patch("/api/admin/orders/:id/restore", requireAdmin, async (req, res) => {
             SET is_archived = FALSE,
                 is_deleted = FALSE,
                 deleted_at = NULL,
-                deleted_by = NULL,
-                updated_at = NOW()
+                deleted_by = NULL
             WHERE id = ${req.params.id}
             RETURNING id
         `;
@@ -8384,8 +8354,7 @@ app.delete("/api/admin/orders/:id", requireAdmin, async (req, res) => {
             SET is_archived = TRUE,
                 is_deleted = TRUE,
                 deleted_at = NOW(),
-                deleted_by = ${req.admin.id},
-                updated_at = NOW()
+                deleted_by = ${req.admin.id}
             WHERE id = ${req.params.id}
             RETURNING id
         `;
