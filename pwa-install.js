@@ -428,9 +428,7 @@
 
     // Show an optional, dismissible invitation.
     function startInstallInvitation() {
-        if (!isInstalled()) {
-            createBanner();
-        }
+        createBanner();
     }
 
     if (document.readyState === "loading") {
