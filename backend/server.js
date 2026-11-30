@@ -1414,7 +1414,10 @@ await step("return_requests status index", () => sql`
         CREATE INDEX IF NOT EXISTS idx_customer_push_subscriptions_customer
         ON customer_push_subscriptions(customer_id)
     `);
-// ---- orders: approval + delivery + GPS/courier + payment verification ----
+// Additive compatibility metadata for existing production orders.
+    // This does not change order creation, checkout, payment status or gateway logic.
+    await step("orders.updated_at", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`);
+    // ---- orders: approval + delivery + GPS/courier + payment verification ----
     await step("orders.approval_status", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'pending'`);
     await step("orders.approval_note", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_note TEXT`);
     await step("orders.approved_at", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ`);
@@ -1983,7 +1986,9 @@ await step("product_stock_thresholds default records", () => sql`
 
 // END BAZAR_GHOR_PRODUCT_STOCK_THRESHOLDS_V1
 
-// ---- messages: customer link + admin reply ----
+// Additive metadata required by support ticket sorting and reply updates.
+    await step("messages.updated_at", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`);
+    // ---- messages: customer link + admin reply ----
     await step("messages.customer_id", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS customer_id BIGINT`);
     await step("messages.order_id", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS order_id BIGINT`);
     await step("messages.admin_reply", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS admin_reply TEXT`);
@@ -8305,7 +8310,7 @@ app.patch("/api/admin/orders/:id/archive", requireAdmin, async (req, res) => {
 
         const rows = await sql`
             UPDATE orders
-            SET is_archived = TRUE
+            SET is_archived = TRUE, updated_at = NOW()
             WHERE id = ${req.params.id}
               AND COALESCE(is_deleted, FALSE) = FALSE
             RETURNING id
@@ -8330,7 +8335,8 @@ app.patch("/api/admin/orders/:id/restore", requireAdmin, async (req, res) => {
             SET is_archived = FALSE,
                 is_deleted = FALSE,
                 deleted_at = NULL,
-                deleted_by = NULL
+                deleted_by = NULL,
+                updated_at = NOW()
             WHERE id = ${req.params.id}
             RETURNING id
         `;
@@ -8354,7 +8360,8 @@ app.delete("/api/admin/orders/:id", requireAdmin, async (req, res) => {
             SET is_archived = TRUE,
                 is_deleted = TRUE,
                 deleted_at = NOW(),
-                deleted_by = ${req.admin.id}
+                deleted_by = ${req.admin.id},
+                updated_at = NOW()
             WHERE id = ${req.params.id}
             RETURNING id
         `;
