@@ -739,12 +739,7 @@ function renderOrders(orders) {
                     ${
                         showingArchived
                         ? escapeHTML(order.payment_status || "-")
-                        : `<select id="payment-${id}">
-                            ${makeOptions(order.payment_status, [
-                                "unpaid", "pending", "paid",
-                                "failed", "refunded"
-                            ])}
-                           </select>`
+                        : `<span class="payment-status-text">${escapeHTML(order.payment_status || "-")}</span>`
                     }
                 </td>
 
@@ -1435,10 +1430,9 @@ document.getElementById("detailsModal").addEventListener("click", event => {
 
 async function updateOrder(id) {
     const statusElement = document.getElementById(`status-${id}`);
-    const paymentElement = document.getElementById(`payment-${id}`);
     const approvalElement = document.getElementById(`approval-${id}`);
 
-    if (!statusElement || !paymentElement) return;
+    if (!statusElement) return;
 
     try {
         const data = await requestJSON(`/api/admin/orders/${id}/status`, {

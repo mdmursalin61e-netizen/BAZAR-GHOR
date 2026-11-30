@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ path: require("path").resolve(__dirname, "../.env"), override: true });
 
 const express = require("express");
 const path = require("path");
@@ -2234,8 +2234,8 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
             success: true,
             settings: {
                 delivery_charge: settings.delivery_charge,
-                nagad_number: "",
-                bkash_number: "",
+                nagad_number: String(process.env.NAGAD_RECEIVE_NUMBER || "").trim(),
+                bkash_number: String(process.env.BKASH_RECEIVE_NUMBER || "").trim(),
                 whatsapp_number: settings.whatsapp_number,
                 facebook_url: settings.facebook_url
             }
@@ -2996,14 +2996,23 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             return bad(res, "Unsupported payment method.");
         }
 
-        // Online payment remains disabled until official merchant verification is integrated.
         if (ONLINE_METHODS.includes(paymentMethod)) {
+            if (paymentReference.length < 3 || paymentReference.length > 100) {
+                return bad(
+                    res,
+                    "Please enter a valid transaction reference (3-100 characters)."
+                );
+            }
+        } else if (paymentReference) {
             return bad(
                 res,
-                "Online payment is not available yet. Please choose Cash on Delivery.",
-                503
+                "Cash on Delivery orders must not include a payment reference."
             );
         }
+
+        const initialPaymentStatus = ONLINE_METHODS.includes(paymentMethod)
+            ? "pending_verification"
+            : "unpaid";
 
         // Aggregate duplicate product IDs so the same product cannot
         // bypass stock validation by appearing multiple times in the cart.
@@ -3236,7 +3245,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     order_summary.subtotal + ${deliveryCharge},
                     ${paymentMethod},
                     ${paymentReference || null},
-                    'unpaid',
+                    ${initialPaymentStatus},
                     'pending',
                     'pending',
                     'pending',
@@ -3261,6 +3270,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     product_image_url,
                     quantity,
                     unit_price,
+                    subtotal,
                     line_total
                 )
                 SELECT
@@ -3270,6 +3280,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     line_totals.image_url,
                     line_totals.quantity,
                     line_totals.unit_price,
+                    line_totals.line_total,
                     line_totals.line_total
                 FROM created_order
                 CROSS JOIN line_totals
@@ -3281,9 +3292,9 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     product_image_url,
                     quantity,
                     unit_price,
+                    subtotal,
                     line_total
             ),
-
             stock_ledger AS (
                 INSERT INTO order_stock_ledger (
                     order_id,
@@ -7897,6 +7908,14 @@ app.post(
                         UPDATE orders
                         SET
                             payment_status = 'rejected',
+                            approval_status = CASE
+                                WHEN status = 'pending' THEN 'rejected'
+                                ELSE approval_status
+                            END,
+                            status = CASE
+                                WHEN status = 'pending' THEN 'cancelled'
+                                ELSE status
+                            END,
                             payment_note = ${note}
                         WHERE id = ${id}
                           AND payment_status = 'pending_verification'
@@ -7996,6 +8015,18 @@ app.patch("/api/admin/orders/:id/approval", requireAdmin, async (req, res) => {
             return bad(res, "Invalid approval status. Use approved, rejected, or pending.");
         }
 
+        if (
+            decision === "approved" &&
+            ONLINE_METHODS.includes(String(order.payment_method || "").toLowerCase()) &&
+            order.payment_status !== "paid"
+        ) {
+            return bad(
+                res,
+                "Verify the online payment before approving this order.",
+                409
+            );
+        }
+
         const nextOrderStatus = decision === "approved"
             ? (order.status === "pending" ? "confirmed" : order.status)
             : (decision === "rejected" ? "cancelled" : "pending");
@@ -8063,6 +8094,27 @@ app.patch("/api/admin/orders/:id/status", requireAdmin, async (req, res) => {
         const note = str(req.body?.note || "");
         if (!ORDER_STATUSES.includes(nextStatus)) {
             return bad(res, "Invalid order status.");
+        }
+
+        const isFulfillmentStatus = [
+            "approved",
+            "confirmed",
+            "processing",
+            "shipped",
+            "out_for_delivery",
+            "delivered"
+        ].includes(nextStatus);
+
+        if (
+            isFulfillmentStatus &&
+            ONLINE_METHODS.includes(String(order.payment_method || "").toLowerCase()) &&
+            order.payment_status !== "paid"
+        ) {
+            return bad(
+                res,
+                "Verify the online payment before moving this order forward.",
+                409
+            );
         }
 
         const nextApproval = nextStatus === "rejected"

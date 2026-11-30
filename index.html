@@ -2073,12 +2073,12 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
         <label for="payCod">Cash on Delivery (COD)</label>
       </div>
       <div class="payment-option" id="optBkash">
-        <input type="radio" id="payBkash" name="paymentMethod" value="bkash" disabled>
-        <label for="payBkash">bKash Merchant Gateway (Coming Soon)</label>
+        <input type="radio" id="payBkash" name="paymentMethod" value="bkash">
+        <label for="payBkash">bKash (Manual Verification)</label>
       </div>
       <div class="payment-option" id="optNagad">
-        <input type="radio" id="payNagad" name="paymentMethod" value="nagad" disabled>
-        <label for="payNagad">Nagad Merchant Gateway (Coming Soon)</label>
+        <input type="radio" id="payNagad" name="paymentMethod" value="nagad">
+        <label for="payNagad">Nagad (Manual Verification)</label>
       </div>
 
       <div id="onlineInfo" class="payment-info hidden">
@@ -2095,8 +2095,7 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
 
       <div id="codInfo" class="payment-info hidden">পণ্য হাতে পেয়ে নগদ টাকা পরিশোধ করুন।</div>
       <p style="font-size:10px;color:var(--muted);margin-top:10px">
-        Note: bKash and Nagad Merchant Gateway integration is pending. Personal Send Money is not accepted. Cash on Delivery is currently available.
-      </p>
+        For bKash/Nagad, send money to the number shown above. Enter the Transaction ID after payment. Admin will verify the received payment before confirming the order.</p>
       <button type="submit" class="big-btn" id="placeOrderBtn">Place Order</button>
       <p class="form-msg" id="checkoutMessage" aria-live="polite"></p>
     </form>
@@ -2546,20 +2545,35 @@ function renderCart(){
 function updatePaymentBox(){
   const m=document.querySelector('input[name="paymentMethod"]:checked')?.value;
   const online=$("onlineInfo"),cod=$("codInfo"),tx=$("transactionId");
+
   online.classList.add("hidden");
   cod.classList.add("hidden");
   tx.required=false;
 
   if(m==="bkash" || m==="nagad"){
     const isBkash=m==="bkash";
-    const num=isBkash ? settings.bkash_number : settings.nagad_number;
-    $("onlineTitle").textContent=(isBkash ? "bKash":"Nagad")+" Merchant Gateway";
-    $("onlineHint").textContent="Official Merchant Gateway integration is not enabled yet. Personal Send Money is not accepted.";
-    $("onlineNumber").textContent="Merchant Gateway Coming Soon";
+    const num=String(
+      (isBkash ? settings.bkash_number : settings.nagad_number) || ""
+    ).trim();
+
+    $("onlineTitle").textContent=
+      (isBkash ? "bKash":"Nagad")+" Personal Send Money";
+
+    $("onlineHint").textContent=num
+      ? "উপরের নম্বরে Personal Send Money করুন। এরপর নিচে Transaction ID লিখুন। Admin পেমেন্ট যাচাই করার পর অর্ডার নিশ্চিত করবেন।"
+      : "Payment number এখনো Configure করা হয়নি। অনুগ্রহ করে Admin-এর সাথে যোগাযোগ করুন।";
+
+    $("onlineNumber").textContent=num || "Number not configured";
+
     $("copyBtn").style.background=isBkash ? "#e2136e":"#f36f21";
-    $("transactionLabel").textContent=(isBkash ? "bKash":"Nagad")+" Transaction ID *";
+    $("copyBtn").style.display=num ? "inline-flex":"none";
+
+    $("transactionLabel").textContent=
+      (isBkash ? "bKash":"Nagad")+" Transaction ID *";
+
     tx.required=true;
     online.classList.remove("hidden");
+
   }else if(m==="cod"){
     cod.classList.remove("hidden");
   }
@@ -2779,19 +2793,19 @@ function openCheckout(){
 
     if($("payBkash")){
 
-        $("payBkash").disabled = true;
+        $("payBkash").disabled = false;
         $("payBkash").checked = false;
 
-        $("optBkash").classList.add("hidden");
+        $("optBkash").classList.remove("hidden");
 
     }
 
     if($("payNagad")){
 
-        $("payNagad").disabled = true;
+        $("payNagad").disabled = false;
         $("payNagad").checked = false;
 
-        $("optNagad").classList.add("hidden");
+        $("optNagad").classList.remove("hidden");
 
     }
 
@@ -2847,17 +2861,28 @@ async function submitOrder(e){
             'input[name="paymentMethod"]:checked'
         )?.value;
 
-    if(paymentMethod !== "cod"){
-
+    if(!["cod","bkash","nagad"].includes(paymentMethod)){
         setMsg(
             $("checkoutMessage"),
-            "বর্তমানে Cash on Delivery ব্যবহার করুন।"
+            "Please select a valid payment method."
         );
-
         return;
     }
 
-    const customerName =
+    const paymentReference =
+        paymentMethod === "cod" ? "" : $("transactionId").value.trim();
+
+    if(
+        paymentMethod !== "cod" &&
+        (paymentReference.length < 3 || paymentReference.length > 100)
+    ){
+        setMsg(
+            $("checkoutMessage"),
+            "Enter a valid Transaction ID (3-100 characters)."
+        );
+        return;
+    }
+const customerName =
         $("customerName").value.trim();
 
     const customerPhone =
@@ -2981,9 +3006,9 @@ async function submitOrder(e){
 
                 shipping_address: shippingAddress,
 
-                payment_method: "cod",
+                payment_method: paymentMethod,
 
-                payment_reference: "",
+                payment_reference: paymentReference,
 
                 items: orderItems
 
