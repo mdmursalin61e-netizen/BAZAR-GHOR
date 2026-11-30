@@ -263,6 +263,12 @@ th{background:#f7f9fc;color:#64748b}
                 id="search"
                 placeholder="Search order number, customer or phone">
 
+            <select id="visibilityFilter">
+                <option value="active">Active Orders</option>
+                <option value="archived">Archived Orders</option>
+                <option value="deleted">Hidden Orders</option>
+            </select>
+
             <select id="statusFilter">
                 <option value="all">All Statuses</option>
                 <option value="pending">Pending</option>
@@ -295,12 +301,13 @@ th{background:#f7f9fc;color:#64748b}
                         <th>Payment</th>
                         <th>Status</th>
                         <th>Invoice</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
                 <tbody id="orderRows">
                     <tr>
-                        <td colspan="8" class="empty">
+                        <td colspan="9" class="empty">
                             Loading orders...
                         </td>
                     </tr>
@@ -481,8 +488,12 @@ async function loadOrders(){
 
     try{
 
+        const view = $("visibilityFilter").value;
+        const query = view === "deleted"
+            ? "deleted=true"
+            : "archived=" + (view === "archived");
         const response = await fetch(
-            "/api/admin/orders",
+            "/api/admin/orders?" + query,
             {
                 method:"GET",
                 credentials:"include",
@@ -541,7 +552,7 @@ async function loadOrders(){
 
         $("orderRows").innerHTML=`
             <tr>
-                <td colspan="8" class="empty">
+                <td colspan="9" class="empty">
                     Orders could not be loaded.
                 </td>
             </tr>
@@ -555,6 +566,48 @@ async function loadOrders(){
     }
 
 }
+
+async function runProOrderAction(id, action) {
+    const view = $("visibilityFilter").value;
+    const messages = {
+        archive: "Archive this order from active operations? Payment and delivery history will remain available.",
+        hide: "Move this order to Hidden Orders? This does not erase the order or payment history.",
+        restore: "Restore this order to Active Orders?"
+    };
+    if (!window.confirm(messages[action])) return;
+
+    const endpoints = {
+        archive: ["/api/admin/orders/" + encodeURIComponent(id) + "/archive", "PATCH"],
+        hide: ["/api/admin/orders/" + encodeURIComponent(id), "DELETE"],
+        restore: ["/api/admin/orders/" + encodeURIComponent(id) + "/restore", "PATCH"]
+    };
+
+    const [url, method] = endpoints[action];
+    try {
+        const response = await fetch(url, {
+            method,
+            credentials: "include",
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (response.status === 401 || response.status === 403) {
+            window.location.replace("/pages/admin.html");
+            return;
+        }
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "Order update failed.");
+        }
+        showMessage(data.message || "Order updated. History was preserved.", true);
+        await loadOrders();
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+function archiveProOrder(id) { return runProOrderAction(id, "archive"); }
+function hideProOrder(id) { return runProOrderAction(id, "hide"); }
+function restoreProOrder(id) { return runProOrderAction(id, "restore"); }
 
 function filteredOrders(){
 
@@ -628,7 +681,7 @@ function renderOrders(){
 
         $("orderRows").innerHTML=`
             <tr>
-                <td colspan="8" class="empty">
+                <td colspan="9" class="empty">
                     No matching orders found.
                 </td>
             </tr>
@@ -676,6 +729,16 @@ function renderOrders(){
                             data-invoice="${escapeHTML(orderNumber(order))}">
                             Print Invoice
                         </button>
+                    </td>
+                    <td>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap">
+                            ${$("visibilityFilter").value === "deleted"
+                                ? `<button class="secondary" onclick="restoreProOrder(${Number(order.id)})">Restore</button>`
+                                : ($("visibilityFilter").value === "archived"
+                                    ? `<button class="secondary" onclick="restoreProOrder(${Number(order.id)})">Restore</button>
+                                       <button class="danger" onclick="hideProOrder(${Number(order.id)})">Hide</button>`
+                                    : `<button class="secondary" onclick="archiveProOrder(${Number(order.id)})">Archive</button>`)}
+                        </div>
                     </td>
 
                 </tr>
@@ -755,7 +818,32 @@ function exportOrders(){
 
 // PRINT CUSTOMER INVOICE
 
-function printInvoice(order){
+async function printInvoice(order){
+
+    // Open the print window immediately from the user's click, then load
+    // historical line items before rendering the invoice.
+    const invoiceWindow = window.open("", "_blank", "width=850,height=700");
+    if (!invoiceWindow) {
+        showMessage("Please allow pop-ups to print the invoice.");
+        return;
+    }
+    invoiceWindow.document.write("<p style='font-family:Arial;padding:24px'>Loading invoice details...</p>");
+
+    try {
+        const response = await fetch(
+            "/api/admin/orders/" + encodeURIComponent(order.id) + "/items",
+            { credentials: "include", cache: "no-store", headers: { "Accept": "application/json" } }
+        );
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "Could not load invoice items.");
+        }
+        order.items = Array.isArray(data.items) ? data.items : [];
+    } catch (error) {
+        invoiceWindow.close();
+        showMessage(error.message);
+        return;
+    }
 
     const items = Array.isArray(order.items)
         ? order.items
@@ -806,21 +894,6 @@ function printInvoice(order){
         "delivery_address",
         "address"
     ],"—");
-
-    const invoiceWindow=window.open(
-        "",
-        "_blank",
-        "width=850,height=700"
-    );
-
-    if(!invoiceWindow){
-
-        showMessage(
-            "Please allow pop-ups to print the invoice."
-        );
-
-        return;
-    }
 
     const html=`
 
@@ -1007,6 +1080,8 @@ $("orderRows").addEventListener("click",event=>{
     if(order) printInvoice(order);
 
 });
+
+$("visibilityFilter").addEventListener("change", loadOrders);
 
 $("search").addEventListener("input",()=>{
     currentPage=1;
