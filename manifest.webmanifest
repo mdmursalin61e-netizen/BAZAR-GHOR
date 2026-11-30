@@ -20,6 +20,12 @@
   "prefer_related_applications": false,
   "icons": [
     {
+      "src": "/assets/bazar-ghor-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
       "src": "/assets/pwa/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
