@@ -24,22 +24,16 @@
 
     function isInstalled() {
         const standalone =
-            window.matchMedia("(display-mode: standalone)").matches ||
-            window.matchMedia("(display-mode: fullscreen)").matches ||
+            (typeof window.matchMedia === "function" &&
+                (
+                    window.matchMedia("(display-mode: standalone)").matches ||
+                    window.matchMedia("(display-mode: fullscreen)").matches
+                )) ||
             navigator.standalone === true;
 
-        if (standalone) {
-            try {
-                localStorage.setItem(INSTALLED_KEY, "1");
-            } catch {}
-            return true;
-        }
-
-        try {
-            return localStorage.getItem(INSTALLED_KEY) === "1";
-        } catch {
-            return false;
-        }
+        // Do not use a saved localStorage flag here. It can survive an uninstall
+        // and incorrectly tell the browser that the app is still installed.
+        return Boolean(standalone);
     }
 
     function hideBanner() {
@@ -420,9 +414,6 @@
 
     window.addEventListener("appinstalled", function () {
         deferredPrompt = null;
-        try {
-            localStorage.setItem(INSTALLED_KEY, "1");
-        } catch {}
         hideBanner();
     });
 
