@@ -2433,7 +2433,7 @@ app.post("/api/customer/products/:id/reviews", requireCustomer, async (req, res)
             VALUES (
                 ${req.params.id}, ${req.customer.id}, ${eligible[0].order_item_id},
                 ${rating}, ${title || null}, ${reviewText}, ${photoUrl || null},
-                'pending', TRUE
+                'approved', TRUE
             )
             ON CONFLICT (product_id, customer_id) DO NOTHING
             RETURNING id
@@ -2441,7 +2441,7 @@ app.post("/api/customer/products/:id/reviews", requireCustomer, async (req, res)
         if (!inserted.length) return bad(res, "আপনি এই পণ্যের রিভিউ ইতিমধ্যে দিয়েছেন।", 409);
         return res.status(201).json({
             success: true,
-            message: "রিভিউ জমা হয়েছে। অ্যাডমিন অনুমোদনের পর এটি দেখা যাবে।"
+            message: "রিভিউ প্রকাশিত হয়েছে। ধন্যবাদ!"
         });
     } catch (error) {
         console.error("Customer product review error:", error);
