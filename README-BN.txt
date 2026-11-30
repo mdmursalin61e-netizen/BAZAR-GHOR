@@ -1,13 +1,97 @@
-ELITE SPHERE GROUP BANGLADESH — নতুন প্রজেক্ট
+ঘরের বাজার (Ghorer Bazar)
+==========================
 
-১) ZIP extract করে নতুন ফোল্ডার হিসেবে VS Code-এ খুলুন। পুরোনো ফোল্ডারের উপর extract করবেন না।
-২) Terminal-এ npm install চালান।
-৩) .env.example কপি করে একই জায়গায় .env নাম দিন।
-৪) .env-এ Neon থেকে পাওয়া নতুন connection string DATABASE_URL= এর পরে বসান। কাউকে পাঠাবেন না।
-৫) npm run db:setup চালান।
-৬) npm run dev চালান।
-৭) http://localhost:5000 এবং http://localhost:5000/api/health/db খুলে দেখুন।
+বাংলাদেশের অনলাইন মার্কেটপ্লেস — Customer Storefront, Admin Panel এবং Supplier Portal।
 
-গুরুত্বপূর্ণ: আগের চ্যাটে DB password প্রকাশিত হয়েছে। Neon থেকে password reset করে নতুন connection string নিন।
-এই ZIP-এ backend ও database foundation আছে। Admin login/dashboard এখনো নিরাপদভাবে তৈরি করা হয়নি; সেটি পরের ধাপে করব।
-Payment gateway সক্রিয় নয়। .env ফাইল কখনো GitHub-এ দেবেন না।
+প্রকল্পের নাম/ব্র্যান্ড:
+- বাংলা: ঘরের বাজার
+- English: Ghorer Bazar
+- বর্তমান ব্যক্তিগত logo এবং PWA icon files assets/brand/ ফোল্ডারে রাখা আছে।
+- বিদ্যমান logo/image assets পরিবর্তন না করে ব্যবহার করতে হবে।
+
+প্রযুক্তি:
+- Node.js 26
+- Express 5
+- Neon PostgreSQL (@neondatabase/serverless)
+- Plain HTML/CSS/JavaScript storefront ও management pages
+- PWA service worker এবং install prompt
+
+প্রধান ফোল্ডার:
+- index.html                  Customer storefront
+- backend/server.js           Express API ও migration startup
+- backend/customer-auth.js    Customer auth module
+- backend/supplier-auth.js    Supplier auth module
+- backend/supplier-products.js Supplier catalog/order endpoints
+- database/                   Existing schema ও additive migrations
+- pages/                      Customer, Admin ও Supplier pages
+- assets/                     Frontend scripts, CSS ও brand assets
+- scripts/                    Validation ও utility scripts
+- manifest.webmanifest        PWA app metadata
+- service-worker.js            PWA cache/offline behavior
+
+লোকাল ডেভেলপমেন্ট:
+1. Node.js 26 ইনস্টল রাখুন।
+2. Project root-এ terminal খুলুন।
+3. npm ci চালান (প্রথমবার lockfile না থাকলে npm install)।
+4. .env.example কপি করে .env নাম দিন।
+5. ব্যক্তিগত .env-এ নিজের Neon DATABASE_URL এবং প্রয়োজনীয় secret values বসান।
+6. npm run check চালিয়ে static validation করুন।
+7. npm run dev চালান।
+8. Browser-এ http://localhost:5000 খুলুন।
+9. Database health check: http://localhost:5000/api/health/db
+
+Environment variables:
+- DATABASE_URL: Neon PostgreSQL connection string (required).
+- JWT_SECRET: at least 32 characters, unique random secret (required).
+- PORT: local server port; default 5000.
+- ADMIN_NAME / ADMIN_EMAIL / ADMIN_PASSWORD: only for the optional create-admin script.
+- UPLOAD_DIR: optional uploads directory.
+- WHATSAPP_NUMBER / FACEBOOK_URL / DEFAULT_DELIVERY_CHARGE: optional storefront settings.
+- BKASH_RECEIVE_NUMBER / NAGAD_RECEIVE_NUMBER: existing payment environment values.
+- VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT: optional web push settings.
+
+সিক্রেট সুরক্ষা:
+- আসল .env কখনো GitHub-এ commit/push করবেন না।
+- API key, DATABASE_URL, JWT_SECRET, admin password বা payment details chat/screenshot/log-এ প্রকাশ করবেন না।
+- শুধু placeholder .env.example GitHub-এ রাখা যাবে।
+- Render-এ secret values Dashboard → Environment থেকে পরিচালনা করুন।
+
+NPM scripts:
+- npm start       Production server
+- npm run dev     Local watch mode
+- npm run check   Backend, frontend inline JavaScript, assets, page links ও PWA manifest validation
+- npm run build   Production pre-deploy validation
+- npm run db:setup Initial database schema setup utility
+
+Database notes:
+- Existing production records এবং existing schema রাখা হবে।
+- নতুন schema প্রয়োজন হলে কেবল backward-compatible, idempotent migration যোগ করতে হবে।
+- Server startup-এ বর্তমান migration runner চালু হয়।
+- Production database-এ destructive reset/drop/truncate চালাবেন না।
+- database/schema.sql এবং migration files edit করার আগে live schema-এর সঙ্গে তুলনা করুন।
+
+Payment protection:
+- বিদ্যমান checkout, payment gateway, transaction creation/verification এবং payment API logic এই upgrade scope-এ পরিবর্তন করা হয়নি।
+- Payment/refund operation test করতে real money ব্যবহার করবেন না।
+- Payment-related পরিবর্তন দরকার হলে আলাদা অনুমোদন, provider sandbox ও review ছাড়া এগোবেন না।
+
+Admin ও Supplier:
+- Admin login: /pages/admin.html
+- Admin dashboard: /pages/dashboard.html
+- Store settings: /pages/settings.html
+- Supplier operations: /pages/supplier-center.html
+- Supplier onboarding information: /pages/supplier-register.html
+- Supplier login: /pages/supplier-login.html
+
+CI/CD ও Render:
+- GitHub Actions main push এবং main-এ Pull Request-এ validation চালায়।
+- CI npm ci, npm run check, npm run build এবং PWA manifest JSON check করে।
+- Render service main branch auto-deploy ব্যবহার করে।
+- Successful deployment-এর জন্য Render build status ও server startup logs যাচাই করুন।
+- Database migrations additive/idempotent হতে হবে, যাতে পুরোনো data অক্ষত থাকে।
+
+পরিবর্তনের নীতি:
+- ঘরের বাজারের নাম, ব্যক্তিগত logo এবং existing icon files অক্ষত রাখুন।
+- Daraz-এর marketplace usability pattern থেকে inspiration নেওয়া যাবে, কিন্তু Daraz-এর নাম/logo/asset ব্যবহার করা যাবে না।
+- Existing route, database schema, folder architecture এবং customer URLs অকারণে বদলাবেন না।
+- কোনো screen বা feature demo-only হলে সেটিকে production-ready বলে উপস্থাপন করবেন না।

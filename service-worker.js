@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V2 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v8-brand2";
+const CACHE_VERSION = "bazar-ghor-pwa-v9-ghorer-bazar";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -227,7 +227,7 @@ self.addEventListener("push", function (event) {
         };
     }
 
-    const title = String(payload.title || "BAZAR GHOR");
+    const title = String(payload.title || "ঘরের বাজার");
     const body = String(payload.body || "You have a new notification.");
 
     const options = {

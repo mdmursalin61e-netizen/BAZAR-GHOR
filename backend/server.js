@@ -1414,7 +1414,10 @@ await step("return_requests status index", () => sql`
         CREATE INDEX IF NOT EXISTS idx_customer_push_subscriptions_customer
         ON customer_push_subscriptions(customer_id)
     `);
-// ---- orders: approval + delivery + GPS/courier + payment verification ----
+// Additive compatibility metadata for existing production orders.
+    // This does not change order creation, checkout, payment status or gateway logic.
+    await step("orders.updated_at", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`);
+    // ---- orders: approval + delivery + GPS/courier + payment verification ----
     await step("orders.approval_status", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_status TEXT NOT NULL DEFAULT 'pending'`);
     await step("orders.approval_note", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approval_note TEXT`);
     await step("orders.approved_at", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ`);
@@ -1983,7 +1986,9 @@ await step("product_stock_thresholds default records", () => sql`
 
 // END BAZAR_GHOR_PRODUCT_STOCK_THRESHOLDS_V1
 
-// ---- messages: customer link + admin reply ----
+// Additive metadata required by support ticket sorting and reply updates.
+    await step("messages.updated_at", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`);
+    // ---- messages: customer link + admin reply ----
     await step("messages.customer_id", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS customer_id BIGINT`);
     await step("messages.order_id", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS order_id BIGINT`);
     await step("messages.admin_reply", () => sql`ALTER TABLE messages ADD COLUMN IF NOT EXISTS admin_reply TEXT`);
@@ -4834,7 +4839,6 @@ app.get("/api/customer/messages", requireCustomer, async (req, res) => {
                 m.admin_reply,
                 m.replied_at,
                 m.created_at,
-                m.updated_at,
 
                 COALESCE(
                     (
@@ -4855,7 +4859,7 @@ app.get("/api/customer/messages", requireCustomer, async (req, res) => {
 
             FROM messages m
             WHERE m.customer_id = ${req.customer.id}
-            ORDER BY m.updated_at DESC NULLS LAST, m.id DESC
+            ORDER BY m.created_at DESC, m.id DESC
             LIMIT 100
         `;
 
@@ -5078,36 +5082,8 @@ app.post(
 
 // END REAL CUSTOMER SUPPORT TICKET API
 
-// CUSTOMER: VIEW OWN SUPPORT MESSAGES
-app.get("/api/customer/messages", requireCustomer, async (req, res) => {
-    try {
-        const rows = await sql`
-            SELECT
-                id,
-                order_id,
-                subject,
-                message,
-                status,
-                admin_reply,
-                created_at,
-                replied_at
-            FROM messages
-            WHERE customer_id = ${req.customer.id}
-            ORDER BY created_at DESC, id DESC
-            LIMIT 100
-        `;
+// Single customer messages handler is defined in the ticket API above.
 
-        res.setHeader("Cache-Control", "no-store");
-
-        return res.json({
-            success: true,
-            messages: rows
-        });
-    } catch (error) {
-        console.error("Customer support messages error:", error);
-        return bad(res, "Could not load your support messages.", 500);
-    }
-});
 // ADMIN MESSAGES API ROUTES
 // =====================================
 
