@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V2 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v9-ghorer-bazar";
+const CACHE_VERSION = "bazar-ghor-pwa-v10-bazar-ghor";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
