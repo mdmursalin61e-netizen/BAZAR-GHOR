@@ -5,7 +5,7 @@
 (function () {
 
     const INSTALLED_KEY = "bazarGhorPwaInstalled";
-    const APP_LOGO = "/assets/brand/bazar-ghor-icon-256.webp?v=20261130-brand1";
+    const APP_LOGO = "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2";
 
     const userAgent = navigator.userAgent || "";
 
