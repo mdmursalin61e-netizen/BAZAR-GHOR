@@ -2332,6 +2332,124 @@ app.get("/api/products", async (req, res) => {
     }
 });
 
+// BAZAR GHOR VERIFIED CUSTOMER PRODUCT REVIEWS
+app.get("/api/products/:id/reviews", async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) return bad(res, "Invalid product ID.");
+        const reviews = await sql`
+            SELECT
+                r.id, r.rating, r.review_title, r.review_text, r.photo_url,
+                r.is_verified_purchase, r.admin_reply, r.replied_at, r.created_at,
+                COALESCE(c.name, 'Verified customer') AS customer_name
+            FROM product_reviews r
+            LEFT JOIN customers c ON c.id = r.customer_id
+            WHERE r.product_id = ${req.params.id}
+              AND r.status = 'approved'
+            ORDER BY r.created_at DESC, r.id DESC
+            LIMIT 50
+        `;
+        const summary = await sql`
+            SELECT COUNT(*)::INTEGER AS total_reviews,
+                   COALESCE(ROUND(AVG(rating)::NUMERIC, 1), 0) AS average_rating
+            FROM product_reviews
+            WHERE product_id = ${req.params.id} AND status = 'approved'
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, reviews, summary: summary[0] || { total_reviews: 0, average_rating: 0 } });
+    } catch (error) {
+        console.error("Public product reviews error:", error);
+        return bad(res, "Could not load product reviews.", 500);
+    }
+});
+
+app.get("/api/customer/products/:id/review-eligibility", requireCustomer, async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) return bad(res, "Invalid product ID.");
+        const eligible = await sql`
+            SELECT oi.id AS order_item_id, o.id AS order_id
+            FROM order_items oi
+            INNER JOIN orders o ON o.id = oi.order_id
+            WHERE oi.product_id = ${req.params.id}
+              AND o.customer_id = ${req.customer.id}
+              AND o.payment_status = 'paid'
+              AND (LOWER(COALESCE(o.delivery_status, '')) = 'delivered'
+                   OR LOWER(COALESCE(o.status, '')) = 'delivered')
+              AND NOT EXISTS (
+                  SELECT 1 FROM product_reviews r
+                  WHERE r.product_id = oi.product_id
+                    AND r.customer_id = ${req.customer.id}
+              )
+            ORDER BY o.created_at DESC, oi.id DESC
+            LIMIT 1
+        `;
+        return res.json({ success: true, eligible: eligible.length > 0, order_item_id: eligible[0]?.order_item_id || null });
+    } catch (error) {
+        console.error("Review eligibility error:", error);
+        return bad(res, "Could not check review eligibility.", 500);
+    }
+});
+
+app.post("/api/customer/products/:id/reviews", requireCustomer, async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) return bad(res, "Invalid product ID.");
+        const body = req.body || {};
+        const rating = Number(body.rating);
+        const title = str(body.review_title).slice(0, 150);
+        const reviewText = str(body.review_text);
+        const photoUrl = str(body.photo_url);
+
+        if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+            return bad(res, "Please choose a rating from 1 to 5 stars.");
+        }
+        if (reviewText.length < 5 || reviewText.length > 2000) {
+            return bad(res, "Review must be between 5 and 2000 characters.");
+        }
+        if (photoUrl && (!isSafeHttpUrl(photoUrl) || photoUrl.length > 1000)) {
+            return bad(res, "Please enter a valid image URL.");
+        }
+
+        const eligible = await sql`
+            SELECT oi.id AS order_item_id
+            FROM order_items oi
+            INNER JOIN orders o ON o.id = oi.order_id
+            WHERE oi.product_id = ${req.params.id}
+              AND o.customer_id = ${req.customer.id}
+              AND o.payment_status = 'paid'
+              AND (LOWER(COALESCE(o.delivery_status, '')) = 'delivered'
+                   OR LOWER(COALESCE(o.status, '')) = 'delivered')
+            ORDER BY o.created_at DESC, oi.id DESC
+            LIMIT 1
+        `;
+        if (!eligible.length) {
+            return bad(res, "শুধু পেমেন্ট সম্পন্ন ও ডেলিভারি পাওয়া ক্রেতারাই রিভিউ দিতে পারবেন।", 403);
+        }
+
+        const inserted = await sql`
+            INSERT INTO product_reviews (
+                product_id, customer_id, order_item_id, rating,
+                review_title, review_text, photo_url,
+                status, is_verified_purchase
+            )
+            VALUES (
+                ${req.params.id}, ${req.customer.id}, ${eligible[0].order_item_id},
+                ${rating}, ${title || null}, ${reviewText}, ${photoUrl || null},
+                'pending', TRUE
+            )
+            ON CONFLICT (product_id, customer_id) DO NOTHING
+            RETURNING id
+        `;
+        if (!inserted.length) return bad(res, "আপনি এই পণ্যের রিভিউ ইতিমধ্যে দিয়েছেন।", 409);
+        return res.status(201).json({
+            success: true,
+            message: "রিভিউ জমা হয়েছে। অ্যাডমিন অনুমোদনের পর এটি দেখা যাবে।"
+        });
+    } catch (error) {
+        console.error("Customer product review error:", error);
+        return bad(res, "Could not submit your review.", 500);
+    }
+});
+// END VERIFIED CUSTOMER PRODUCT REVIEWS
+
 // Product Details Page API (Gallery up to 4 images + Description + Public Links only)
 app.get("/api/products/:id", async (req, res) => {
     try {
