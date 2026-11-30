@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V2 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v6";
+const CACHE_VERSION = "bazar-ghor-pwa-v7-brand1";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -10,11 +10,11 @@ const APP_SHELL = [
     "/",
     "/offline.html",
     "/manifest.webmanifest",
-    "/assets/bazar-ghor-logo.svg",
-    "/assets/pwa/icon-192.png",
-    "/assets/pwa/icon-512.png",
-    "/assets/pwa/icon-maskable-512.png",
-    "/assets/pwa/apple-touch-icon.png"
+    "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand1",
+    "/assets/brand/bazar-ghor-icon-256.webp?v=20261130-brand1",
+    "/assets/brand/bazar-ghor-icon-maskable-256.webp?v=20261130-brand1",
+    "/assets/brand/bazar-ghor-apple-touch.png",
+    "/assets/brand/bazar-ghor-favicon-32.png"
 ];
 
 const PUBLIC_PAGES = [
@@ -232,8 +232,8 @@ self.addEventListener("push", function (event) {
 
     const options = {
         body: body,
-        icon: "/assets/pwa/icon-192.png",
-        badge: "/assets/pwa/icon-192.png",
+        icon: "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand1",
+        badge: "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand1",
         data: {
             url: "/pages/notifications.html"
         }
