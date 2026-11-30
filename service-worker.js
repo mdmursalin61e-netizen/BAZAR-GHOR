@@ -10,6 +10,7 @@ const APP_SHELL = [
     "/",
     "/offline.html",
     "/manifest.webmanifest",
+    "/assets/bazar-ghor-logo.svg",
     "/assets/pwa/icon-192.png",
     "/assets/pwa/icon-512.png",
     "/assets/pwa/icon-maskable-512.png",
