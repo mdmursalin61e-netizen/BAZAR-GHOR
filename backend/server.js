@@ -1442,6 +1442,27 @@ await step("return_requests status index", () => sql`
     await step("orders.payment_verified_by", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_verified_by TEXT`);
     await step("orders.payment_note", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_note TEXT`);
     await step("orders.is_archived", () => sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE`);
+    await step("products archive and order hidden flags", async () => {
+        await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS is_archived BOOLEAN NOT NULL DEFAULT FALSE`;
+        await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ`;
+        await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS archived_by BIGINT`;
+
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN NOT NULL DEFAULT FALSE`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS deleted_by BIGINT`;
+
+        // Products already inactive on the public store belong in the archive,
+        // but remain recoverable from the admin panel.
+        await sql`
+            UPDATE products
+            SET is_archived = TRUE,
+                archived_at = COALESCE(archived_at, NOW())
+            WHERE is_active = FALSE
+              AND COALESCE(is_archived, FALSE) = FALSE
+        `;
+    });
+    await step("idx products is_archived", () => sql`CREATE INDEX IF NOT EXISTS idx_products_is_archived ON products (is_archived)`);
+    await step("idx orders is_deleted", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_is_deleted ON orders (is_deleted)`);
     await step("idx orders customer", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id)`);
     await step("idx orders tracking", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_tracking_number ON orders (tracking_number)`);
     // ================================================
@@ -2408,6 +2429,7 @@ app.get("/api/products", async (req, res) => {
                     p.category
                 FROM products p
                 WHERE p.is_active = TRUE
+                  AND COALESCE(p.is_archived, FALSE) = FALSE
                 ORDER BY p.id DESC
             `;
 
@@ -7033,6 +7055,7 @@ app.get(
                 FROM products p
                 LEFT JOIN product_stock_thresholds t
                     ON t.product_id = p.id
+                WHERE COALESCE(p.is_archived, FALSE) = FALSE
                 ORDER BY p.id DESC
             `;
 
@@ -7310,7 +7333,15 @@ app.post("/api/admin/upload", requireAdmin, imageUploadLimiter, (req, res) => {
 
 app.get("/api/admin/products", requireAdmin, async (req, res) => {
     try {
-        const products = await sql`SELECT * FROM products ORDER BY id DESC`;
+        const archived =
+            String(req.query.archived || "false").toLowerCase() === "true";
+
+        const products = await sql`
+            SELECT *
+            FROM products
+            WHERE COALESCE(is_archived, FALSE) = ${archived}
+            ORDER BY id DESC
+        `;
         const links = await sql`SELECT * FROM product_links ORDER BY sort_order ASC, id ASC`;
         const linksMap = new Map();
         for (const l of links) {
@@ -7499,17 +7530,95 @@ app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
     }
 });
 
+app.patch("/api/admin/products/:id/archive", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) return bad(res, "Invalid product ID.");
+
+        const rows = await sql`
+            UPDATE products
+            SET is_archived = TRUE,
+                is_active = FALSE,
+                archived_at = NOW(),
+                archived_by = ${req.admin.id},
+                updated_at = NOW()
+            WHERE id = ${req.params.id}
+              AND COALESCE(is_archived, FALSE) = FALSE
+            RETURNING id
+        `;
+
+        if (!rows.length) {
+            const exists = await sql`SELECT id FROM products WHERE id = ${req.params.id} LIMIT 1`;
+            if (!exists.length) return bad(res, "Product not found.", 404);
+            return bad(res, "Product is already archived.", 409);
+        }
+
+        clearPublicCache("products");
+        clearPublicCache("categories");
+        return res.json({
+            success: true,
+            message: "Product archived and removed from the public catalog. Historical records were preserved."
+        });
+    } catch (error) {
+        console.error("Admin archive product error:", error);
+        return bad(res, "Could not archive product.", 500);
+    }
+});
+
+app.patch("/api/admin/products/:id/restore", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) return bad(res, "Invalid product ID.");
+
+        const rows = await sql`
+            UPDATE products
+            SET is_archived = FALSE,
+                is_active = TRUE,
+                archived_at = NULL,
+                archived_by = NULL,
+                updated_at = NOW()
+            WHERE id = ${req.params.id}
+              AND COALESCE(is_archived, FALSE) = TRUE
+            RETURNING id
+        `;
+
+        if (!rows.length) return bad(res, "Archived product not found.", 404);
+
+        clearPublicCache("products");
+        clearPublicCache("categories");
+        return res.json({ success: true, message: "Product restored to the active catalog." });
+    } catch (error) {
+        console.error("Admin restore product error:", error);
+        return bad(res, "Could not restore product.", 500);
+    }
+});
+
+// Compatibility for older admin pages: DELETE now means reversible archive.
+// Product, order-item, inventory and supplier history is intentionally retained.
 app.delete("/api/admin/products/:id", requireAdmin, async (req, res) => {
     try {
         if (!isValidId(req.params.id)) return bad(res, "Invalid product ID.");
-        await sql`DELETE FROM product_links WHERE product_id = ${req.params.id}`;
-        const deleted = await sql`DELETE FROM products WHERE id = ${req.params.id} RETURNING id`;
-        if (!deleted.length) return bad(res, "Product not found.", 404);
+
+        const rows = await sql`
+            UPDATE products
+            SET is_archived = TRUE,
+                is_active = FALSE,
+                archived_at = NOW(),
+                archived_by = ${req.admin.id},
+                updated_at = NOW()
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+
+        if (!rows.length) return bad(res, "Product not found.", 404);
+
         clearPublicCache("products");
-        return res.json({ success: true, message: "Product deleted." });
+        clearPublicCache("categories");
+        return res.json({
+            success: true,
+            message: "Product archived. Order, review, supplier and inventory history was preserved."
+        });
     } catch (error) {
-        console.error("Admin delete product error:", error);
-        return bad(res, "Could not delete product.", 500);
+        console.error("Admin archive product compatibility error:", error);
+        return bad(res, "Could not archive product.", 500);
     }
 });
 
@@ -7924,11 +8033,20 @@ app.delete("/api/admin/links/:linkId", requireAdmin, async (req, res) => {
 app.get("/api/admin/orders", requireAdmin, async (req, res) => {
     try {
         const archived = String(req.query.archived || "false").toLowerCase() === "true";
+        const deleted = String(req.query.deleted || "false").toLowerCase() === "true";
 
         const orders = await sql`
             SELECT *
             FROM orders
-            WHERE COALESCE(is_archived, FALSE) = ${archived}
+            WHERE (
+                ${deleted} = TRUE
+                AND COALESCE(is_deleted, FALSE) = TRUE
+            )
+            OR (
+                ${deleted} = FALSE
+                AND COALESCE(is_deleted, FALSE) = FALSE
+                AND COALESCE(is_archived, FALSE) = ${archived}
+            )
             ORDER BY id DESC
         `;
 
@@ -8221,7 +8339,11 @@ app.patch("/api/admin/orders/:id/restore", requireAdmin, async (req, res) => {
 
         const rows = await sql`
             UPDATE orders
-            SET is_archived = FALSE, updated_at = NOW()
+            SET is_archived = FALSE,
+                is_deleted = FALSE,
+                deleted_at = NULL,
+                deleted_by = NULL,
+                updated_at = NOW()
             WHERE id = ${req.params.id}
             RETURNING id
         `;
@@ -8242,7 +8364,11 @@ app.delete("/api/admin/orders/:id", requireAdmin, async (req, res) => {
 
         const rows = await sql`
             UPDATE orders
-            SET is_archived = TRUE, updated_at = NOW()
+            SET is_archived = TRUE,
+                is_deleted = TRUE,
+                deleted_at = NOW(),
+                deleted_by = ${req.admin.id},
+                updated_at = NOW()
             WHERE id = ${req.params.id}
             RETURNING id
         `;
@@ -8251,7 +8377,7 @@ app.delete("/api/admin/orders/:id", requireAdmin, async (req, res) => {
 
         return res.json({
             success: true,
-            message: "Order archived. Order history was preserved."
+            message: "Order moved to Hidden Orders. Payment, delivery and audit history were preserved."
         });
 
     } catch (error) {
@@ -8325,6 +8451,8 @@ app.get("/api/admin/payments", requireAdmin, async (req, res) => {
                 payment_verified_at,
                 payment_verified_by,
                 payment_note,
+                is_archived,
+                is_deleted,
                 created_at
             FROM orders
             ORDER BY created_at DESC, id DESC
