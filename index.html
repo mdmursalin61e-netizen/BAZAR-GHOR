@@ -1655,6 +1655,12 @@ body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding
 .promise-bar{display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,65px);padding:9px 14px;background:#124cab;color:#fff;font-family:'Hind Siliguri',sans-serif;font-weight:700;font-size:14px}
 .promise-bar div{display:flex;align-items:center;gap:8px;white-space:nowrap}.promise-bar span{font-size:18px}.promise-bar i{height:20px;width:1px;background:rgba(255,255,255,.45)}
 .market-main{max-width:1440px;margin:auto;padding:14px 18px 35px}
+.market-main.search-mode{min-height:65vh;padding-top:22px}
+.market-main.search-mode>section:not(#products){display:none!important}
+.market-main.search-mode #products{margin:0 auto;max-width:1200px}
+.market-main.search-mode #products .market-section-heading{margin-bottom:16px}
+.market-main.search-mode #products .market-section-heading h2{font-size:clamp(20px,3vw,27px)}
+.market-main.search-mode #productList .msg-box{grid-column:1/-1}
 .category-showcase{display:flex;align-items:stretch;gap:12px;background:#fff;padding:12px;border-radius:17px;box-shadow:var(--shadow);margin-bottom:15px}
 .category-showcase-intro{min-width:150px;background:linear-gradient(135deg,#fff3d7,#fff);border-radius:13px;padding:13px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .category-gift{font-size:26px}.category-showcase-intro strong{font-size:13px;color:#1b2b4d}.category-showcase-intro small{font-size:11px;color:#d47a00;font-weight:800}
@@ -2332,13 +2338,32 @@ function renderFlashSaleProducts(){
   target.innerHTML=list.length?list.map(productCardHTML).join(""):`<div class="msg-box">এখন কোনো অফার পণ্য নেই।</div>`;
 }
 function renderProducts(){
-  const q=$("searchInput").value.trim().toLowerCase();
+  const rawQuery=$("searchInput").value.trim();
+  const q=rawQuery.toLowerCase();
+  const searching=Boolean(q);
   const list=allProducts.filter(p=>{
     const catOk=selectedCategory==="All Products"||p.category===selectedCategory;
-    const qOk=!q||`${p.name||""} ${p.category||""} ${p.description||""}`.toLowerCase().includes(q);
-    return catOk&&qOk;
+    const searchable=`${p.name||""} ${p.category||""} ${p.description||""}`.toLowerCase();
+    return catOk&&(!searching||searchable.includes(q));
   });
-  $("productList").innerHTML=list.length?list.map(productCardHTML).join(""):`<div class="msg-box">কোনো পণ্য পাওয়া যায়নি।</div>`;
+
+  const main=$(".market-main");
+  if(main) main.classList.toggle("search-mode",searching);
+  const promiseBar=document.querySelector(".promise-bar");
+  if(promiseBar) promiseBar.hidden=searching;
+
+  const heading=$("products").querySelector(".market-section-heading h2");
+  const subtitle=$("products").querySelector(".market-section-heading p");
+  const moreLink=$("products").querySelector(".market-section-heading a");
+  if(heading) heading.textContent=searching?"🔎 সার্চের ফলাফল":"🔥 আজকের সেরা পণ্য";
+  if(subtitle) subtitle.textContent=searching
+    ? `${list.length}টি পণ্য পাওয়া গেছে: “${rawQuery}”`
+    : "আপনার জন্য বাছাই করা পণ্য";
+  if(moreLink) moreLink.hidden=searching;
+
+  $("productList").innerHTML=list.length
+    ?list.map(productCardHTML).join("")
+    :`<div class="msg-box">“${esc(rawQuery)}” নামে কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</div>`;
   renderFlashSaleProducts();
 }
 
@@ -3269,7 +3294,7 @@ document.addEventListener("keydown",e=>{
 });
 
 $("closeProductModal").addEventListener("click",()=>closeModal("productModal"));
-$("searchForm").addEventListener("submit",e=>{e.preventDefault();renderProducts()});
+$("searchForm").addEventListener("submit",e=>{e.preventDefault();renderProducts();if($("searchInput").value.trim()) $("products").scrollIntoView({behavior:"smooth",block:"start"})});
 $("searchInput").addEventListener("input",renderProducts);
 $("clearSearchBtn").addEventListener("click",()=>{
   $("searchInput").value="";
