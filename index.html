@@ -334,6 +334,27 @@ main.container{padding-top:20px;padding-bottom:35px}
 /* Product details & Gallery & Public Links */
 
 .product-view-content{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:22px}
+.product-reviews{border-top:1px solid var(--border);padding:18px 22px 22px}
+.product-reviews h3{font-size:17px;color:var(--navy);margin-bottom:7px}
+.review-summary{font-size:12px;color:var(--muted);margin-bottom:12px}
+.review-summary strong{font-size:18px;color:#b7791f}
+.review-list{display:grid;gap:10px}
+.review-card{border:1px solid var(--border);border-radius:10px;padding:12px;background:#fff}
+.review-card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px}
+.review-stars{color:#e5a000;letter-spacing:1px}
+.review-verified{display:inline-block;color:#168653;font-size:10px;font-weight:800;margin:5px 0}
+.review-card h4{font-size:12px;margin:5px 0}
+.review-card p{font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.review-photo{display:block;width:100%;max-width:180px;max-height:180px;object-fit:cover;border-radius:8px;margin-top:9px}
+.review-muted{font-size:11px;color:var(--muted);padding:8px 0}
+.review-reply{margin-top:9px;padding:9px;background:#eef7f1;border-left:3px solid var(--green);border-radius:6px}
+.review-reply strong{font-size:11px}
+.review-form{margin-top:15px;padding:14px;border:1px solid var(--border);border-radius:11px;background:#f8fafc}
+.review-form h4{font-size:14px;color:var(--navy);margin-bottom:8px}
+.review-form label{display:block;font-size:11px;font-weight:800;margin:9px 0 5px}
+.review-form input,.review-form textarea,.review-form select{width:100%;padding:10px;border:1px solid #dce2ec;border-radius:8px;background:#fff;font:inherit;font-size:12px}
+.review-form textarea{min-height:80px;resize:vertical}
+
 .product-view-image{background:#f6f7fa;border-radius:10px;overflow:hidden;min-height:250px}
 .product-view-image img{width:100%;height:100%;min-height:250px;object-fit:contain;display:block}
 .gallery-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -2462,6 +2483,12 @@ function openProductModal(id){
         </div>
       </div>
     </div>
+    <section class="product-reviews" id="productReviews">
+      <h3>⭐ ক্রেতাদের রিভিউ</h3>
+      <div id="productReviewSummary" class="review-summary">রিভিউ লোড হচ্ছে...</div>
+      <div id="productReviewList" class="review-list"></div>
+      <div id="productReviewFormWrap"></div>
+    </section>
   `;
 
   const thumbsWrap = $("detailThumbs");
@@ -2478,6 +2505,74 @@ function openProductModal(id){
   }
 
   openModal("productModal");
+  loadProductReviews(id);
+}
+
+async function loadProductReviews(productId){
+  const summary=$("productReviewSummary");
+  const list=$("productReviewList");
+  const formWrap=$("productReviewFormWrap");
+  if(!summary||!list||!formWrap)return;
+  try{
+    const data=await api("/api/products/"+encodeURIComponent(productId)+"/reviews");
+    const reviews=Array.isArray(data.reviews)?data.reviews:[];
+    const average=Number(data.summary&&data.summary.average_rating||0);
+    summary.innerHTML="<strong>"+average.toFixed(1)+"/5</strong> · "+Number(data.summary&&data.summary.total_reviews||0)+"টি অনুমোদিত রিভিউ";
+    list.innerHTML=reviews.length?reviews.map(r=>{
+      const stars="★".repeat(Number(r.rating)||0)+"☆".repeat(5-(Number(r.rating)||0));
+      return "<article class=\"review-card\"><div class=\"review-card-head\"><strong>"+esc(r.customer_name||"যাচাইকৃত ক্রেতা")+"</strong><span class=\"review-stars\">"+stars+"</span></div>"+
+        (r.is_verified_purchase?"<span class=\"review-verified\">✓ যাচাইকৃত ক্রেতা</span>":"")+
+        (r.review_title?"<h4>"+esc(r.review_title)+"</h4>":"")+
+        "<p>"+esc(r.review_text)+"</p>"+
+        (r.photo_url?"<a href=\""+esc(r.photo_url)+"\" target=\"_blank\" rel=\"noopener noreferrer\"><img class=\"review-photo\" src=\""+esc(r.photo_url)+"\" alt=\"ক্রেতার দেওয়া পণ্যের ছবি\" loading=\"lazy\"></a>":"")+
+        (r.admin_reply?"<div class=\"review-reply\"><strong>বাজারঘরের উত্তর</strong><p>"+esc(r.admin_reply)+"</p></div>":"")+"</article>";
+    }).join(""):"<p class=\"review-muted\">এখনো কোনো অনুমোদিত রিভিউ নেই।</p>";
+
+    if(!customer){
+      formWrap.innerHTML="<p class=\"review-muted\">কেনা পণ্যের রিভিউ দিতে অ্যাকাউন্টে লগইন করুন।</p>";
+      return;
+    }
+    const eligibility=await api("/api/customer/products/"+encodeURIComponent(productId)+"/review-eligibility");
+    if(!eligibility.eligible){
+      formWrap.innerHTML="<p class=\"review-muted\">পেমেন্ট সম্পন্ন এবং ডেলিভারি পাওয়া ক্রেতারা এই পণ্যে একটি রিভিউ দিতে পারবেন।</p>";
+      return;
+    }
+    formWrap.innerHTML="<form id=\"productReviewForm\" class=\"review-form\">"+
+      "<h4>আপনার কেনা পণ্যের রিভিউ দিন</h4>"+
+      "<label for=\"reviewRating\">রেটিং</label><select id=\"reviewRating\" required>"+
+      "<option value=\"5\">★★★★★ — ৫ তারা</option><option value=\"4\">★★★★☆ — ৪ তারা</option>"+
+      "<option value=\"3\">★★★☆☆ — ৩ তারা</option><option value=\"2\">★★☆☆☆ — ২ তারা</option>"+
+      "<option value=\"1\">★☆☆☆☆ — ১ তারা</option></select>"+
+      "<label for=\"reviewTitle\">শিরোনাম (ঐচ্ছিক)</label><input id=\"reviewTitle\" maxlength=\"150\" placeholder=\"যেমন: ভালো পণ্য, ভালো দাম\">"+
+      "<label for=\"reviewText\">আপনার অভিজ্ঞতা *</label><textarea id=\"reviewText\" minlength=\"5\" maxlength=\"2000\" required placeholder=\"পণ্যটি কেমন লেগেছে লিখুন...\"></textarea>"+
+      "<label for=\"reviewPhoto\">ছবির লিংক (ঐচ্ছিক)</label><input id=\"reviewPhoto\" type=\"url\" maxlength=\"1000\" placeholder=\"https://...\">"+
+      "<button class=\"big-btn\" type=\"submit\">রিভিউ জমা দিন</button><p id=\"reviewFormMessage\" class=\"form-msg\" aria-live=\"polite\"></p></form>";
+    $("productReviewForm").addEventListener("submit",async event=>{
+      event.preventDefault();
+      const button=event.currentTarget.querySelector("button[type=submit]");
+      const message=$("reviewFormMessage");
+      button.disabled=true;
+      try{
+        const result=await api("/api/customer/products/"+encodeURIComponent(productId)+"/reviews",{
+          method:"POST",
+          body:{
+            rating:Number($("reviewRating").value),
+            review_title:$("reviewTitle").value.trim(),
+            review_text:$("reviewText").value.trim(),
+            photo_url:$("reviewPhoto").value.trim()
+          }
+        });
+        setMsg(message,result.message||"রিভিউ জমা হয়েছে।",true);
+        event.currentTarget.reset();
+      }catch(error){
+        setMsg(message,error.message||"রিভিউ জমা দেওয়া যায়নি।",false);
+      }finally{button.disabled=false;}
+    });
+  }catch(error){
+    summary.textContent="রিভিউ লোড করা যায়নি।";
+    list.innerHTML="";
+    formWrap.innerHTML="<p class=\"review-muted\">"+esc(error.message||"পরে আবার চেষ্টা করুন।")+"</p>";
+  }
 }
 
 /* Cart */
