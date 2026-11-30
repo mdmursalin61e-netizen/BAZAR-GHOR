@@ -1450,6 +1450,9 @@ await step("return_requests status index", () => sql`
         await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS is_deleted BOOLEAN NOT NULL DEFAULT FALSE`;
         await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`;
         await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS deleted_by BIGINT`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_history_hidden BOOLEAN NOT NULL DEFAULT FALSE`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_history_hidden_at TIMESTAMPTZ`;
+        await sql`ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_history_hidden_by BIGINT`;
 
         // Products already inactive on the public store belong in the archive,
         // but remain recoverable from the admin panel.
@@ -1463,6 +1466,7 @@ await step("return_requests status index", () => sql`
     });
     await step("idx products is_archived", () => sql`CREATE INDEX IF NOT EXISTS idx_products_is_archived ON products (is_archived)`);
     await step("idx orders is_deleted", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_is_deleted ON orders (is_deleted)`);
+    await step("idx orders payment history hidden", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_payment_history_hidden ON orders (payment_history_hidden)`);
     await step("idx orders customer", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id)`);
     await step("idx orders tracking", () => sql`CREATE INDEX IF NOT EXISTS idx_orders_tracking_number ON orders (tracking_number)`);
     // ================================================
@@ -7171,6 +7175,7 @@ app.get(
                     COALESCE(p.name, 'Deleted Product') AS product_name
                 FROM inventory_movements im
                 LEFT JOIN products p ON p.id = im.product_id
+                WHERE p.id IS NULL OR COALESCE(p.is_archived, FALSE) = FALSE
                 ORDER BY im.created_at DESC, im.id DESC
                 LIMIT ${limit}
             `;
@@ -8320,12 +8325,13 @@ app.patch("/api/admin/orders/:id/archive", requireAdmin, async (req, res) => {
             UPDATE orders
             SET is_archived = TRUE, updated_at = NOW()
             WHERE id = ${req.params.id}
+              AND COALESCE(is_deleted, FALSE) = FALSE
             RETURNING id
         `;
 
-        if (!rows.length) return bad(res, "Order not found.", 404);
+        if (!rows.length) return bad(res, "Order not found or already hidden.", 404);
 
-        return res.json({ success: true, message: "Order archived successfully." });
+        return res.json({ success: true, message: "Order archived. Order and payment history were preserved." });
 
     } catch (error) {
         console.error("Archive order error:", error);
@@ -8436,6 +8442,9 @@ app.get("/api/admin/inventory/order-stock-ledger", requireAdmin, async (req, res
 // GET PAYMENT RECORDS
 app.get("/api/admin/payments", requireAdmin, async (req, res) => {
     try {
+        const hidden =
+            String(req.query.hidden || "false").toLowerCase() === "true";
+
         const payments = await sql`
             SELECT
                 id,
@@ -8455,6 +8464,7 @@ app.get("/api/admin/payments", requireAdmin, async (req, res) => {
                 is_deleted,
                 created_at
             FROM orders
+            WHERE COALESCE(payment_history_hidden, FALSE) = ${hidden}
             ORDER BY created_at DESC, id DESC
             LIMIT 500
         `;
@@ -8472,6 +8482,67 @@ app.get("/api/admin/payments", requireAdmin, async (req, res) => {
     }
 });
 
+
+// Hide a payment row from the active management list without deleting the ledger.
+app.patch("/api/admin/orders/:id/payment-history/archive", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+        if (!isValidId(id)) return bad(res, "Invalid order ID.");
+
+        const rows = await sql`
+            UPDATE orders
+            SET payment_history_hidden = TRUE,
+                payment_history_hidden_at = NOW(),
+                payment_history_hidden_by = ${req.admin.id},
+                updated_at = NOW()
+            WHERE id = ${id}
+              AND COALESCE(payment_history_hidden, FALSE) = FALSE
+            RETURNING id
+        `;
+
+        if (!rows.length) {
+            const exists = await sql`SELECT id FROM orders WHERE id = ${id} LIMIT 1`;
+            if (!exists.length) return bad(res, "Payment record not found.", 404);
+            return bad(res, "Payment record is already hidden.", 409);
+        }
+
+        return res.json({
+            success: true,
+            message: "Payment row hidden. Transaction, order and refund history were preserved."
+        });
+    } catch (error) {
+        console.error("Hide payment record error:", error);
+        return bad(res, "Could not hide payment record.", 500);
+    }
+});
+
+app.patch("/api/admin/orders/:id/payment-history/restore", requireAdmin, async (req, res) => {
+    try {
+        const id = String(req.params.id);
+        if (!isValidId(id)) return bad(res, "Invalid order ID.");
+
+        const rows = await sql`
+            UPDATE orders
+            SET payment_history_hidden = FALSE,
+                payment_history_hidden_at = NULL,
+                payment_history_hidden_by = NULL,
+                updated_at = NOW()
+            WHERE id = ${id}
+              AND COALESCE(payment_history_hidden, FALSE) = TRUE
+            RETURNING id
+        `;
+
+        if (!rows.length) return bad(res, "Hidden payment record not found.", 404);
+
+        return res.json({
+            success: true,
+            message: "Payment record restored to the active payment list."
+        });
+    } catch (error) {
+        console.error("Restore payment record error:", error);
+        return bad(res, "Could not restore payment record.", 500);
+    }
+});
 
 // MANUAL PAYMENT REVIEW
 app.post(
