@@ -1764,6 +1764,7 @@ body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding
 }
 @media(max-width:370px){.market-brand-copy small{display:none}.market-account{font-size:9px}.hero-art{gap:2px}.hero-bag{width:68px;height:68px;font-size:40px}.hero-deal{width:49px;height:49px}}
 
+
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#10243a">
@@ -1793,15 +1794,2480 @@ body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="BAZAR GHOR">
+<style id="bazar-ghor-mobile-search-reviews-v1">
+
+.product-rating{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  min-height:17px;
+  flex-wrap:wrap;
+  line-height:1.2;
+}
+
+.product-rating-stars{
+  color:#e5a000;
+  font-size:11px;
+  letter-spacing:1px;
+  white-space:nowrap;
+}
+
+.product-rating strong{
+  font-size:10px;
+  color:#263654;
+}
+
+.product-rating small{
+  font-size:9px;
+  color:#737d94;
+}
+
+.review-summary-layout{
+  display:grid;
+  grid-template-columns:115px minmax(0,1fr);
+  gap:14px;
+  align-items:center;
+  background:#f8faff;
+  border:1px solid #e7eaf2;
+  border-radius:12px;
+  padding:12px;
+  margin:9px 0 14px;
+}
+
+.review-summary-score{
+  text-align:center;
+  display:grid;
+  gap:4px;
+  justify-items:center;
+}
+
+.review-summary-score>strong{
+  font-size:28px;
+  line-height:1.1;
+  color:#17294b;
+}
+
+.review-summary-score>strong small{
+  font-size:12px;
+  color:#737d94;
+}
+
+.review-summary-score>small{
+  font-size:10px;
+  color:#737d94;
+}
+
+.review-summary-score .review-stars{
+  font-size:15px;
+}
+
+.review-breakdown{
+  display:grid;
+  gap:6px;
+}
+
+.review-breakdown-row{
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) 22px;
+  gap:7px;
+  align-items:center;
+  font-size:10px;
+  color:#59657b;
+}
+
+.review-breakdown-track{
+  height:7px;
+  background:#e7eaf1;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.review-breakdown-track i{
+  display:block;
+  height:100%;
+  background:#e5a000;
+  border-radius:10px;
+}
+
+.review-breakdown-row small{
+  text-align:right;
+  color:#737d94;
+}
+
+@media(max-width:650px){
+
+  .market-search input{
+    font-size:16px!important;
+    min-height:40px;
+  }
+
+  body.search-keyboard-open .market-header{
+    position:relative!important;
+    top:auto!important;
+  }
+
+  body.search-keyboard-open .market-bottom-nav{
+    display:none!important;
+  }
+
+  body.search-keyboard-open{
+    padding-bottom:0!important;
+  }
+
+  .market-main.search-mode{
+    padding-top:8px!important;
+  }
+
+  .market-main.search-mode #flash-sale{
+    display:none!important;
+  }
+
+  .product-rating{
+    gap:3px;
+    min-height:15px;
+  }
+
+  .product-rating-stars{
+    font-size:10px;
+    letter-spacing:0;
+  }
+
+  .product-rating small{
+    font-size:8px;
+  }
+
+  .review-summary-layout{
+    grid-template-columns:92px minmax(0,1fr);
+    gap:9px;
+    padding:9px;
+  }
+
+  .review-summary-score>strong{
+    font-size:24px;
+  }
+}
+
+
+</style>
+<style id="bazar-ghor-search-only-view-v1">
+
+/* ======================================
+   SEARCH MODE - HIDE EVERYTHING EXCEPT
+   SEARCH BAR AND PRODUCT RESULTS
+====================================== */
+
+body.search-results-mode{
+    padding-bottom:0!important;
+    background:#f4f5fa;
+}
+
+/* Compact header */
+
+body.search-results-mode .market-header{
+    position:sticky;
+    top:0;
+    z-index:900;
+    background:#111d42;
+}
+
+body.search-results-mode .market-header-inner{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:0!important;
+    max-width:1200px;
+    padding:8px 14px!important;
+}
+
+/* Hide logo and account/cart links */
+
+body.search-results-mode .market-brand,
+body.search-results-mode .market-actions{
+    display:none!important;
+}
+
+/* Keep only search box */
+
+body.search-results-mode .market-search{
+    display:flex!important;
+    width:100%;
+    max-width:1100px;
+    margin:0 auto!important;
+    grid-column:1/-1;
+    background:#fff;
+    border:2px solid #dce6ff;
+    border-radius:14px;
+}
+
+body.search-results-mode .market-search input{
+    min-width:0;
+    flex:1;
+    font-size:16px!important;
+}
+
+/* Hide all homepage sections except products */
+
+body.search-results-mode .market-main > section:not(#products){
+    display:none!important;
+}
+
+body.search-results-mode .promise-bar,
+body.search-results-mode .market-footer,
+body.search-results-mode .market-bottom-nav,
+body.search-results-mode #bazarGhorPwaBanner{
+    display:none!important;
+}
+
+/* Hide notification invitation at top */
+
+body.search-results-mode > div:has(> a[href="/pages/push-notification-settings.html"]){
+    display:none!important;
+}
+
+/* Show product search results immediately */
+
+body.search-results-mode .market-main{
+    min-height:100vh;
+    padding:10px 14px 30px!important;
+}
+
+body.search-results-mode #products{
+    display:block!important;
+    max-width:1200px;
+    margin:0 auto!important;
+    padding:0;
+}
+
+body.search-results-mode #products .market-section-heading{
+    margin:4px 0 14px;
+}
+
+body.search-results-mode #products .market-section-heading h2{
+    font-size:23px;
+    color:#17294b;
+}
+
+body.search-results-mode #products .market-section-heading p{
+    font-size:12px;
+}
+
+/* Better search results cards */
+
+body.search-results-mode #productList{
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:13px;
+}
+
+body.search-results-mode #productList .product{
+    min-width:0;
+    background:#fff;
+    border-radius:14px;
+    overflow:hidden;
+    box-shadow:0 3px 13px rgba(20,36,68,.07);
+}
+
+/* Product details modal stays available */
+
+#productModal{
+    z-index:2000;
+}
+
+#productModal .modal-box{
+    max-height:94dvh;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+}
+
+/* ======================================
+   MOBILE SEARCH VIEW
+====================================== */
+
+@media(max-width:650px){
+
+    body.search-results-mode{
+        padding-bottom:0!important;
+    }
+
+    body.search-results-mode .market-header{
+        position:sticky!important;
+        top:0!important;
+    }
+
+    body.search-results-mode .market-header-inner{
+        display:block!important;
+        padding:7px 9px!important;
+    }
+
+    body.search-results-mode .market-search{
+        width:100%;
+        max-width:none;
+        margin:0!important;
+        padding:3px 5px 3px 10px;
+        border-radius:12px;
+    }
+
+    body.search-results-mode .market-search input{
+        min-height:42px;
+        padding:8px 4px!important;
+        font-size:16px!important;
+    }
+
+    body.search-results-mode .market-search-button{
+        min-height:37px;
+        padding:8px 12px;
+    }
+
+    body.search-results-mode .market-main{
+        padding:8px 9px 20px!important;
+    }
+
+    body.search-results-mode #products{
+        margin:0!important;
+    }
+
+    body.search-results-mode #products .market-section-heading{
+        margin:4px 0 10px;
+    }
+
+    body.search-results-mode #products .market-section-heading h2{
+        font-size:18px;
+    }
+
+    body.search-results-mode #products .market-section-heading p{
+        font-size:10px;
+    }
+
+    body.search-results-mode #productList{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:9px;
+    }
+
+    body.search-results-mode #productList .product{
+        border-radius:11px;
+    }
+
+    body.search-results-mode #productList .product-img-wrap{
+        aspect-ratio:1/1;
+    }
+
+    body.search-results-mode #productList .product-info{
+        padding:8px;
+    }
+
+    body.search-results-mode #productList .product h3{
+        font-size:11px;
+    }
+
+    body.search-results-mode #productList .price{
+        font-size:16px;
+    }
+
+    /* Keyboard open: no bottom navigation */
+
+    body.search-keyboard-open .market-bottom-nav{
+        display:none!important;
+    }
+
+    body.search-keyboard-open .market-header{
+        position:relative!important;
+    }
+
+    body.search-keyboard-open{
+        padding-bottom:0!important;
+    }
+
+    /* Product details and reviews */
+
+    #productModal .modal-box.wide{
+        width:100%;
+        max-width:100%;
+        max-height:94dvh;
+        border-radius:17px 17px 0 0;
+    }
+
+    #productModal .product-view-content{
+        grid-template-columns:1fr;
+        gap:12px;
+        padding:12px;
+    }
+
+    #productModal .product-reviews{
+        padding:13px;
+    }
+
+    #productModal .review-card{
+        border-radius:10px;
+        padding:10px;
+    }
+
+}
+
+
+/* =====================================================
+   BAZAR_GHOR_MOBILE_FIRST_POLISH_V2
+   Professional mobile-first storefront
+   Existing JavaScript and APIs preserved
+===================================================== */
+
+:root {
+    --navy: #111d42;
+    --blue: #1555c8;
+    --orange: #f07818;
+    --gold: #ffd34d;
+    --bg: #f5f6fa;
+    --text: #18233e;
+    --muted: #737d94;
+    --border: #e7eaf1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 125px;
+    overflow-x: clip;
+}
+
+body {
+    width: 100%;
+    min-width: 320px;
+    overflow-x: clip;
+    background: #f5f6fa;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+img {
+    max-width: 100%;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(21,85,200,.24);
+    outline-offset: 3px;
+}
+
+/* HEADER */
+
+.market-header {
+    background: #111d42;
+}
+
+.market-header-inner {
+    max-width: 1320px;
+    padding: 11px 22px;
+    gap: 18px;
+}
+
+.market-brand img {
+    width: 52px;
+    height: 52px;
+}
+
+.market-brand-copy strong {
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 23px;
+    line-height: 1.3;
+}
+
+.market-brand-copy small {
+    font-size: 9px;
+    letter-spacing: .15px;
+}
+
+.market-search {
+    border: 2px solid #edf0f8;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+
+.market-search input {
+    font-size: 14px;
+}
+
+.market-search-button {
+    background: #f07818;
+    border-radius: 10px;
+    padding: 11px 19px;
+}
+
+.market-actions {
+    gap: 8px;
+}
+
+.market-icon-link,
+.market-account,
+.market-cart {
+    min-height: 43px;
+    border-radius: 10px;
+}
+
+/* TRUST STRIP - lighter and cleaner */
+
+.promise-bar {
+    background: #fff;
+    color: #34425c;
+    border-bottom: 1px solid #e9ecf3;
+    padding: 10px 15px;
+    font-size: 13px;
+    box-shadow: 0 2px 7px rgba(20,35,65,.025);
+}
+
+.promise-bar i {
+    background: #dce2ed;
+}
+
+/* MAIN WIDTH */
+
+.market-main {
+    width: 100%;
+    max-width: 1320px;
+    padding: 18px 22px 38px;
+}
+
+/* CATEGORY PANEL */
+
+.category-showcase {
+    border: 1px solid #e9edf4;
+    border-radius: 16px;
+    padding: 13px 15px;
+    gap: 15px;
+    box-shadow: 0 5px 18px rgba(20,35,65,.045);
+}
+
+.category-showcase-intro {
+    min-width: 165px;
+    border-radius: 12px;
+    background: #fff7e9;
+    padding: 12px;
+}
+
+.category-showcase-intro strong {
+    color: #17264b;
+    font-size: 14px;
+}
+
+.category-showcase-intro small {
+    color: #b66a12;
+    font-weight: 800;
+}
+
+.categories {
+    min-width: 0;
+    gap: 8px;
+}
+
+.category {
+    min-height: 41px;
+    padding: 9px 15px;
+    border-radius: 11px;
+    font-size: 11px;
+    transition: background .2s, border-color .2s, color .2s;
+}
+
+.category.active {
+    color: #fff;
+    background: #1555c8;
+    border-color: #1555c8;
+    box-shadow: 0 3px 9px rgba(21,85,200,.15);
+}
+
+/* ONE MAIN WELCOME BANNER */
+
+.market-offer {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    gap: 24px;
+    padding: 29px 32px;
+    margin: 8px 0 23px;
+    border: 1px solid #f0dfc7;
+    border-radius: 20px;
+    background:
+        radial-gradient(circle at 94% 12%, rgba(255,190,95,.20), transparent 25%),
+        linear-gradient(110deg,#fff7e9 0%,#fff 58%,#fff2e7 100%);
+    box-shadow: 0 8px 25px rgba(38,39,65,.055);
+}
+
+.market-offer::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 190px;
+    height: 190px;
+    right: 13%;
+    bottom: -145px;
+    border: 24px solid rgba(240,120,24,.07);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.offer-copy {
+    min-width: 0;
+    position: relative;
+    z-index: 1;
+}
+
+.offer-kicker {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 11px;
+    border-radius: 30px;
+    background: #fff0d8;
+    color: #a85c08;
+    border: 1px solid #f5dfbc;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.offer-copy h2 {
+    margin-top: 10px;
+    color: #152348;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: clamp(27px,3.7vw,40px);
+    font-weight: 900;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.offer-copy p {
+    margin-top: 7px;
+    max-width: 590px;
+    color: #68748a;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.offer-action {
+    position: relative;
+    z-index: 1;
+    min-height: 49px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: linear-gradient(120deg,#f07818,#e65b27);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    box-shadow: 0 6px 15px rgba(230,91,39,.17);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.offer-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 18px rgba(230,91,39,.2);
+}
+
+.offer-action span {
+    font-size: 22px;
+    line-height: 1;
+}
+
+/* SECTIONS */
+
+.market-section {
+    margin: 27px 0;
+}
+
+.market-section-heading {
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.market-section-heading h2 {
+    color: #17264b;
+    font-family: 'Hind Siliguri', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.45;
+}
+
+.market-section-heading p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #7a8498;
+}
+
+.market-section-heading > a {
+    color: #1555c8;
+    font-size: 12px;
+    font-weight: 900;
+}
+
+/* PRODUCT CARDS */
+
+.market-products {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: 14px;
+}
+
+.product {
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e8ebf2;
+    border-radius: 15px;
+    box-shadow: 0 3px 13px rgba(20,35,65,.045);
+    transition: transform .2s, box-shadow .2s;
+}
+
+.product:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(20,35,65,.10);
+}
+
+.product-img-wrap {
+    background: #f8f9fc;
+    aspect-ratio: 1 / 1;
+}
+
+.product-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 9px;
+}
+
+.product-info {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px;
+}
+
+.product h3 {
+    min-height: 38px;
+    color: #263451;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.price {
+    color: #e45f19;
+    font-size: 18px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+}
+
+.old-price-row {
+    min-height: 15px;
+    font-size: 10px;
+}
+
+.product-actions {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 6px;
+    margin-top: auto;
+}
+
+.view-btn,
+.add-btn {
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 5px;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1.35;
+    font-weight: 900;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.view-btn {
+    background: #edf2ff;
+    color: #164db4;
+}
+
+.add-btn {
+    background: linear-gradient(120deg,#f07818,#e65b27);
+    color: #fff;
+}
+
+/* FLASH SALE AND SERVICES */
+
+.flash-section {
+    padding: 19px;
+    border: 1px solid #e9edf4;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(20,35,65,.04);
+}
+
+.services-grid {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 13px;
+}
+
+.service-card {
+    min-width: 0;
+    border: 1px solid #e9edf4;
+    border-radius: 14px;
+    padding: 16px;
+    background: #fff;
+}
+
+.service-card h3,
+.service-card p {
+    overflow-wrap: anywhere;
+}
+
+/* CART AND CONTACT */
+
+.market-cart-box,
+.market-contact-box {
+    padding: 19px;
+    border: 1px solid #e8ebf2;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(20,35,65,.04);
+}
+
+.market-checkout-button {
+    min-height: 49px;
+    border-radius: 11px;
+    background: linear-gradient(120deg,#f07818,#e65b27);
+}
+
+.contact-box input,
+.contact-box textarea {
+    min-height: 45px;
+    border-radius: 10px;
+}
+
+/* FOOTER */
+
+.market-footer {
+    padding: 32px 18px 25px;
+    background: #111d42;
+}
+
+.market-footer .footer-links {
+    gap: 13px 23px;
+}
+
+.market-footer .footer-links a {
+    line-height: 1.8;
+}
+
+/* MOBILE AND SMALL SCREENS */
+
+@media (max-width: 650px) {
+
+    html {
+        scroll-padding-top: 150px;
+    }
+
+    body {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    }
+
+    .market-header-inner {
+        grid-template-columns: minmax(0,1fr) auto;
+        padding: 8px 10px;
+        gap: 7px;
+    }
+
+    .market-brand {
+        min-width: 0;
+        gap: 7px;
+    }
+
+    .market-brand img {
+        width: 40px;
+        height: 40px;
+    }
+
+    .market-brand-copy {
+        min-width: 0;
+    }
+
+    .market-brand-copy strong {
+        font-size: 18px;
+        white-space: nowrap;
+    }
+
+    .market-brand-copy small {
+        max-width: 135px;
+        font-size: 7px;
+        line-height: 1.35;
+    }
+
+    .market-actions {
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .market-icon-link,
+    .market-account,
+    .market-cart {
+        min-width: 34px;
+        min-height: 35px;
+        padding: 5px 7px;
+        border-radius: 9px;
+        font-size: 10px;
+    }
+
+    .market-account {
+        max-width: 76px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .market-search {
+        width: 100%;
+        min-width: 0;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        gap: 4px;
+        padding: 3px 5px 3px 9px;
+        border-radius: 11px;
+    }
+
+    .market-search input {
+        min-width: 0;
+        min-height: 42px;
+        padding: 8px 3px;
+        font-size: 16px;
+    }
+
+    .market-search-button {
+        min-height: 39px;
+        padding: 8px 11px;
+        font-size: 11px;
+    }
+
+    .market-search-clear {
+        padding: 0 4px;
+    }
+
+    /* Compact white trust strip */
+
+    .promise-bar {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        justify-content: center;
+        gap: 3px;
+        padding: 8px 5px;
+        font-size: 10px;
+    }
+
+    .promise-bar div {
+        min-width: 0;
+        justify-content: center;
+        gap: 4px;
+        white-space: nowrap;
+        line-height: 1.4;
+    }
+
+    .promise-bar span {
+        font-size: 13px;
+    }
+
+    .promise-bar i {
+        height: 15px;
+    }
+
+    .market-main {
+        width: 100%;
+        padding: 11px 10px 28px;
+    }
+
+    /* Category heading above scrollable chips */
+
+    .category-showcase {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 12px;
+        border-radius: 13px;
+    }
+
+    .category-showcase-intro {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        min-width: 0;
+        padding: 2px 3px 8px;
+        background: transparent;
+    }
+
+    .category-gift {
+        font-size: 19px;
+    }
+
+    .category-showcase-intro strong {
+        font-size: 12px;
+    }
+
+    .category-showcase-intro small {
+        margin-left: auto;
+        font-size: 9px;
+    }
+
+    .categories {
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 7px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 5px 1px 9px;
+        margin: 0;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .categories::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category {
+        flex: 0 0 auto;
+        min-height: 39px;
+        padding: 9px 12px;
+        font-size: 10px;
+    }
+
+    /* Single clear welcome banner */
+
+    .market-offer {
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 12px;
+        padding: 17px 15px;
+        margin: 3px 0 17px;
+        border-radius: 15px;
+    }
+
+    .offer-kicker {
+        padding: 5px 9px;
+        font-size: 8px;
+    }
+
+    .offer-copy h2 {
+        margin-top: 8px;
+        font-size: clamp(23px,7vw,30px);
+        line-height: 1.42;
+    }
+
+    .offer-copy p {
+        max-width: 100%;
+        margin-top: 6px;
+        font-size: 12px;
+        line-height: 1.75;
+        overflow-wrap: anywhere;
+    }
+
+    .offer-action {
+        width: 100%;
+        min-height: 45px;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 12px;
+    }
+
+    .market-section {
+        width: 100%;
+        margin: 21px 0;
+    }
+
+    .market-section-heading {
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    .market-section-heading h2 {
+        font-size: 17px;
+        line-height: 1.45;
+    }
+
+    .market-section-heading p {
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .market-section-heading > a {
+        flex-shrink: 0;
+        font-size: 10px;
+    }
+
+    /* Two clear product columns */
+
+    .market-products {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        align-items: stretch;
+        gap: 9px;
+    }
+
+    .product {
+        min-width: 0;
+        border-radius: 12px;
+    }
+
+    .product-img-wrap {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+    }
+
+    .product-img-wrap img {
+        object-fit: contain;
+        padding: 7px;
+    }
+
+    .product-info {
+        min-width: 0;
+        gap: 6px;
+        padding: 9px;
+    }
+
+    .product h3 {
+        min-height: 39px;
+        font-size: 10px;
+        line-height: 1.5;
+    }
+
+    .price {
+        font-size: 16px;
+        line-height: 1.35;
+    }
+
+    .old-price-row {
+        min-height: 14px;
+        font-size: 9px;
+        gap: 4px;
+    }
+
+    .discount-badge,
+    .stock-badge {
+        font-size: 8px;
+        padding: 4px 6px;
+    }
+
+    .product-actions {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 5px;
+    }
+
+    .view-btn,
+    .add-btn {
+        min-width: 0;
+        min-height: 41px;
+        padding: 7px 3px;
+        border-radius: 8px;
+        font-size: 9px;
+        line-height: 1.3;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .flash-section {
+        padding: 11px;
+        border-radius: 14px;
+    }
+
+    /* Services */
+
+    .services-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 8px;
+    }
+
+    .service-card {
+        min-width: 0;
+        padding: 12px;
+        border-radius: 11px;
+    }
+
+    .service-card h3 {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .service-card p {
+        font-size: 10px;
+        line-height: 1.65;
+    }
+
+    /* Cart */
+
+    .market-cart-box,
+    .market-contact-box {
+        padding: 12px;
+        border-radius: 12px;
+    }
+
+    .cart-item {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 11px 0;
+    }
+
+    .cart-product-thumb {
+        width: 54px;
+        height: 54px;
+    }
+
+    .cart-product-copy {
+        min-width: 0;
+    }
+
+    .cart-product-copy strong {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .cart-item .quantity-controls {
+        max-width: 100%;
+        gap: 4px;
+    }
+
+    .cart-item .quantity-controls button {
+        min-width: 34px;
+        min-height: 36px;
+    }
+
+    .cart-total {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .market-checkout-button {
+        min-height: 47px;
+    }
+
+    /* Contact form and touch targets */
+
+    .contact-box label {
+        font-size: 12px;
+    }
+
+    .contact-box input,
+    .contact-box textarea {
+        width: 100%;
+        min-height: 45px;
+        padding: 11px;
+        font-size: 16px;
+    }
+
+    .big-btn {
+        min-height: 47px;
+        font-size: 12px;
+    }
+
+    /* Fixed mobile navigation */
+
+    .market-bottom-nav {
+        display: grid !important;
+        grid-template-columns: repeat(5,minmax(0,1fr));
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 500;
+        width: 100%;
+        height: calc(66px + env(safe-area-inset-bottom));
+        padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+        background: rgba(255,255,255,.97);
+        border-top: 1px solid #e5e8f0;
+        box-shadow: 0 -4px 18px rgba(16,30,64,.09);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+    }
+
+    .market-bottom-nav > * {
+        min-width: 0;
+        min-height: 49px;
+        border-radius: 9px;
+        font-size: 10px;
+    }
+
+    .market-bottom-nav .nav-icon {
+        font-size: 20px;
+    }
+
+    .market-footer {
+        padding: 26px 12px calc(83px + env(safe-area-inset-bottom));
+    }
+
+    .market-footer .footer-links {
+        gap: 10px 15px;
+        font-size: 10px;
+    }
+
+    /* Mobile-friendly modal */
+
+    .modal {
+        padding: 0;
+        align-items: flex-end;
+    }
+
+    .modal-box {
+        width: 100%;
+        max-width: 100%;
+        max-height: 92dvh;
+        border-radius: 17px 17px 0 0;
+        padding: 16px 13px calc(17px + env(safe-area-inset-bottom));
+        overflow-y: auto;
+    }
+
+    .modal-box.wide {
+        max-width: 100%;
+        border-radius: 17px 17px 0 0;
+    }
+
+    .modal-box input,
+    .modal-box textarea,
+    .modal-box select {
+        width: 100%;
+        min-height: 45px;
+        font-size: 16px;
+    }
+
+    .product-view-content {
+        grid-template-columns: minmax(0,1fr);
+        gap: 12px;
+        padding: 13px;
+    }
+
+    .product-view-image,
+    .product-view-image img {
+        width: 100%;
+        max-height: 245px;
+        min-height: 185px;
+    }
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 380px) {
+
+    .market-header-inner {
+        padding-left: 8px;
+        padding-right: 8px;
+        gap: 5px;
+    }
+
+    .market-brand-copy small {
+        display: none;
+    }
+
+    .market-brand img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .market-brand-copy strong {
+        font-size: 17px;
+    }
+
+    .market-actions {
+        gap: 3px;
+    }
+
+    .market-account {
+        max-width: 65px;
+        padding-left: 5px;
+        padding-right: 5px;
+        font-size: 9px;
+    }
+
+    .market-search-button {
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+    .market-main {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .market-products {
+        gap: 7px;
+    }
+
+    .product-info {
+        padding: 8px;
+    }
+
+    .product h3 {
+        font-size: 9px;
+    }
+
+    .price {
+        font-size: 15px;
+    }
+
+    .view-btn,
+    .add-btn {
+        font-size: 8px;
+    }
+
+    .market-bottom-nav > * {
+        font-size: 9px;
+    }
+}
+
+/* TABLET */
+
+@media (min-width: 651px) and (max-width: 1050px) {
+
+    .market-header-inner {
+        padding-left: 15px;
+        padding-right: 15px;
+        gap: 11px;
+    }
+
+    .market-brand img {
+        width: 45px;
+        height: 45px;
+    }
+
+    .market-brand-copy strong {
+        font-size: 20px;
+    }
+
+    .market-products {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 12px;
+    }
+
+    .market-main {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}
+
+/* DESKTOP */
+
+@media (min-width: 1051px) {
+
+    .market-products {
+        grid-template-columns: repeat(5,minmax(0,1fr));
+    }
+
+    .market-main {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+}
+
+/* Accessible motion */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+
+/* =====================================================
+   BAZAR_GHOR_BLUE_HERO_RESTORE_V1
+   Keep the blue BAZAR DEALS promotional banner
+===================================================== */
+
+.market-hero {
+    isolation: isolate;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(240px,.7fr);
+    align-items: center;
+    gap: 25px;
+    width: 100%;
+    min-height: 255px;
+    padding: 30px 38px;
+    margin: 12px 0 25px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 21px;
+    background:
+        radial-gradient(circle at 83% 15%,rgba(117,201,245,.3),transparent 28%),
+        linear-gradient(115deg,#061a47 0%,#0752ae 55%,#0879d9 100%);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(5,53,126,.19);
+}
+
+.market-hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: 310px;
+    height: 310px;
+    right: 12%;
+    top: -205px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 50%;
+    box-shadow:
+        0 0 0 28px rgba(255,255,255,.045),
+        0 0 0 58px rgba(255,255,255,.03);
+    pointer-events: none;
+}
+
+.hero-pattern {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    background:
+        radial-gradient(circle at 75% 80%,rgba(255,255,255,.13),transparent 26%),
+        linear-gradient(135deg,transparent 55%,rgba(255,255,255,.055) 55%);
+    pointer-events: none;
+}
+
+.hero-copy {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+}
+
+.hero-copy > span {
+    display: inline-block;
+    color: #d8edff;
+    font-family: 'Hind Siliguri',sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .2px;
+}
+
+.hero-copy h2 {
+    margin: 9px 0;
+    color: #fff;
+    font-family: 'Hind Siliguri',sans-serif;
+    font-size: clamp(31px,4vw,45px);
+    font-weight: 900;
+    line-height: 1.24;
+    overflow-wrap: anywhere;
+}
+
+.hero-copy h2 b {
+    color: #ffe14c;
+}
+
+.hero-copy p {
+    max-width: 450px;
+    color: #e2efff;
+    font-family: 'Hind Siliguri',sans-serif;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.hero-copy > a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 44px;
+    margin-top: 16px;
+    padding: 10px 19px;
+    border-radius: 11px;
+    background: #ffe14c;
+    color: #152347;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: 0 5px 16px rgba(0,0,0,.13);
+    transition: transform .2s,box-shadow .2s;
+}
+
+.hero-copy > a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 19px rgba(0,0,0,.18);
+}
+
+.hero-copy > a span {
+    font-size: 21px;
+    line-height: 1;
+}
+
+.hero-art {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    min-width: 0;
+    padding: 10px;
+}
+
+.hero-bag {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 125px;
+    height: 125px;
+    border: 1px solid rgba(255,255,255,.6);
+    border-radius: 28px;
+    background: linear-gradient(145deg,#fff,#e8f1ff);
+    font-size: 70px;
+    box-shadow: 0 15px 35px rgba(0,0,0,.2);
+    transform: rotate(-6deg);
+}
+
+.hero-deal {
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 83px;
+    height: 83px;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: #ffbd22;
+    color: #17244b;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.2;
+    box-shadow: 0 8px 20px rgba(0,0,0,.16);
+    transform: rotate(7deg);
+}
+
+.hero-deal b {
+    font-size: 17px;
+}
+
+.hero-spark {
+    position: absolute;
+    color: #ffe14c;
+    pointer-events: none;
+}
+
+.spark-one {
+    top: 0;
+    left: 9%;
+    font-size: 25px;
+}
+
+.spark-two {
+    right: 5%;
+    bottom: 2%;
+    font-size: 30px;
+}
+
+/* MOBILE BLUE HERO */
+
+@media (max-width:650px) {
+
+    .market-hero {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) 88px;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+        min-height: 180px;
+        padding: 19px 13px;
+        margin: 11px 0 18px;
+        border-radius: 15px;
+    }
+
+    .hero-copy {
+        min-width: 0;
+    }
+
+    .hero-copy > span {
+        font-size: 9px;
+        line-height: 1.5;
+    }
+
+    .hero-copy h2 {
+        margin: 7px 0;
+        font-size: clamp(21px,6.2vw,28px);
+        line-height: 1.32;
+    }
+
+    .hero-copy p {
+        font-size: 10px;
+        line-height: 1.65;
+        overflow-wrap: anywhere;
+    }
+
+    .hero-copy > a {
+        min-height: 38px;
+        margin-top: 10px;
+        padding: 8px 12px;
+        border-radius: 9px;
+        font-size: 10px;
+        gap: 8px;
+    }
+
+    .hero-art {
+        display: block;
+        width: 88px;
+        height: 112px;
+        padding: 0;
+    }
+
+    .hero-bag {
+        position: absolute;
+        top: 12px;
+        left: 0;
+        width: 72px;
+        height: 72px;
+        border-radius: 19px;
+        font-size: 43px;
+    }
+
+    .hero-deal {
+        position: absolute;
+        right: -2px;
+        bottom: 1px;
+        width: 53px;
+        height: 53px;
+        border-width: 3px;
+        font-size: 8px;
+    }
+
+    .hero-deal b {
+        font-size: 12px;
+    }
+
+    .spark-one {
+        top: 0;
+        left: 1px;
+        font-size: 17px;
+    }
+
+    .spark-two {
+        right: -1px;
+        bottom: 0;
+        font-size: 19px;
+    }
+}
+
+/* EXTRA SMALL PHONES */
+
+@media (max-width:360px) {
+
+    .market-hero {
+        grid-template-columns: minmax(0,1fr) 73px;
+        gap: 5px;
+        padding: 16px 10px;
+    }
+
+    .hero-copy h2 {
+        font-size: 21px;
+    }
+
+    .hero-copy p {
+        font-size: 9px;
+    }
+
+    .hero-art {
+        width: 73px;
+        height: 98px;
+    }
+
+    .hero-bag {
+        width: 61px;
+        height: 61px;
+        font-size: 36px;
+    }
+
+    .hero-deal {
+        width: 46px;
+        height: 46px;
+        font-size: 7px;
+    }
+
+    .hero-deal b {
+        font-size: 10px;
+    }
+}
+
+
+/* =====================================================
+   BAZAR_GHOR_COMPACT_PRO_HOMEPAGE_V3
+   Refined spacing, mobile-first and premium hierarchy
+===================================================== */
+
+.market-main {
+    padding-top: 8px;
+    padding-bottom: 32px;
+}
+
+.category-showcase {
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    gap: 10px;
+    border-radius: 14px;
+}
+
+.category-showcase-intro {
+    padding: 10px;
+}
+
+.market-hero {
+    min-height: 205px;
+    margin: 4px 0 18px;
+    padding: 22px 30px;
+    border-radius: 18px;
+}
+
+.market-section {
+    margin-top: 22px;
+    margin-bottom: 22px;
+}
+
+.market-section-heading {
+    margin-bottom: 11px;
+}
+
+.market-products {
+    gap: 12px;
+}
+
+.product {
+    border-radius: 13px;
+}
+
+.product-info {
+    padding: 10px;
+}
+
+/* Keep the trust strip compact */
+.promise-bar {
+    min-height: 38px;
+    padding: 7px 12px;
+}
+
+/* MOBILE SPACING */
+
+@media (max-width:650px) {
+
+    .market-main {
+        padding: 6px 9px 23px;
+    }
+
+    .promise-bar {
+        min-height: 33px;
+        padding: 6px 4px;
+        font-size: 9px;
+    }
+
+    .promise-bar div {
+        gap: 3px;
+    }
+
+    /* Category panel takes less vertical space */
+
+    .category-showcase {
+        padding: 7px 9px 6px;
+        margin-bottom: 6px;
+        border-radius: 12px;
+        gap: 4px;
+    }
+
+    .category-showcase-intro {
+        padding: 0 2px 4px;
+        gap: 6px;
+    }
+
+    .category-gift {
+        font-size: 17px;
+    }
+
+    .category-showcase-intro strong {
+        font-size: 11px;
+    }
+
+    .category-showcase-intro small {
+        font-size: 8px;
+    }
+
+    .category-showcase-scroll {
+        width: 100%;
+    }
+
+    .category-showcase .categories {
+        gap: 6px;
+        padding: 3px 1px 5px;
+    }
+
+    .category-showcase .category {
+        min-height: 34px;
+        padding: 7px 10px;
+        border-radius: 9px;
+        font-size: 9px;
+    }
+
+    /* Blue promotional hero: smaller but prominent */
+
+    .market-hero {
+        display: grid;
+        grid-template-columns: minmax(0,1fr) 72px;
+        align-items: center;
+        gap: 5px;
+        min-height: 0;
+        margin: 3px 0 15px;
+        padding: 13px 11px;
+        border-radius: 14px;
+    }
+
+    .hero-copy {
+        min-width: 0;
+    }
+
+    .hero-copy > span {
+        font-size: 8px;
+        line-height: 1.5;
+    }
+
+    .hero-copy h2 {
+        margin: 4px 0;
+        font-size: clamp(20px,5.4vw,24px);
+        line-height: 1.25;
+    }
+
+    .hero-copy p {
+        max-width: 100%;
+        margin-top: 4px;
+        font-size: 9px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    .hero-copy > a {
+        min-height: 35px;
+        margin-top: 7px;
+        padding: 7px 10px;
+        gap: 7px;
+        border-radius: 8px;
+        font-size: 9px;
+    }
+
+    .hero-copy > a span {
+        font-size: 17px;
+    }
+
+    .hero-art {
+        width: 72px;
+        height: 90px;
+        padding: 0;
+    }
+
+    .hero-bag {
+        top: 9px;
+        left: 0;
+        width: 59px;
+        height: 59px;
+        border-radius: 16px;
+        font-size: 35px;
+    }
+
+    .hero-deal {
+        right: -1px;
+        bottom: 0;
+        width: 44px;
+        height: 44px;
+        border-width: 3px;
+        font-size: 7px;
+    }
+
+    .hero-deal b {
+        font-size: 10px;
+    }
+
+    .spark-one {
+        top: -2px;
+        left: 0;
+        font-size: 15px;
+    }
+
+    .spark-two {
+        right: -2px;
+        bottom: -2px;
+        font-size: 17px;
+    }
+
+    /* Bring product sections closer */
+
+    .market-section {
+        margin-top: 19px;
+        margin-bottom: 19px;
+    }
+
+    .market-section-heading {
+        margin-bottom: 9px;
+    }
+
+    .market-products {
+        gap: 8px;
+    }
+
+    .product-info {
+        padding: 8px;
+    }
+
+    .flash-section {
+        padding: 10px;
+    }
+
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width:360px) {
+
+    .market-main {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .market-hero {
+        grid-template-columns: minmax(0,1fr) 65px;
+        padding: 12px 9px;
+    }
+
+    .hero-art {
+        width: 65px;
+        height: 84px;
+    }
+
+    .hero-bag {
+        width: 54px;
+        height: 54px;
+        font-size: 32px;
+    }
+
+    .hero-deal {
+        width: 41px;
+        height: 41px;
+    }
+
+}
+
+/* Desktop spacing */
+
+@media (min-width:651px) {
+
+    .market-main {
+        padding-top: 9px;
+    }
+
+    .category-showcase {
+        margin-bottom: 8px;
+    }
+
+}
+
+</style>
+<style id="BAZAR_GHOR_UX_CART_CONTACT_V1">
+
+/* SEARCH PANEL */
+.bazar-search-panel{
+  padding:11px 13px!important;
+  border:1px solid #dce5ff!important;
+  border-radius:18px!important;
+  background:linear-gradient(115deg,#edf4ff,#f3efff 52%,#fff2e8)!important;
+  box-shadow:0 8px 24px rgba(45,79,150,.09)!important;
+}
+
+.bazar-search-panel input{
+  background:#fff!important;
+  border:1px solid #d8e1f4!important;
+  border-radius:13px!important;
+}
+
+/* CATEGORY PANEL */
+.bazar-category-panel{
+  padding:15px!important;
+  border:1px solid #e1e8fb!important;
+  border-radius:20px!important;
+  background:linear-gradient(135deg,#f2f7ff,#f8f5ff 58%,#fff7ef)!important;
+  box-shadow:0 8px 24px rgba(35,65,125,.07)!important;
+}
+
+#categoryButtons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px!important;
+}
+
+#categoryButtons .category{
+  border:1px solid #dce5f8!important;
+  border-radius:999px!important;
+  padding:9px 14px!important;
+  background:#fff!important;
+  color:#2b3d62!important;
+  box-shadow:0 3px 10px rgba(35,65,125,.06)!important;
+  transition:all .18s ease!important;
+}
+
+#categoryButtons .category:nth-child(4n+1){
+  background:#eef4ff!important;
+  border-color:#d6e4ff!important;
+}
+
+#categoryButtons .category:nth-child(4n+2){
+  background:#f3efff!important;
+  border-color:#e4d9ff!important;
+}
+
+#categoryButtons .category:nth-child(4n+3){
+  background:#eafaf5!important;
+  border-color:#d0f0e4!important;
+}
+
+#categoryButtons .category:nth-child(4n+4){
+  background:#fff4e9!important;
+  border-color:#ffe3c8!important;
+}
+
+#categoryButtons .category.active{
+  color:#fff!important;
+  border-color:#2457d6!important;
+  background:linear-gradient(110deg,#2457d6,#6549cb)!important;
+  box-shadow:0 5px 14px rgba(36,87,214,.22)!important;
+}
+
+/* CART DRAWER */
+#cart.bazar-cart-drawer{
+  position:fixed!important;
+  z-index:10002!important;
+  top:50%!important;
+  right:18px!important;
+  left:auto!important;
+  width:min(460px,calc(100vw - 28px))!important;
+  max-height:88vh!important;
+  overflow:auto!important;
+  margin:0!important;
+  padding:22px 18px 18px!important;
+  border:1px solid #dce5f7!important;
+  border-radius:22px!important;
+  background:#fff!important;
+  box-shadow:0 24px 80px rgba(13,29,62,.28)!important;
+  transform:translateY(-50%)!important;
+}
+
+body:not(.bazar-cart-open) #cart.bazar-cart-drawer{
+  display:none!important;
+}
+
+body.bazar-cart-open #cart.bazar-cart-drawer{
+  display:block!important;
+}
+
+/* BACKDROPS */
+#bazarCartBackdrop,
+#bazarContactBackdrop{
+  position:fixed;
+  inset:0;
+  z-index:10001;
+  background:rgba(8,18,40,.55);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+
+body:not(.bazar-cart-open) #bazarCartBackdrop,
+body:not(.bazar-contact-open) #bazarContactBackdrop{
+  display:none;
+}
+
+.bazar-panel-close{
+  position:sticky!important;
+  top:0!important;
+  float:right!important;
+  z-index:5!important;
+  width:38px!important;
+  height:38px!important;
+  margin:-8px -5px 8px 8px!important;
+  border:0!important;
+  border-radius:50%!important;
+  background:#edf2ff!important;
+  color:#18366f!important;
+  font-size:24px!important;
+  cursor:pointer!important;
+}
+
+body.bazar-cart-open,
+body.bazar-contact-open{
+  overflow:hidden!important;
+}
+
+/* FLOATING CONTACT BUTTON */
+#bazarContactShortcut{
+  position:fixed;
+  right:18px;
+  bottom:88px;
+  z-index:9998;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:48px;
+  padding:0 17px;
+  border:0;
+  border-radius:999px;
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+  background:linear-gradient(115deg,#2457d6,#624acb);
+  box-shadow:0 9px 25px rgba(36,87,214,.30);
+}
+
+/* CONTACT MODAL */
+.bazar-contact-modal{
+  position:fixed!important;
+  z-index:10002!important;
+  top:50%!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  width:min(620px,calc(100vw - 28px))!important;
+  max-height:88vh!important;
+  overflow:auto!important;
+  margin:0!important;
+  padding:22px!important;
+  border:1px solid #dce5f7!important;
+  border-radius:22px!important;
+  background:linear-gradient(145deg,#fff,#f5f8ff)!important;
+  box-shadow:0 24px 80px rgba(13,29,62,.28)!important;
+  transform:translate(-50%,-50%)!important;
+}
+
+body:not(.bazar-contact-open) .bazar-contact-modal{
+  display:none!important;
+}
+
+body.bazar-contact-open .bazar-contact-modal{
+  display:block!important;
+}
+
+.bazar-contact-modal input,
+.bazar-contact-modal textarea,
+.bazar-contact-modal select{
+  border-radius:11px!important;
+  border:1px solid #d6e0f2!important;
+  background:#fff!important;
+}
+
+.bazar-contact-modal button[type="submit"],
+.bazar-contact-modal input[type="submit"]{
+  border-radius:12px!important;
+  background:linear-gradient(110deg,#2457d6,#6549cb)!important;
+  color:#fff!important;
+  font-weight:800!important;
+}
+
+/* MOBILE */
+@media(max-width:650px){
+
+  .bazar-search-panel{
+    padding:8px!important;
+    border-radius:15px!important;
+  }
+
+  .bazar-category-panel{
+    padding:11px!important;
+    border-radius:16px!important;
+  }
+
+  #categoryButtons{
+    gap:7px!important;
+  }
+
+  #categoryButtons .category{
+    padding:8px 11px!important;
+    font-size:12px!important;
+  }
+
+  #cart.bazar-cart-drawer{
+    top:auto!important;
+    bottom:0!important;
+    right:0!important;
+    left:0!important;
+    width:100%!important;
+    max-height:88dvh!important;
+    padding:18px 14px calc(18px + env(safe-area-inset-bottom))!important;
+    border-radius:22px 22px 0 0!important;
+    transform:none!important;
+  }
+
+  .bazar-contact-modal{
+    top:50%!important;
+    max-height:84dvh!important;
+    padding:17px!important;
+  }
+
+  #bazarContactShortcut{
+    right:12px;
+    bottom:82px;
+    min-height:44px;
+    padding:0 14px;
+    font-size:13px;
+  }
+}
+
+</style>
+<style id="BAZAR_GHOR_DISCOUNT_DISPLAY_V1">
+.bazar-price-row{
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:7px;
+  min-height:29px;
+  margin:5px 0 2px;
+}
+.bazar-old-price{
+  color:#8993a7;
+  font-size:12px;
+  font-weight:600;
+  text-decoration:line-through;
+}
+.bazar-price-row .price{
+  color:#152b52!important;
+  font-size:20px!important;
+  font-weight:900!important;
+  line-height:1.2;
+}
+.bazar-discount-badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 7px;
+  border-radius:7px;
+  background:#fff0ee;
+  color:#d33d35;
+  font-size:10px;
+  font-weight:900;
+}
+.bazar-saving-line{
+  margin:2px 0 7px;
+  color:#12805c;
+  font-size:10px;
+  font-weight:800;
+}
+@media(max-width:650px){
+  .bazar-price-row{gap:5px}
+  .bazar-price-row .price{font-size:17px!important}
+  .bazar-old-price{font-size:10px}
+  .bazar-discount-badge{font-size:9px;padding:3px 6px}
+  .bazar-saving-line{font-size:9px}
+}
+</style>
+<style id="BAZAR_GHOR_COD_FEE_UI_V1">
+.bazar-cod-fee-note{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:12px 0;
+  padding:12px 14px;
+  border:1px solid #f3dfb2;
+  border-radius:12px;
+  background:linear-gradient(110deg,#fff8e9,#fffdf7);
+  color:#684817;
+  font-size:13px;
+  font-weight:700;
+}
+.bazar-cod-fee-note strong{
+  color:#b66b0c;
+  font-size:14px;
+}
+.bazar-cod-fee-note[hidden]{
+  display:none!important;
+}
+</style>
+
+<style id="BAZAR_GHOR_HELP_SERVICE_HEADER_V2">
+.market-help-link{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:7px!important;
+  min-height:38px!important;
+  padding:5px 11px!important;
+  border:1px solid #d7e3ff!important;
+  border-radius:999px!important;
+  background:#eef4ff!important;
+  color:#1745a0!important;
+  text-decoration:none!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  white-space:nowrap!important;
+  flex:0 0 auto!important;
+  box-shadow:0 2px 8px rgba(25,65,145,.07)!important;
+}
+.market-help-link:hover{
+  background:#e0ebff!important;
+  border-color:#b8ccff!important;
+}
+.market-help-icon{
+  width:27px!important;
+  height:27px!important;
+  display:grid!important;
+  place-items:center!important;
+  border-radius:50%!important;
+  background:#2457d6!important;
+  color:#fff!important;
+  flex:0 0 auto!important;
+}
+.market-help-icon svg{
+  display:block!important;
+  width:17px!important;
+  height:17px!important;
+}
+#checkoutModal{
+  z-index:10030!important;
+  position:fixed!important;
+}
+@media(max-width:650px){
+  .market-actions{
+    gap:6px!important;
+  }
+  .market-help-link{
+    min-height:34px!important;
+    padding:4px 7px!important;
+    gap:5px!important;
+    font-size:10px!important;
+  }
+  .market-help-icon{
+    width:23px!important;
+    height:23px!important;
+  }
+}
+</style>
 </head>
 
 <body>
-<div style="position:relative;z-index:2;text-align:center;padding:9px;background:#edf5fc;">
-<a href="/pages/push-notification-settings.html"
-style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
-🔔 Manage Shopping Notifications
-</a>
-</div>
+
 
 
 <div id="cartToast" class="cart-toast" role="status" aria-live="polite">
@@ -1821,12 +4287,23 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
     </a>
     <form class="market-search" id="searchForm" role="search">
       <span aria-hidden="true">⌕</span>
-      <input type="search" id="searchInput" placeholder="কি খুঁজছেন?" aria-label="পণ্য খুঁজুন" autocomplete="off">
+      <input type="search" id="searchInput" placeholder="কি খুঁজছেন?" aria-label="পণ্য খুঁজুন" autocomplete="off" enterkeyhint="search" inputmode="search" autocapitalize="off" spellcheck="false">
       <button type="submit" class="market-search-button">খুঁজুন</button>
       <button type="button" class="market-search-clear" id="clearSearchBtn" aria-label="Search মুছুন">×</button>
     </form>
     <div class="market-actions">
-      <a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
+      <a class="market-help-link" href="/pages/customer-support.html" aria-label="Help and Service">
+  <span class="market-help-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 13v-1a9 9 0 0 1 18 0v1"/>
+      <rect x="3" y="12" width="4" height="7" rx="2"/>
+      <rect x="17" y="12" width="4" height="7" rx="2"/>
+      <path d="M19 19a3 3 0 0 1-3 3h-2"/>
+    </svg>
+  </span>
+  <span>Help &amp; Service</span>
+</a>
+<a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
       <button type="button" id="accountBtn" class="market-account">অ্যাকাউন্ট</button>
       <a href="#cart" class="cart-link market-cart" aria-label="Cart">🛒 <span id="desktopCartCount">0</span></a>
     </div>
@@ -1843,8 +4320,8 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
   <section class="category-showcase" id="categories">
     <div class="category-showcase-intro">
       <span class="category-gift">🎁</span>
-      <strong>আজকের সেরা অফার</strong>
-      <small>Shop Now</small>
+      <strong>ক্যাটাগরি খুঁজুন</strong>
+      <small>পছন্দের পণ্য বাছুন</small>
     </div>
     <div class="category-showcase-scroll">
       <div class="categories" id="categoryButtons">
@@ -1853,30 +4330,25 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
     </div>
   </section>
 
-  <section class="market-offer">
-    <div class="offer-copy">
-      <span class="offer-kicker">BAZAR GHOR SPECIAL</span>
-      <h2>স্বাগতম বাজারঘরে!</h2>
-      <p>প্রতিদিনের প্রয়োজনীয় পণ্য, সহজ কেনাকাটা ও ঘরে ডেলিভারি।</p>
-    </div>
-    <a href="#products" class="offer-action">পণ্য দেখুন <span>›</span></a>
-  </section>
-
   <section class="market-hero" aria-label="বাজারঘর প্রচার">
     <div class="hero-pattern" aria-hidden="true"></div>
+
     <div class="hero-copy">
-      <span>আপনার প্রতিদিনের বাজার</span>
-      <h2>পছন্দের পণ্য<br><b>সেরা দামে!</b></h2>
-      <p>সহজে অর্ডার করুন, ঘরে বসে গ্রহণ করুন।</p>
-      <a href="#products">এখনই কিনুন <span>›</span></a>
+        <span>আপনার প্রতিদিনের বাজার</span>
+        <h2>পছন্দের পণ্য<br><b>সেরা দামে!</b></h2>
+        <p>সহজে অর্ডার করুন, ঘরে বসে গ্রহণ করুন।</p>
+        <a href="#products">এখনই কিনুন <span>›</span></a>
     </div>
+
     <div class="hero-art" aria-hidden="true">
-      <div class="hero-bag">🛍️</div>
-      <div class="hero-spark spark-one">✦</div>
-      <div class="hero-spark spark-two">✧</div>
-      <div class="hero-deal">BAZAR<br><b>DEALS</b></div>
+        <div class="hero-bag">🛍️</div>
+        <div class="hero-spark spark-one">✦</div>
+        <div class="hero-spark spark-two">✧</div>
+        <div class="hero-deal">BAZAR<br><b>DEALS</b></div>
     </div>
-  </section>
+</section>
+
+
 
   <section class="market-section" id="products">
     <div class="market-section-heading">
@@ -1912,27 +4384,6 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
     </div>
   </section>
 
-  <section id="contact" class="market-section contact-section">
-    <div class="market-section-heading">
-      <div><h2><span>✉️</span> আমাদের সঙ্গে যোগাযোগ</h2><p>প্রশ্ন বা সহায়তার জন্য মেসেজ পাঠান</p></div>
-    </div>
-    <div class="contact-box market-contact-box">
-      <form id="contactForm">
-        <label for="contactName">আপনার নাম *</label>
-        <input type="text" id="contactName" maxlength="150" required>
-        <label for="contactPhone">ফোন নম্বর *</label>
-        <input type="tel" id="contactPhone" maxlength="30" required>
-        <label for="contactEmail">ইমেইল (ঐচ্ছিক)</label>
-        <input type="email" id="contactEmail" maxlength="150">
-        <label for="contactSubject">বিষয় *</label>
-        <input type="text" id="contactSubject" maxlength="200" required>
-        <label for="contactText">আপনার মেসেজ *</label>
-        <textarea id="contactText" maxlength="5000" required></textarea>
-        <button type="submit" class="big-btn" id="contactSubmitBtn">মেসেজ পাঠান</button>
-        <p class="form-msg" id="contactMessage" aria-live="polite"></p>
-      </form>
-    </div>
-  </section>
 </main>
 
 <footer class="market-footer">
@@ -1946,6 +4397,7 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
     <a href="/pages/customer-support.html">সাপোর্ট</a>
     <a href="/pages/supplier-register.html">Supplier হোন</a>
     <a href="/pages/supplier-login.html">Supplier Login</a>
+    <a href="/pages/push-notification-settings.html">নোটিফিকেশন সেটিংস</a>
     <a href="/pages/track-order.html">অর্ডার ট্র্যাক</a>
     <a href="/pages/my-account.html">আমার অ্যাকাউন্ট</a>
   </div>
@@ -2323,8 +4775,32 @@ function closeModal(id){
 
 /* Products & Categories */
 
+function bazarDisplayCategory(p){
+  const words=`${p.name||""} ${p.description||""}`.toLowerCase();
+
+  if(/\b(light|lamp|lighting|pendant)\b/.test(words))
+    return "Lighting";
+
+  if(/\b(watch|smartwatch)\b/.test(words))
+    return "Smart Watches";
+
+  if(/\b(phone|smartphone|tablet|ipad)\b/.test(words))
+    return "Phones & Tablets";
+
+  if(/\b(earbuds|earphone|headphone|speaker|audio)\b/.test(words))
+    return "Audio";
+
+  if(/\b(laptop|computer|keyboard|mouse|monitor)\b/.test(words))
+    return "Computers & Accessories";
+
+  if(/\b(camera|dslr|webcam)\b/.test(words))
+    return "Cameras";
+
+  const original=String(p.category||"").trim();
+  return original || "Other Products";
+}
 function renderCategories(products){
-  const cats=["All Products",...new Set(products.map(p=>p.category).filter(Boolean))];
+  const cats=["All Products",...new Set(products.map(bazarDisplayCategory).filter(Boolean))];
   if(!cats.includes(selectedCategory)) selectedCategory="All Products";
   $("categoryButtons").innerHTML=cats.map(c=>`
     <button type="button" class="category ${c===selectedCategory ? "active":""}" data-category="${esc(c)}">${esc(c)}</button>
@@ -2333,6 +4809,10 @@ function renderCategories(products){
 
 function productCardHTML(p){
   const pr=pricing(p),st=stockOf(p),out=st<=0,gallery=getGalleryList(p),mainImg=gallery[0]||"";
+  const ratingCount=Math.max(0,Number(p.review_count)||0);
+  const ratingAverage=Math.max(0,Math.min(5,Number(p.average_rating)||0));
+  const filledStars=ratingCount?Math.max(0,Math.min(5,Math.round(ratingAverage))):0;
+  const ratingStars="★".repeat(filledStars)+"☆".repeat(5-filledStars);
   return `
     <article class="product ${out?"oos":""}" data-id="${p.id}">
       <div class="product-img-wrap" data-view="${p.id}">
@@ -2342,7 +4822,16 @@ function productCardHTML(p){
       </div>
       <div class="product-info">
         <h3 data-view="${p.id}">${esc(p.name)}</h3>
-        <div class="price">৳${money(pr.final)}</div>
+        <div class="bazar-price-row">
+  ${pr.on ? `<del class="bazar-old-price">৳${money(pr.price)}</del>` : ""}
+  <strong class="price">৳${money(pr.final)}</strong>
+  ${pr.on ? `<span class="bazar-discount-badge">${Math.round(pr.pct)}% OFF</span>` : ""}
+</div>
+${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} সাশ্রয় করছেন · ${Math.round(pr.pct)}% SAVE</div>` : ""}
+        <div class="product-rating" aria-label="পণ্যের রেটিং">
+          <span class="product-rating-stars">${ratingStars}</span>
+          ${ratingCount>0?`<strong>${ratingAverage.toFixed(1)}</strong><small>${ratingCount}টি রিভিউ</small>`:`<small>নতুন · এখনো রিভিউ নেই</small>`}
+        </div>
         <div class="old-price-row">${pr.on?`<span class="old-price">৳${money(pr.price)}</span><span class="save-text">Save ৳${money(pr.saved)}</span>`:""}</div>
         <div class="product-actions">
           <button type="button" class="view-btn" data-view="${p.id}">বিস্তারিত</button>
@@ -2356,37 +4845,159 @@ function renderFlashSaleProducts(){
   const target=$("flashSaleList");if(!target)return;
   const discounted=allProducts.filter(p=>Boolean(p.discount_enabled)&&Number(p.discount_percent)>0&&stockOf(p)>0)
     .sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0)).slice(0,6);
-  const list=discounted.length?discounted:allProducts.filter(p=>stockOf(p)>0).slice(0,4);
+  const list=discounted;
+  const flashSection=target.closest("section");
+  if(flashSection) flashSection.hidden=list.length===0;
   target.innerHTML=list.length?list.map(productCardHTML).join(""):`<div class="msg-box">এখন কোনো অফার পণ্য নেই।</div>`;
 }
 function renderProducts(){
+
   const rawQuery=$("searchInput").value.trim();
+
   const q=rawQuery.toLowerCase();
+
   const searching=Boolean(q);
+
   const list=allProducts.filter(p=>{
-    const catOk=selectedCategory==="All Products"||p.category===selectedCategory;
-    const searchable=`${p.name||""} ${p.category||""} ${p.description||""}`.toLowerCase();
-    return catOk&&(!searching||searchable.includes(q));
+
+    const catOk=
+      selectedCategory==="All Products" ||
+      bazarDisplayCategory(p)===selectedCategory;
+
+    const searchable=`
+      ${p.name||""}
+      ${p.category||""}
+      ${p.description||""}
+    `.toLowerCase();
+
+    return catOk && (!searching || searchable.includes(q));
+
   });
 
+
+  // Main search state
   const main=$(".market-main");
-  if(main) main.classList.toggle("search-mode",searching);
+
+  if(main){
+    main.classList.toggle("search-mode",searching);
+  }
+
+  document.body.classList.toggle(
+    "search-results-mode",
+    searching
+  );
+
+
+  // Hide every main section except product results
+  document.querySelectorAll(
+    ".market-main > section"
+  ).forEach(section=>{
+
+    section.hidden =
+      searching && section.id!=="products";
+
+  });
+
+
+  // Hide promise bar
   const promiseBar=document.querySelector(".promise-bar");
-  if(promiseBar) promiseBar.hidden=searching;
 
-  const heading=$("products").querySelector(".market-section-heading h2");
-  const subtitle=$("products").querySelector(".market-section-heading p");
-  const moreLink=$("products").querySelector(".market-section-heading a");
-  if(heading) heading.textContent=searching?"🔎 সার্চের ফলাফল":"🔥 আজকের সেরা পণ্য";
-  if(subtitle) subtitle.textContent=searching
-    ? `${list.length}টি পণ্য পাওয়া গেছে: “${rawQuery}”`
-    : "আপনার জন্য বাছাই করা পণ্য";
-  if(moreLink) moreLink.hidden=searching;
+  if(promiseBar){
+    promiseBar.hidden=searching;
+  }
 
+
+  // Hide top notification invitation
+  const notificationLink=document.querySelector(
+    'a[href="/pages/push-notification-settings.html"]'
+  );
+
+  const notificationBanner=
+    notificationLink ? notificationLink.closest("div") : null;
+
+  if(
+    notificationBanner &&
+    notificationBanner.parentElement===document.body
+  ){
+    notificationBanner.hidden=searching;
+  }
+
+
+  // Hide footer
+  const footer=$(".market-footer");
+
+  if(footer){
+    footer.hidden=searching;
+  }
+
+
+  // Hide mobile bottom navigation
+  const bottomNav=$(".market-bottom-nav");
+
+  if(bottomNav){
+    bottomNav.hidden=searching;
+  }
+
+
+  // Hide PWA installation invitation during search
+  const installBanner=$("bazarGhorPwaBanner");
+
+  if(installBanner){
+    installBanner.hidden=searching;
+  }
+
+
+  // Search heading
+  const heading=$("products").querySelector(
+    ".market-section-heading h2"
+  );
+
+  const subtitle=$("products").querySelector(
+    ".market-section-heading p"
+  );
+
+  const moreLink=$("products").querySelector(
+    ".market-section-heading a"
+  );
+
+
+  if(heading){
+
+    heading.textContent=searching
+      ?"🔎 সার্চের ফলাফল"
+      :"🔥 আজকের সেরা পণ্য";
+
+  }
+
+
+  if(subtitle){
+
+    subtitle.textContent=searching
+      ?`${list.length}টি পণ্য পাওয়া গেছে: “${rawQuery}”`
+      :"আপনার জন্য বাছাই করা পণ্য";
+
+  }
+
+
+  if(moreLink){
+    moreLink.hidden=searching;
+  }
+
+
+  // Render matching products
   $("productList").innerHTML=list.length
+
     ?list.map(productCardHTML).join("")
-    :`<div class="msg-box">“${esc(rawQuery)}” নামে কোনো পণ্য পাওয়া যায়নি। অন্য নামে খুঁজে দেখুন।</div>`;
+
+    :`<div class="msg-box">
+        “${esc(rawQuery)}” নামে কোনো পণ্য পাওয়া যায়নি।
+        অন্য নামে খুঁজে দেখুন।
+      </div>`;
+
+
+  // Flash Sale is hidden during search
   renderFlashSaleProducts();
+
 }
 
 async function loadProducts(){
@@ -2395,7 +5006,14 @@ async function loadProducts(){
     allProducts=Array.isArray(d.products) ? d.products:[];
     renderCategories(allProducts);
     renderProducts();
+
+    // Load ratings after products are already visible.
+    if(typeof loadProductRatingSummaries === "function"){
+      loadProductRatingSummaries();
+    }
+
   }catch(e){
+    console.error('[BAZAR GHOR] loadProducts failed:', e);
     $("productList").innerHTML=`<div class="msg-box">পণ্য লোড করা যায়নি।</div>`;
   }
 }
@@ -2518,7 +5136,66 @@ async function loadProductReviews(productId){
     const data=await api("/api/products/"+encodeURIComponent(productId)+"/reviews");
     const reviews=Array.isArray(data.reviews)?data.reviews:[];
     const average=Number(data.summary&&data.summary.average_rating||0);
-    summary.innerHTML="<strong>"+average.toFixed(1)+"/5</strong> · "+Number(data.summary&&data.summary.total_reviews||0)+"টি অনুমোদিত রিভিউ";
+    const reviewSummary=data.summary||{};
+
+    const totalReviews=Math.max(
+      0,
+      Number(reviewSummary.total_reviews)||0
+    );
+
+    const filledReviewStars=totalReviews
+      ?Math.max(0,Math.min(5,Math.round(average)))
+      :0;
+
+    const reviewStars=totalReviews
+      ?"★".repeat(filledReviewStars)+"☆".repeat(5-filledReviewStars)
+      :"☆☆☆☆☆";
+
+    const ratingBreakdown=[
+      {stars:5,count:Number(reviewSummary.five_star)||0},
+      {stars:4,count:Number(reviewSummary.four_star)||0},
+      {stars:3,count:Number(reviewSummary.three_star)||0},
+      {stars:2,count:Number(reviewSummary.two_star)||0},
+      {stars:1,count:Number(reviewSummary.one_star)||0}
+    ];
+
+    const breakdownHtml=ratingBreakdown.map(item=>{
+
+      const percent=totalReviews
+        ?Math.min(100,Math.round(item.count/totalReviews*100))
+        :0;
+
+      return `
+        <div class="review-breakdown-row">
+          <span>${item.stars} ★</span>
+          <div class="review-breakdown-track">
+            <i style="width:${percent}%"></i>
+          </div>
+          <small>${item.count}</small>
+        </div>
+      `;
+
+    }).join("");
+
+    summary.innerHTML=`
+      <div class="review-summary-layout">
+
+        <div class="review-summary-score">
+
+          <strong>${average.toFixed(1)}<small>/5</small></strong>
+
+          <div class="review-stars">${reviewStars}</div>
+
+          <small>${totalReviews}টি অনুমোদিত রিভিউ</small>
+
+        </div>
+
+        <div class="review-breakdown">
+          ${breakdownHtml}
+        </div>
+
+      </div>
+    `;
     list.innerHTML=reviews.length?reviews.map(r=>{
       const stars="★".repeat(Number(r.rating)||0)+"☆".repeat(5-(Number(r.rating)||0));
       return "<article class=\"review-card\"><div class=\"review-card-head\"><strong>"+esc(r.customer_name||"যাচাইকৃত ক্রেতা")+"</strong><span class=\"review-stars\">"+stars+"</span></div>"+
@@ -2564,7 +5241,12 @@ async function loadProductReviews(productId){
           }
         });
         setMsg(message,result.message||"রিভিউ জমা হয়েছে।",true);
+
         event.currentTarget.reset();
+
+        await loadProductReviews(productId);
+
+        await loadProductRatingSummaries();
       }catch(error){
         setMsg(message,error.message||"রিভিউ জমা দেওয়া যায়নি।",false);
       }finally{button.disabled=false;}
@@ -3390,13 +6072,89 @@ document.addEventListener("keydown",e=>{
 });
 
 $("closeProductModal").addEventListener("click",()=>closeModal("productModal"));
-$("searchForm").addEventListener("submit",e=>{e.preventDefault();renderProducts();if($("searchInput").value.trim()) $("products").scrollIntoView({behavior:"smooth",block:"start"})});
-$("searchInput").addEventListener("input",renderProducts);
-$("clearSearchBtn").addEventListener("click",()=>{
-  $("searchInput").value="";
-  selectedCategory="All Products";
-  document.querySelectorAll("#categoryButtons .category").forEach(b=>b.classList.toggle("active",b.dataset.category==="All Products"));
+const searchInput=$("searchInput");
+
+searchInput.addEventListener("focus",()=>{
+
+  if(window.matchMedia("(max-width:650px)").matches){
+
+    document.body.classList.add("search-keyboard-open");
+
+  }
+
+});
+
+searchInput.addEventListener("blur",()=>{
+
+  document.body.classList.remove("search-keyboard-open");
+
+});
+
+searchInput.addEventListener("input",renderProducts);
+
+
+$("searchForm").addEventListener("submit",e=>{
+
+  e.preventDefault();
+
   renderProducts();
+
+  // Close the mobile keyboard after Search is submitted.
+  searchInput.blur();
+
+  document.body.classList.remove("search-keyboard-open");
+
+  if(searchInput.value.trim()){
+
+    requestAnimationFrame(()=>{
+
+      const target=$("products");
+
+      const header=$(".market-header");
+
+      if(!target)return;
+
+      const offset=(header?header.offsetHeight:0)+8;
+
+      const top=window.scrollY+
+        target.getBoundingClientRect().top-offset;
+
+      window.scrollTo({
+        top:Math.max(0,top),
+        behavior:"smooth"
+      });
+
+    });
+
+  }
+
+});
+
+
+$("clearSearchBtn").addEventListener("click",()=>{
+
+  searchInput.value="";
+
+  selectedCategory="All Products";
+
+  document.querySelectorAll("#categoryButtons .category").forEach(b=>
+    b.classList.toggle(
+      "active",
+      b.dataset.category==="All Products"
+    )
+  );
+
+  renderProducts();
+
+  searchInput.blur();
+
+  document.body.classList.remove("search-keyboard-open");
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
 });
 $("cartCheckoutBtn").addEventListener("click",openCheckout);
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener("change",updatePaymentBox));
@@ -3479,21 +6237,7 @@ $("supportForm").addEventListener("submit",async e=>{
   }catch(err){setMsg($("supportMessage"),err.message)}
 });
 
-$("contactForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const btn=$("contactSubmitBtn");
-  btn.disabled=true;
-  setMsg($("contactMessage"),"Sending...",true);
-  try{
-    await api("/api/contact",{
-      method:"POST",
-      body:{name:$("contactName").value.trim(),phone:$("contactPhone").value.trim(),email:$("contactEmail").value.trim(),subject:$("contactSubject").value.trim(),message:$("contactText").value.trim()}
-    });
-    $("contactForm").reset();
-    setMsg($("contactMessage"),"আপনার message সফলভাবে পাঠানো হয়েছে!",true);
-  }catch(err){setMsg($("contactMessage"),err.message)}
-  finally{btn.disabled=false}
-});
+
 
 /* Init */
 
@@ -3504,5 +6248,183 @@ Promise.all([loadProducts(),loadServices(),loadSettings(),checkCustomer()]).then
 <script src="/pwa-install.js" defer></script>
 <script src="/assets/performance.js" defer></script>
 <script src="/assets/seo.js" defer></script>
+<script id="BAZAR_GHOR_UX_CART_CONTACT_V1">
+(function(){
+  "use strict";
+
+  if(window.__bazarGhorUxV1) return;
+  window.__bazarGhorUxV1=true;
+
+  function decoratePanels(){
+    const search=document.getElementById("searchInput");
+
+    if(search){
+      const wrap=search.closest(".market-search")||search.parentElement;
+      if(wrap) wrap.classList.add("bazar-search-panel");
+    }
+
+    const categories=document.getElementById("categoryButtons");
+
+    if(categories){
+      const panel=categories.closest("section")||categories.parentElement;
+      if(panel) panel.classList.add("bazar-category-panel");
+    }
+  }
+
+  function makeBackdrop(id){
+    let node=document.getElementById(id);
+
+    if(!node){
+      node=document.createElement("div");
+      node.id=id;
+      node.hidden=true;
+      document.body.appendChild(node);
+    }
+
+    return node;
+  }
+
+  const cart=document.getElementById("cart");
+  const cartBackdrop=makeBackdrop("bazarCartBackdrop");
+
+  function addCloseButton(panel,action,label){
+    if(!panel || panel.querySelector(".bazar-panel-close")) return;
+
+    const close=document.createElement("button");
+    close.type="button";
+    close.className="bazar-panel-close";
+    close.setAttribute("aria-label",label);
+    close.textContent="×";
+    close.addEventListener("click",action);
+    panel.prepend(close);
+  }
+
+  function closeCart(){
+    document.body.classList.remove("bazar-cart-open");
+    cartBackdrop.hidden=true;
+  }
+
+
+  function openCart(){
+    if(!cart) return;
+
+    cart.classList.add("bazar-cart-drawer");
+    document.body.classList.add("bazar-cart-open");
+    cartBackdrop.hidden=false;
+
+    cart.setAttribute("role","dialog");
+    cart.setAttribute("aria-modal","true");
+  }
+// Intercept header and mobile cart links.
+  document.addEventListener("click",function(event){
+    const link=event.target.closest(
+      'a[href="#cart"],a[href$="#cart"],a.cart-link'
+    );
+
+    if(link){
+      event.preventDefault();
+      openCart();
+    }
+  },true);
+
+  cartBackdrop.addEventListener("click",closeCart);
+
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape"){
+      closeCart();
+    }
+  });
+
+// BAZAR_GHOR_CHECKOUT_DRAWER_HANDOFF_V1
+  document.addEventListener("click", function(event){
+    const target = event.target instanceof Element ? event.target : null;
+    const checkoutButton = target ? target.closest("#cartCheckoutBtn") : null;
+
+    if(!checkoutButton) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    closeCart();
+
+    if(typeof openCheckout === "function"){
+      openCheckout();
+    }else{
+      console.error("Checkout function is unavailable.");
+    }
+  }, true);
+
+  decoratePanels();
+
+  if(document.readyState==="loading"){
+    document.addEventListener(
+      "DOMContentLoaded",
+      decoratePanels,
+      {once:true}
+    );
+  }
+
+})();
+</script>
+<script id="BAZAR_GHOR_COD_FEE_UI_V1">
+(function(){
+  "use strict";
+
+  function setupCodFeeNotice(){
+    const form=document.getElementById("checkoutForm");
+    if(!form || form.dataset.codFeeReady==="true") return;
+
+    const methods=form.querySelectorAll(
+      'input[name="paymentMethod"],input[name="payment_method"],select[name="paymentMethod"],select[name="payment_method"]'
+    );
+
+    if(!methods.length) return;
+
+    const note=document.createElement("div");
+    note.id="bazarCodFeeNotice";
+    note.className="bazar-cod-fee-note";
+    note.hidden=true;
+
+    note.innerHTML=
+      '<span>Cash on Delivery অতিরিক্ত চার্জ</span><strong>৳১০</strong>';
+
+    const submit=form.querySelector(
+      '#placeOrderBtn,button[type="submit"],input[type="submit"]'
+    );
+
+    if(submit && submit.parentNode){
+      submit.parentNode.insertBefore(note,submit);
+    }else{
+      form.appendChild(note);
+    }
+
+    function updateFee(){
+      const selected=form.querySelector(
+        'input[name="paymentMethod"]:checked,'+
+        'input[name="payment_method"]:checked,'+
+        'select[name="paymentMethod"],'+
+        'select[name="payment_method"]'
+      );
+
+      const method=String(selected?.value||"").toLowerCase();
+
+      // Only COD shows an extra-charge line.
+      // No ৳0 line is displayed for other methods.
+      note.hidden=method!=="cod";
+    }
+
+    form.addEventListener("change",updateFee);
+    form.dataset.codFeeReady="true";
+    updateFee();
+  }
+
+  if(document.readyState==="loading"){
+    document.addEventListener("DOMContentLoaded",setupCodFeeNotice,{once:true});
+  }else{
+    setupCodFeeNotice();
+  }
+})();
+</script>
 </body>
 </html>

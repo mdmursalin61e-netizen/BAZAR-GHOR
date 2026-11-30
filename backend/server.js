@@ -2148,7 +2148,50 @@ await step("product_stock_thresholds default records", () => sql`
         await sql`UPDATE orders SET delivered_at = COALESCE(delivered_at, created_at) WHERE status = 'delivered'`;
     });
 
-    // ---- default settings (only inserted if missing) ----
+        await step("cod_extra_fee_v1", async () => {
+        // Store the COD fee separately from the product subtotal.
+        await sql`
+            ALTER TABLE orders
+            ADD COLUMN IF NOT EXISTS cod_fee
+            NUMERIC(12,2) NOT NULL DEFAULT 0
+        `;
+
+        // The database, not the browser, determines the final fee.
+        await sql`
+            CREATE OR REPLACE FUNCTION bazar_ghor_apply_cod_fee_v1()
+            RETURNS TRIGGER AS $BODY$
+            BEGIN
+                NEW.cod_fee := CASE
+                    WHEN LOWER(COALESCE(NEW.payment_method, 'cod')) = 'cod'
+                    THEN 10.00
+                    ELSE 0.00
+                END;
+
+                NEW.total_amount :=
+                    COALESCE(
+                        NULLIF(NEW.total_amount, 0),
+                        COALESCE(NEW.subtotal, 0)
+                        + COALESCE(NEW.delivery_charge, 0)
+                    ) + NEW.cod_fee;
+
+                RETURN NEW;
+            END;
+            $BODY$ LANGUAGE plpgsql
+        `;
+
+        await sql`
+            DROP TRIGGER IF EXISTS bazar_ghor_cod_fee_before_insert_v1
+            ON orders
+        `;
+
+        await sql`
+            CREATE TRIGGER bazar_ghor_cod_fee_before_insert_v1
+            BEFORE INSERT ON orders
+            FOR EACH ROW
+            EXECUTE FUNCTION bazar_ghor_apply_cod_fee_v1()
+        `;
+    });
+// ---- default settings (only inserted if missing) ----
     await step("seed settings", () => {
         const defaults = {
             delivery_charge: String(Number(process.env.DEFAULT_DELIVERY_CHARGE) || 0),
@@ -2181,6 +2224,78 @@ await step("product_stock_thresholds default records", () => sql`
         ON CONFLICT DO NOTHING
     `);
 
+    // ---- verified customer product reviews + moderation ----
+    await runOnce("customer_product_reviews_media_v1", async () => {
+
+        await sql`
+            CREATE TABLE IF NOT EXISTS product_reviews (
+                id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+                customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+                order_item_id BIGINT REFERENCES order_items(id) ON DELETE SET NULL,
+                rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                review_title VARCHAR(150),
+                review_text TEXT NOT NULL,
+                photo_url TEXT,
+                status VARCHAR(20) NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending', 'approved', 'rejected')),
+                is_verified_purchase BOOLEAN NOT NULL DEFAULT FALSE,
+                admin_reply TEXT,
+                replied_at TIMESTAMPTZ,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                UNIQUE (product_id, customer_id)
+            )
+        `;
+
+        await sql`
+            ALTER TABLE product_reviews
+            ADD COLUMN IF NOT EXISTS photo_url TEXT
+        `;
+
+        await sql`
+            ALTER TABLE product_reviews
+            ADD COLUMN IF NOT EXISTS order_item_id BIGINT
+        `;
+
+        const orderItemForeignKey = await sql`
+            SELECT 1
+            FROM pg_constraint
+            WHERE conname = 'product_reviews_order_item_id_fkey'
+              AND conrelid = 'public.product_reviews'::regclass
+            LIMIT 1
+        `;
+
+        if (!orderItemForeignKey.length) {
+            await sql`
+                ALTER TABLE product_reviews
+                ADD CONSTRAINT product_reviews_order_item_id_fkey
+                FOREIGN KEY (order_item_id)
+                REFERENCES order_items(id)
+                ON DELETE SET NULL
+            `;
+        }
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_product_reviews_product
+            ON product_reviews(product_id)
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_product_reviews_customer
+            ON product_reviews(customer_id)
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_product_reviews_status
+            ON product_reviews(status)
+        `;
+
+        await sql`
+            CREATE INDEX IF NOT EXISTS idx_product_reviews_order_item
+            ON product_reviews(order_item_id)
+        `;
+    });
     console.log("Database migrations finished.");
 }
 
@@ -2332,6 +2447,54 @@ app.get("/api/products", async (req, res) => {
     }
 });
 
+app.get("/api/products/rating-summary", async (req, res) => {
+
+    try {
+
+        const ratings = await sql`
+
+            SELECT
+                product_id,
+                COUNT(*)::INTEGER AS review_count,
+                COALESCE(
+                    ROUND(AVG(rating)::NUMERIC, 1),
+                    0
+                ) AS average_rating
+
+            FROM product_reviews
+
+            WHERE status = 'approved'
+
+            GROUP BY product_id
+
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            ratings
+        });
+
+    } catch (error) {
+
+        // Product browsing must still work if the optional
+        // review migration has not been applied.
+
+        console.error(
+            "Product rating summary error:",
+            error
+        );
+
+        return res.json({
+            success: true,
+            ratings: [],
+            available: false
+        });
+
+    }
+
+});
 // BAZAR GHOR VERIFIED CUSTOMER PRODUCT REVIEWS
 app.get("/api/products/:id/reviews", async (req, res) => {
     try {
@@ -2349,11 +2512,43 @@ app.get("/api/products/:id/reviews", async (req, res) => {
             LIMIT 50
         `;
         const summary = await sql`
-            SELECT COUNT(*)::INTEGER AS total_reviews,
-                   COALESCE(ROUND(AVG(rating)::NUMERIC, 1), 0) AS average_rating
+
+            SELECT
+
+                COUNT(*)::INTEGER AS total_reviews,
+
+                COALESCE(
+                    ROUND(AVG(rating)::NUMERIC, 1),
+                    0
+                ) AS average_rating,
+
+                COUNT(*) FILTER (
+                    WHERE rating = 5
+                )::INTEGER AS five_star,
+
+                COUNT(*) FILTER (
+                    WHERE rating = 4
+                )::INTEGER AS four_star,
+
+                COUNT(*) FILTER (
+                    WHERE rating = 3
+                )::INTEGER AS three_star,
+
+                COUNT(*) FILTER (
+                    WHERE rating = 2
+                )::INTEGER AS two_star,
+
+                COUNT(*) FILTER (
+                    WHERE rating = 1
+                )::INTEGER AS one_star
+
             FROM product_reviews
-            WHERE product_id = ${req.params.id} AND status = 'approved'
+
+            WHERE product_id = ${req.params.id}
+              AND status = 'approved'
+
         `;
+
         res.setHeader("Cache-Control", "no-store");
         return res.json({ success: true, reviews, summary: summary[0] || { total_reviews: 0, average_rating: 0 } });
     } catch (error) {
@@ -2433,7 +2628,7 @@ app.post("/api/customer/products/:id/reviews", requireCustomer, async (req, res)
             VALUES (
                 ${req.params.id}, ${req.customer.id}, ${eligible[0].order_item_id},
                 ${rating}, ${title || null}, ${reviewText}, ${photoUrl || null},
-                'approved', TRUE
+                'pending', TRUE
             )
             ON CONFLICT (product_id, customer_id) DO NOTHING
             RETURNING id
@@ -2441,7 +2636,7 @@ app.post("/api/customer/products/:id/reviews", requireCustomer, async (req, res)
         if (!inserted.length) return bad(res, "আপনি এই পণ্যের রিভিউ ইতিমধ্যে দিয়েছেন।", 409);
         return res.status(201).json({
             success: true,
-            message: "রিভিউ প্রকাশিত হয়েছে। ধন্যবাদ!"
+            message: "Review submitted and is awaiting admin approval."
         });
     } catch (error) {
         console.error("Customer product review error:", error);
@@ -2449,6 +2644,237 @@ app.post("/api/customer/products/:id/reviews", requireCustomer, async (req, res)
     }
 });
 // END VERIFIED CUSTOMER PRODUCT REVIEWS
+
+
+// =====================================================
+// BAZAR GHOR - ADMIN PRODUCT REVIEW MODERATION
+// All endpoints require existing administrator login.
+// =====================================================
+
+app.get("/api/admin/product-reviews", requireAdmin, async (req, res) => {
+    try {
+        const status = String(req.query.status || "pending")
+            .trim()
+            .toLowerCase();
+
+        const allowedStatuses = [
+            "pending",
+            "approved",
+            "rejected",
+            "all"
+        ];
+
+        if (!allowedStatuses.includes(status)) {
+            return bad(res, "Invalid review status.");
+        }
+
+        const countsRows = await sql`
+            SELECT
+                COUNT(*) FILTER (
+                    WHERE status = 'pending'
+                )::INTEGER AS pending,
+
+                COUNT(*) FILTER (
+                    WHERE status = 'approved'
+                )::INTEGER AS approved,
+
+                COUNT(*) FILTER (
+                    WHERE status = 'rejected'
+                )::INTEGER AS rejected
+
+            FROM product_reviews
+        `;
+
+        let reviews;
+
+        if (status === "all") {
+            reviews = await sql`
+                SELECT
+                    r.id,
+                    r.product_id,
+                    r.customer_id,
+                    r.order_item_id,
+                    r.rating,
+                    r.review_title,
+                    r.review_text,
+                    r.photo_url,
+                    r.status,
+                    r.is_verified_purchase,
+                    r.admin_reply,
+                    r.replied_at,
+                    r.created_at,
+
+                    COALESCE(
+                        p.name,
+                        'Deleted product'
+                    ) AS product_name,
+
+                    COALESCE(
+                        c.name,
+                        'Customer'
+                    ) AS customer_name
+
+                FROM product_reviews r
+
+                LEFT JOIN products p
+                    ON p.id = r.product_id
+
+                LEFT JOIN customers c
+                    ON c.id = r.customer_id
+
+                ORDER BY r.created_at DESC, r.id DESC
+
+                LIMIT 200
+            `;
+        } else {
+            reviews = await sql`
+                SELECT
+                    r.id,
+                    r.product_id,
+                    r.customer_id,
+                    r.order_item_id,
+                    r.rating,
+                    r.review_title,
+                    r.review_text,
+                    r.photo_url,
+                    r.status,
+                    r.is_verified_purchase,
+                    r.admin_reply,
+                    r.replied_at,
+                    r.created_at,
+
+                    COALESCE(
+                        p.name,
+                        'Deleted product'
+                    ) AS product_name,
+
+                    COALESCE(
+                        c.name,
+                        'Customer'
+                    ) AS customer_name
+
+                FROM product_reviews r
+
+                LEFT JOIN products p
+                    ON p.id = r.product_id
+
+                LEFT JOIN customers c
+                    ON c.id = r.customer_id
+
+                WHERE r.status = ${status}
+
+                ORDER BY r.created_at DESC, r.id DESC
+
+                LIMIT 200
+            `;
+        }
+
+        res.setHeader("Cache-Control", "no-store");
+
+        return res.json({
+            success: true,
+            counts: countsRows[0] || {
+                pending: 0,
+                approved: 0,
+                rejected: 0
+            },
+            reviews
+        });
+
+    } catch (error) {
+        console.error("Admin review list error:", error);
+        return bad(res, "Could not load customer reviews.", 500);
+    }
+});
+
+
+// APPROVE CUSTOMER REVIEW
+
+app.patch(
+    "/api/admin/product-reviews/:id/approve",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            if (!isValidId(req.params.id)) {
+                return bad(res, "Invalid review ID.");
+            }
+
+            const updated = await sql`
+                UPDATE product_reviews
+
+                SET
+                    status = 'approved',
+                    updated_at = NOW()
+
+                WHERE id = ${req.params.id}
+
+                RETURNING id, status
+            `;
+
+            if (!updated.length) {
+                return bad(res, "Review not found.", 404);
+            }
+
+            clearPublicCache("products");
+
+            return res.json({
+                success: true,
+                message: "Review approved successfully.",
+                review: updated[0]
+            });
+
+        } catch (error) {
+            console.error("Approve review error:", error);
+            return bad(res, "Could not approve review.", 500);
+        }
+    }
+);
+
+
+// REJECT CUSTOMER REVIEW
+
+app.patch(
+    "/api/admin/product-reviews/:id/reject",
+    requireAdmin,
+    async (req, res) => {
+        try {
+            if (!isValidId(req.params.id)) {
+                return bad(res, "Invalid review ID.");
+            }
+
+            const updated = await sql`
+                UPDATE product_reviews
+
+                SET
+                    status = 'rejected',
+                    updated_at = NOW()
+
+                WHERE id = ${req.params.id}
+
+                RETURNING id, status
+            `;
+
+            if (!updated.length) {
+                return bad(res, "Review not found.", 404);
+            }
+
+            clearPublicCache("products");
+
+            return res.json({
+                success: true,
+                message: "Review rejected successfully.",
+                review: updated[0]
+            });
+
+        } catch (error) {
+            console.error("Reject review error:", error);
+            return bad(res, "Could not reject review.", 500);
+        }
+    }
+);
+
+
+// END ADMIN PRODUCT REVIEW MODERATION
 
 // Product Details Page API (Gallery up to 4 images + Description + Public Links only)
 app.get("/api/products/:id", async (req, res) => {
@@ -5909,6 +6335,7 @@ app.post("/api/admin/logout", (req, res) => {
 
 app.get("/api/admin/me", requireAdmin, (req, res) => {
     return res.json({ success: true, admin: req.admin });
+});
 
 // =====================================
 // ADMIN CHANGE PASSWORD API
@@ -6010,7 +6437,6 @@ app.post(
 // END ADMIN CHANGE PASSWORD API
 // =====================================
 
-});
 // =====================================
 
 // =====================================================
