@@ -4333,6 +4333,74 @@ body.bazar-contact-open .bazar-contact-modal{
 /* Never show the inline cart section; show it only as the cart drawer. */
 #cart.bazar-cart-drawer { display:none!important; }
 body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
+
+/* One clear mobile navigation, with Help and Account kept in the header. */
+@media (max-width:650px) {
+  .market-header .market-icon-link,
+  .market-header .market-cart {
+    display:none!important;
+  }
+
+  .market-header .market-actions {
+    gap:6px!important;
+    justify-content:flex-end;
+  }
+
+  .market-header .market-help-link {
+    min-height:36px!important;
+    padding:5px 7px!important;
+    border-radius:10px!important;
+    font-size:9px!important;
+    white-space:nowrap;
+  }
+
+  .market-header .market-account {
+    min-height:36px!important;
+    min-width:0!important;
+    max-width:none!important;
+    padding:5px 7px!important;
+    gap:5px!important;
+    border-radius:10px!important;
+    font-size:9px!important;
+    white-space:nowrap;
+  }
+
+  .market-account-icon {
+    width:17px;
+    height:17px;
+    flex:0 0 17px;
+  }
+
+  .market-account-label {
+    line-height:1.1;
+  }
+
+  .market-bottom-nav {
+    display:grid!important;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+  }
+
+  .market-bottom-nav .nav-icon {
+    width:24px;
+    height:22px;
+    display:grid;
+    place-items:center;
+  }
+
+  .market-bottom-nav .nav-icon svg {
+    display:block;
+    width:20px;
+    height:20px;
+  }
+
+  .market-bottom-nav a,
+  .market-bottom-nav button {
+    min-width:0;
+    padding:4px 1px;
+    font-size:8px;
+    line-height:1.2;
+  }
+}
 </style>
 
 </head>
@@ -4375,7 +4443,13 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
   <span>Help &amp; Service</span>
 </a>
 <a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
-      <button type="button" id="accountBtn" class="market-account">অ্যাকাউন্ট</button>
+      <button type="button" id="accountBtn" class="market-account" aria-label="অ্যাকাউন্ট" title="অ্যাকাউন্ট">
+        <svg class="market-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+        </svg>
+        <span class="market-account-label">অ্যাকাউন্ট</span>
+      </button>
       <a href="#cart" class="cart-link market-cart" aria-label="Cart">🛒 <span id="desktopCartCount">0</span></a>
     </div>
   </div>
@@ -4474,9 +4548,25 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 <nav class="mobile-nav market-bottom-nav" aria-label="মোবাইল নেভিগেশন">
   <a href="#home"><span class="nav-icon">⌂</span><span>হোম</span></a>
   <a href="#categories"><span class="nav-icon">▦</span><span>ক্যাটাগরি</span></a>
-  <a id="mobileNotificationsLink" href="/pages/notifications.html"><span class="nav-icon">✉</span><span>বার্তা</span></a>
+  <a id="mobileNotificationsLink" href="/pages/notifications.html" aria-label="নোটিফিকেশন">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+        <path d="M10 21h4"></path>
+      </svg>
+    </span>
+    <span>নোটিফিকেশন</span>
+  </a>
   <a href="#cart"><span class="nav-icon">🛒<b id="mobileCartCount">0</b></span><span>কার্ট</span></a>
-  <button type="button" id="mobileAccountBtn"><span class="nav-icon">♙</span><span>অ্যাকাউন্ট</span></button>
+  <button type="button" id="mobileAccountBtn" aria-label="অ্যাকাউন্ট">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"></circle>
+        <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
+      </svg>
+    </span>
+    <span>অ্যাকাউন্ট</span>
+  </button>
 </nav>
 
 <!-- Product Modal -->
@@ -4649,21 +4739,39 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
   </div>
 </div>
 
-<nav class="mobile-nav" aria-label="Mobile navigation">
-  <a href="#home"><span class="ic">⌂</span><span>Home</span></a>
-  <a href="#categories"><span class="ic">▦</span><span>Categories</span></a>
-  <a href="#cart"><span class="ic">🛒</span><span>Cart <span id="mobileCartCount">0</span></span></a>
-  <a id="mobileNotificationsLink" href="/pages/notifications.html">
-    <span class="ic">🔔</span>
-    <span>Alerts</span>
-  </a>
-  <button type="button" id="mobileAccountBtn"><span class="ic">♙</span><span>Account</span></button>
-</nav>
 
 <script>
 "use strict";
 
 const $ = id => document.getElementById(id);
+
+// Keep Home navigation immediate and restore the full storefront view.
+document.querySelectorAll('a[href="#home"]').forEach(link=>{
+  link.addEventListener("click",event=>{
+    event.preventDefault();
+
+    const searchInput=$("searchInput");
+    if(searchInput){
+      searchInput.value="";
+      searchInput.blur();
+    }
+
+    document.body.classList.remove("search-keyboard-open");
+    selectedCategory="All Products";
+
+    document.querySelectorAll("#categoryButtons .category").forEach(button=>{
+      button.classList.toggle("active",button.dataset.category==="All Products");
+    });
+
+    renderProducts();
+
+    const root=document.documentElement;
+    const previousBehavior=root.style.scrollBehavior;
+    root.style.scrollBehavior="auto";
+    window.scrollTo(0,0);
+    root.style.scrollBehavior=previousBehavior;
+  });
+});
 
 const CART_KEY = "bazarGhorCart";
 const TOKEN_KEY = "bazarGhorCustomerToken";
@@ -5951,7 +6059,14 @@ const customerName =
 /* Customer Account, Orders & Tracking Timeline */
 
 function syncAccountUI(){
-  $("accountBtn").textContent=customer ? (customer.name || "My Account"):"Login / Register";
+  const button=$("accountBtn");
+  if(!button)return;
+
+  // Keep the header compact; never print a long customer name in the navigation.
+  const label=customer ? "আমার অ্যাকাউন্ট" : "লগইন / রেজিস্টার";
+  button.setAttribute("aria-label",label);
+  button.setAttribute("title",label);
+  button.classList.toggle("has-customer",Boolean(customer));
 }
 
 function openAccount(){
