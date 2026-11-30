@@ -1637,6 +1637,105 @@ footer p {
 
 }
 
+
+/* BAZAR_GHOR_MARKETPLACE_REDESIGN */
+:root{--navy:#111d42;--blue:#1555c8;--orange:#ff8a00;--gold:#ffd238;--pink:#f33486;--bg:#f4f5fa;--text:#18233e;--muted:#737d94;--border:#e7e9f1;--shadow:0 5px 20px rgba(24,35,62,.08)}
+body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding-top:125px}
+.market-header{position:sticky;top:0;z-index:300;background:var(--navy);color:#fff;box-shadow:0 4px 18px rgba(8,17,42,.2)}
+.market-header-inner{max-width:1440px;margin:auto;padding:9px 18px;display:grid;grid-template-columns:auto minmax(260px,1fr) auto;align-items:center;gap:18px}
+.market-brand{display:flex;align-items:center;gap:10px;min-width:0;color:#fff}.market-brand img{width:58px;height:58px;object-fit:contain;flex-shrink:0}
+.market-brand-copy{display:flex;flex-direction:column;line-height:1.15}.market-brand-copy strong{font-family:'Hind Siliguri',sans-serif;font-size:24px;font-weight:900;color:#fff}
+.market-brand-copy small{font-size:9px;color:#d9e4ff;margin-top:4px}
+.market-search{display:flex;align-items:center;gap:5px;min-width:0;background:#fff;border:2px solid #e6eaff;border-radius:18px;padding:4px 5px 4px 13px;margin:0}
+.market-search>span{font-size:24px;color:#69748e}.market-search input{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;min-width:0;flex:1;padding:10px 5px;font-size:14px;color:#17203c}
+.market-search-button{border:0;border-radius:14px;background:#075de4;color:#fff;padding:10px 19px;font-weight:900;white-space:nowrap}
+.market-search-clear{border:0;background:transparent;color:#69748e;font-size:19px;padding:0 7px}
+.market-actions{display:flex;align-items:center;gap:9px}.market-icon-link,.market-account,.market-cart{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff!important;border-radius:11px;min-height:40px;padding:8px 10px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px}
+.market-cart{background:#075de4;border-color:#075de4}.market-cart span{display:inline-grid;place-items:center;background:#fff;color:#075de4;border-radius:20px;min-width:20px;height:20px;padding:0 5px}
+.promise-bar{display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,65px);padding:9px 14px;background:#124cab;color:#fff;font-family:'Hind Siliguri',sans-serif;font-weight:700;font-size:14px}
+.promise-bar div{display:flex;align-items:center;gap:8px;white-space:nowrap}.promise-bar span{font-size:18px}.promise-bar i{height:20px;width:1px;background:rgba(255,255,255,.45)}
+.market-main{max-width:1440px;margin:auto;padding:14px 18px 35px}
+.category-showcase{display:flex;align-items:stretch;gap:12px;background:#fff;padding:12px;border-radius:17px;box-shadow:var(--shadow);margin-bottom:15px}
+.category-showcase-intro{min-width:150px;background:linear-gradient(135deg,#fff3d7,#fff);border-radius:13px;padding:13px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.category-gift{font-size:26px}.category-showcase-intro strong{font-size:13px;color:#1b2b4d}.category-showcase-intro small{font-size:11px;color:#d47a00;font-weight:800}
+.category-showcase-scroll{min-width:0;flex:1;overflow:hidden}.categories{display:flex;align-items:center;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:4px 0 7px;margin:0;scrollbar-width:none}
+.categories::-webkit-scrollbar{display:none}.category{background:#f8f9fd;color:#34415d;border:1px solid #edf0f7;padding:10px 15px;border-radius:13px;font-size:12px;min-height:46px}
+.category.active{background:#fff0c7;color:#8c5300;border-color:#ffd65c}
+.market-offer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 20px;border-radius:16px;background:linear-gradient(105deg,#fff4e6,#ffe8f2);border:2px solid #ff9b55;margin-bottom:15px;box-shadow:var(--shadow)}
+.offer-kicker{font-size:9px;font-weight:900;letter-spacing:1.3px;color:#ca6b00}.offer-copy h2{font-family:'Hind Siliguri',sans-serif;font-size:22px;color:#1b2b4d;line-height:1.25}
+.offer-copy p{font-family:'Hind Siliguri',sans-serif;font-size:12px;color:#6e7890;margin-top:3px}
+.offer-action{display:flex;align-items:center;gap:15px;background:linear-gradient(100deg,#ff8b00,#f52c8b);color:#fff;padding:12px 18px;border-radius:12px;font-size:12px;font-weight:900;white-space:nowrap}
+.offer-action span{font-size:22px;line-height:10px}
+.market-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;min-height:185px;padding:23px 30px;border-radius:17px;margin-bottom:24px;background:linear-gradient(112deg,#063786,#0872d9 58%,#75c9f5);color:#fff;box-shadow:var(--shadow)}
+.market-hero:after{content:"";position:absolute;width:300px;height:300px;right:18%;top:-175px;border:35px solid rgba(255,255,255,.1);border-radius:50%}
+.hero-pattern{position:absolute;inset:0;background:radial-gradient(circle at 80% 30%,rgba(255,255,255,.2),transparent 30%),linear-gradient(135deg,transparent 55%,rgba(255,255,255,.08) 55%);pointer-events:none}
+.hero-copy{position:relative;z-index:2}.hero-copy>span{font-size:11px;color:#d8eeff;font-weight:800}
+.hero-copy h2{font-family:'Hind Siliguri',sans-serif;font-size:clamp(25px,4vw,42px);line-height:1.08;margin:7px 0}.hero-copy h2 b{color:#ffe34d}
+.hero-copy p{font-family:'Hind Siliguri',sans-serif;font-size:12px;color:#e1f1ff}.hero-copy>a{display:inline-flex;align-items:center;gap:12px;margin-top:12px;background:#ffe23e;color:#17244b;border-radius:30px;padding:8px 17px;font-size:11px;font-weight:900}
+.hero-copy>a span{font-size:20px;line-height:8px}.hero-art{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding-right:12%}
+.hero-bag{display:grid;place-items:center;width:125px;height:125px;border-radius:32px;background:linear-gradient(135deg,#fff,#e7efff);font-size:76px;box-shadow:0 15px 35px rgba(0,0,0,.18);transform:rotate(-7deg)}
+.hero-deal{background:#ffb800;color:#17244b;border:4px solid #fff;border-radius:50%;width:82px;height:82px;display:grid;place-content:center;text-align:center;font-size:12px;font-weight:800;line-height:1.1;transform:rotate(9deg)}
+.hero-deal b{font-size:18px}.hero-spark{position:absolute;color:#ffe34d;font-size:28px}.spark-one{top:-8px;left:-24px}.spark-two{bottom:-9px;right:70px}
+.market-section{margin:23px 0}.market-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.market-section-heading h2{font-family:'Hind Siliguri',sans-serif;font-size:21px;color:#1b2948;line-height:1.25}.market-section-heading h2 span{color:#f07800}
+.market-section-heading p{font-family:'Hind Siliguri',sans-serif;font-size:11px;color:var(--muted);margin-top:2px}.market-section-heading>a{font-size:11px;font-weight:900;color:#164db4;white-space:nowrap}
+.market-products{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.product{border:0;border-radius:14px;box-shadow:0 2px 9px rgba(20,36,68,.06);min-width:0}
+.product-img-wrap{background:#fff;aspect-ratio:1/1}.product-img-wrap img{object-fit:contain;padding:8px}.product-info{padding:10px;gap:7px}
+.product h3{font-size:12px;min-height:34px;color:#263654}.price{font-size:17px;color:#d92d58}.old-price-row{font-size:10px}
+.discount-badge{border-radius:20px;background:#ffdb4c;color:#5d4200;font-size:10px}.stock-badge{background:rgba(17,29,66,.82);font-size:9px}
+.product-actions{gap:6px}.view-btn,.add-btn{border-radius:9px;padding:9px 5px;font-size:10px}.view-btn{background:#edf2ff;color:#184bb0}.add-btn{background:linear-gradient(100deg,#ff8b00,#f33486)}
+.flash-section{padding:17px;background:#fff;border-radius:17px;box-shadow:var(--shadow)}.services-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.service-card{border-radius:13px;padding:15px;box-shadow:0 2px 8px rgba(20,36,68,.04)}
+.market-cart-box,.market-contact-box{border-radius:15px;padding:15px;box-shadow:var(--shadow)}.cart-empty{color:var(--muted);font-size:13px;padding:15px 4px;text-align:center}
+.cart-item{align-items:center;flex-wrap:nowrap;border-bottom:1px solid var(--border);gap:12px;padding:12px 0}.cart-product-info{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.cart-product-thumb{width:68px;height:68px;object-fit:contain;border-radius:11px;background:#f6f7fb;border:1px solid var(--border);flex-shrink:0}
+.cart-product-copy{min-width:0}.cart-product-copy strong{display:block;font-size:12px;line-height:1.4;overflow-wrap:anywhere}.cart-product-copy p{font-size:11px;color:#d92d58;font-weight:800;margin-top:4px}
+.cart-item .quantity-controls{flex-shrink:0;display:flex;align-items:center;gap:4px}.cart-item .quantity-controls button{border:0;min-width:31px;min-height:32px;border-radius:8px;background:#edf2ff;color:#174bb3;font-weight:900}
+.cart-item .quantity-controls .remove-btn{background:#fff0f2;color:#c52a45;padding:5px 7px}.cart-total{font-size:19px;color:#1b2948;margin-top:15px}
+.market-checkout-button{background:linear-gradient(100deg,#ff8b00,#f33486);border-radius:11px;min-height:48px}.cart-toast{top:calc(10px + env(safe-area-inset-top));border-radius:14px}
+.checkout-summary{background:#fff;border-radius:12px;padding:10px}.checkout-item-list{display:grid;gap:9px;margin-bottom:12px}
+.checkout-item-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;background:#fff;border:1px solid var(--border);border-radius:10px}
+.checkout-item-row img,.checkout-item-row-placeholder{width:54px;height:54px;object-fit:contain;border-radius:8px;background:#f5f6fa}.checkout-item-row-placeholder{display:grid;place-items:center}
+.checkout-item-name{font-size:11px;font-weight:800;line-height:1.35}.checkout-item-meta{font-size:10px;color:var(--muted);margin-top:3px}.checkout-item-total{font-size:11px;font-weight:900;color:#d92d58;white-space:nowrap}
+.checkout-totals{border-top:1px dashed #cbd2e2;padding-top:9px;display:grid;gap:6px;font-size:11px}.checkout-totals>div{display:flex;justify-content:space-between;gap:10px}.checkout-totals .grand{font-size:14px;font-weight:900;color:#14244a;padding-top:7px}
+.order-product-list{display:grid;gap:7px;margin:11px 0}.order-product-row{display:flex;align-items:center;gap:9px;padding:8px;border:1px solid var(--border);border-radius:9px;background:#fff}
+.order-product-row img,.order-product-row-placeholder{width:48px;height:48px;object-fit:contain;border-radius:7px;background:#f4f6fb;flex-shrink:0}.order-product-row-placeholder{display:grid;place-items:center}
+.order-product-row .order-product-copy{min-width:0;flex:1}.order-product-row strong{display:block;font-size:10px;overflow-wrap:anywhere}.order-product-row small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.market-footer{background:#111d42;color:#fff;padding:28px 15px calc(85px + env(safe-area-inset-bottom));text-align:center;margin-top:25px}
+.market-footer-brand{display:flex;justify-content:center;align-items:center;gap:9px}.market-footer-brand img{width:42px;height:42px;object-fit:contain}
+.market-footer-brand div{display:flex;flex-direction:column;text-align:left;line-height:1.2}.market-footer-brand strong{font-family:'Hind Siliguri',sans-serif;font-size:18px}.market-footer-brand small{font-size:9px;color:#d2ddf5}
+.market-footer>p{font-family:'Hind Siliguri',sans-serif;font-size:11px;color:#d2ddf5;margin-top:7px}.market-footer .footer-links{margin-top:16px}.market-footer .footer-bottom{margin-top:17px}
+.market-bottom-nav{display:none}.market-bottom-nav .nav-icon{position:relative;font-size:20px;line-height:1.1}.market-bottom-nav .nav-icon b{position:absolute;top:-7px;right:-12px;background:#f32f60;color:#fff;border-radius:15px;padding:1px 5px;font-size:8px;min-width:14px}
+.market-bottom-nav a,.market-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#68738a;font-size:9px;font-weight:700;border:0;background:none;min-width:0}.market-account{font-family:'Hind Siliguri',sans-serif}
+@media(max-width:900px){.market-products{grid-template-columns:repeat(4,minmax(0,1fr))}.market-header-inner{gap:10px}.market-brand-copy strong{font-size:20px}.market-brand img{width:48px;height:48px}}
+@media(max-width:650px){
+ html{scroll-padding-top:145px}body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ .market-header-inner{grid-template-columns:minmax(0,1fr) auto;padding:7px 10px;gap:7px}.market-brand{gap:7px}.market-brand img{width:42px;height:42px}
+ .market-brand-copy strong{font-size:18px}.market-brand-copy small{font-size:7px;max-width:135px}
+ .market-search{grid-column:1/-1;grid-row:2;padding:2px 4px 2px 9px;border-radius:13px;gap:3px}.market-search>span{font-size:20px}
+ .market-search input{padding:8px 3px;font-size:12px}.market-search-button{padding:8px 12px;font-size:11px;border-radius:10px}.market-search-clear{font-size:16px;padding:0 4px}
+ .market-actions{gap:5px}.market-icon-link,.market-account,.market-cart{min-height:34px;padding:5px 7px;font-size:10px;border-radius:9px}.market-account{max-width:75px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .promise-bar{justify-content:space-around;gap:7px;padding:7px 5px;font-size:10px}.promise-bar div{gap:4px}.promise-bar span{font-size:14px}.promise-bar i{height:16px}
+ .market-main{padding:9px 9px 20px}.category-showcase{padding:8px;gap:7px;border-radius:13px;margin-bottom:10px}
+ .category-showcase-intro{min-width:85px;padding:8px;gap:2px}.category-gift{font-size:20px}.category-showcase-intro strong{font-size:10px}.category-showcase-intro small{font-size:9px}
+ .categories{gap:6px}.category{padding:8px 11px;min-height:38px;font-size:10px}
+ .market-offer{padding:11px 12px;border-radius:12px;margin-bottom:10px}.offer-kicker{font-size:7px}.offer-copy h2{font-size:16px}.offer-copy p{font-size:9px;max-width:210px}
+ .offer-action{padding:9px 10px;font-size:9px;gap:5px}.market-hero{min-height:150px;padding:17px 16px;border-radius:13px;margin-bottom:17px}
+ .hero-copy>span{font-size:9px}.hero-copy h2{font-size:26px}.hero-copy p{font-size:9px;max-width:185px}.hero-copy>a{font-size:9px;padding:7px 11px;margin-top:8px}
+ .hero-art{padding-right:0;gap:5px}.hero-bag{width:82px;height:82px;font-size:48px;border-radius:22px}.hero-deal{width:57px;height:57px;font-size:9px;border-width:3px}.hero-deal b{font-size:13px}.hero-spark{font-size:18px}
+ .market-section{margin:17px 0}.market-section-heading{margin-bottom:9px}.market-section-heading h2{font-size:17px}.market-section-heading p{font-size:9px}.market-section-heading>a{font-size:9px}
+ .market-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.product{border-radius:11px}.product-img-wrap{aspect-ratio:1/1}.product-info{padding:8px;gap:5px}
+ .product h3{font-size:10px;min-height:29px}.price{font-size:15px}.discount-badge{font-size:8px;padding:3px 6px}.stock-badge{font-size:7px}.product-actions{gap:4px}.view-btn,.add-btn{font-size:8px;padding:8px 3px}
+ .flash-section{padding:11px;border-radius:13px}.services-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.service-card{padding:10px;border-radius:10px}
+ .service-card h3{font-size:11px}.service-card p{font-size:9px}.cart-item{align-items:flex-start;gap:7px}.cart-product-thumb{width:57px;height:57px}.cart-product-copy strong{font-size:10px}
+ .cart-item .quantity-controls{gap:3px}.cart-item .quantity-controls button{min-width:27px;min-height:29px;padding:4px}.cart-item .quantity-controls .remove-btn{font-size:8px}.cart-total{font-size:17px}
+ .market-bottom-nav{display:grid!important;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:500;height:calc(62px + env(safe-area-inset-bottom));padding:5px 4px calc(5px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #e5e8f0;box-shadow:0 -4px 18px rgba(16,30,64,.1);backdrop-filter:blur(12px)}
+ .market-bottom-nav>*{min-height:48px}.market-footer{padding-bottom:calc(85px + env(safe-area-inset-bottom))}
+ .modal{padding:0;align-items:flex-end}.modal-box{max-width:100%;max-height:92dvh;border-radius:17px 17px 0 0;padding:17px}.modal-box.wide{max-width:100%}
+ .product-view-content{grid-template-columns:1fr;gap:14px;padding:16px}
+}
+@media(max-width:370px){.market-brand-copy small{display:none}.market-account{font-size:9px}.hero-art{gap:2px}.hero-bag{width:68px;height:68px;font-size:40px}.hero-deal{width:49px;height:49px}}
+
 </style>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#10243a">
@@ -1682,138 +1781,156 @@ style="font-size:12px;font-weight:700;color:#1769aa;text-decoration:none;">
   <span id="cartToastText" class="cart-toast-text">পণ্যটি সফলভাবে কার্টে যোগ হয়েছে!</span>
 </div>
 
-<header>
-  <div class="header-inner">
-    <a href="#home" class="logo">
-      <div class="logo-mark">B</div>
-      <div>
-        <h1>BAZAR GHOR</h1>
-        <p>বাংলাদেশ | Online Shopping</p>
-      </div>
-    </a>
 
-    <nav>
-      <a href="#home">Home</a>
-      <a href="#products">Products</a>
-      <a href="#categories">Categories</a>
-      <a href="#services">Services</a>
-      <a href="#contact">Contact</a>
-      <a href="/pages/notifications.html" class="account-btn">🔔 Notifications</a>
-      <button type="button" class="account-btn" id="accountBtn">Login / Register</button>
-      <a href="#cart" class="cart-link">Cart (<span id="desktopCartCount">0</span>)</a>
-    </nav>
+<header class="market-header" id="home">
+  <div class="market-header-inner">
+    <a href="#home" class="market-brand" aria-label="বাজারঘর হোম">
+      <img src="/assets/bazar-ghor-logo.svg" alt="বাজারঘর লোগো">
+      <span class="market-brand-copy">
+        <strong>বাজারঘর</strong>
+        <small>BAZAR GHOR · স্মার্ট কেনাকাটা, সবার জন্য</small>
+      </span>
+    </a>
+    <form class="market-search" id="searchForm" role="search">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" id="searchInput" placeholder="কি খুঁজছেন?" aria-label="পণ্য খুঁজুন" autocomplete="off">
+      <button type="submit" class="market-search-button">খুঁজুন</button>
+      <button type="button" class="market-search-clear" id="clearSearchBtn" aria-label="Search মুছুন">×</button>
+    </form>
+    <div class="market-actions">
+      <a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
+      <button type="button" id="accountBtn" class="market-account">অ্যাকাউন্ট</button>
+      <a href="#cart" class="cart-link market-cart" aria-label="Cart">🛒 <span id="desktopCartCount">0</span></a>
+    </div>
   </div>
 </header>
 
-<section class="welcome" id="home">
-  <div class="welcome-inner">
-    <div>
-      <span class="welcome-tag">WELCOME TO BAZAR GHOR</span>
-      <h2>আপনার পছন্দের কেনাকাটা, এক জায়গায়।</h2>
-      <p>পছন্দের পণ্য বেছে নিন, সহজে অর্ডার করুন এবং ঘরে বসে ডেলিভারি পান।</p>
-      <a href="#products" class="shop-btn">এখনই কেনাকাটা করুন →</a>
-    </div>
-    <div class="welcome-side">🛍️ সহজ কেনাকাটা · নির্ভরযোগ্য সেবা</div>
-  </div>
-</section>
+<div class="promise-bar" aria-label="আমাদের সেবা">
+  <div><span>🛡️</span> নিরাপদ পেমেন্ট</div><i></i>
+  <div><span>🚚</span> দ্রুত ডেলিভারি</div><i></i>
+  <div><span>↩</span> সহজ রিটার্ন</div>
+</div>
 
-<main class="container">
-
-  <section class="benefits">
-    <div class="benefit">
-      <div class="benefit-icon">🚚</div>
-      <div><strong>Home Delivery</strong><small>Track your order</small></div>
+<main class="market-main">
+  <section class="category-showcase" id="categories">
+    <div class="category-showcase-intro">
+      <span class="category-gift">🎁</span>
+      <strong>আজকের সেরা অফার</strong>
+      <small>Shop Now</small>
     </div>
-    <div class="benefit">
-      <div class="benefit-icon">🔒</div>
-      <div><strong>Secure Account</strong><small>Safe login &amp; orders</small></div>
-    </div>
-    <div class="benefit">
-      <div class="benefit-icon">💳</div>
-      <div><strong>Cash on Delivery (COD)</strong><small>Easy payment</small></div>
+    <div class="category-showcase-scroll">
+      <div class="categories" id="categoryButtons">
+        <button type="button" class="category active" data-category="All Products">সব পণ্য</button>
+      </div>
     </div>
   </section>
 
-  <form class="search-area" id="searchForm" role="search">
-    <span style="font-size:20px;color:var(--blue)">⌕</span>
-    <input type="search" id="searchInput" placeholder="পণ্য খুঁজুন..." aria-label="Search products" autocomplete="off">
-    <button type="submit" class="btn-sm btn-blue">Search</button>
-    <button type="button" class="btn-sm btn-grey" id="clearSearchBtn">✕</button>
-  </form>
+  <section class="market-offer">
+    <div class="offer-copy">
+      <span class="offer-kicker">BAZAR GHOR SPECIAL</span>
+      <h2>স্বাগতম বাজারঘরে!</h2>
+      <p>প্রতিদিনের প্রয়োজনীয় পণ্য, সহজ কেনাকাটা ও ঘরে ডেলিভারি।</p>
+    </div>
+    <a href="#products" class="offer-action">পণ্য দেখুন <span>›</span></a>
+  </section>
 
-  <section id="categories">
-    <h2 class="section-title">Shop by Category</h2>
-    <p class="section-subtitle">Find products easily</p>
-    <div class="categories" id="categoryButtons">
-      <button type="button" class="category active" data-category="All Products">All Products</button>
+  <section class="market-hero" aria-label="বাজারঘর প্রচার">
+    <div class="hero-pattern" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <span>আপনার প্রতিদিনের বাজার</span>
+      <h2>পছন্দের পণ্য<br><b>সেরা দামে!</b></h2>
+      <p>সহজে অর্ডার করুন, ঘরে বসে গ্রহণ করুন।</p>
+      <a href="#products">এখনই কিনুন <span>›</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-bag">🛍️</div>
+      <div class="hero-spark spark-one">✦</div>
+      <div class="hero-spark spark-two">✧</div>
+      <div class="hero-deal">BAZAR<br><b>DEALS</b></div>
     </div>
   </section>
 
-  <section id="products">
-    <h2 class="section-title">Our Products</h2>
-    <p class="section-subtitle">Explore products available in our store</p>
-    <div class="products" id="productList">
-      <div class="msg-box">Loading products...</div>
+  <section class="market-section" id="products">
+    <div class="market-section-heading">
+      <div><h2><span>🔥</span> আজকের সেরা পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
+      <a href="#products">সব দেখুন ›</a>
+    </div>
+    <div class="products market-products" id="productList"><div class="msg-box">পণ্য লোড হচ্ছে...</div></div>
+  </section>
+
+  <section class="market-section flash-section" id="flash-sale">
+    <div class="market-section-heading">
+      <div><h2><span>⚡</span> Flash Sale</h2><p>ডিসকাউন্ট থাকা পণ্যগুলো দেখুন</p></div>
+      <a href="#products">Shop More ›</a>
+    </div>
+    <div class="products market-products" id="flashSaleList"><div class="msg-box">অফার লোড হচ্ছে...</div></div>
+  </section>
+
+  <section id="services" class="market-section services-section">
+    <div class="market-section-heading">
+      <div><h2><span>✨</span> আমাদের সেবা</h2><p>বাজারঘরের সুবিধাগুলো</p></div>
+    </div>
+    <div class="services-grid" id="serviceList"><div class="msg-box">সেবা লোড হচ্ছে...</div></div>
+  </section>
+
+  <section id="cart" class="market-section cart-section">
+    <div class="market-section-heading">
+      <div><h2><span>🛒</span> আমার কার্ট</h2><p>অর্ডার করার আগে পণ্যগুলো দেখে নিন</p></div>
+    </div>
+    <div class="cart-box market-cart-box">
+      <div id="cartItems"><p class="cart-empty">আপনার কার্ট খালি।</p></div>
+      <div class="cart-total" id="cartTotal">মোট: ৳0</div>
+      <button type="button" class="big-btn market-checkout-button" id="cartCheckoutBtn">Checkout করুন</button>
     </div>
   </section>
 
-  <section id="services" class="services-section" style="margin-top:30px">
-    <h2 class="section-title">Our Services</h2>
-    <p class="section-subtitle">Discover services provided by BAZAR GHOR</p>
-    <div class="services-grid" id="serviceList">
-      <div class="msg-box">Loading services...</div>
+  <section id="contact" class="market-section contact-section">
+    <div class="market-section-heading">
+      <div><h2><span>✉️</span> আমাদের সঙ্গে যোগাযোগ</h2><p>প্রশ্ন বা সহায়তার জন্য মেসেজ পাঠান</p></div>
     </div>
-  </section>
-
-  <section id="cart" class="cart-section">
-    <h2 class="section-title">Shopping Cart</h2>
-    <div class="cart-box" style="margin-top:10px">
-      <div id="cartItems">Your cart is empty.</div>
-      <div class="cart-total" id="cartTotal">Total: ৳0</div>
-      <button type="button" class="big-btn" id="cartCheckoutBtn">Proceed to Checkout</button>
-    </div>
-  </section>
-
-  <section id="contact" class="contact-section">
-    <h2 class="section-title">Contact Us</h2>
-    <p class="section-subtitle">Have a question? Send us a message.</p>
-    <div class="contact-box">
+    <div class="contact-box market-contact-box">
       <form id="contactForm">
-        <label for="contactName">Your Name *</label>
+        <label for="contactName">আপনার নাম *</label>
         <input type="text" id="contactName" maxlength="150" required>
-        <label for="contactPhone">Phone Number *</label>
+        <label for="contactPhone">ফোন নম্বর *</label>
         <input type="tel" id="contactPhone" maxlength="30" required>
-        <label for="contactEmail">Email (Optional)</label>
+        <label for="contactEmail">ইমেইল (ঐচ্ছিক)</label>
         <input type="email" id="contactEmail" maxlength="150">
-        <label for="contactSubject">Subject *</label>
+        <label for="contactSubject">বিষয় *</label>
         <input type="text" id="contactSubject" maxlength="200" required>
-        <label for="contactText">Your Message *</label>
+        <label for="contactText">আপনার মেসেজ *</label>
         <textarea id="contactText" maxlength="5000" required></textarea>
-        <button type="submit" class="big-btn" id="contactSubmitBtn">Send Message</button>
+        <button type="submit" class="big-btn" id="contactSubmitBtn">মেসেজ পাঠান</button>
         <p class="form-msg" id="contactMessage" aria-live="polite"></p>
       </form>
     </div>
   </section>
-
 </main>
 
-<footer>
-  <div class="footer-brand">
-    <div class="footer-logo-mark">B</div>
-    <h3>BAZAR GHOR</h3>
+<footer class="market-footer">
+  <div class="market-footer-brand">
+    <img src="/assets/bazar-ghor-logo.svg" alt="">
+    <div><strong>বাজারঘর</strong><small>BAZAR GHOR</small></div>
   </div>
-  <p>বাজার ঘর | Your Everyday Shopping Destination</p>
+  <p>স্মার্ট কেনাকাটা, সবার জন্য।</p>
   <div class="footer-links">
-    <a href="#products">Products</a>
-    <a href="/pages/customer-support.html">Support</a>
-    <a href="/pages/supplier-register.html">Become a Supplier</a>
+    <a href="#products">পণ্য</a>
+    <a href="/pages/customer-support.html">সাপোর্ট</a>
+    <a href="/pages/supplier-register.html">Supplier হোন</a>
     <a href="/pages/supplier-login.html">Supplier Login</a>
-    <a href="/pages/notifications.html">Notifications</a>
-    <a href="/pages/track-order.html">Track Your Order</a>
-    <a href="/pages/my-account.html">My Account</a>
+    <a href="/pages/track-order.html">অর্ডার ট্র্যাক</a>
+    <a href="/pages/my-account.html">আমার অ্যাকাউন্ট</a>
   </div>
-  <div class="footer-bottom">© 2026 BAZAR GHOR. All Rights Reserved.</div>
+  <div class="footer-bottom">© 2026 BAZAR GHOR. সর্বস্বত্ব সংরক্ষিত।</div>
 </footer>
+
+<nav class="mobile-nav market-bottom-nav" aria-label="মোবাইল নেভিগেশন">
+  <a href="#home"><span class="nav-icon">⌂</span><span>হোম</span></a>
+  <a href="#categories"><span class="nav-icon">▦</span><span>ক্যাটাগরি</span></a>
+  <a id="mobileNotificationsLink" href="/pages/notifications.html"><span class="nav-icon">✉</span><span>বার্তা</span></a>
+  <a href="#cart"><span class="nav-icon">🛒<b id="mobileCartCount">0</b></span><span>কার্ট</span></a>
+  <button type="button" id="mobileAccountBtn"><span class="nav-icon">♙</span><span>অ্যাকাউন্ট</span></button>
+</nav>
 
 <!-- Product Modal -->
 <div class="modal" id="productModal" aria-hidden="true">
@@ -2111,7 +2228,8 @@ function getPublicLinks(p){
 }
 
 function pricing(p){
-  const price=Math.max(0, Number(p.price)||0);
+  const sourcePrice=p.old_price !== undefined && p.old_price !== null ? p.old_price : p.price;
+  const price=Math.max(0, Number(sourcePrice)||0);
   const pct=Math.max(0, Number(p.discount_percent)||0);
   const on=Boolean(p.discount_enabled) && pct>0 && pct<100;
   const final=on ? +(price*(1-pct/100)).toFixed(2) : price;
@@ -2149,7 +2267,7 @@ function updateCartCount(animate=false){
       el.classList.add("cart-count-animate");
     }
   });
-  const link=document.querySelector("header nav .cart-link");
+  const link=document.querySelector("header .cart-link");
   if(link && animate){
     link.classList.remove("cart-bounce");
     void link.offsetWidth;
@@ -2186,48 +2304,43 @@ function renderCategories(products){
   `).join("");
 }
 
+function productCardHTML(p){
+  const pr=pricing(p),st=stockOf(p),out=st<=0,gallery=getGalleryList(p),mainImg=gallery[0]||"";
+  return `
+    <article class="product ${out?"oos":""}" data-id="${p.id}">
+      <div class="product-img-wrap" data-view="${p.id}">
+        ${pr.on?`<span class="discount-badge">-${pr.pct}%</span>`:""}
+        ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="product-no-img">🛍️</div>`}
+        <span class="stock-badge ${out?"out":""}">${out?"Stock Out":"In Stock ("+st+")"}</span>
+      </div>
+      <div class="product-info">
+        <h3 data-view="${p.id}">${esc(p.name)}</h3>
+        <div class="price">৳${money(pr.final)}</div>
+        <div class="old-price-row">${pr.on?`<span class="old-price">৳${money(pr.price)}</span><span class="save-text">Save ৳${money(pr.saved)}</span>`:""}</div>
+        <div class="product-actions">
+          <button type="button" class="view-btn" data-view="${p.id}">বিস্তারিত</button>
+          <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ"}</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+function renderFlashSaleProducts(){
+  const target=$("flashSaleList");if(!target)return;
+  const discounted=allProducts.filter(p=>Boolean(p.discount_enabled)&&Number(p.discount_percent)>0&&stockOf(p)>0)
+    .sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0)).slice(0,6);
+  const list=discounted.length?discounted:allProducts.filter(p=>stockOf(p)>0).slice(0,4);
+  target.innerHTML=list.length?list.map(productCardHTML).join(""):`<div class="msg-box">এখন কোনো অফার পণ্য নেই।</div>`;
+}
 function renderProducts(){
   const q=$("searchInput").value.trim().toLowerCase();
   const list=allProducts.filter(p=>{
-    const catOk=selectedCategory==="All Products" || p.category===selectedCategory;
-    const qOk=!q || `${p.name||""} ${p.category||""} ${p.description||""}`.toLowerCase().includes(q);
-    return catOk && qOk;
+    const catOk=selectedCategory==="All Products"||p.category===selectedCategory;
+    const qOk=!q||`${p.name||""} ${p.category||""} ${p.description||""}`.toLowerCase().includes(q);
+    return catOk&&qOk;
   });
-
-  if(!list.length){
-    $("productList").innerHTML=`<div class="msg-box">কোনো পণ্য পাওয়া যায়নি।</div>`;
-    return;
-  }
-
-  $("productList").innerHTML=list.map(p=>{
-    const pr=pricing(p);
-    const st=stockOf(p);
-    const out=st<=0;
-    const gallery=getGalleryList(p);
-    const mainImg=gallery[0] || "";
-    return `
-      <article class="product ${out ? "oos":""}" data-id="${p.id}">
-        <div class="product-img-wrap" data-view="${p.id}">
-          ${pr.on ? `<span class="discount-badge">-${pr.pct}%</span>`:""}
-          ${mainImg
-            ? `<img src="${esc(mainImg)}" alt="${esc(p.name)}" loading="lazy">`
-            : `<div class="product-no-img">🛍️</div>`}
-          <span class="stock-badge ${out ? "out":""}">${out ? "Out of Stock":"In Stock ("+st+")"}</span>
-        </div>
-        <div class="product-info">
-          <h3 data-view="${p.id}">${esc(p.name)}</h3>
-          <div class="price">৳${money(pr.final)}</div>
-          <div class="old-price-row">
-            ${pr.on ? `<span class="old-price">৳${money(pr.price)}</span><span class="save-text">Save ৳${money(pr.saved)}</span>`:""}
-          </div>
-          <div class="product-actions">
-            <button type="button" class="view-btn" data-view="${p.id}">View</button>
-            <button type="button" class="add-btn" data-add="${p.id}" ${out ? "disabled":""}>${out ? "Stock Out":"Add to Cart"}</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
+  $("productList").innerHTML=list.length?list.map(productCardHTML).join(""):`<div class="msg-box">কোনো পণ্য পাওয়া যায়নি।</div>`;
+  renderFlashSaleProducts();
 }
 
 async function loadProducts(){
@@ -2401,37 +2514,31 @@ function cartSubtotal(){
 
 function renderCart(){
   if(!cart.length){
-    $("cartItems").innerHTML=`<p style="color:var(--muted);font-size:12px">Your cart is empty.</p>`;
-    $("cartTotal").textContent="Total: ৳0";
-    return;
+    $("cartItems").innerHTML=`<p class="cart-empty">আপনার কার্ট খালি। পছন্দের পণ্য যোগ করুন।</p>`;
+    $("cartTotal").textContent="মোট: ৳0";return;
   }
-
-  let html="";
-  let total=0;
+  let html="",total=0,visibleItems=0;
   cart.forEach(item=>{
-    const p=findProduct(item.id);
-    if(!p) return;
-    const unit=pricing(p).final;
-    const sub=unit*item.qty;
+    const p=findProduct(item.id);if(!p)return;
+    visibleItems++;
+    const unit=pricing(p).final,qty=Number(item.qty||0),sub=unit*qty,image=getGalleryList(p)[0]||"";
     total+=sub;
     html+=`
       <div class="cart-item">
-        <div>
-          <strong>${esc(p.name)}</strong>
-          <p>৳${money(unit)} × ${item.qty} = ৳${money(sub)}</p>
+        <div class="cart-product-info">
+          ${image?`<img class="cart-product-thumb" src="${esc(image)}" alt="${esc(p.name)}" loading="lazy">`:`<div class="cart-product-thumb product-no-img">🛍️</div>`}
+          <div class="cart-product-copy"><strong>${esc(p.name)}</strong><p>৳${money(unit)} × ${qty} = ৳${money(sub)}</p></div>
         </div>
         <div class="quantity-controls">
-          <button type="button" data-qty="${p.id}" data-d="-1">−</button>
-          <span>${item.qty}</span>
-          <button type="button" data-qty="${p.id}" data-d="1">+</button>
-          <button type="button" class="remove-btn" data-rem="${p.id}">Remove</button>
+          <button type="button" data-qty="${p.id}" data-d="-1" aria-label="একটি কমান">−</button>
+          <span>${qty}</span>
+          <button type="button" data-qty="${p.id}" data-d="1" aria-label="একটি বাড়ান">+</button>
+          <button type="button" class="remove-btn" data-rem="${p.id}">বাদ দিন</button>
         </div>
-      </div>
-    `;
+      </div>`;
   });
-
-  $("cartItems").innerHTML=html || `<p style="color:var(--muted);font-size:12px">Your cart is empty.</p>`;
-  $("cartTotal").textContent="Total: ৳"+money(total);
+  $("cartItems").innerHTML=visibleItems?html:`<p class="cart-empty">পণ্যের তথ্য লোড হচ্ছে। কিছুক্ষণ পর আবার দেখুন।</p>`;
+  $("cartTotal").textContent="মোট: ৳"+money(total);
 }
 
 /* Checkout */
@@ -2600,82 +2707,27 @@ $("savedAddressSelect").addEventListener(
 // ------------------------------------------
 
 function renderProfessionalCheckoutSummary(){
-
-    const subtotal = Math.max(0, Number(cartSubtotal()) || 0);
-
-    const deliveryCharge = Math.max(
-        0,
-        Number(settings.delivery_charge) || 0
-    );
-
-    const itemCount = cart.reduce(
-        (sum,item) => sum + Number(item.qty || 0),
-        0
-    );
-
-    const grandTotal = subtotal + deliveryCharge;
-
-    $("checkoutSummary").innerHTML = `
-
-        <div style="
-            background:#f7f9fc;
-            border:1px solid var(--border);
-            border-radius:10px;
-            padding:15px;
-            margin-bottom:15px;
-        ">
-
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                gap:10px;
-                margin-bottom:11px;
-                font-size:12px;
-            ">
-
-                <span>Products (${itemCount} items)</span>
-
-                <strong>৳${money(subtotal)}</strong>
-
-            </div>
-
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                gap:10px;
-                margin-bottom:11px;
-                font-size:12px;
-            ">
-
-                <span>Delivery Charge</span>
-
-                <strong>৳${money(deliveryCharge)}</strong>
-
-            </div>
-
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                gap:10px;
-                padding-top:12px;
-                border-top:1px solid var(--border);
-                font-size:16px;
-                font-weight:900;
-                color:var(--navy);
-            ">
-
-                <span>Grand Total</span>
-
-                <span>৳${money(grandTotal)}</span>
-
-            </div>
-
-        </div>
-
-    `;
-
+    const subtotal=Math.max(0,Number(cartSubtotal())||0);
+    const deliveryCharge=Math.max(0,Number(settings.delivery_charge)||0);
+    const grandTotal=subtotal+deliveryCharge;
+    const itemRows=cart.map(item=>{
+        const product=findProduct(item.id);if(!product)return "";
+        const image=getGalleryList(product)[0]||"",unit=pricing(product).final,qty=Number(item.qty||0),lineTotal=unit*qty;
+        return `
+          <div class="checkout-item-row">
+            ${image?`<img src="${esc(image)}" alt="${esc(product.name)}">`:`<div class="checkout-item-row-placeholder">🛍️</div>`}
+            <div><div class="checkout-item-name">${esc(product.name)}</div><div class="checkout-item-meta">৳${money(unit)} × ${qty}</div></div>
+            <div class="checkout-item-total">৳${money(lineTotal)}</div>
+          </div>`;
+    }).filter(Boolean).join("");
+    $("checkoutSummary").innerHTML=`
+      <div class="checkout-item-list">${itemRows||'<p class="cart-empty">কার্টের পণ্য লোড হচ্ছে...</p>'}</div>
+      <div class="checkout-totals">
+        <div><span>পণ্যের দাম</span><strong>৳${money(subtotal)}</strong></div>
+        <div><span>ডেলিভারি চার্জ</span><strong>৳${money(deliveryCharge)}</strong></div>
+        <div class="grand"><span>সর্বমোট</span><span>৳${money(grandTotal)}</span></div>
+      </div>`;
 }
-
 
 // ------------------------------------------
 // OPEN CHECKOUT
@@ -3084,9 +3136,19 @@ async function loadOrders(){
           `).join("")}</div>`
         : `<div style="margin-top:4px;color:var(--muted)">Status: ${esc(o.status || "pending")} · Delivery: ${esc(o.delivery_status || "pending")}</div>`;
 
+      const itemRowsHtml=Array.isArray(o.items)?o.items.map(item=>{
+        const image=item.product_image_url||"";
+        return `
+          <div class="order-product-row">
+            ${image?`<img src="${esc(image)}" alt="${esc(item.product_name)}" loading="lazy">`:`<div class="order-product-row-placeholder">🛍️</div>`}
+            <div class="order-product-copy"><strong>${esc(item.product_name||"পণ্য")}</strong><small>৳${money(item.unit_price)} × ${Number(item.quantity||0)} = ৳${money(item.line_total)}</small></div>
+          </div>`;
+      }).join(""):"";
+
       return `
         <div class="order-card">
           <div class="order-head"><span>#${esc(o.order_number)}</span><span>৳${money(o.total_amount)}</span></div>
+          ${itemRowsHtml?`<div class="order-product-list">${itemRowsHtml}</div>`:""}
           <div>
             <span class="badge">Order: ${esc(o.status)}</span>
             <span class="badge ${aprCls}">Approval: ${esc(aprStatus)}</span>
