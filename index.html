@@ -4696,6 +4696,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   .market-hero-carousel .hero-slide-cta{padding:8px 12px;font-size:11px;gap:8px}
   .market-hero-carousel .hero-trust-line{font-size:8px;margin-top:11px}
   .market-hero-carousel .hero-slide-visual{right:-7%;width:54%;opacity:.92}
+  .market-hero-carousel .hero-model-visual{right:-5%;width:60%;opacity:1}
   .market-hero-carousel .hero-gadget-visual{right:-7%;width:53%;opacity:.96}
   .market-hero-carousel .hero-arrow-controls{padding:0 7px}
   .market-hero-carousel .hero-arrow-controls button{width:31px;height:31px;font-size:23px}
@@ -4707,6 +4708,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   .market-hero-carousel .hero-slide-copy h2{font-size:22px!important}
   .market-hero-carousel .hero-slide-copy p{font-size:10px!important;max-width:235px}
   .market-hero-carousel .hero-slide-visual{right:-12%;width:58%;opacity:.78}
+  .market-hero-carousel .hero-model-visual{right:-8%;width:64%;opacity:1}
   .market-hero-carousel .hero-gadget-visual{right:-10%;width:58%;opacity:.86}
   .market-hero-carousel .hero-trust-line{font-size:7px}
 }
@@ -4718,9 +4720,11 @@ body.bazar-image-lightbox-open{overflow:hidden}
 }
 
 .market-hero-carousel{touch-action:pan-y}
+.market-hero-carousel .hero-model-visual{right:1%;width:49%;opacity:1}
 .market-hero-carousel .hero-model-image{
-  display:block;width:100%;height:100%;object-fit:contain;
-  object-position:center bottom;filter:drop-shadow(0 13px 16px rgba(0,0,0,.28))
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(0 14px 17px rgba(0,0,0,.32))
 }
 .market-hero-carousel .hero-slide--gold{
   background:
@@ -4810,7 +4814,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <div class="hero-trust-line"><span>✦</span> ফ্যাশন <i>•</i> গ্যাজেট <i>•</i> দৈনন্দিন পণ্য</div>
     </div>
     <div class="hero-slide-visual hero-model-visual" aria-hidden="false">
-      <img class="hero-model-image" src="/assets/brand/bazar-ghor-model.webp?v=20261201-model1" alt="ছবির ভিত্তিতে তৈরি 3D কার্টুন মডেল, হাতে ফোন ও শপিং ব্যাগ" width="180" height="255" loading="eager" fetchpriority="high" decoding="async">
+      <img class="hero-model-image" src="/assets/brand/bazar-ghor-model-jacket.webp?v=20261202-jacket1" alt="BAZAR GHOR-এর কালো জ্যাকেট পরা মডেল, আসল লোগোসহ ফোন ও শপিং ব্যাগ" width="320" height="384" loading="eager" fetchpriority="high" decoding="async">
     </div>
   </div>
 
@@ -7423,7 +7427,7 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 })();
 </script>
 <script src="/assets/password-visibility.js?v=1" defer></script>
-<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V2">
+<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V3">
 (function(){
   "use strict";
   var root=document.getElementById("marketHeroCarousel");
@@ -7434,15 +7438,14 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
   var next=root.querySelector("[data-hero-next]");
   var status=root.querySelector(".hero-carousel-status");
   if(slides.length!==3 || dots.length!==slides.length || !previous || !next) return;
-  var active=0,touchStartX=null,timer=null,hovering=false,focused=false,touching=false;
+  var active=0,touchStartX=null,timer=null,hovering=false,touching=false;
   var reducedMotion=!!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-
   function stopAutoplay(){
     if(timer!==null){window.clearInterval(timer);timer=null;}
   }
   function startAutoplay(){
     stopAutoplay();
-    if(hovering || focused || touching || document.hidden || reducedMotion) return;
+    if(hovering || touching || document.hidden || reducedMotion) return;
     timer=window.setInterval(function(){showSlide(active+1,false);},5000);
   }
   function showSlide(index,manual){
@@ -7457,12 +7460,9 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
       dot.classList.toggle("is-active",selected);
       dot.setAttribute("aria-pressed",selected?"true":"false");
     });
-    if(status){
-      status.textContent=["প্রথম","দ্বিতীয়","তৃতীয়"][active]+" ব্যানার, মোট তিনটি";
-    }
+    if(status) status.textContent=["প্রথম","দ্বিতীয়","তৃতীয়"][active]+" ব্যানার, মোট তিনটি";
     if(manual) startAutoplay();
   }
-
   previous.addEventListener("click",function(){showSlide(active-1,true);});
   next.addEventListener("click",function(){showSlide(active+1,true);});
   dots.forEach(function(dot){
@@ -7471,16 +7471,17 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
       if(Number.isInteger(index) && index>=0 && index<slides.length) showSlide(index,true);
     });
   });
-
-  root.addEventListener("mouseenter",function(){hovering=true;stopAutoplay();});
-  root.addEventListener("mouseleave",function(){hovering=false;startAutoplay();});
-  root.addEventListener("focusin",function(){focused=true;stopAutoplay();});
-  root.addEventListener("focusout",function(event){
-    if(!root.contains(event.relatedTarget)){focused=false;startAutoplay();}
+  // Pause only while a real mouse pointer is over the carousel.
+  // Touch/pen pointers never set this flag, so mobile autoplay cannot get stuck.
+  root.addEventListener("pointerenter",function(event){
+    if(event.pointerType==="mouse"){hovering=true;stopAutoplay();}
   });
-
+  root.addEventListener("pointerleave",function(event){
+    if(event.pointerType==="mouse"){hovering=false;startAutoplay();}
+  });
   root.addEventListener("touchstart",function(event){
-    touching=true;stopAutoplay();
+    touching=true;
+    stopAutoplay();
     touchStartX=(event.touches && event.touches.length===1)?event.touches[0].clientX:null;
   },{passive:true});
   root.addEventListener("touchend",function(event){
@@ -7488,17 +7489,23 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
       var distance=event.changedTouches[0].clientX-touchStartX;
       if(Math.abs(distance)>45) showSlide(distance<0?active+1:active-1,false);
     }
-    touchStartX=null;touching=false;startAutoplay();
+    touchStartX=null;
+    touching=false;
+    // Always restart a fresh five-second timer after a touch/swipe.
+    startAutoplay();
   },{passive:true});
   root.addEventListener("touchcancel",function(){
-    touchStartX=null;touching=false;startAutoplay();
+    touchStartX=null;
+    touching=false;
+    startAutoplay();
   },{passive:true});
   root.addEventListener("keydown",function(event){
     if(event.key==="ArrowRight"){event.preventDefault();showSlide(active+1,true);}
     if(event.key==="ArrowLeft"){event.preventDefault();showSlide(active-1,true);}
   });
   document.addEventListener("visibilitychange",function(){
-    if(document.hidden) stopAutoplay(); else startAutoplay();
+    if(document.hidden) stopAutoplay();
+    else startAutoplay();
   });
   root.dataset.carouselReady="true";
   showSlide(0,false);
