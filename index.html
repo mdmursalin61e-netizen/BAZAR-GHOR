@@ -4435,6 +4435,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
   .search-suggestion-copy strong{font-size:11px}
 }
 </style>
+<link rel="stylesheet" href="/assets/customer-auth.css?v=1">
 </head>
 
 <body>
@@ -4612,10 +4613,14 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 
 <!-- Authentication Modal -->
 <div class="modal" id="authModal" aria-hidden="true">
-  <div class="modal-box" role="dialog" aria-modal="true">
+  <div class="modal-box auth-card" role="dialog" aria-modal="true">
     <button type="button" class="modal-close" data-close="authModal" aria-label="Close">×</button>
-    <h2>Customer Account</h2>
-    <p class="sub">Login করুন অথবা নতুন Account খুলুন।</p>
+    <div class="auth-brand">
+      <img src="/assets/brand/bazar-ghor-icon-192.webp" alt="">
+      <span class="auth-brand-copy"><strong>বাজার ঘর</strong><small>BAZAR GHOR · CUSTOMER ACCOUNT</small></span>
+    </div>
+    <h2>আপনার অ্যাকাউন্ট</h2>
+    <p class="sub">লগইন করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।</p>
     <div class="tabs">
       <button type="button" class="tab active" data-auth="login">Login</button>
       <button type="button" class="tab" data-auth="register">Register</button>
