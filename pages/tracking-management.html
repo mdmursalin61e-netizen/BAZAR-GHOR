@@ -1,208 +1,34 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Order Tracking Management | BAZAR GHOR</title>
-
+<html lang="bn"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10243a"><meta name="robots" content="noindex,nofollow">
+<title>Order Tracking Operations | BAZAR GHOR Admin</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    background: #f4f6fb;
-    font-family: Arial, sans-serif;
-    color: #172033;
-}
-
-header {
-    background: #101c3a;
-    color: white;
-    padding: 20px 5%;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 22px;
-}
-
-main {
-    max-width: 950px;
-    margin: 30px auto;
-    padding: 0 18px;
-}
-
-.card {
-    background: white;
-    border: 1px solid #e5eaf2;
-    border-radius: 13px;
-    padding: 23px;
-    margin-bottom: 20px;
-}
-
-.notice {
-    padding: 14px;
-    background: #fff7df;
-    color: #765600;
-    border: 1px solid #f2dfaa;
-    border-radius: 9px;
-    line-height: 1.6;
-    margin-bottom: 20px;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-}
-
-.field label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 7px;
-}
-
-.field input,
-.field select,
-.field textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #e5eaf2;
-    border-radius: 8px;
-    font: inherit;
-}
-
-.field textarea {
-    resize: vertical;
-    min-height: 90px;
-}
-
-.full {
-    grid-column: 1 / -1;
-}
-
-button {
-    background: #2457d6;
-    color: white;
-    border: 0;
-    border-radius: 8px;
-    padding: 13px 18px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.message {
-    color: #64748b;
-    line-height: 1.6;
-}
-
-@media(max-width:600px) {
-    .grid { grid-template-columns: 1fr; }
-    .full { grid-column: auto; }
-    .card { padding: 16px; }
-}
-</style>
-</head>
-
-<body>
-
-<header>
-    <h1>BAZAR GHOR - Order Tracking</h1>
-</header>
-
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f4f7fb;--text:#192b3d;--muted:#718096;--line:#e3eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Arial,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(115deg,#10243a,#174b78);color:#fff;padding:17px 4%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-size:12px;font-weight:800;border:1px solid #ffffff3d;border-radius:8px;padding:9px 12px}
+main{max-width:950px;margin:28px auto;padding:0 16px 40px}h1{font-size:25px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:13px;line-height:1.7}.notice{background:#eaf3ff;border:1px solid #d5e4f8;color:#254b7d;border-radius:12px;padding:14px;margin:17px 0;font-size:13px;line-height:1.7}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;margin:14px 0;box-shadow:0 5px 20px #10243a09}
+.card h2{font-size:17px;margin:0 0 7px;color:var(--navy)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.action{display:inline-flex;background:var(--blue);color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-size:12px;font-weight:800}
+.action.secondary{background:#edf3fa;color:var(--navy);border:1px solid #dce5ef}
+.flow{display:grid;gap:10px;margin-top:14px}.step{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:11px;background:#fbfcfe}
+.number{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;background:#e9f1fc;color:#1d57a3;border-radius:50%;font-size:12px;font-weight:900}
+.step strong{display:block;font-size:13px}.step small{display:block;margin-top:3px;color:var(--muted);font-size:12px}
+@media(max-width:600px){main{margin:18px auto}h1{font-size:22px}.card{padding:15px}}
+</style></head><body>
+<header><strong>BAZAR GHOR · Admin Tracking</strong><div><a href="/pages/dashboard.html">ড্যাশবোর্ড</a> <a href="/pages/delivery-management.html">Delivery Management</a></div></header>
 <main>
-
-    <div class="notice">
-        Prototype only: this form does not update real customer orders.
-        Secure admin authentication and backend API integration are required.
-    </div>
-
-    <section class="card">
-
-        <h2>Prepare Tracking Update</h2>
-
-        <form id="updateForm" class="grid">
-
-            <div class="field">
-                <label>Order Number</label>
-                <input name="order_id" required
-                       placeholder="Enter internal order ID">
-            </div>
-
-            <div class="field">
-                <label>Tracking Number</label>
-                <input name="tracking_number"
-                       placeholder="Courier tracking number">
-            </div>
-
-            <div class="field">
-                <label>Courier Name</label>
-                <input name="courier_name"
-                       placeholder="Courier company">
-            </div>
-
-            <div class="field">
-                <label>Order Status</label>
-                <select name="status" required>
-                    <option value="pending">Pending</option>
-                    <option value="confirmed">Confirmed</option>
-                    <option value="processing">Processing</option>
-                    <option value="packed">Packed</option>
-                    <option value="shipped">Shipped</option>
-                    <option value="in_transit">In Transit</option>
-                    <option value="out_for_delivery">Out for Delivery</option>
-                    <option value="delivered">Delivered</option>
-                    <option value="cancelled">Cancelled</option>
-                    <option value="returned">Returned</option>
-                    <option value="failed">Failed</option>
-                </select>
-            </div>
-
-            <div class="field">
-                <label>Estimated Delivery Date</label>
-                <input type="date" name="estimated_delivery_date">
-            </div>
-
-            <div class="field">
-                <label>Location (Optional)</label>
-                <input name="location"
-                       placeholder="Current delivery location">
-            </div>
-
-            <div class="field full">
-                <label>Update Description</label>
-                <textarea name="description"
-                          placeholder="Write a delivery update"></textarea>
-            </div>
-
-            <div class="full">
-                <button type="submit">Prepare Tracking Update</button>
-            </div>
-
-        </form>
-
-        <p id="message" class="message"></p>
-
-    </section>
-
-</main>
-
-<script>
-"use strict";
-
-document.getElementById("updateForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const data = Object.fromEntries(new FormData(this).entries());
-
-    document.getElementById("message").textContent =
-        "Information validated. Backend API is required to save this tracking update.";
-
-    console.log("Tracking update draft:", data);
-});
-</script>
-
-</body>
-</html>
+<h1>Order Tracking Operations</h1>
+<p class="muted">এই পেজটি বাস্তব Delivery Management-এর সঙ্গে যুক্ত নির্দেশনা পেজ। আগের ফর্মটি শুধু তথ্য যাচাই করত; অর্ডার বা Tracking Timeline-এ পরিবর্তন করত না।</p>
+<div class="notice"><strong>বাস্তব Tracking আপডেট:</strong> Admin-এর Delivery Management পেজে অর্ডার নির্বাচন করে Tracking Number, Courier Name, Delivery Location, Note ও Delivery Status সংরক্ষণ করুন। সিস্টেম সেই অর্ডারের Timeline-এ আপডেট রেকর্ড করে।</div>
+<section class="card"><h2>Admin: Tracking তথ্য আপডেট</h2><p class="muted">শুধু অনুমোদিত Admin session দিয়ে Delivery Management ব্যবহার করুন। সেখানে আপডেট করা তথ্যই ক্রেতার Tracking পেজে দেখানো হয়।</p><div class="actions"><a class="action" href="/pages/delivery-management.html">বাস্তব Delivery Management খুলুন</a><a class="action secondary" href="/pages/orders.html">সব অর্ডার দেখুন</a></div></section>
+<section class="card"><h2>Customer: Order Tracking</h2><p class="muted">ক্রেতাকে Tracking Number এবং Order-এ দেওয়া ফোন নম্বর ব্যবহার করতে হবে। শুধু Order ID দিয়ে Public Tracking দেখানো হয় না।</p><div class="actions"><a class="action secondary" href="/pages/track-order.html" target="_blank" rel="noopener">Customer Tracking পেজ খুলুন</a></div></section>
+<section class="card"><h2>আপডেটের ধাপ</h2><div class="flow">
+<div class="step"><span class="number">1</span><div><strong>অর্ডার নির্বাচন</strong><small>Delivery Management তালিকা থেকে সঠিক অর্ডার নির্বাচন করুন।</small></div></div>
+<div class="step"><span class="number">2</span><div><strong>Tracking তথ্য যাচাই</strong><small>Tracking Number, Courier Name, Location ও Delivery Note সঠিকভাবে দিন।</small></div></div>
+<div class="step"><span class="number">3</span><div><strong>Status সংরক্ষণ</strong><small>প্রকৃত অগ্রগতির সঙ্গে মিলিয়ে Delivery Status আপডেট করুন।</small></div></div>
+<div class="step"><span class="number">4</span><div><strong>ক্রেতার Tracking যাচাই</strong><small>Customer Tracking পেজে সংশ্লিষ্ট অর্ডারের Timeline পরীক্ষা করুন।</small></div></div>
+</div></section>
+</main><script src="/assets/seo.js" defer></script></body></html>
