@@ -2446,6 +2446,12 @@ async function getSettings(fresh = false) {
         if (SETTING_KEYS.includes(row.key)) settings[row.key] = row.value;
     }
 
+    // Public business contact supplied by the store owner.
+    // Keep it available on the storefront when no override is stored in Admin Settings.
+    if (!String(settings.contact_email || "").trim()) {
+        settings.contact_email = "bazarghoronrender@gmail.com";
+    }
+
     settings.delivery_charge = Number(settings.delivery_charge) || 0;
     setPublicCache("settings", settings);
     return settings;
@@ -2464,6 +2470,7 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
                 nagad_number: String(process.env.NAGAD_RECEIVE_NUMBER || "").trim(),
                 bkash_number: String(process.env.BKASH_RECEIVE_NUMBER || "").trim(),
                 whatsapp_number: settings.whatsapp_number,
+                contact_email: settings.contact_email,
                 facebook_url: settings.facebook_url
             }
         });
