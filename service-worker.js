@@ -1,8 +1,8 @@
 "use strict";
 
-/* BAZAR_GHOR_PWA_INSTALL_V2 */
+/* BAZAR_GHOR_PWA_INSTALL_V3 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v10-bazar-ghor";
+const CACHE_VERSION = "bazar-ghor-pwa-v11-bazar-ghor";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -41,6 +41,19 @@ const PRIVATE_PATHS = [
     "/pages/notifications",
     "/pages/notification-management",
     "/pages/admin-security",
+    "/pages/products",
+    "/pages/suppliers",
+    "/pages/supplier-products",
+    "/pages/review-management",
+    "/pages/returns-management",
+    "/pages/payments",
+    "/pages/order-management",
+    "/pages/services",
+    "/pages/categories",
+    "/pages/inventory",
+    "/pages/shipping-management",
+    "/pages/security-center",
+    "/pages/settings",
     "/pages/supplier",
     "/pages/checkout",
     "/pages/cart",
