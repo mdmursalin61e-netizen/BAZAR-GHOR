@@ -438,6 +438,11 @@ th {
             <strong id="deliveryCharge"></strong>
         </div>
 
+        <div class="total-row" id="codFeeRow" hidden>
+            <span>Cash on Delivery Fee</span>
+            <strong id="codFee"></strong>
+        </div>
+
         <div class="total-row grand-total">
             <span>Grand Total</span>
             <strong id="grandTotal"></strong>
@@ -637,6 +642,19 @@ async function loadInvoice() {
 
         $("deliveryCharge").textContent =
             money(order.delivery_charge);
+
+        // Derive the saved COD fee from the actual order total. This keeps
+        // older invoices accurate and does not invent fees for past orders.
+        const paymentMethod = String(order.payment_method || "").toLowerCase();
+        const invoiceSubtotal = Number(order.subtotal) || 0;
+        const invoiceDelivery = Number(order.delivery_charge) || 0;
+        const invoiceTotal = Number(order.total_amount) || 0;
+        const codFee = paymentMethod === "cod"
+            ? Math.max(0, Math.round((invoiceTotal - invoiceSubtotal - invoiceDelivery) * 100) / 100)
+            : 0;
+
+        $("codFeeRow").hidden = codFee <= 0;
+        $("codFee").textContent = money(codFee);
 
         $("grandTotal").textContent =
             money(order.total_amount);
