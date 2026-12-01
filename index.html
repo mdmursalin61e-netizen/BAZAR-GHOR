@@ -5598,6 +5598,11 @@ function updatePaymentBox(){
   }else if(m==="cod"){
     cod.classList.remove("hidden");
   }
+
+  // Keep the displayed checkout total aligned with the selected payment method.
+  if(typeof renderProfessionalCheckoutSummary==="function"){
+    renderProfessionalCheckoutSummary();
+  }
 }
 
 
@@ -5744,7 +5749,9 @@ $("savedAddressSelect").addEventListener(
 function renderProfessionalCheckoutSummary(){
     const subtotal=Math.max(0,Number(cartSubtotal())||0);
     const deliveryCharge=Math.max(0,Number(settings.delivery_charge)||0);
-    const grandTotal=subtotal+deliveryCharge;
+    const selectedPaymentMethod=document.querySelector('input[name="paymentMethod"]:checked')?.value||"";
+    const codFee=selectedPaymentMethod==="cod"?10:0;
+    const grandTotal=subtotal+deliveryCharge+codFee;
     const itemRows=cart.map(item=>{
         const product=findProduct(item.id);if(!product)return "";
         const image=getGalleryList(product)[0]||"",unit=pricing(product).final,qty=Number(item.qty||0),lineTotal=unit*qty;
@@ -5760,6 +5767,7 @@ function renderProfessionalCheckoutSummary(){
       <div class="checkout-totals">
         <div><span>পণ্যের দাম</span><strong>৳${money(subtotal)}</strong></div>
         <div><span>ডেলিভারি চার্জ</span><strong>৳${money(deliveryCharge)}</strong></div>
+        ${codFee>0?`<div class="cod-fee-line"><span>Cash on Delivery চার্জ</span><strong>৳${money(codFee)}</strong></div>`:""}
         <div class="grand"><span>সর্বমোট</span><span>৳${money(grandTotal)}</span></div>
       </div>`;
 }
