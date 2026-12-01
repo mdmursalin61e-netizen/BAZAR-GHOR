@@ -460,6 +460,7 @@
 
     window.addEventListener("appinstalled", function () {
         deferredPrompt = null;
+        dismissedForThisPage = true;
         hideBanner();
     });
 
@@ -510,7 +511,7 @@
             { once: true }
         );
     } else {
-        window.setTimeout(startInstallInvitation, 1800);
+        window.setTimeout(scheduleInstallCheck, 1800);
     }
 
 })();
