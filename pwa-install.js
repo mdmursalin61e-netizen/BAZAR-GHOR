@@ -1,6 +1,6 @@
 "use strict";
 
-/* BAZAR_GHOR_PWA_INSTALL_V4 */
+/* BAZAR_GHOR_PWA_INSTALL_V5 */
 
 (function () {
 
@@ -69,13 +69,27 @@
         }
         try {
             const apps = await navigator.getInstalledRelatedApps();
+            const expectedManifest = new URL(APP_MANIFEST_URL);
+            const expectedAppId = new URL(APP_ID);
             const installed = apps.some(app => {
                 if (!app || app.platform !== "webapp") return false;
-                const appUrl = normalizeAppUrl(app.url, APP_MANIFEST_URL);
-                const appId = normalizeAppUrl(app.id, APP_ID);
-                const urlMatches = !app.url || appUrl === APP_MANIFEST_URL ||
-                    (appUrl && new URL(appUrl, window.location.origin).pathname === "/manifest.webmanifest");
-                const idMatches = !app.id || appId === APP_ID;
+
+                const appUrl = normalizeAppUrl(app.url, "");
+                const appId = normalizeAppUrl(app.id, "");
+                const appUrlObject = appUrl ? new URL(appUrl, window.location.origin) : null;
+                const appIdObject = appId ? new URL(appId, window.location.origin) : null;
+
+                const urlMatches = !app.url || Boolean(
+                    appUrlObject &&
+                    appUrlObject.origin === expectedManifest.origin &&
+                    appUrlObject.pathname === expectedManifest.pathname
+                );
+                const idMatches = !app.id || Boolean(
+                    appIdObject &&
+                    appIdObject.origin === expectedAppId.origin &&
+                    appIdObject.pathname === expectedAppId.pathname
+                );
+
                 return urlMatches && idMatches;
             });
             return installed ? "installed" : "not-installed";
