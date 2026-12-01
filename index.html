@@ -1732,7 +1732,17 @@ body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding
 .market-footer{background:#111d42;color:#fff;padding:28px 15px calc(85px + env(safe-area-inset-bottom));text-align:center;margin-top:25px}
 .market-footer-brand{display:flex;justify-content:center;align-items:center;gap:9px}.market-footer-brand img{width:42px;height:42px;object-fit:contain}
 .market-footer-brand div{display:flex;flex-direction:column;text-align:left;line-height:1.2}.market-footer-brand strong{font-family:'Hind Siliguri',sans-serif;font-size:18px}.market-footer-brand small{font-size:9px;color:#d2ddf5}
-.market-footer>p{font-family:'Hind Siliguri',sans-serif;font-size:11px;color:#d2ddf5;margin-top:7px}.market-footer .footer-links{margin-top:16px}.market-footer .footer-bottom{margin-top:17px}
+.market-footer>p{font-family:'Hind Siliguri',sans-serif;font-size:11px;color:#d2ddf5;margin-top:7px}
+.footer-contact{max-width:760px;margin:18px auto 0;padding:15px;border:1px solid rgba(255,255,255,.15);border-radius:14px;background:rgba(255,255,255,.045);text-align:left}
+.footer-contact-heading{text-align:center;margin-bottom:12px}.footer-contact-heading h3{margin:0;color:#fff;font-size:15px;font-family:'Hind Siliguri',sans-serif}.footer-contact-heading p{margin:4px 0 0;color:#c6d4e9;font-size:10px}
+.footer-contact-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}
+.footer-contact-link{min-width:0;display:flex;align-items:center;gap:9px;padding:10px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;text-decoration:none}
+.footer-contact-link:hover{background:rgba(255,255,255,.12)}
+.footer-contact-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:11px;background:#25d366;color:#fff;font-size:20px;font-weight:900}
+.footer-contact-icon.email{background:#2d76bc}.footer-contact-icon.phone{background:#1f9d73}.footer-contact-link span:nth-child(2){min-width:0;flex:1}
+.footer-contact-link strong{display:block;color:#fff;font-size:11px}.footer-contact-link small{display:block;margin-top:2px;color:#ced9ea;font-size:9px;overflow-wrap:anywhere}
+.footer-contact-arrow{color:#d6e5f7;font-size:18px}.market-footer .footer-links{margin-top:16px}.market-footer .footer-bottom{margin-top:17px}
+@media(max-width:650px){.footer-contact{padding:12px}.footer-contact-methods{grid-template-columns:1fr}}
 .market-bottom-nav{display:none}.market-bottom-nav .nav-icon{position:relative;font-size:20px;line-height:1.1}.market-bottom-nav .nav-icon b{position:absolute;top:-7px;right:-12px;background:#f32f60;color:#fff;border-radius:15px;padding:1px 5px;font-size:8px;min-width:14px}
 .market-bottom-nav a,.market-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#68738a;font-size:9px;font-weight:700;border:0;background:none;min-width:0}.market-account{font-family:'Hind Siliguri',sans-serif}
 @media(max-width:900px){.market-products{grid-template-columns:repeat(4,minmax(0,1fr))}.market-header-inner{gap:10px}.market-brand-copy strong{font-size:20px}.market-brand img{width:48px;height:48px}}
@@ -4566,6 +4576,19 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
     <div><strong>বাজার ঘর</strong><small>GHORER BAZAR</small></div>
   </div>
   <p>স্মার্ট কেনাকাটা, সবার জন্য।</p>
+  <section class="footer-contact" aria-labelledby="footerContactTitle">
+    <div class="footer-contact-heading">
+      <h3 id="footerContactTitle">আমাদের সাথে যোগাযোগ</h3>
+      <p>অর্ডার, পণ্য বা সহায়তার জন্য আমাদের সঙ্গে যোগাযোগ করুন।</p>
+    </div>
+    <div id="footerContactMethods" class="footer-contact-methods">
+      <a class="footer-contact-link footer-contact-support" href="/pages/customer-support.html">
+        <span class="footer-contact-icon" aria-hidden="true">?</span>
+        <span><strong>সাপোর্ট সেন্টার</strong><small>সহায়তা ও মেসেজ পাঠান</small></span>
+        <span class="footer-contact-arrow" aria-hidden="true">›</span>
+      </a>
+    </div>
+  </section>
   <div class="footer-links">
     <a href="#products">পণ্য</a>
     <a href="/pages/store-categories.html">সব ক্যাটাগরি</a>
@@ -4837,7 +4860,9 @@ let cartToastTimer = null;
 let settings = {
   delivery_charge: 0,
   bkash_number: "",
-  nagad_number: ""
+  nagad_number: "",
+  whatsapp_number: "",
+  contact_email: ""
 };
 
 /* Helpers */
@@ -5266,11 +5291,62 @@ async function loadServices(){
   }
 }
 
+function renderFooterContact(){
+  const target=$("footerContactMethods");
+  if(!target)return;
+  const items=[];
+  const rawNumber=String(settings.whatsapp_number||"").trim();
+  let digits=rawNumber.replace(/\\D/g,"");
+  if(digits.startsWith("00"))digits=digits.slice(2);
+  if(digits.startsWith("0"))digits="88"+digits;
+  else if(digits && !digits.startsWith("880"))digits="880"+digits;
+  if(digits.length>=10 && digits.length<=15){
+    const safeDisplay=esc(rawNumber);
+    items.push(`
+      <a class="footer-contact-link" href="https://wa.me/${digits}" target="_blank" rel="noopener noreferrer">
+        <span class="footer-contact-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true">
+            <path d="M16 3.5A12.2 12.2 0 0 0 5.4 21.8L4 28l6.4-1.4A12.3 12.3 0 1 0 16 3.5Z" fill="#fff"/>
+            <path d="M12.2 9.6c-.3-.7-.7-.7-1-.7h-.8c-.3 0-.8.1-1.2.6-.4.4-1.5 1.4-1.5 3.5s1.5 4 1.7 4.3c.2.3 2.9 4.6 7.1 6.3 3.5 1.4 4.2 1.1 4.9 1 .8-.1 2.4-1 2.7-1.9.3-.9.3-1.7.2-1.9-.1-.2-.4-.3-.9-.6l-2.6-1.2c-.4-.2-.7-.3-1 .2-.3.4-1.1 1.3-1.3 1.6-.2.3-.5.3-.9.1-.4-.2-1.8-.7-3.4-2.2-1.3-1.1-2.1-2.5-2.4-2.9-.2-.4 0-.6.2-.8.2-.2.4-.5.6-.7.2-.2.3-.4.4-.7.1-.3.1-.5 0-.7l-1.1-2.7Z" fill="#25D366"/>
+          </svg>
+        </span>
+        <span><strong>WhatsApp</strong><small>${safeDisplay}</small></span>
+        <span class="footer-contact-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="footer-contact-link" href="tel:+${digits}">
+        <span class="footer-contact-icon phone" aria-hidden="true">☎</span>
+        <span><strong>সরাসরি ফোন</strong><small>${safeDisplay}</small></span>
+        <span class="footer-contact-arrow" aria-hidden="true">›</span>
+      </a>
+    `);
+  }
+  const email=String(settings.contact_email||"").trim();
+  if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+    items.push(`
+      <a class="footer-contact-link" href="mailto:${encodeURIComponent(email)}">
+        <span class="footer-contact-icon email" aria-hidden="true">✉</span>
+        <span><strong>ইমেইল</strong><small>${esc(email)}</small></span>
+        <span class="footer-contact-arrow" aria-hidden="true">›</span>
+      </a>
+    `);
+  }
+  if(!items.length){
+    items.push(`
+      <a class="footer-contact-link footer-contact-support" href="/pages/customer-support.html">
+        <span class="footer-contact-icon" aria-hidden="true">?</span>
+        <span><strong>সাপোর্ট সেন্টার</strong><small>প্রকাশ্য WhatsApp ও Email তথ্য Admin Settings-এ যোগ করা হয়নি</small></span>
+        <span class="footer-contact-arrow" aria-hidden="true">›</span>
+      </a>
+    `);
+  }
+  target.innerHTML=items.join("");
+}
 async function loadSettings(){
   try{
     const d=await api("/api/settings");
     if(d.settings) settings={...settings,...d.settings};
   }catch(e){}
+  renderFooterContact();
 }
 
 /* Product details modal with Gallery (max 4) & Public Links (max 25) */
