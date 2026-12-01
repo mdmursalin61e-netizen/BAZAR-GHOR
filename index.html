@@ -4457,6 +4457,12 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 </style>
 <link rel="stylesheet" href="/assets/customer-auth.css?v=1">
 <link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh-2">
+<style id="bazar-ghor-single-mobile-account-v1">
+@media (max-width:650px) {
+  .market-header #accountBtn { display:none!important; }
+  .market-bottom-nav #mobileAccountBtn { display:flex!important; }
+}
+</style>
 </head>
 
 <body>
@@ -6946,5 +6952,6 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
   }
 })();
 </script>
+<script src="/assets/password-visibility.js?v=1" defer></script>
 </body>
 </html>
