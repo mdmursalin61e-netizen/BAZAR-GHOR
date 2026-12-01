@@ -102,3 +102,18 @@ CI/CD ও Render:
 - Daraz-এর marketplace usability pattern থেকে inspiration নেওয়া যাবে, কিন্তু Daraz-এর নাম/logo/asset ব্যবহার করা যাবে না।
 - Existing route, database schema, folder architecture এবং customer URLs অকারণে বদলাবেন না।
 - কোনো screen বা feature demo-only হলে সেটিকে production-ready বলে উপস্থাপন করবেন না।
+
+
+অ্যাডমিন ডেটা ব্যবস্থাপনা ও নিরাপদ Delete:
+- Categories: কোনো পণ্যে ব্যবহৃত না হলে স্থায়ীভাবে Delete করা যায়; পণ্য যুক্ত থাকলে আগে category পরিবর্তন করুন অথবা Deactivate করুন।
+- Services, Reviews, Messages এবং পরিষ্কার (history-free) Customer/Supplier login account স্থায়ীভাবে Delete করা যায়।
+- Product স্থায়ীভাবে Delete করতে হলে আগে Archive করতে হবে এবং তার সঙ্গে order item, review, supplier বা stock history থাকা যাবে না।
+- Supplier profile স্থায়ীভাবে Delete করতে হলে আগে Deactivate করুন এবং supplier account/product/order/message history শূন্য থাকতে হবে।
+- Customer order/support/return/refund/review history, product order/review/stock history এবং supplier order history থাকলে সংশ্লিষ্ট profile archived/inactive রাখতে হবে।
+- Orders, Payments, Transaction references, Returns/Refunds, Stock movement ledger এবং Admin security/audit logs স্থায়ীভাবে Delete করা হয় না। প্রয়োজনে এগুলো Hide/Archive/Restore করা হয়, যাতে হিসাব ও ইতিহাস অক্ষত থাকে।
+- Category Management পেজ requireAdmin API দিয়ে সুরক্ষিত।
+
+PWA Install Notice:
+- সমর্থিত Chrome/Edge ব্রাউজারে getInstalledRelatedApps() ইনস্টল করা PWA শনাক্ত করতে পারে; app window চালু থাকলে display-mode / navigator.standalone-ও পরীক্ষা করা হয়।
+- Install invitation-এর X শুধু বর্তমান page view-এ নোটিশ বন্ধ করে; স্থায়ী install flag রাখা হয় না, যাতে uninstall করার পর browser page পুনরায় খুললে নোটিশ দেখানো যায়।
+- সব ব্রাউজারে installed-state detection নেই। বিশেষ করে iPhone Safari browser tab থেকে Home Screen app ইনস্টল আছে কি না নির্ভরযোগ্যভাবে জানা যায় না। তাই unsupported browser-এ install/uninstall শনাক্ত করার নিশ্চয়তা দেওয়া হয় না।
