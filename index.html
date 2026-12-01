@@ -4265,14 +4265,14 @@ body.bazar-contact-open .bazar-contact-modal{
   }
 }
 </style>
-<style id="bazar-ghor-three-category-cart-layout-v1">
-/* A slim, mobile-first row with exactly three category buttons. */
+<style id="bazar-ghor-live-category-navigation-v1">
+/* Category buttons are generated from the live product catalog. */
 .category-showcase,
 .category-showcase.bazar-category-panel {
   display:block!important;
   width:100%;
   margin:0 auto 9px!important;
-  padding:5px!important;
+  padding:6px!important;
   border:1px solid #e5ebf5!important;
   border-radius:11px!important;
   background:#fff!important;
@@ -4283,28 +4283,29 @@ body.bazar-contact-open .bazar-contact-modal{
   display:block;
   width:100%;
   min-width:0;
-  overflow:visible;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
 }
 #categoryButtons {
-  display:grid!important;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  align-items:stretch;
+  display:flex!important;
+  flex-wrap:wrap;
+  align-items:center;
   width:100%;
-  gap:5px!important;
+  gap:6px!important;
   margin:0!important;
   padding:0!important;
 }
-#categoryButtons .category,
-#categoryButtons .category:nth-child(1),
-#categoryButtons .category:nth-child(2),
-#categoryButtons .category:nth-child(3) {
+#categoryButtons .category {
   display:flex!important;
   align-items:center;
   justify-content:center;
-  width:100%;
-  min-width:0;
-  min-height:34px!important;
-  padding:6px 3px!important;
+  flex:0 0 auto;
+  width:auto;
+  min-width:max-content;
+  max-width:100%;
+  min-height:35px!important;
+  padding:7px 12px!important;
   border:1px solid #e1e8f3!important;
   border-radius:8px!important;
   background:#f4f7fc!important;
@@ -4316,8 +4317,6 @@ body.bazar-contact-open .bazar-contact-modal{
   line-height:1.2;
   text-align:center;
   white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
 }
 #categoryButtons .category.active {
   color:#fff!important;
@@ -4326,9 +4325,14 @@ body.bazar-contact-open .bazar-contact-modal{
   box-shadow:0 2px 7px rgba(21,85,189,.17)!important;
 }
 @media(min-width:651px) {
-  .category-showcase { max-width:610px; margin-left:0!important; }
+  .category-showcase { max-width:100%; }
   #categoryButtons { gap:8px!important; }
   #categoryButtons .category { min-height:37px!important; font-size:12px!important; }
+}
+@media(max-width:650px) {
+  .category-showcase-scroll { overscroll-behavior-x:contain; }
+  #categoryButtons { flex-wrap:nowrap; width:max-content; min-width:100%; }
+  #categoryButtons .category { max-width:230px; padding:7px 10px!important; }
 }
 /* Never show the inline cart section; show it only as the cart drawer. */
 #cart.bazar-cart-drawer { display:none!important; }
@@ -4998,36 +5002,34 @@ function closeModal(id){
 
 /* Products & Categories */
 
-function bazarDisplayCategory(p){
-  const words=`
-    ${p.name||""}
-    ${p.description||""}
-    ${p.category||""}
-  `.toLowerCase();
-
-  // Keep clothing and fashion products together.
-  const clothingPattern =
-    /\b(apparel|clothes?|clothing|cloth|garment|fashion|textile|fabric|cotton|shirt|t[ -]?shirt|tshirt|polo|jeans|trouser|pants|shorts|dress|skirt|kurti|saree|salwar|kameez|panjabi|punjabi|hoodie|jacket|coat|sweater|socks|shoe|shoes|footwear|sandal|belt|cap|uniform|abaya|hijab|scarf|shawl|leggings|blouse|tie|gloves?)\b|জামা|কাপড়|কাপড়|পোশাক|শার্ট|টি-?শার্ট|প্যান্ট|জিন্স|পাঞ্জাবি|শাড়ি|শাড়ি|কুর্তি|জুতা|স্যান্ডেল|জ্যাকেট|হুডি|মোজা|টুপি|লুঙ্গি|ওড়না|ওড়না|আবায়া|হিজাব|স্কার্ফ/;
-
-  // Everything that is not clothing goes into Gadget Items,
-  // including lighting products, lamps and machines.
-  return clothingPattern.test(words) ? "Cloth Items" : "Gadget Items";
+function bazarDisplayCategory(product){
+  const category=String(product&&product.category||"").trim();
+  return category||"অন্যান্য";
 }
 
-function renderCategories(){
-  const categories=["All Products","Gadget Items","Cloth Items"];
+function renderCategories(products=allProducts){
+  const liveCategories=[...new Set(
+    products
+      .map(bazarDisplayCategory)
+      .filter(category=>category&&category.toLowerCase()!=="all products"&&category!=="সব পণ্য")
+  )].sort((a,b)=>a.localeCompare(b,"bn"));
+
+  const categories=["All Products",...liveCategories];
 
   if(!categories.includes(selectedCategory)){
     selectedCategory="All Products";
   }
 
-  $("categoryButtons").innerHTML=categories.map(category=>`
-    <button
-      type="button"
-      class="category ${category===selectedCategory ? "active":""}"
-      data-category="${category}"
-    >${category}</button>
-  `).join("");
+  $("categoryButtons").innerHTML=categories.map(category=>{
+    const label=category==="All Products"?"সব পণ্য":category;
+    return `
+      <button
+        type="button"
+        class="category ${category===selectedCategory ? "active":""}"
+        data-category="${esc(category)}"
+      >${esc(label)}</button>
+    `;
+  }).join("");
 }
 
 function productCardHTML(p){
