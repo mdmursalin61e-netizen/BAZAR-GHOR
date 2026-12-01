@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<meta name="description" content="বাজার ঘরের নির্বাচিত ক্যাটাগরির পণ্য দেখুন।">
+<title>ক্যাটাগরির পণ্য | বাজার ঘর</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f5f7fb;--text:#192b3d;--muted:#718096;--border:#e5eaf2;--green:#168653;--red:#b42332}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Arial,"Noto Sans Bengali",sans-serif}a{color:inherit;text-decoration:none}
+header{background:linear-gradient(110deg,#10243a,#174b78);color:#fff;padding:13px 4%;box-shadow:0 4px 18px rgba(16,36,58,.12)}
+.header-inner{max-width:1300px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900}.brand img{width:43px;height:43px;object-fit:contain}.brand strong{display:block;font-size:17px}.brand small{display:block;color:#d2e0f2;font-size:10px;font-weight:600}
+.nav{display:flex;gap:8px;flex-wrap:wrap}.nav a{padding:9px 12px;border:1px solid #ffffff40;border-radius:8px;font-size:12px;font-weight:800}
+main{max-width:1300px;margin:24px auto 40px;padding:0 16px}.back{display:inline-flex;align-items:center;gap:6px;color:#1769aa;font-size:12px;font-weight:900;margin-bottom:13px}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:14px;flex-wrap:wrap;margin-bottom:17px}
+.heading h1{font-size:25px;line-height:1.3;margin:0 0 5px}.heading p{margin:0;color:var(--muted);font-size:12px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools input,.tools select{min-height:39px;padding:8px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;font:inherit;font-size:12px}.tools input{min-width:210px}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.product{min-width:0;background:#fff;border:1px solid var(--border);border-radius:13px;overflow:hidden;box-shadow:0 3px 13px rgba(16,36,58,.04);display:flex;flex-direction:column}
+.product-image{height:185px;display:grid;place-items:center;background:#f7f9fc;overflow:hidden}.product-image img{width:100%;height:100%;object-fit:contain}.placeholder{font-size:40px;color:#9aa7b8}
+.product-info{padding:13px;display:flex;flex-direction:column;flex:1}.product h2{font-size:13px;line-height:1.5;margin:0 0 8px;min-height:39px;overflow-wrap:anywhere}
+.category{font-size:10px;color:var(--muted);margin-bottom:7px}.price-row{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}.price{font-size:18px;color:#d94c20;font-weight:900}.old{font-size:11px;color:#91a0b3;text-decoration:line-through}.discount{font-size:9px;color:#b42332;background:#fff0f0;padding:3px 6px;border-radius:20px;font-weight:900}
+.stock{font-size:10px;color:var(--green);margin-top:7px}.stock.out{color:var(--red)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto;padding-top:12px}
+button{min-height:35px;padding:8px 6px;border:1px solid #dbe3ef;border-radius:8px;background:#fff;color:var(--navy);font-size:10px;font-weight:900;cursor:pointer}
+button.add{border-color:var(--blue);background:var(--blue);color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+.state{grid-column:1/-1;padding:30px 18px;text-align:center;background:#fff;border:1px dashed #d5deea;border-radius:12px;color:var(--muted);font-size:13px}.state.error{background:#fff7f7;border-color:#f2d2d2;color:#a52222}
+.toast{position:fixed;left:50%;bottom:24px;z-index:50;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#142c46;color:#fff;border-radius:10px;padding:11px 16px;box-shadow:0 8px 24px #10243a35;font-size:12px;font-weight:800;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1000px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){main{margin:18px auto 28px}.heading h1{font-size:22px}.heading{align-items:flex-start}.tools{width:100%}.tools input{flex:1;min-width:0}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product-image{height:145px}.product-info{padding:10px}.product h2{font-size:12px}.price{font-size:16px}}
+@media(max-width:360px){.products{grid-template-columns:1fr}.product{display:grid;grid-template-columns:118px minmax(0,1fr);flex-direction:unset}.product-image{height:100%;min-height:165px}.product-info{min-height:165px}.product h2{min-height:auto}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+<a class="brand" href="/"><img src="/assets/brand/bazar-ghor-icon-512.webp" alt="বাজার ঘর লোগো"><span><strong>বাজার ঘর</strong><small>BAZAR GHOR · ONLINE SHOPPING</small></span></a>
+<nav class="nav"><a href="/">হোম</a><a href="/pages/store-categories.html">সব ক্যাটাগরি</a><a href="/pages/wishlist.html">Wishlist</a><a href="/#cart">কার্ট</a></nav>
+</div></header>
+<main>
+<a class="back" href="/pages/store-categories.html">‹ সব ক্যাটাগরি</a>
+<div class="heading"><div><h1 id="categoryTitle">ক্যাটাগরির পণ্য</h1><p id="resultCount">পণ্য লোড হচ্ছে…</p></div><div class="tools"><input id="searchInput" type="search" placeholder="এই ক্যাটাগরিতে খুঁজুন…" aria-label="এই ক্যাটাগরিতে খুঁজুন"><select id="sortSelect" aria-label="পণ্য সাজান"><option value="newest">নতুন আগে</option><option value="price-low">দাম কম থেকে বেশি</option><option value="price-high">দাম বেশি থেকে কম</option><option value="name">নাম A–Z</option></select></div></div>
+<section id="productGrid" class="products" aria-live="polite"><div class="state">পণ্য লোড হচ্ছে…</div></section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+(function(){
+ const CART_KEY="bazarGhorCart",WISHLIST_KEY="bazar_ghor_wishlist_v1",COMPARE_KEY="bazar_ghor_compare_v1";
+ const params=new URLSearchParams(window.location.search),requestedCategory=String(params.get("category")||"").normalize("NFKC").trim();
+ const title=document.getElementById("categoryTitle"),count=document.getElementById("resultCount"),grid=document.getElementById("productGrid"),search=document.getElementById("searchInput"),sort=document.getElementById("sortSelect"),toast=document.getElementById("toast");
+ let products=[],toastTimer=null;
+ const normalize=value=>String(value??"").normalize("NFKC").trim().toLocaleLowerCase();
+ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+ function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2200);}
+ function readArray(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}catch{return [];}}
+ function writeArray(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{showToast("Browser Storage ব্যবহার করা যাচ্ছে না।");return false;}}
+ function getImage(product){
+  const value=product.image_url||(Array.isArray(product.image_urls)?product.image_urls[0]:"");
+  if(!value)return "";
+  try{const url=new URL(String(value),window.location.origin);return ["http:","https:"].includes(url.protocol)?url.href:"";}catch{return "";}
+ }
+ function addToCart(product){
+  const stock=Number(product.stock_quantity)||0;if(stock<=0){showToast("এই পণ্যটি স্টকে নেই।");return;}
+  const cart=readArray(CART_KEY),item=cart.find(row=>Number(row.id)===Number(product.id)),quantity=item?Number(item.qty??item.quantity)||0:0;
+  if(quantity+1>stock){showToast("স্টকে থাকা সর্বোচ্চ পরিমাণ কার্টে আছে।");return;}
+  if(item){item.qty=quantity+1;item.quantity=quantity+1;}else cart.push({id:Number(product.id),qty:1});
+  if(writeArray(CART_KEY,cart))showToast("পণ্যটি কার্টে যোগ হয়েছে।");
+ }
+ function addToWishlist(product){
+  const items=readArray(WISHLIST_KEY);if(items.some(item=>Number(item.id)===Number(product.id))){showToast("পণ্যটি আগে থেকেই Wishlist-এ আছে।");return;}
+  items.push({id:Number(product.id),name:String(product.name||"").slice(0,200),price:Number(product.price)||0,image:getImage(product)});
+  if(writeArray(WISHLIST_KEY,items))showToast("Wishlist-এ সংরক্ষণ হয়েছে।");
+ }
+ function addToCompare(product){
+  const items=readArray(COMPARE_KEY);if(items.some(item=>Number(item.id)===Number(product.id))){showToast("পণ্যটি আগে থেকেই Compare List-এ আছে।");return;}
+  if(items.length>=4){showToast("সর্বোচ্চ ৪টি পণ্য Compare করা যাবে।");return;}
+  items.push({id:Number(product.id),name:String(product.name||"").slice(0,200),price:Number(product.price)||0,category:String(product.category||""),description:String(product.description||""),stock:Number(product.stock_quantity)||0,image:getImage(product)});
+  if(writeArray(COMPARE_KEY,items))showToast("Compare List-এ যোগ হয়েছে।");
+ }
+ function createCard(product){
+  const card=document.createElement("article");card.className="product";
+  const imageBox=document.createElement("div");imageBox.className="product-image";const src=getImage(product);
+  if(src){const img=document.createElement("img");img.src=src;img.alt=String(product.name||"পণ্য");img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>{imageBox.replaceChildren();const place=document.createElement("span");place.className="placeholder";place.textContent="🛍️";imageBox.appendChild(place);},{once:true});imageBox.appendChild(img);}
+  else{const place=document.createElement("span");place.className="placeholder";place.textContent="🛍️";imageBox.appendChild(place);}
+  const info=document.createElement("div");info.className="product-info";
+  const name=document.createElement("h2");name.textContent=String(product.name||"পণ্য");
+  const category=document.createElement("div");category.className="category";category.textContent=String(product.category||"অন্যান্য");
+  const priceRow=document.createElement("div");priceRow.className="price-row";
+  const price=document.createElement("strong");price.className="price";price.textContent="৳"+Number(product.price||0).toLocaleString("en-BD",{maximumFractionDigits:2});priceRow.appendChild(price);
+  const oldPrice=Number(product.old_price),currentPrice=Number(product.price),discount=Number(product.discount_percent)||0;
+  if(oldPrice>currentPrice){const old=document.createElement("del");old.className="old";old.textContent="৳"+oldPrice.toLocaleString("en-BD",{maximumFractionDigits:2});priceRow.appendChild(old);}
+  if(discount>0){const badge=document.createElement("span");badge.className="discount";badge.textContent=Math.round(discount)+"% OFF";priceRow.appendChild(badge);}
+  const stock=document.createElement("div");stock.className="stock"+(Number(product.stock_quantity)>0?"":" out");stock.textContent=Number(product.stock_quantity)>0?"স্টকে আছে: "+Number(product.stock_quantity):"স্টক শেষ";
+  const actions=document.createElement("div");actions.className="actions";
+  const add=document.createElement("button");add.type="button";add.className="add";add.textContent="কার্টে যোগ";add.disabled=Number(product.stock_quantity)<=0;add.addEventListener("click",()=>addToCart(product));
+  const wish=document.createElement("button");wish.type="button";wish.textContent="♡ Wishlist";wish.addEventListener("click",()=>addToWishlist(product));
+  const compare=document.createElement("button");compare.type="button";compare.textContent="⇄ Compare";compare.addEventListener("click",()=>addToCompare(product));
+  actions.append(add,wish,compare);info.append(name,category,priceRow,stock,actions);card.append(imageBox,info);return card;
+ }
+ function render(){
+  const query=normalize(search.value);let list=products.filter(product=>!query||[product.name,product.description,product.category].map(normalize).join(" ").includes(query));
+  if(sort.value==="price-low")list.sort((a,b)=>Number(a.price)-Number(b.price));
+  else if(sort.value==="price-high")list.sort((a,b)=>Number(b.price)-Number(a.price));
+  else if(sort.value==="name")list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
+  else list.sort((a,b)=>Number(b.id)-Number(a.id));
+  count.textContent=list.length+"টি পণ্য পাওয়া গেছে";grid.replaceChildren();
+  if(!list.length){const empty=document.createElement("div");empty.className="state";empty.textContent=query?"এই ক্যাটাগরিতে আপনার খোঁজের পণ্য পাওয়া যায়নি।":"এই ক্যাটাগরিতে এখন কোনো পণ্য নেই।";grid.appendChild(empty);return;}
+  list.forEach(product=>grid.appendChild(createCard(product)));
+ }
+ async function load(){
+  if(!requestedCategory){title.textContent="ক্যাটাগরি নির্বাচন করুন";count.textContent="প্রথমে একটি ক্যাটাগরি বেছে নিন";grid.innerHTML='<div class="state"><a href="/pages/store-categories.html">সব ক্যাটাগরি দেখুন</a></div>';return;}
+  title.textContent=requestedCategory;document.title=requestedCategory+" | বাজার ঘর";grid.innerHTML='<div class="state">পণ্য লোড হচ্ছে…</div>';
+  try{
+   const response=await fetch("/api/products",{credentials:"include",cache:"no-store"}),data=await response.json().catch(()=>({}));
+   if(!response.ok||data.success===false)throw new Error(data.message||"পণ্য লোড করা যায়নি।");
+   products=(Array.isArray(data.products)?data.products:[]).filter(product=>normalize(String(product.category||"").trim()||"অন্যান্য")===normalize(requestedCategory));
+   render();
+  }catch(error){count.textContent="লোড ব্যর্থ";grid.innerHTML='<div class="state error">'+escapeHtml(error.message||"পণ্য লোড করা যায়নি।")+'</div>';}
+ }
+ search.addEventListener("input",render);sort.addEventListener("change",render);load();
+})();
+</script>
+</body>
+</html>
