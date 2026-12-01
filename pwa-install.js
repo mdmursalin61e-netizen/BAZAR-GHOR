@@ -23,10 +23,9 @@
     let banner = null;
     let guide = null;
     let dismissedForThisPage = false;
-    let installConfirmedThisPage = false;
 
     async function isInstalled() {
-        if (installConfirmedThisPage || navigator.standalone === true) return true;
+        if (navigator.standalone === true) return true;
 
         if (typeof window.matchMedia === "function") {
             const appModes = [
@@ -432,7 +431,6 @@
     });
 
     window.addEventListener("appinstalled", function () {
-        installConfirmedThisPage = true;
         deferredPrompt = null;
         hideBanner();
     });
