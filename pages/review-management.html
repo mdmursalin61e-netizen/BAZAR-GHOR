@@ -437,6 +437,11 @@ function renderReviews(reviews) {
                 </button>
             `;
         }
+        actionHTML += `
+            <button class="reject" data-action="delete" data-id="${escapeHTML(review.id)}">
+                Delete permanently
+            </button>
+        `;
 
         const verifiedHTML = review.is_verified_purchase
             ? "Verified purchase"
@@ -566,28 +571,18 @@ reviewList.addEventListener("click", async event => {
     const action = button.dataset.action;
     const reviewId = button.dataset.id;
 
-    if (!["approve", "reject"].includes(action) || !reviewId) {
-        return;
-    }
-
-    if (
-        action === "reject" &&
-        !window.confirm("Are you sure you want to reject this review?")
-    ) {
-        return;
-    }
+    if (!["approve", "reject", "delete"].includes(action) || !reviewId) return;
+    if (action === "reject" && !window.confirm("Are you sure you want to reject this review?")) return;
+    if (action === "delete" && !window.confirm("Permanently delete this customer review? This will not delete the order or customer account.")) return;
 
     button.disabled = true;
     button.textContent = "Please wait...";
 
     try {
+        const reviewUrl = "/api/admin/product-reviews/" + encodeURIComponent(reviewId);
         const data = await adminFetch(
-            "/api/admin/product-reviews/" +
-            encodeURIComponent(reviewId) +
-            "/" + action,
-            {
-                method: "PATCH"
-            }
+            action === "delete" ? reviewUrl : reviewUrl + "/" + action,
+            { method: action === "delete" ? "DELETE" : "PATCH" }
         );
 
         showMessage(data.message || "Review updated successfully.");
@@ -603,7 +598,9 @@ reviewList.addEventListener("click", async event => {
         button.disabled = false;
         button.textContent = action === "approve"
             ? "Approve"
-            : "Reject";
+            : action === "delete"
+                ? "Delete permanently"
+                : "Reject";
 
         showMessage(error.message, true);
     }
