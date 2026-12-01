@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Supplier Dashboard | BAZAR GHOR</title>
+<meta name="theme-color" content="#10243a">
+<link rel="stylesheet" href="/assets/supplier-portal.css?v=1">
 
     <style>
         * {
@@ -537,16 +539,7 @@
     </style>
 </head>
 
-<body>
-
-<header>
-    <div>
-        <h2>BAZAR GHOR</h2>
-        <p>Supplier Management Portal | Bangladesh</p>
-    </div>
-
-    <button class="logout-btn" id="logoutBtn">Logout</button>
-</header>
+<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>SUPPLIER PORTAL</small></span></a><nav class="supplier-dashboard-nav" aria-label="Supplier dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a></nav><button class="logout-btn" id="logoutBtn">Logout</button></header>
 
 <main class="container">
 
@@ -601,7 +594,7 @@
     </section>
 
     <!-- SUPPLIER INFORMATION -->
-    <section class="section">
+    <section class="section" id="supplierInfoSection">
         <h2>My Supplier Information</h2>
 
         <div class="info-grid">
@@ -791,7 +784,7 @@
     </section>
 
     <!-- MY PRODUCTS -->
-    <section class="section">
+    <section class="section" id="myProductsSection">
         <h2>My Products</h2>
 
         <div class="table-wrap">
