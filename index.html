@@ -5528,7 +5528,7 @@ function saveToWishlist(id){
     id:Number(product.id),
     name:String(product.name||"").slice(0,200),
     price:Number(pricing(product).final)||0,
-    image:/^https?:\\/\\//i.test(image)?image:""
+    image:(image.startsWith("https://")||image.startsWith("http://"))?image:""
   });
   try{
     localStorage.setItem(key,JSON.stringify(items));
