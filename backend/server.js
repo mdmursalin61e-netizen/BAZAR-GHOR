@@ -9500,6 +9500,23 @@ app.get("/api/admin/settings", requireAdmin, async (req, res) => {
 app.put("/api/admin/settings", requireAdmin, async (req, res) => {
     try {
         const body = req.body || {};
+        const publicWhatsApp = String(body.whatsapp_number ?? "").trim();
+        const publicWhatsAppDigits = publicWhatsApp.replace(/\D/g, "");
+        if (
+            body.whatsapp_number !== undefined &&
+            publicWhatsApp &&
+            (publicWhatsAppDigits.length < 10 || publicWhatsAppDigits.length > 15)
+        ) {
+            return bad(res, "Please enter a valid public business WhatsApp number.");
+        }
+        const publicEmail = String(body.contact_email ?? "").trim();
+        if (
+            body.contact_email !== undefined &&
+            publicEmail &&
+            (publicEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(publicEmail))
+        ) {
+            return bad(res, "Please enter a valid public business email.");
+        }
         for (const key of SETTING_KEYS) {
             if (body[key] !== undefined) {
                 const val = String(body[key]);
