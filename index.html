@@ -5856,6 +5856,9 @@ function openCheckout(){
         $("transactionId").value = "";
     }
 
+    // COD is the default method when checkout opens; refresh its fee line now.
+    renderProfessionalCheckoutSummary();
+
     setMsg($("checkoutMessage"),"");
 
     openModal("checkoutModal");
