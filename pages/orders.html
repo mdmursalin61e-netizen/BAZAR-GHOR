@@ -445,7 +445,7 @@ select, .admin-note-input {
     <div class="top">
         <div>
             <h1>Orders Management</h1>
-            <p>Approve orders, manage delivery &amp; GPS/courier tracking, assign suppliers, archive or restore orders.</p>
+            <p>Approve orders, manage delivery, archive orders, or move them to Hidden Orders. Hidden orders can be restored; order and payment history are kept.</p>
         </div>
 
         <button class="refresh" onclick="loadOrders()">
@@ -679,6 +679,11 @@ function renderOrders(orders) {
             <button class="archive-btn"
                 onclick="archiveOrder(${id})">
                 Archive
+            </button>
+
+            <button class="delete-btn"
+                onclick="deleteOrder(${id})">
+                Move to Hidden
             </button>
         `;
 
@@ -1485,7 +1490,8 @@ async function archiveOrder(id) {
     await performOrderAction(
         `/api/admin/orders/${id}/archive`,
         "PATCH",
-        "Order archived successfully."
+        "Order archived successfully.",
+        "archived"
     );
 }
 
@@ -1503,7 +1509,8 @@ async function restoreOrder(id) {
     await performOrderAction(
         `/api/admin/orders/${id}/restore`,
         "PATCH",
-        "Order restored successfully."
+        "Order restored successfully.",
+        "active"
     );
 }
 
@@ -1521,16 +1528,25 @@ async function deleteOrder(id) {
     await performOrderAction(
         `/api/admin/orders/${id}`,
         "DELETE",
-        "Order moved to Hidden Orders. History was preserved."
+        "Order moved to Hidden Orders. History was preserved.",
+        "deleted"
     );
 }
 
-async function performOrderAction(url, method, successMessage) {
+async function performOrderAction(url, method, successMessage, nextView) {
     try {
         const data = await requestJSON(url, { method });
 
-        showMessage(data.message || successMessage, true);
+        if (nextView) {
+            showingArchived = nextView === "archived";
+            showingDeleted = nextView === "deleted";
+            document.getElementById("activeTab").classList.toggle("active", nextView === "active");
+            document.getElementById("archivedTab").classList.toggle("active", showingArchived);
+            document.getElementById("hiddenTab").classList.toggle("active", showingDeleted);
+        }
+
         await loadOrders();
+        showMessage(data.message || successMessage, true);
 
     } catch (error) {
         showMessage(error.message);
