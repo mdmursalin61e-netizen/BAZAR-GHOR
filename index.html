@@ -4435,6 +4435,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
   .search-suggestion-copy strong{font-size:11px}
 }
 </style>
+<link rel="stylesheet" href="/assets/customer-auth.css?v=1">
 </head>
 
 <body>
@@ -4612,31 +4613,37 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 
 <!-- Authentication Modal -->
 <div class="modal" id="authModal" aria-hidden="true">
-  <div class="modal-box" role="dialog" aria-modal="true">
+  <div class="modal-box auth-card" role="dialog" aria-modal="true">
     <button type="button" class="modal-close" data-close="authModal" aria-label="Close">×</button>
-    <h2>Customer Account</h2>
-    <p class="sub">Login করুন অথবা নতুন Account খুলুন।</p>
+    <div class="auth-brand">
+      <img src="/assets/brand/bazar-ghor-icon-192.webp" alt="">
+      <span class="auth-brand-copy"><strong>বাজার ঘর</strong><small>BAZAR GHOR · CUSTOMER ACCOUNT</small></span>
+    </div>
+    <h2>আপনার অ্যাকাউন্ট</h2>
+    <p class="sub">লগইন করুন অথবা নতুন অ্যাকাউন্ট তৈরি করুন।</p>
     <div class="tabs">
       <button type="button" class="tab active" data-auth="login">Login</button>
       <button type="button" class="tab" data-auth="register">Register</button>
     </div>
     <form id="loginForm">
-      <label for="loginId">Email অথবা Phone *</label>
-      <input type="text" id="loginId" autocomplete="username" required>
-      <label for="loginPass">Password *</label>
-      <input type="password" id="loginPass" autocomplete="current-password" required>
-      <button type="submit" class="big-btn">Login</button>
+      <label for="loginId">ইমেইল অথবা ফোন নম্বর</label>
+      <input type="text" id="loginId" autocomplete="username" placeholder="name@example.com / 01XXXXXXXXX" required>
+      <label for="loginPass">পাসওয়ার্ড</label>
+      <input type="password" id="loginPass" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন" required>
+      <p class="auth-session-note">এই ডিভাইসে লগইন ৩০ দিন পর্যন্ত থাকবে। পরবর্তীতে ব্যবহার করলে সময় আবার বাড়বে।</p>
+      <button type="submit" class="big-btn" id="customerLoginButton">লগইন করুন</button>
     </form>
     <form id="registerForm" class="hidden">
-      <label for="regName">Full Name *</label>
-      <input type="text" id="regName" maxlength="150" autocomplete="name" required>
-      <label for="regEmail">Email *</label>
-      <input type="email" id="regEmail" maxlength="150" autocomplete="email" required>
-      <label for="regPhone">Phone *</label>
-      <input type="tel" id="regPhone" maxlength="30" autocomplete="tel" required>
-      <label for="regPass">Password * (কমপক্ষে ৬ অক্ষর)</label>
-      <input type="password" id="regPass" minlength="6" autocomplete="new-password" required>
-      <button type="submit" class="big-btn">Create Account</button>
+      <label for="regName">আপনার নাম</label>
+      <input type="text" id="regName" maxlength="150" autocomplete="name" placeholder="সম্পূর্ণ নাম লিখুন" required>
+      <label for="regEmail">ইমেইল ঠিকানা</label>
+      <input type="email" id="regEmail" maxlength="255" autocomplete="email" placeholder="name@example.com" required>
+      <label for="regPhone">মোবাইল নম্বর</label>
+      <input type="tel" id="regPhone" maxlength="30" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+      <label for="regPass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
+      <input type="password" id="regPass" minlength="6" maxlength="72" autocomplete="new-password" placeholder="একটি নিরাপদ পাসওয়ার্ড দিন" required>
+      <p class="auth-session-note">অ্যাকাউন্টের তথ্য নিরাপদে সংরক্ষিত থাকবে। ওয়েবসাইট আপডেট হলেও অ্যাকাউন্ট মুছে যাবে না।</p>
+      <button type="submit" class="big-btn" id="customerRegisterButton">অ্যাকাউন্ট তৈরি করুন</button>
     </form>
     <p class="form-msg" id="authMessage" aria-live="polite"></p>
   </div>
@@ -4868,7 +4875,9 @@ async function api(path,{method="GET",body}={}){
   try{data=await res.json()}catch(e){data={}}
 
   if(!res.ok || data.success===false){
-    throw new Error(data.message || "Request failed");
+    const error = new Error(data.message || "Request failed");
+    error.status = res.status;
+    throw error;
   }
   return data;
 }
@@ -5492,6 +5501,7 @@ function addToCart(id, btn){
     btn.classList.add("added");
   }
   updateCartCount(true);
+  showCartToast("✓ পণ্যটি কার্টে যোগ হয়েছে।");
 
 }
 
@@ -6130,14 +6140,29 @@ function switchAccTab(tab){
 }
 
 async function checkCustomer(){
-  if(!getToken()){customer=null;syncAccountUI();return}
+  if(!getToken()){
+    customer=null;
+    syncAccountUI();
+    return;
+  }
+
   try{
     const d=await api("/api/customer/me");
     customer=d.customer || null;
+
+    // Save the refreshed rolling 30-day token returned by the server.
+    if(d.token) setToken(d.token);
   }catch(e){
-    setToken("");
+    // Only a confirmed authentication rejection invalidates the saved session.
+    // Temporary Render cold starts/network/5xx errors must not erase the token.
+    if(e.status===401 || e.status===403){
+      setToken("");
+    }else{
+      console.warn("Customer session could not be checked; keeping saved token:",e.message);
+    }
     customer=null;
   }
+
   syncAccountUI();
 }
 
@@ -6476,29 +6501,53 @@ $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   setMsg($("authMessage"),"Login হচ্ছে...",true);
   try{
-    const d=await api("/api/customer/login",{method:"POST",body:{login:$("loginId").value.trim(),password:$("loginPass").value}});
+    const button=$("customerLoginButton");
+    button.disabled=true;
+    button.textContent="লগইন হচ্ছে...";
+    const d=await api("/api/customer/login",{
+      method:"POST",
+      body:{identifier:$("loginId").value.trim(),password:$("loginPass").value}
+    });
+    if(!d.token) throw new Error("লগইন সেশন তৈরি হয়নি। আবার চেষ্টা করুন।");
     setToken(d.token);
     customer=d.customer;
     syncAccountUI();
     closeModal("authModal");
     showCartToast(`স্বাগতম, ${customer.name}!`);
-  }catch(err){setMsg($("authMessage"),err.message)}
+    button.disabled=false;
+    button.textContent="লগইন করুন";
+  }catch(err){
+    setMsg($("authMessage"),err.message);
+    const button=$("customerLoginButton");
+    button.disabled=false;
+    button.textContent="লগইন করুন";
+  }
 });
 
 $("registerForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  setMsg($("authMessage"),"Account তৈরি হচ্ছে...",true);
+  setMsg($("authMessage"),"অ্যাকাউন্ট তৈরি হচ্ছে...",true);
+  const button=$("customerRegisterButton");
+  button.disabled=true;
+  button.textContent="তৈরি হচ্ছে...";
   try{
     const d=await api("/api/customer/register",{
       method:"POST",
       body:{name:$("regName").value.trim(),email:$("regEmail").value.trim(),phone:$("regPhone").value.trim(),password:$("regPass").value}
     });
+    if(!d.token) throw new Error("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু লগইন সেশন পাওয়া যায়নি।");
     setToken(d.token);
     customer=d.customer;
     syncAccountUI();
     closeModal("authModal");
-    showCartToast(`Account তৈরি হয়েছে! স্বাগতম, ${customer.name}`);
-  }catch(err){setMsg($("authMessage"),err.message)}
+    showCartToast(`অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম, ${customer.name}`);
+    button.disabled=false;
+    button.textContent="অ্যাকাউন্ট তৈরি করুন";
+  }catch(err){
+    setMsg($("authMessage"),err.message);
+    button.disabled=false;
+    button.textContent="অ্যাকাউন্ট তৈরি করুন";
+  }
 });
 
 $("profileForm").addEventListener("submit",async e=>{
@@ -6545,6 +6594,11 @@ $("supportForm").addEventListener("submit",async e=>{
 updateCartCount();
 renderCart();
 Promise.all([loadProducts(),loadServices(),loadSettings(),checkCustomer()]).then(renderCart);
+
+if(new URLSearchParams(window.location.search).get("login")==="1"){
+  openModal("authModal");
+  window.history.replaceState(null,"",window.location.pathname);
+}
 </script>
 <script src="/pwa-install.js?v=6-brand2" defer></script>
 <script src="/assets/performance.js" defer></script>

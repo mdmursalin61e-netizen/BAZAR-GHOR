@@ -1,0 +1,176 @@
+/* Customer authentication UI — BAZAR GHOR / বাজার ঘর */
+#authModal .auth-card{
+  width:min(100%,500px);
+  max-width:500px;
+  padding:clamp(20px,4vw,30px);
+  overflow:hidden;
+  border:1px solid rgba(31,67,112,.10);
+  border-radius:22px;
+  background:linear-gradient(165deg,#fff 0%,#f8fbff 100%);
+  box-shadow:0 24px 75px rgba(9,29,58,.24);
+}
+#authModal .auth-brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 19px;
+}
+#authModal .auth-brand img{
+  display:block;
+  width:52px;
+  height:52px;
+  flex:0 0 52px;
+  object-fit:contain;
+  padding:4px;
+  border:1px solid #e6edf6;
+  border-radius:15px;
+  background:#10243a;
+}
+#authModal .auth-brand-copy{display:grid;gap:2px;min-width:0}
+#authModal .auth-brand-copy strong{
+  color:#10243a;
+  font-size:17px;
+  font-weight:950;
+  line-height:1.3;
+}
+#authModal .auth-brand-copy small{
+  color:#718198;
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.11em;
+}
+#authModal .auth-card h2{
+  margin:0 0 5px;
+  color:#10243a;
+  font-size:23px;
+  font-weight:950;
+  letter-spacing:-.02em;
+}
+#authModal .auth-card>.sub{
+  margin:0 0 18px;
+  color:#718198;
+  font-size:12px;
+  line-height:1.6;
+}
+#authModal .tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px;
+  padding:5px;
+  margin:0 0 17px;
+  border:1px solid #e6edf5;
+  border-radius:13px;
+  background:#f1f5fa;
+}
+#authModal .tabs .tab{
+  min-height:41px;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#64748b;
+  font-size:13px;
+  font-weight:850;
+}
+#authModal .tabs .tab.active{
+  color:#12345a;
+  background:#fff;
+  box-shadow:0 2px 10px rgba(15,39,70,.09);
+}
+#authModal form{display:grid;gap:8px}
+#authModal form.hidden{display:none!important}
+#authModal form label{
+  margin:5px 0 0;
+  color:#30445f;
+  font-size:12px;
+  font-weight:850;
+}
+#authModal form input:not([type=checkbox]){
+  display:block;
+  width:100%;
+  min-height:47px;
+  padding:11px 13px;
+  border:1px solid #d7e1ed;
+  border-radius:11px;
+  outline:0;
+  background:#fff;
+  color:#172b45;
+  font:inherit;
+  font-size:14px;
+  transition:border-color .18s,box-shadow .18s;
+}
+#authModal form input:not([type=checkbox]):focus{
+  border-color:#2872b9;
+  box-shadow:0 0 0 3px rgba(40,114,185,.12);
+}
+#authModal form input::placeholder{color:#9aa8ba}
+#authModal .auth-session-note{
+  margin:5px 0 7px;
+  padding:10px 11px;
+  border:1px solid #e1ebf5;
+  border-radius:10px;
+  background:#f1f7fc;
+  color:#5d7189;
+  font-size:11px;
+  line-height:1.55;
+}
+#authModal .big-btn{
+  min-height:48px;
+  margin-top:3px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(105deg,#15395f,#1769aa);
+  color:#fff;
+  box-shadow:0 7px 17px rgba(23,105,170,.18);
+  font-size:14px;
+  font-weight:900;
+  transition:transform .18s,filter .18s;
+}
+#authModal .big-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#authModal .big-btn:disabled{opacity:.65;transform:none;cursor:wait}
+#authModal #authMessage{
+  min-height:18px;
+  margin:12px 0 0;
+  font-size:12px;
+  line-height:1.55;
+}
+#authModal .modal-close{
+  top:12px;
+  right:12px;
+  width:34px;
+  height:34px;
+  border:1px solid #e7edf5;
+  border-radius:50%;
+  background:#fff;
+  color:#4b5d73;
+}
+#cartToast{
+  min-height:48px;
+  padding:12px 17px;
+  gap:11px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:15px;
+  background:linear-gradient(125deg,#11794e,#0c633f);
+  box-shadow:0 13px 34px rgba(12,80,54,.25);
+}
+#cartToast .cart-toast-icon{
+  width:27px;
+  height:27px;
+  flex:0 0 27px;
+  font-size:15px;
+}
+#cartToast .cart-toast-text{font-size:13px;line-height:1.4}
+@media(max-width:650px){
+  #authModal .auth-card{
+    width:calc(100% - 20px);
+    max-width:500px;
+    padding:21px 17px;
+    border-radius:19px;
+  }
+  #authModal .auth-brand img{width:46px;height:46px;flex-basis:46px}
+  #authModal .auth-card h2{font-size:20px}
+  #authModal form input:not([type=checkbox]){min-height:45px;font-size:16px}
+  #cartToast{top:calc(10px + env(safe-area-inset-top));max-width:calc(100vw - 24px)}
+}
+@media(prefers-reduced-motion:reduce){
+  #authModal .big-btn,#authModal form input:not([type=checkbox]){transition:none}
+}

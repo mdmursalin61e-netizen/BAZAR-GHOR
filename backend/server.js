@@ -19,7 +19,8 @@ const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET;
 const TOKEN_COOKIE = "elite_admin_token";
 const COOKIE_MAX_AGE = 8 * 60 * 60;
-const CUSTOMER_TOKEN_TTL = "7d";
+// Customer sessions use a rolling 30-day lifetime; /api/customer/me refreshes it.
+const CUSTOMER_TOKEN_TTL = "30d";
 
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
     throw new Error("JWT_SECRET is missing or too short.");
@@ -126,6 +127,32 @@ function normalizePhone(value) {
 
 function isValidPhone(p) {
     return /^\+?\d{7,15}$/.test(p);
+}
+
+// Match Bangladesh phone numbers stored as local (01...), national (1...),
+// or international (8801...) formats without changing existing customer rows.
+function getCustomerPhoneLookup(value) {
+    const normalized = normalizePhone(value);
+    const digits = normalized.replace(/\D/g, "");
+    let local = digits;
+
+    if (digits.startsWith("880") && digits.length === 13) {
+        local = digits.slice(3);
+    } else if (digits.startsWith("0") && digits.length === 11) {
+        local = digits.slice(1);
+    } else if (digits.length !== 10) {
+        return {
+            canonical: normalized,
+            local: digits,
+            international: digits
+        };
+    }
+
+    return {
+        canonical: "0" + local,
+        local,
+        international: "880" + local
+    };
 }
 
 function isSafeHttpUrl(rawUrl) {
@@ -3008,27 +3035,38 @@ async function handleCustomerRegister(req, res) {
 
         const cleanName = str(name);
         const cleanEmail = str(email).toLowerCase();
-        const cleanPhone = normalizePhone(phone);
+        const phoneLookup = getCustomerPhoneLookup(phone);
+        const cleanPhone = phoneLookup.canonical;
 
         if (!cleanName || cleanName.length > 150) return bad(res, "Please enter a valid name.");
         if (!cleanEmail || cleanEmail.length > 255 || !EMAIL_REGEX.test(cleanEmail)) {
             return bad(res, "Please enter a valid email address.");
         }
         if (!isValidPhone(cleanPhone)) return bad(res, "Please enter a valid phone number.");
-        if (typeof password !== "string" || password.length < 6 || password.length > 128) {
-            return bad(res, "Password must be between 6 and 128 characters.");
+        if (
+            typeof password !== "string" ||
+            password.length < 6 ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
+            return bad(res, "Password must be at least 6 characters and no more than 72 UTF-8 bytes.");
         }
 
         const phoneTaken = await sql`
             SELECT id FROM customers
-            WHERE phone = ${cleanPhone} AND password_hash IS NOT NULL
+            WHERE (
+                phone = ${cleanPhone}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.canonical}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.local}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.international}
+            )
+              AND password_hash IS NOT NULL
             LIMIT 1
         `;
 
         const existing = await sql`
             SELECT id, phone, password_hash, is_archived
             FROM customers
-            WHERE LOWER(email) = ${cleanEmail}
+            WHERE LOWER(TRIM(email)) = ${cleanEmail}
             LIMIT 1
         `;
 
@@ -3038,10 +3076,11 @@ async function handleCustomerRegister(req, res) {
         if (existing.length > 0) {
             const old = existing[0];
 
+            const oldPhoneLookup = getCustomerPhoneLookup(old.phone);
             const canClaim =
                 !old.password_hash &&
                 !old.is_archived &&
-                normalizePhone(old.phone) === cleanPhone;
+                oldPhoneLookup.canonical === cleanPhone;
 
             if (!canClaim) return bad(res, "This email is already registered.", 409);
             if (phoneTaken.length > 0 && String(phoneTaken[0].id) !== String(old.id)) {
@@ -3090,29 +3129,42 @@ async function handleCustomerRegister(req, res) {
 
 async function handleCustomerLogin(req, res) {
     try {
-        const { email, phone, identifier, password } = req.body || {};
-        if (typeof password !== "string" || !password) {
+        const { email, phone, identifier, login, password } = req.body || {};
+        if (typeof password !== "string" || !password || password.length > 128) {
             return bad(res, "Please enter your email/phone and password.");
         }
 
-        const rawId = str(identifier || email || phone);
-        if (!rawId) return bad(res, "Please enter your email/phone and password.");
+        // Accept the current UI field ("login") and legacy API field names.
+        const rawId = str(login || identifier || email || phone);
+        if (!rawId || rawId.length > 255) {
+            return bad(res, "Please enter your email/phone and password.");
+        }
 
         const isEmail = rawId.includes("@");
         const cleanEmail = isEmail ? rawId.toLowerCase() : "";
-        const cleanPhone = !isEmail ? normalizePhone(rawId) : "";
+        const phoneLookup = !isEmail ? getCustomerPhoneLookup(rawId) : null;
+        const cleanPhone = phoneLookup ? phoneLookup.canonical : "";
+
+        if (!isEmail && !isValidPhone(cleanPhone)) {
+            return bad(res, "Enter a valid email address or phone number.");
+        }
 
         const rows = isEmail
             ? await sql`
                 SELECT id, name, email, phone, address, created_at, password_hash, token_version, is_archived
                 FROM customers
-                WHERE LOWER(email) = ${cleanEmail}
+                WHERE LOWER(TRIM(email)) = ${cleanEmail}
                 LIMIT 1
               `
             : await sql`
                 SELECT id, name, email, phone, address, created_at, password_hash, token_version, is_archived
                 FROM customers
-                WHERE phone = ${cleanPhone}
+                WHERE (
+                    phone = ${cleanPhone}
+                    OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.canonical}
+                    OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.local}
+                    OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.international}
+                )
                 LIMIT 1
               `;
 
@@ -3153,14 +3205,24 @@ app.post("/api/customers/login", customerLoginLimiter, handleCustomerLogin);
 
 app.get("/api/customer/me", requireCustomer, (req, res) => {
     res.setHeader("Cache-Control", "no-store");
-    return res.json({ success: true, customer: publicCustomer(req.customer) });
+
+    // Refresh the signed session whenever the existing customer session is valid.
+    // The customer row remains in PostgreSQL; deployment never recreates or clears it.
+    return res.json({
+        success: true,
+        token: signCustomerToken(req.customer),
+        customer: publicCustomer(req.customer)
+    });
 });
 
 app.put("/api/customer/profile", requireCustomer, async (req, res) => {
     try {
         const { name, phone, address } = req.body || {};
         const cleanName = name !== undefined ? str(name) : req.customer.name;
-        const cleanPhone = phone !== undefined ? normalizePhone(phone) : req.customer.phone;
+        const cleanPhone = phone !== undefined
+            ? getCustomerPhoneLookup(phone).canonical
+            : req.customer.phone;
+        const phoneLookup = getCustomerPhoneLookup(cleanPhone);
         const cleanAddress = address !== undefined ? str(address) : (req.customer.address || "");
 
         if (!cleanName || cleanName.length > 150) return bad(res, "Please enter a valid name.");
@@ -3169,7 +3231,14 @@ app.put("/api/customer/profile", requireCustomer, async (req, res) => {
 
         const phoneTaken = await sql`
             SELECT id FROM customers
-            WHERE phone = ${cleanPhone} AND id <> ${req.customer.id} AND password_hash IS NOT NULL
+            WHERE (
+                phone = ${cleanPhone}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.canonical}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.local}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.international}
+            )
+              AND id <> ${req.customer.id}
+              AND password_hash IS NOT NULL
             LIMIT 1
         `;
         if (phoneTaken.length > 0) return bad(res, "This phone number is already in use.", 409);
