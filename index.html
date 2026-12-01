@@ -4641,7 +4641,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
       <label for="regPhone">মোবাইল নম্বর</label>
       <input type="tel" id="regPhone" maxlength="30" autocomplete="tel" placeholder="01XXXXXXXXX" required>
       <label for="regPass">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label>
-      <input type="password" id="regPass" minlength="6" maxlength="128" autocomplete="new-password" placeholder="একটি নিরাপদ পাসওয়ার্ড দিন" required>
+      <input type="password" id="regPass" minlength="6" maxlength="72" autocomplete="new-password" placeholder="একটি নিরাপদ পাসওয়ার্ড দিন" required>
       <p class="auth-session-note">অ্যাকাউন্টের তথ্য নিরাপদে সংরক্ষিত থাকবে। ওয়েবসাইট আপডেট হলেও অ্যাকাউন্ট মুছে যাবে না।</p>
       <button type="submit" class="big-btn" id="customerRegisterButton">অ্যাকাউন্ট তৈরি করুন</button>
     </form>
@@ -6594,6 +6594,11 @@ $("supportForm").addEventListener("submit",async e=>{
 updateCartCount();
 renderCart();
 Promise.all([loadProducts(),loadServices(),loadSettings(),checkCustomer()]).then(renderCart);
+
+if(new URLSearchParams(window.location.search).get("login")==="1"){
+  openModal("authModal");
+  window.history.replaceState(null,"",window.location.pathname);
+}
 </script>
 <script src="/pwa-install.js?v=6-brand2" defer></script>
 <script src="/assets/performance.js" defer></script>
