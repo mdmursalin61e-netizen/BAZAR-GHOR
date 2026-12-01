@@ -255,7 +255,7 @@ th{background:#f7f9fc;color:#64748b}
         <h2>All Orders</h2>
 
         <div class="muted">
-            Search, filter, export and print order invoices.
+            Search, filter, export and print order invoices. Archive moves an order to Archived; Move to Hidden removes it from working lists but keeps its payment and delivery history and allows restoration.
         </div>
 
         <div class="toolbar">
@@ -569,10 +569,9 @@ async function loadOrders(){
 }
 
 async function runProOrderAction(id, action) {
-    const view = $("visibilityFilter").value;
     const messages = {
-        archive: "Archive this order from active operations? Payment and delivery history will remain available.",
-        hide: "Move this order to Hidden Orders? This does not erase the order or payment history.",
+        archive: "Archive this order? It will move to Archived Orders. Payment and delivery history will remain available.",
+        hide: "Move this order to Hidden Orders? It will no longer appear in Active or Archived lists, but its record can still be restored.",
         restore: "Restore this order to Active Orders?"
     };
     if (!window.confirm(messages[action])) return;
@@ -599,8 +598,12 @@ async function runProOrderAction(id, action) {
         if (!response.ok || data.success === false) {
             throw new Error(data.message || "Order update failed.");
         }
-        showMessage(data.message || "Order updated. History was preserved.", true);
+
+        const nextView = { archive: "archived", hide: "deleted", restore: "active" }[action];
+        if (nextView) $("visibilityFilter").value = nextView;
+        currentPage = 1;
         await loadOrders();
+        showMessage(data.message || "Order updated. History was preserved.", true);
     } catch (error) {
         showMessage(error.message);
     }
@@ -738,7 +741,8 @@ function renderOrders(){
                                 : ($("visibilityFilter").value === "archived"
                                     ? `<button class="secondary" onclick="restoreProOrder(${Number(order.id)})">Restore</button>
                                        <button class="danger" onclick="hideProOrder(${Number(order.id)})">Hide</button>`
-                                    : `<button class="secondary" onclick="archiveProOrder(${Number(order.id)})">Archive</button>`)}
+                                    : `<button class="secondary" onclick="archiveProOrder(${Number(order.id)})">Archive</button>
+                                       <button class="danger" onclick="hideProOrder(${Number(order.id)})">Move to Hidden</button>`)}
                         </div>
                     </td>
 
