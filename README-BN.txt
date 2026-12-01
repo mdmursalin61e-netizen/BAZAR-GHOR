@@ -50,6 +50,13 @@ Environment variables:
 - BKASH_RECEIVE_NUMBER / NAGAD_RECEIVE_NUMBER: existing payment environment values.
 - VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY / VAPID_SUBJECT: optional web push settings.
 
+Customer Account ও Login Session:
+- Customer account এবং password hash Neon PostgreSQL-এর customers টেবিলে থাকে; সাধারণ website redeploy এ table/data reset হয় না।
+- Login token browser-এর localStorage-এ bazarGhorCustomerToken key-তে থাকে এবং server ৩০ দিনের rolling session refresh করে।
+- সাময়িক network/Render error হলে saved token মুছে ফেলা হয় না; শুধুমাত্র confirmed authentication rejection-এ নতুন করে login করতে হয়।
+- Render-এর JWT_SECRET একই রাখুন। Routine deployment-এর সময় এই secret বদলাবেন না, কারণ এটি বদলালে আগের login token আর যাচাই করা যাবে না।
+- Browser storage clear, private browsing বা app/device data মুছে ফেললে session token হারাতে পারে; তবে database-এর customer account মুছে যায় না এবং একই email/phone ও password দিয়ে আবার login করা যায়।
+
 সিক্রেট সুরক্ষা:
 - আসল .env কখনো GitHub-এ commit/push করবেন না।
 - API key, DATABASE_URL, JWT_SECRET, admin password বা payment details chat/screenshot/log-এ প্রকাশ করবেন না।
