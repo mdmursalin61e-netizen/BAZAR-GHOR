@@ -132,3 +132,36 @@ footer,.footer,.market-footer{background:#30251f!important;color:#f8eee6!importa
 }
 @media(max-width:380px){.market-products .product-actions{grid-template-columns:1fr}.home-category-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Compact, rounded homepage hero — especially comfortable on mobile. */
+.market-hero{
+  min-height:220px!important;
+  padding:18px 26px!important;
+  margin-bottom:16px!important;
+  border-radius:24px!important;
+}
+.market-hero .hero-copy{padding:22px 26px!important}
+.market-hero .hero-copy h2{font-size:clamp(25px,3.8vw,38px)!important;line-height:1.12!important;margin:5px 0!important}
+.market-hero .hero-copy p{font-size:12px!important}
+.market-hero .hero-copy>a{margin-top:9px!important;padding:8px 16px!important}
+.market-hero .hero-art{transform:scale(.84);transform-origin:center right}
+@media(max-width:650px){
+  .market-hero{
+    min-height:164px!important;
+    padding:10px 12px!important;
+    margin-bottom:12px!important;
+    border-radius:19px!important;
+  }
+  .market-hero .hero-copy{padding:14px 12px!important;max-width:70%!important}
+  .market-hero .hero-copy>span{font-size:9px!important;padding:4px 9px!important}
+  .market-hero .hero-copy h2{font-size:23px!important;line-height:1.12!important;margin:4px 0!important}
+  .market-hero .hero-copy p{font-size:9px!important;line-height:1.45!important;max-width:180px!important}
+  .market-hero .hero-copy>a{font-size:9px!important;padding:7px 12px!important;margin-top:7px!important}
+  .market-hero .hero-art{transform:scale(.62)!important;transform-origin:center right;gap:4px!important;padding-right:0!important;margin-right:-12px!important}
+}
+@media(max-width:380px){
+  .market-hero{min-height:154px!important;padding:8px!important}
+  .market-hero .hero-copy{padding:12px 8px!important;max-width:72%!important}
+  .market-hero .hero-copy h2{font-size:21px!important}
+  .market-hero .hero-art{transform:scale(.54)!important;margin-right:-18px!important}
+}
