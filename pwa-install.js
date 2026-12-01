@@ -73,6 +73,7 @@
             const expectedAppId = new URL(APP_ID);
             const installed = apps.some(app => {
                 if (!app || app.platform !== "webapp") return false;
+                if (!app.url && !app.id) return false;
 
                 const appUrl = normalizeAppUrl(app.url, "");
                 const appId = normalizeAppUrl(app.id, "");
