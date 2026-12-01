@@ -1,8 +1,8 @@
 "use strict";
 
-/* BAZAR_GHOR_PWA_INSTALL_V3 */
+/* BAZAR_GHOR_PWA_INSTALL_V4 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v11-bazar-ghor";
+const CACHE_VERSION = "bazar-ghor-pwa-v12-bazar-ghor";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 

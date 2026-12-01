@@ -1,6 +1,6 @@
 "use strict";
 
-/* BAZAR_GHOR_PWA_INSTALL_V3 */
+/* BAZAR_GHOR_PWA_INSTALL_V4 */
 
 (function () {
 
@@ -24,36 +24,63 @@
     let guide = null;
     let dismissedForThisPage = false;
 
-    async function isInstalled() {
-        if (navigator.standalone === true) return true;
+    function supportsReliableRelatedAppCheck() {
+        const ua = navigator.userAgent || "";
+        const androidChrome = /Android/i.test(ua) && /Chrome\/(\d+)/i.test(ua) &&
+            !/(EdgA|OPR|SamsungBrowser|CriOS)/i.test(ua);
+        if (androidChrome) {
+            const version = Number((ua.match(/Chrome\/(\d+)/i) || [])[1]);
+            return Number.isFinite(version) && version >= 84;
+        }
+        const edgeVersion = Number((ua.match(/Edg\/(\d+)/i) || [])[1]);
+        if (Number.isFinite(edgeVersion) && edgeVersion >= 140) return true;
+        const chromeVersion = Number((ua.match(/Chrome\/(\d+)/i) || [])[1]);
+        return !/Android|Edg|OPR|SamsungBrowser|CriOS/i.test(ua) &&
+            Number.isFinite(chromeVersion) && chromeVersion >= 140;
+    }
 
+    function normalizeAppUrl(value, fallback) {
+        if (!value) return fallback;
+        try {
+            const url = new URL(value, window.location.origin);
+            url.search = "";
+            url.hash = "";
+            return url.href;
+        } catch {
+            return "";
+        }
+    }
+
+    async function getInstallStatus() {
+        if (navigator.standalone === true) return "installed";
         if (typeof window.matchMedia === "function") {
-            const appModes = [
+            const modes = [
                 "(display-mode: standalone)",
                 "(display-mode: minimal-ui)",
                 "(display-mode: window-controls-overlay)",
                 "(display-mode: tabbed)"
             ];
-            if (appModes.some(query => window.matchMedia(query).matches)) return true;
+            if (modes.some(query => window.matchMedia(query).matches)) return "installed";
         }
-
-        // Chromium may report a related installed web app from a normal tab.
-        // This API is optional and is not supported by every browser.
-        if (typeof navigator.getInstalledRelatedApps === "function") {
-            try {
-                const installedApps = await navigator.getInstalledRelatedApps();
-                return installedApps.some(app =>
-                    app &&
-                    app.platform === "webapp" &&
-                    (!app.url || app.url === APP_MANIFEST_URL || app.url.endsWith("/manifest.webmanifest")) &&
-                    (!app.id || app.id === APP_ID)
-                );
-            } catch (error) {
-                console.info("Installed-app status is unavailable in this browser.", error);
-            }
+        if (typeof navigator.getInstalledRelatedApps !== "function" || !supportsReliableRelatedAppCheck()) {
+            return "unknown";
         }
-
-        return false;
+        try {
+            const apps = await navigator.getInstalledRelatedApps();
+            const installed = apps.some(app => {
+                if (!app || app.platform !== "webapp") return false;
+                const appUrl = normalizeAppUrl(app.url, APP_MANIFEST_URL);
+                const appId = normalizeAppUrl(app.id, APP_ID);
+                const urlMatches = !app.url || appUrl === APP_MANIFEST_URL ||
+                    (appUrl && new URL(appUrl, window.location.origin).pathname === "/manifest.webmanifest");
+                const idMatches = !app.id || appId === APP_ID;
+                return urlMatches && idMatches;
+            });
+            return installed ? "installed" : "not-installed";
+        } catch (error) {
+            console.info("Installed-app status is unavailable in this browser.", error);
+            return "unknown";
+        }
     }
 
     function hideBanner() {
@@ -378,23 +405,24 @@
             openGuide();
             return;
         }
-
         const installEvent = deferredPrompt;
         deferredPrompt = null;
-
+        const button = banner && banner.querySelector(".bgh-pwa-install");
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Opening…";
+        }
         try {
             await installEvent.prompt();
-
             const result = await installEvent.userChoice;
-
+            dismissedForThisPage = true;
+            hideBanner();
             if (result && result.outcome === "accepted") {
-                hideBanner();
-            } else {
-                hideBanner();
+                console.info("বাজার ঘর installation accepted; waiting for appinstalled.");
             }
-
         } catch (error) {
             console.warn("বাজার ঘর install prompt:", error);
+            if (button) button.disabled = false;
             openGuide();
         }
     }
@@ -432,36 +460,58 @@
 
     window.addEventListener("appinstalled", function () {
         deferredPrompt = null;
+        dismissedForThisPage = true;
         hideBanner();
     });
 
     // Never persist an "installed" flag: a stale flag can survive an uninstall.
-    async function startInstallInvitation() {
-        if (await isInstalled()) {
-            hideBanner();
-            return;
-        }
+    let installCheckPromise = null;
+    let checkScheduled = false;
 
-        if (!dismissedForThisPage) createBanner();
+    async function startInstallInvitation() {
+        if (dismissedForThisPage || installCheckPromise) return installCheckPromise;
+        installCheckPromise = (async function () {
+            const status = await getInstallStatus();
+            if (status === "installed") {
+                hideBanner();
+                return;
+            }
+            // Unknown is not proof of installation. Keep the invitation, not a false Installed label.
+            if (!dismissedForThisPage) createBanner();
+        })();
+        try {
+            await installCheckPromise;
+        } finally {
+            installCheckPromise = null;
+        }
     }
 
-    // Re-check when the user returns to the browser after an install/uninstall.
-    window.addEventListener("pageshow", startInstallInvitation);
-    window.addEventListener("focus", startInstallInvitation);
+    function scheduleInstallCheck() {
+        if (checkScheduled || dismissedForThisPage) return;
+        checkScheduled = true;
+        window.setTimeout(function () {
+            checkScheduled = false;
+            startInstallInvitation();
+        }, 350);
+    }
+
+    // Re-check when the user returns to the browser after installing or uninstalling.
+    window.addEventListener("pageshow", scheduleInstallCheck);
+    window.addEventListener("focus", scheduleInstallCheck);
     document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") startInstallInvitation();
+        if (document.visibilityState === "visible") scheduleInstallCheck();
     });
 
     if (document.readyState === "loading") {
         document.addEventListener(
             "DOMContentLoaded",
             function () {
-                window.setTimeout(startInstallInvitation, 1800);
+                window.setTimeout(scheduleInstallCheck, 1800);
             },
             { once: true }
         );
     } else {
-        window.setTimeout(startInstallInvitation, 1800);
+        window.setTimeout(scheduleInstallCheck, 1800);
     }
 
 })();
