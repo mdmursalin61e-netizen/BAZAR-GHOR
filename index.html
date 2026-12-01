@@ -4436,6 +4436,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 }
 .wishlist-add-btn{display:block;width:100%;margin-top:7px;padding:8px;border:1px solid #dfe5ef;border-radius:8px;background:#fff;color:#29436b;font-size:10px;font-weight:800;cursor:pointer}
 .wishlist-add-btn:hover{background:#f4f7fc;border-color:#b9c8df}
+.compare-add-btn{border-color:#d8e4f2;background:#f7faff}
 </style>
 <link rel="stylesheet" href="/assets/customer-auth.css?v=1">
 </head>
@@ -4573,6 +4574,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
     <a href="/pages/my-account.html">আমার অ্যাকাউন্ট</a>
     <a href="/pages/advanced-product-search.html">পণ্য খুঁজুন</a>
     <a href="/pages/wishlist.html">Wishlist</a>
+    <a href="/pages/compare-products.html">Compare Products</a>
   </div>
   <div class="footer-bottom">© 2026 বাজার ঘর (Bazar Ghor)। সর্বস্বত্ব সংরক্ষিত।</div>
 </footer>
@@ -5059,6 +5061,7 @@ ${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} স
           <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ"}</button>
         </div>
         <button type="button" class="wishlist-add-btn" data-wishlist-add="${p.id}" aria-label="Wishlist-এ সংরক্ষণ করুন">♡ Wishlist</button>
+        <button type="button" class="wishlist-add-btn compare-add-btn" data-compare-add="${p.id}" aria-label="Compare List-এ যোগ করুন">⇄ Compare</button>
       </div>
     </article>
   `;
@@ -5536,6 +5539,39 @@ function saveToWishlist(id){
   }catch(e){
     showCartToast("Wishlist সংরক্ষণ করা যায়নি।");
   }
+}
+
+function addToCompare(id){
+  const product=findProduct(id);
+  if(!product) return;
+  const key="bazar_ghor_compare_v1";
+  let items=[];
+  try{
+    const stored=JSON.parse(localStorage.getItem(key)||"[]");
+    items=Array.isArray(stored)?stored:[];
+  }catch(e){items=[];}
+  if(items.some(item=>Number(item.id)===Number(product.id))){
+    showCartToast("পণ্যটি আগে থেকেই Compare List-এ আছে।");
+    return;
+  }
+  if(items.length>=4){
+    showCartToast("একসাথে সর্বোচ্চ ৪টি পণ্য Compare করা যাবে।");
+    return;
+  }
+  const image=getGalleryList(product)[0]||"";
+  items.push({
+    id:Number(product.id),
+    name:String(product.name||"").slice(0,200),
+    price:Number(pricing(product).final)||0,
+    category:String(product.category||""),
+    description:String(product.description||""),
+    stock:Number(product.stock_quantity)||0,
+    image:(image.startsWith("https://")||image.startsWith("http://"))?image:""
+  });
+  try{
+    localStorage.setItem(key,JSON.stringify(items));
+    showCartToast("পণ্যটি Compare List-এ যোগ হয়েছে।");
+  }catch(e){showCartToast("Compare List সংরক্ষণ করা যায়নি।");}
 }
 
 function changeQty(id,delta){
@@ -6377,6 +6413,9 @@ document.addEventListener("click",e=>{
 
   const wishlistBtn=e.target.closest("[data-wishlist-add]");
   if(wishlistBtn) saveToWishlist(wishlistBtn.dataset.wishlistAdd);
+
+  const compareBtn=e.target.closest("[data-compare-add]");
+  if(compareBtn) addToCompare(compareBtn.dataset.compareAdd);
 
   const dAdd=e.target.closest("[data-detail-add]")?.dataset.detailAdd;
   if(dAdd) addToCart(dAdd);
