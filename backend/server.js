@@ -3076,10 +3076,11 @@ async function handleCustomerRegister(req, res) {
         if (existing.length > 0) {
             const old = existing[0];
 
+            const oldPhoneLookup = getCustomerPhoneLookup(old.phone);
             const canClaim =
                 !old.password_hash &&
                 !old.is_archived &&
-                normalizePhone(old.phone) === cleanPhone;
+                oldPhoneLookup.canonical === cleanPhone;
 
             if (!canClaim) return bad(res, "This email is already registered.", 409);
             if (phoneTaken.length > 0 && String(phoneTaken[0].id) !== String(old.id)) {
@@ -3218,7 +3219,10 @@ app.put("/api/customer/profile", requireCustomer, async (req, res) => {
     try {
         const { name, phone, address } = req.body || {};
         const cleanName = name !== undefined ? str(name) : req.customer.name;
-        const cleanPhone = phone !== undefined ? normalizePhone(phone) : req.customer.phone;
+        const cleanPhone = phone !== undefined
+            ? getCustomerPhoneLookup(phone).canonical
+            : req.customer.phone;
+        const phoneLookup = getCustomerPhoneLookup(cleanPhone);
         const cleanAddress = address !== undefined ? str(address) : (req.customer.address || "");
 
         if (!cleanName || cleanName.length > 150) return bad(res, "Please enter a valid name.");
@@ -3227,7 +3231,14 @@ app.put("/api/customer/profile", requireCustomer, async (req, res) => {
 
         const phoneTaken = await sql`
             SELECT id FROM customers
-            WHERE phone = ${cleanPhone} AND id <> ${req.customer.id} AND password_hash IS NOT NULL
+            WHERE (
+                phone = ${cleanPhone}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.canonical}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.local}
+                OR REGEXP_REPLACE(phone, '[^0-9]', '', 'g') = ${phoneLookup.international}
+            )
+              AND id <> ${req.customer.id}
+              AND password_hash IS NOT NULL
             LIMIT 1
         `;
         if (phoneTaken.length > 0) return bad(res, "This phone number is already in use.", 409);
