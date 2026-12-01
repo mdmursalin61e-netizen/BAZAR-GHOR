@@ -4441,6 +4441,9 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 .wishlist-add-btn{display:block;width:100%;margin-top:7px;padding:8px;border:1px solid #dfe5ef;border-radius:8px;background:#fff;color:#29436b;font-size:10px;font-weight:800;cursor:pointer}
 .wishlist-add-btn:hover{background:#f4f7fc;border-color:#b9c8df}
 .compare-add-btn{border-color:#d8e4f2;background:#f7faff}
+.market-category-link{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 10px;border:1px solid #dbe5f1;border-radius:9px;background:#f4f8fd;color:#21466c;font-size:11px;font-weight:900;white-space:nowrap}
+.market-category-link:hover{background:#eaf2fc;border-color:#b9cbe0}
+@media(max-width:760px){.market-category-link{padding:6px 8px;font-size:10px}.market-category-link span{display:none}}
 </style>
 <link rel="stylesheet" href="/assets/customer-auth.css?v=1">
 </head>
@@ -4472,6 +4475,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
       <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="পণ্যের পরামর্শ" hidden></div>
     </form>
     <div class="market-actions">
+      <a class="market-category-link" href="/pages/store-categories.html" aria-label="সব ক্যাটাগরি">▦ <span>ক্যাটাগরি</span></a>
       <a class="market-help-link" href="/pages/customer-support.html" aria-label="Help and Service">
   <span class="market-help-icon" aria-hidden="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4498,13 +4502,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 
 
 <main class="market-main">
-  <section class="category-showcase" id="categories">
-    <div class="category-showcase-scroll">
-      <div class="categories" id="categoryButtons">
-        <button type="button" class="category active" data-category="All Products">সব পণ্য</button>
-      </div>
-    </div>
-  </section>
+  <div id="categoryButtons" aria-hidden="true" style="display:none!important"></div>
 
   <section class="market-hero" aria-label="বাজার ঘরের প্রচার">
     <div class="hero-pattern" aria-hidden="true"></div>
@@ -4570,6 +4568,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
   <p>স্মার্ট কেনাকাটা, সবার জন্য।</p>
   <div class="footer-links">
     <a href="#products">পণ্য</a>
+    <a href="/pages/store-categories.html">সব ক্যাটাগরি</a>
     <a href="/pages/customer-support.html">সাপোর্ট</a>
     <a href="/pages/supplier-register.html">Supplier হোন</a>
     <a href="/pages/supplier-login.html">Supplier Login</a>
@@ -4591,7 +4590,7 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 
 <nav class="mobile-nav market-bottom-nav" aria-label="মোবাইল নেভিগেশন">
   <a href="#home"><span class="nav-icon">⌂</span><span>হোম</span></a>
-  <a href="#categories"><span class="nav-icon">▦</span><span>ক্যাটাগরি</span></a>
+  <a href="/pages/store-categories.html"><span class="nav-icon">▦</span><span>ক্যাটাগরি</span></a>
   <a id="mobileNotificationsLink" href="/pages/notifications.html" aria-label="নোটিফিকেশন">
     <span class="nav-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
