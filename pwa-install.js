@@ -1,11 +1,12 @@
 "use strict";
 
-/* BAZAR_GHOR_PWA_INSTALL_V2 */
+/* BAZAR_GHOR_PWA_INSTALL_V3 */
 
 (function () {
 
-    const INSTALLED_KEY = "bazarGhorPwaInstalled";
     const APP_LOGO = "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2";
+    const APP_MANIFEST_URL = new URL("/manifest.webmanifest", window.location.origin).href;
+    const APP_ID = window.location.origin + "/";
 
     const userAgent = navigator.userAgent || "";
 
@@ -21,19 +22,39 @@
     let deferredPrompt = null;
     let banner = null;
     let guide = null;
+    let dismissedForThisPage = false;
+    let installConfirmedThisPage = false;
 
-    function isInstalled() {
-        const standalone =
-            (typeof window.matchMedia === "function" &&
-                (
-                    window.matchMedia("(display-mode: standalone)").matches ||
-                    window.matchMedia("(display-mode: fullscreen)").matches
-                )) ||
-            navigator.standalone === true;
+    async function isInstalled() {
+        if (installConfirmedThisPage || navigator.standalone === true) return true;
 
-        // Do not use a saved localStorage flag here. It can survive an uninstall
-        // and incorrectly tell the browser that the app is still installed.
-        return Boolean(standalone);
+        if (typeof window.matchMedia === "function") {
+            const appModes = [
+                "(display-mode: standalone)",
+                "(display-mode: minimal-ui)",
+                "(display-mode: window-controls-overlay)",
+                "(display-mode: tabbed)"
+            ];
+            if (appModes.some(query => window.matchMedia(query).matches)) return true;
+        }
+
+        // Chromium may report a related installed web app from a normal tab.
+        // This API is optional and is not supported by every browser.
+        if (typeof navigator.getInstalledRelatedApps === "function") {
+            try {
+                const installedApps = await navigator.getInstalledRelatedApps();
+                return installedApps.some(app =>
+                    app &&
+                    app.platform === "webapp" &&
+                    (!app.url || app.url === APP_MANIFEST_URL || app.url.endsWith("/manifest.webmanifest")) &&
+                    (!app.id || app.id === APP_ID)
+                );
+            } catch (error) {
+                console.info("Installed-app status is unavailable in this browser.", error);
+            }
+        }
+
+        return false;
     }
 
     function hideBanner() {
@@ -309,14 +330,11 @@
         const element = document.createElement("section");
         element.id = "bazarGhorPwaBanner";
 
-        const installed = isInstalled();
-        const actionText = installed
-            ? "অ্যাপ ইনস্টল আছে"
-            : isIOS
-                ? "Install Steps"
-                : deferredPrompt
-                    ? "Install App"
-                    : "Install";
+        const actionText = isIOS
+            ? "Install Steps"
+            : deferredPrompt
+                ? "Install App"
+                : "Install";
 
         element.innerHTML = `
             <img class="bgh-pwa-icon"
@@ -328,13 +346,13 @@
                 <small>ফোনের Home Screen থেকে সহজে শপিং করুন।</small>
             </div>
 
-            <button class="bgh-pwa-install" type="button" ${installed ? "disabled" : ""}>
+            <button class="bgh-pwa-install" type="button">
                 ${actionText}
             </button>
 
             <button class="bgh-pwa-close"
                     type="button"
-                    aria-label="Dismiss install invitation">
+                    aria-label="Close install invitation">
                 ×
             </button>
         `;
@@ -350,6 +368,7 @@
         element.querySelector(".bgh-pwa-close").addEventListener(
             "click",
             function () {
+                dismissedForThisPage = true;
                 hideBanner();
             }
         );
@@ -413,14 +432,27 @@
     });
 
     window.addEventListener("appinstalled", function () {
+        installConfirmedThisPage = true;
         deferredPrompt = null;
         hideBanner();
     });
 
-    // Show an optional, dismissible invitation.
-    function startInstallInvitation() {
-        createBanner();
+    // Never persist an "installed" flag: a stale flag can survive an uninstall.
+    async function startInstallInvitation() {
+        if (await isInstalled()) {
+            hideBanner();
+            return;
+        }
+
+        if (!dismissedForThisPage) createBanner();
     }
+
+    // Re-check when the user returns to the browser after an install/uninstall.
+    window.addEventListener("pageshow", startInstallInvitation);
+    window.addEventListener("focus", startInstallInvitation);
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") startInstallInvitation();
+    });
 
     if (document.readyState === "loading") {
         document.addEventListener(
