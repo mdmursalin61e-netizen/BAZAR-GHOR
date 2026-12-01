@@ -4550,6 +4550,173 @@ body.bazar-image-lightbox-open{overflow:hidden}
 @media(max-width:650px){
   .market-hero{border-radius:15px!important;box-shadow:0 9px 22px rgba(16,43,39,.2),inset 0 1px 0 rgba(255,239,196,.14)!important}
 }</style>
+<style id="BAZAR_GHOR_HERO_CAROUSEL_V1">
+.market-hero.market-hero-carousel{
+  position:relative!important;display:block!important;width:100%!important;
+  height:clamp(285px,31vw,385px)!important;min-height:285px!important;
+  padding:0!important;margin:0 0 24px!important;overflow:hidden!important;
+  isolation:isolate!important;border-radius:22px!important;
+  background:#102b2c!important;color:#fff!important;
+  box-shadow:0 16px 38px rgba(10,35,31,.2),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+.market-hero-carousel .hero-slide{
+  position:absolute;inset:0;display:block;overflow:hidden;
+  opacity:0;visibility:hidden;pointer-events:none;transform:translateX(18px);
+  transition:opacity .38s ease,transform .38s ease,visibility .38s;
+}
+.market-hero-carousel .hero-slide.is-active{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0);z-index:2;
+}
+.market-hero-carousel .hero-slide--emerald{
+  background:
+    radial-gradient(ellipse at 78% 45%,rgba(221,181,103,.24),transparent 40%),
+    linear-gradient(118deg,#102b2c 0%,#17443c 58%,#245b48 100%);
+}
+.market-hero-carousel .hero-slide--orange{
+  color:#3c200d;
+  background:
+    radial-gradient(ellipse at 77% 42%,rgba(255,239,195,.7),transparent 43%),
+    linear-gradient(118deg,#ffb43d 0%,#ff8a1e 48%,#f05d16 100%);
+}
+.market-hero-carousel .hero-slide-glow{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,30,29,.38) 0%,rgba(8,30,29,.1) 54%,transparent 100%);
+}
+.market-hero-carousel .hero-slide-copy{
+  position:relative;z-index:3;width:59%;height:100%;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  padding:30px clamp(34px,5.2vw,68px) 43px;
+}
+.market-hero-carousel .hero-brand-pill{
+  display:inline-flex;align-items:center;gap:9px;margin-bottom:17px;
+  padding:6px 13px 6px 7px;border:1px solid rgba(232,196,119,.48);
+  border-radius:999px;background:rgba(7,27,26,.35);
+  color:#f1d28e;font-size:11px;font-weight:900;letter-spacing:1.25px;
+}
+.market-hero-carousel .hero-brand-symbol{
+  display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;
+  border-radius:50%;background:linear-gradient(145deg,#f5dfa8,#d0a45c);
+  color:#173a32;font-size:10px;font-weight:1000;letter-spacing:0;
+  box-shadow:0 3px 9px rgba(0,0,0,.18);
+}
+.market-hero-carousel .hero-brand-pill--orange{
+  border-color:rgba(99,52,10,.25);background:rgba(255,246,222,.4);color:#69370e;
+}
+.market-hero-carousel .hero-brand-pill--orange .hero-brand-symbol{
+  background:linear-gradient(145deg,#193f37,#102b2c);color:#f6d68e;
+}
+.market-hero-carousel .hero-slide-kicker{
+  margin:0 0 8px;color:#f1ce85;font-size:13px;font-weight:800;letter-spacing:.2px;
+}
+.market-hero-carousel .hero-slide--orange .hero-slide-kicker{color:#793d0c}
+.market-hero-carousel .hero-slide-copy h2{
+  margin:0 0 11px!important;padding:0!important;color:#fff!important;
+  font-size:clamp(28px,3.6vw,45px)!important;font-weight:800!important;
+  line-height:1.2!important;letter-spacing:-.6px!important;
+  text-shadow:0 2px 15px rgba(0,0,0,.18);
+}
+.market-hero-carousel .hero-slide-copy h2 strong{color:#f3d28c;font-weight:900}
+.market-hero-carousel .hero-slide--orange .hero-slide-copy h2{color:#3b1e0b!important;text-shadow:none}
+.market-hero-carousel .hero-slide--orange .hero-slide-copy h2 strong{color:#fff9e9}
+.market-hero-carousel .hero-slide-copy p{
+  max-width:480px;margin:0 0 18px!important;color:rgba(255,255,255,.84)!important;
+  font-size:14px!important;line-height:1.65!important;
+}
+.market-hero-carousel .hero-slide--orange .hero-slide-copy p{color:rgba(69,39,14,.82)!important}
+.market-hero-carousel .hero-slide-cta{
+  display:inline-flex;align-items:center;gap:14px;padding:11px 18px;
+  border-radius:999px;text-decoration:none!important;font-size:13px;font-weight:900;
+  transition:transform .2s ease,box-shadow .2s ease;
+}
+.market-hero-carousel .hero-slide-cta:hover{transform:translateY(-2px)}
+.market-hero-carousel .hero-slide-cta--gold{
+  color:#193b32!important;background:linear-gradient(135deg,#f7dfa2,#d9b166);
+  box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+.market-hero-carousel .hero-slide-cta--orange{
+  color:#fff!important;background:linear-gradient(135deg,#173f37,#102b2c);
+  box-shadow:0 8px 20px rgba(105,48,8,.2);
+}
+.market-hero-carousel .hero-slide-cta span{font-size:20px;line-height:12px}
+.market-hero-carousel .hero-trust-line{
+  margin-top:16px;color:rgba(246,226,184,.8);font-size:10px;font-weight:700;
+  letter-spacing:.25px;
+}
+.market-hero-carousel .hero-trust-line span{color:#e8c477}
+.market-hero-carousel .hero-trust-line i{margin:0 5px;color:#d8b36c;font-style:normal}
+.market-hero-carousel .hero-trust-line--orange{color:rgba(76,42,14,.75)}
+.market-hero-carousel .hero-trust-line--orange span{color:#fff5dc}
+.market-hero-carousel .hero-slide-visual{
+  position:absolute;z-index:1;right:1%;top:1%;bottom:0;width:49%;
+  display:flex;align-items:center;justify-content:center;pointer-events:none;
+}
+.market-hero-carousel .hero-slide-visual svg{display:block;width:100%;height:100%;overflow:visible}
+.market-hero-carousel .hero-gadget-visual{right:1.5%;width:50%}
+.market-hero-carousel .hero-arrow-controls{
+  position:absolute;z-index:8;inset:0;display:flex;align-items:center;
+  justify-content:space-between;padding:0 13px;pointer-events:none;
+}
+.market-hero-carousel .hero-arrow-controls button{
+  pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  width:40px;height:40px;border:1px solid rgba(255,255,255,.42);
+  border-radius:50%;background:rgba(8,30,29,.42);color:#fff;
+  font-family:Arial,sans-serif;font-size:29px;line-height:1;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.12);backdrop-filter:blur(7px);
+  transition:background .18s ease,transform .18s ease;
+}
+.market-hero-carousel .hero-arrow-controls button:hover{
+  background:rgba(8,30,29,.75);transform:scale(1.06)
+}
+.market-hero-carousel .hero-carousel-dots{
+  position:absolute;z-index:9;bottom:14px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;padding:7px 11px;
+  border:1px solid rgba(255,255,255,.2);border-radius:999px;
+  background:rgba(5,23,22,.28);backdrop-filter:blur(8px);
+}
+.market-hero-carousel .hero-carousel-dots button{
+  width:8px;height:8px;min-width:8px;padding:0;border:0;border-radius:999px;
+  background:rgba(255,255,255,.55);cursor:pointer;transition:width .2s ease,background .2s ease;
+}
+.market-hero-carousel .hero-carousel-dots button.is-active{width:24px;background:#f0ce82}
+.market-hero-carousel button:focus-visible,.market-hero-carousel a:focus-visible{
+  outline:3px solid #fff1bd;outline-offset:3px;
+}
+.market-hero-carousel .hero-carousel-status{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+@media(max-width:760px){
+  .market-hero.market-hero-carousel{height:278px!important;min-height:278px!important;margin-bottom:18px!important;border-radius:16px!important}
+  .market-hero-carousel .hero-slide-copy{width:72%;padding:22px 33px 43px 47px}
+  .market-hero-carousel .hero-brand-pill{margin-bottom:11px;font-size:9px;padding:4px 9px 4px 5px;gap:6px}
+  .market-hero-carousel .hero-brand-symbol{width:21px;height:21px;font-size:9px}
+  .market-hero-carousel .hero-slide-kicker{font-size:10px;margin-bottom:6px}
+  .market-hero-carousel .hero-slide-copy h2{font-size:clamp(22px,5.7vw,31px)!important;line-height:1.18!important;margin-bottom:8px!important;letter-spacing:-.25px!important}
+  .market-hero-carousel .hero-slide-copy p{max-width:275px;font-size:11px!important;line-height:1.45!important;margin-bottom:12px!important}
+  .market-hero-carousel .hero-slide-cta{padding:8px 12px;font-size:11px;gap:8px}
+  .market-hero-carousel .hero-trust-line{font-size:8px;margin-top:11px}
+  .market-hero-carousel .hero-slide-visual{right:-7%;width:54%;opacity:.92}
+  .market-hero-carousel .hero-gadget-visual{right:-7%;width:53%;opacity:.96}
+  .market-hero-carousel .hero-arrow-controls{padding:0 7px}
+  .market-hero-carousel .hero-arrow-controls button{width:31px;height:31px;font-size:23px}
+  .market-hero-carousel .hero-carousel-dots{bottom:9px;gap:7px;padding:5px 8px}
+}
+@media(max-width:420px){
+  .market-hero.market-hero-carousel{height:252px!important;min-height:252px!important}
+  .market-hero-carousel .hero-slide-copy{width:75%;padding-left:42px;padding-right:21px}
+  .market-hero-carousel .hero-slide-copy h2{font-size:22px!important}
+  .market-hero-carousel .hero-slide-copy p{font-size:10px!important;max-width:235px}
+  .market-hero-carousel .hero-slide-visual{right:-12%;width:58%;opacity:.78}
+  .market-hero-carousel .hero-gadget-visual{right:-10%;width:58%;opacity:.86}
+  .market-hero-carousel .hero-trust-line{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .market-hero-carousel .hero-slide,.market-hero-carousel .hero-slide-cta,
+  .market-hero-carousel .hero-arrow-controls button,.market-hero-carousel .hero-carousel-dots button{
+    transition:none!important
+  }
+}
+</style>
 </head>
 
 <body>
@@ -4609,22 +4776,144 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <main class="market-main">
   <div id="categoryButtons" aria-hidden="true" style="display:none!important"></div>
 
-  <section class="market-hero" aria-label="বাজার ঘরের প্রচার">
-    <div class="hero-pattern" aria-hidden="true"></div>
-
-    <div class="hero-copy">
-        <span>আপনার প্রতিদিনের বাজার</span>
-        <h2>প্রতিদিনের বাজার<br><b>এখন ঘরে বসেই!</b></h2>
-        <p>পছন্দের পণ্য খুঁজুন, অর্ডার করুন এবং সুবিধামতো ঘরে গ্রহণ করুন।</p>
-        <a href="#products">এখনই কিনুন <span>›</span></a>
+  <section class="market-hero market-hero-carousel" id="marketHeroCarousel" aria-label="বাজার ঘরের প্রচারমূলক ব্যানার" tabindex="0">
+  <div class="hero-slide hero-slide--emerald is-active" data-hero-slide aria-hidden="false">
+    <div class="hero-slide-glow" aria-hidden="true"></div>
+    <div class="hero-slide-copy">
+      <div class="hero-brand-pill"><span class="hero-brand-symbol">BG</span><span>BAZAR GHOR</span></div>
+      <span class="hero-slide-kicker">আপনার প্রতিদিনের বাজার</span>
+      <h2>প্রতিদিনের কেনাকাটা<br><strong>এখন আরও সহজ!</strong></h2>
+      <p>পছন্দের পণ্য খুঁজুন, অর্ডার করুন এবং সুবিধামতো ঘরে গ্রহণ করুন।</p>
+      <a class="hero-slide-cta hero-slide-cta--gold" href="#products">এখনই কেনাকাটা <span aria-hidden="true">›</span></a>
+      <div class="hero-trust-line"><span>✦</span> ফ্যাশন <i>•</i> গ্যাজেট <i>•</i> দৈনন্দিন পণ্য</div>
     </div>
-
-    <div class="hero-art" aria-hidden="true">
-        <div class="hero-bag">🛍️</div>
-        <div class="hero-spark spark-one">✦</div>
-        <div class="hero-spark spark-two">✧</div>
-        <div class="hero-deal">BAZAR<br><b>GHOR</b></div>
+    <div class="hero-slide-visual hero-model-visual" aria-hidden="false">
+      <svg viewBox="0 0 520 420" role="img" aria-labelledby="heroModelTitle" xmlns="http://www.w3.org/2000/svg">
+        <title id="heroModelTitle">ফোন ও শপিং ব্যাগসহ বাজার ঘরের মডেল ইলাস্ট্রেশন</title>
+        <defs>
+          <radialGradient id="modelAura"><stop offset="0" stop-color="#d6ad60" stop-opacity=".26"/><stop offset="1" stop-color="#d6ad60" stop-opacity="0"/></radialGradient>
+          <linearGradient id="modelDress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#376c59"/><stop offset=".55" stop-color="#1d493f"/><stop offset="1" stop-color="#102c2a"/></linearGradient>
+          <linearGradient id="modelGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bb"/><stop offset=".55" stop-color="#d7aa59"/><stop offset="1" stop-color="#a87532"/></linearGradient>
+          <linearGradient id="modelBag" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9c87d"/><stop offset="1" stop-color="#b7833f"/></linearGradient>
+          <filter id="modelShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#061d1a" flood-opacity=".32"/></filter>
+        </defs>
+        <circle cx="285" cy="210" r="190" fill="url(#modelAura)"/>
+        <circle cx="285" cy="210" r="158" fill="none" stroke="#e8c477" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="4 10"/>
+        <path d="M68 114l7 15 15 7-15 7-7 15-7-15-15-7 15-7zM432 83l5 11 11 5-11 5-5 11-5-11-11-5 11-5zM390 315l5 10 10 5-10 5-5 10-5-10-10-5 10-5z" fill="#efcf83" opacity=".9"/>
+        <circle cx="116" cy="196" r="5" fill="#f5d996"/><circle cx="449" cy="231" r="4" fill="#f5d996"/>
+        <g filter="url(#modelShadow)">
+          <path d="M250 104c-18-26-8-66 22-82 28-16 76-10 96 15 21 26 11 61 7 88l-1 79c-2 42-17 63-42 69l-73-13c-22-22-30-50-23-87z" fill="#1d1817"/>
+          <path d="M273 171c-21 20-31 43-34 72l-34 135 163 8 3-143c-3-36-20-61-50-76z" fill="url(#modelDress)"/>
+          <path d="M274 186c-20 12-30 28-40 51l-37 67c-6 12-2 24 9 28 10 4 20-2 26-13l53-82z" fill="#bd805d"/>
+          <path d="M354 187c20 10 35 24 47 44l23 33c7 10 5 22-5 28-10 6-20 2-27-8l-50-64z" fill="#bd805d"/>
+          <path d="M289 160h49v48c-12 15-35 14-49-2z" fill="#c88b68"/>
+          <ellipse cx="313" cy="119" rx="48" ry="59" fill="#d59a74"/>
+          <path d="M265 126c-7-47 9-83 48-91 40-8 69 17 65 65-13-6-20-14-26-26-17 20-45 29-87 25z" fill="#211b1c"/>
+          <path d="M264 115c-11 24-5 60 8 80 6-20 11-34 8-52zM360 108c11 16 14 37 7 60-8-8-12-21-12-36z" fill="#211b1c"/>
+          <path d="M295 119q8-5 15 0M330 119q8-5 15 0" fill="none" stroke="#4b2e28" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="304" cy="128" r="2.8" fill="#2c211d"/><circle cx="338" cy="128" r="2.8" fill="#2c211d"/>
+          <path d="M319 132l-3 12 7 2M307 153q12 9 25-1" fill="none" stroke="#88513e" stroke-width="2" stroke-linecap="round"/>
+          <path d="M269 102c10-36 36-51 69-47 16 2 28 9 38 22-20-5-32-14-40-27-16 18-42 28-69 27z" fill="#201a1b"/>
+          <path d="M275 202q36 23 75-2l20 31q-37 31-111 2z" fill="#d4aa61"/>
+          <path d="M290 211q22 10 43-2l11 18q-31 16-66 1z" fill="#f1d38f"/>
+          <path d="M246 237l-30 65M365 229l39 47" stroke="#d6ad60" stroke-width="5" stroke-linecap="round"/>
+          <path d="M248 239q-19 6-30 28l-19 33" fill="none" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
+          <path d="M365 236q26 2 40 27l12 15" fill="none" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
+          <path d="M226 306l-6 12" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
+          <path d="M414 275l13-12" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
+          <path d="M273 221q39 26 78 0l-9 150h-87z" fill="url(#modelDress)"/>
+          <path d="M283 234l-21 137M343 234l10 137" stroke="#d7b36c" stroke-opacity=".8" stroke-width="3"/>
+          <path d="M296 249l16 19 16-19" fill="none" stroke="#e8c477" stroke-width="3"/>
+          <path d="M303 269l9 12 9-12" fill="none" stroke="#e8c477" stroke-width="2"/>
+          <path d="M407 281q10-4 19 0" fill="none" stroke="#d39a74" stroke-width="10" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(408 178) rotate(8)" filter="url(#modelShadow)">
+          <rect x="0" y="0" width="56" height="91" rx="11" fill="#121d20" stroke="#e8c477" stroke-width="2.5"/>
+          <rect x="5" y="8" width="46" height="73" rx="7" fill="#e8efe8"/>
+          <circle cx="28" cy="17" r="2.5" fill="#45564e"/>
+          <rect x="13" y="30" width="30" height="30" rx="8" fill="#17443c"/>
+          <text x="28" y="50" font-size="13" font-weight="800" text-anchor="middle" fill="#f3d28c">BG</text>
+          <path d="M17 67h22" stroke="#b2bcb1" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g filter="url(#modelShadow)">
+          <path d="M64 273h95l-10 126H76z" fill="url(#modelBag)" stroke="#f3d28c" stroke-width="2"/>
+          <path d="M88 276c0-40 43-40 43 0" fill="none" stroke="#e8c477" stroke-width="5"/>
+          <path d="M94 311h38" stroke="#84582f" stroke-opacity=".65" stroke-width="2"/>
+          <text x="112" y="337" fill="#17372f" font-size="13" text-anchor="middle" font-weight="900">BAZAR</text>
+          <text x="112" y="354" fill="#17372f" font-size="13" text-anchor="middle" font-weight="900">GHOR</text>
+          <path d="M139 306h74l-6 92h-63z" fill="#f5e7c8" stroke="#d7b36c" stroke-width="2"/>
+          <path d="M157 307c0-31 37-31 37 0" fill="none" stroke="#c69a51" stroke-width="4"/>
+          <path d="M151 327h50" stroke="#c8a36a" stroke-width="2"/>
+          <rect x="173" y="342" width="28" height="22" rx="4" fill="#d9b86c"/>
+          <path d="M180 353h14" stroke="#315044" stroke-width="2"/>
+        </g>
+      </svg>
     </div>
+  </div>
+
+  <div class="hero-slide hero-slide--orange" data-hero-slide aria-hidden="true">
+    <div class="hero-slide-copy">
+      <div class="hero-brand-pill hero-brand-pill--orange"><span class="hero-brand-symbol">BG</span><span>BAZAR GHOR</span></div>
+      <span class="hero-slide-kicker">টেক ও গ্যাজেট কালেকশন</span>
+      <h2>প্রয়োজনীয় গ্যাজেট<br><strong>এক জায়গায়!</strong></h2>
+      <p>স্মার্টফোন, অডিও, স্মার্ট ডিভাইসসহ পছন্দের পণ্য খুঁজে নিন।</p>
+      <a class="hero-slide-cta hero-slide-cta--orange" href="#products">গ্যাজেট দেখুন <span aria-hidden="true">›</span></a>
+      <div class="hero-trust-line hero-trust-line--orange"><span>✦</span> স্মার্ট পছন্দ <i>•</i> সহজ কেনাকাটা</div>
+    </div>
+    <div class="hero-slide-visual hero-gadget-visual" aria-hidden="false">
+      <svg viewBox="0 0 520 420" role="img" aria-labelledby="heroGadgetTitle" xmlns="http://www.w3.org/2000/svg">
+        <title id="heroGadgetTitle">স্মার্টফোন, ল্যাপটপ, হেডফোন ও স্মার্টওয়াচের ইলাস্ট্রেশন</title>
+        <defs>
+          <linearGradient id="orangePhone" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9ec"/><stop offset="1" stop-color="#d7e2e4"/></linearGradient>
+          <linearGradient id="orangeLaptop" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#334750"/><stop offset="1" stop-color="#15252d"/></linearGradient>
+          <linearGradient id="orangeGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe9b0"/><stop offset="1" stop-color="#b9772e"/></linearGradient>
+          <filter id="gadgetShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#732d08" flood-opacity=".24"/></filter>
+        </defs>
+        <circle cx="280" cy="212" r="185" fill="#fff4dc" opacity=".34"/>
+        <circle cx="280" cy="212" r="153" fill="none" stroke="#fff4d4" stroke-width="2" stroke-dasharray="5 11" opacity=".8"/>
+        <path d="M85 96l8 17 17 8-17 8-8 17-8-17-17-8 17-8zM423 83l6 13 13 6-13 6-6 13-6-13-13-6 13-6zM445 304l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#fff1cf"/>
+        <g filter="url(#gadgetShadow)">
+          <path d="M74 254h274l-17 107H89z" fill="url(#orangeLaptop)" stroke="#f8d49a" stroke-width="3"/>
+          <rect x="110" y="117" width="205" height="146" rx="12" fill="#182b33" stroke="#fff0cc" stroke-width="4"/>
+          <rect x="121" y="129" width="183" height="122" rx="6" fill="#eaf1eb"/>
+          <rect x="136" y="146" width="72" height="72" rx="14" fill="#17443c"/>
+          <text x="172" y="190" text-anchor="middle" fill="#f3d28c" font-size="29" font-weight="900">BG</text>
+          <path d="M221 158h62M221 176h52M221 194h38" stroke="#9aa9a1" stroke-width="7" stroke-linecap="round"/>
+          <path d="M88 359h246l-16 14H103z" fill="#f5d49b"/>
+          <path d="M177 366h69" stroke="#a65c1b" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(340 118) rotate(8)" filter="url(#gadgetShadow)">
+          <rect x="0" y="0" width="83" height="145" rx="17" fill="#14232a" stroke="#fff1d0" stroke-width="4"/>
+          <rect x="7" y="10" width="69" height="124" rx="11" fill="url(#orangePhone)"/>
+          <rect x="18" y="31" width="47" height="47" rx="12" fill="#17443c"/>
+          <text x="41.5" y="61" font-size="19" font-weight="900" text-anchor="middle" fill="#f4d38c">BG</text>
+          <path d="M23 94h38M23 105h28" stroke="#9ba9a0" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(61 143)" filter="url(#gadgetShadow)">
+          <path d="M0 51c0-34 25-57 55-57s55 23 55 57" fill="none" stroke="#1e3037" stroke-width="17" stroke-linecap="round"/>
+          <rect x="-8" y="42" width="30" height="65" rx="13" fill="#273d46" stroke="#f9dcaa" stroke-width="3"/>
+          <rect x="88" y="42" width="30" height="65" rx="13" fill="#273d46" stroke="#f9dcaa" stroke-width="3"/>
+          <path d="M-1 61h16M94 61h16" stroke="#d99a4f" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g transform="translate(409 300)" filter="url(#gadgetShadow)">
+          <path d="M20 0h30v37H20zM20 76h30v36H20z" fill="#263b43"/>
+          <rect x="0" y="30" width="70" height="49" rx="18" fill="#1b3036" stroke="#ffedc9" stroke-width="3"/>
+          <rect x="9" y="39" width="52" height="31" rx="11" fill="url(#orangeGold)"/>
+          <text x="35" y="59" text-anchor="middle" fill="#4d2d12" font-size="12" font-weight="900">BG</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-arrow-controls" aria-label="ব্যানার বদলান">
+    <button type="button" data-hero-prev aria-label="আগের ব্যানার">‹</button>
+    <button type="button" data-hero-next aria-label="পরের ব্যানার">›</button>
+  </div>
+  <div class="hero-carousel-dots" role="group" aria-label="ব্যানার নির্বাচন">
+    <button type="button" data-hero-dot="0" class="is-active" aria-label="প্রথম ব্যানার" aria-pressed="true"></button>
+    <button type="button" data-hero-dot="1" aria-label="দ্বিতীয় ব্যানার" aria-pressed="false"></button>
+  </div>
+  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট দুইটি</span>
 </section>
 
 
@@ -7128,5 +7417,70 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 })();
 </script>
 <script src="/assets/password-visibility.js?v=1" defer></script>
+<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V1">
+(function(){
+  "use strict";
+  var root=document.getElementById("marketHeroCarousel");
+  if(!root || root.dataset.carouselReady==="true") return;
+  var slides=Array.prototype.slice.call(root.querySelectorAll("[data-hero-slide]"));
+  var dots=Array.prototype.slice.call(root.querySelectorAll("[data-hero-dot]"));
+  var previous=root.querySelector("[data-hero-prev]");
+  var next=root.querySelector("[data-hero-next]");
+  var status=root.querySelector(".hero-carousel-status");
+  if(slides.length!==2 || dots.length!==2 || !previous || !next) return;
+  var active=0;
+  var touchStartX=null;
+
+  function showSlide(index){
+    active=(index+slides.length)%slides.length;
+    slides.forEach(function(slide,i){
+      var selected=i===active;
+      slide.classList.toggle("is-active",selected);
+      slide.setAttribute("aria-hidden",selected?"false":"true");
+    });
+    dots.forEach(function(dot,i){
+      var selected=i===active;
+      dot.classList.toggle("is-active",selected);
+      dot.setAttribute("aria-pressed",selected?"true":"false");
+    });
+    if(status) status.textContent=(active===0?"প্রথম":"দ্বিতীয়")+" ব্যানার, মোট দুইটি";
+  }
+
+  previous.addEventListener("click",function(){showSlide(active-1);});
+  next.addEventListener("click",function(){showSlide(active+1);});
+  dots.forEach(function(dot){
+    dot.addEventListener("click",function(){
+      var index=Number(dot.getAttribute("data-hero-dot"));
+      if(Number.isInteger(index)) showSlide(index);
+    });
+  });
+
+  root.addEventListener("touchstart",function(event){
+    if(event.touches && event.touches.length===1){
+      touchStartX=event.touches[0].clientX;
+    }else{
+      touchStartX=null;
+    }
+  },{passive:true});
+
+  root.addEventListener("touchend",function(event){
+    if(touchStartX===null || !event.changedTouches || !event.changedTouches.length) return;
+    var distance=event.changedTouches[0].clientX-touchStartX;
+    touchStartX=null;
+    if(Math.abs(distance)>45){
+      showSlide(distance<0?active+1:active-1);
+      if(event.cancelable) event.preventDefault();
+    }
+  },{passive:false});
+
+  root.addEventListener("keydown",function(event){
+    if(event.key==="ArrowRight"){event.preventDefault();showSlide(active+1);}
+    if(event.key==="ArrowLeft"){event.preventDefault();showSlide(active-1);}
+  });
+
+  root.dataset.carouselReady="true";
+  showSlide(0);
+})();
+</script>
 </body>
 </html>
