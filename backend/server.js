@@ -2419,7 +2419,8 @@ const SETTING_KEYS = [
     "facebook_url",
     "courier_api_enabled",
     "courier_provider",
-    "courier_api_url"
+    "courier_api_url",
+    "contact_email"
 ];
 
 async function getSettings(fresh = false) {
@@ -2434,6 +2435,7 @@ async function getSettings(fresh = false) {
         bkash_number: "",
         nagad_number: "",
         whatsapp_number: "",
+        contact_email: "",
         facebook_url: "",
         courier_api_enabled: "false",
         courier_provider: "custom",
