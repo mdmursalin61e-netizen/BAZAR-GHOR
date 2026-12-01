@@ -3043,8 +3043,12 @@ async function handleCustomerRegister(req, res) {
             return bad(res, "Please enter a valid email address.");
         }
         if (!isValidPhone(cleanPhone)) return bad(res, "Please enter a valid phone number.");
-        if (typeof password !== "string" || password.length < 6 || password.length > 128) {
-            return bad(res, "Password must be between 6 and 128 characters.");
+        if (
+            typeof password !== "string" ||
+            password.length < 6 ||
+            Buffer.byteLength(password, "utf8") > 72
+        ) {
+            return bad(res, "Password must be at least 6 characters and no more than 72 UTF-8 bytes.");
         }
 
         const phoneTaken = await sql`
@@ -3062,7 +3066,7 @@ async function handleCustomerRegister(req, res) {
         const existing = await sql`
             SELECT id, phone, password_hash, is_archived
             FROM customers
-            WHERE LOWER(email) = ${cleanEmail}
+            WHERE LOWER(TRIM(email)) = ${cleanEmail}
             LIMIT 1
         `;
 
