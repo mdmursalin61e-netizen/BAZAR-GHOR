@@ -1,364 +1,53 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Shipping Management | BAZAR GHOR</title>
-
+<html lang="bn"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#10243a"><meta name="robots" content="noindex,nofollow">
+<title>Shipping & Delivery | BAZAR GHOR Admin</title>
 <style>
-:root {
-    --navy: #101c3a;
-    --blue: #2457d6;
-    --bg: #f4f6fb;
-    --white: #ffffff;
-    --text: #172033;
-    --muted: #64748b;
-    --border: #e5eaf2;
-    --green: #138a55;
-    --red: #dc3545;
-}
-
-* { box-sizing: border-box; }
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-}
-
-header {
-    background: var(--navy);
-    color: white;
-    padding: 19px 5%;
-}
-
-header h1 {
-    margin: 0;
-    font-size: 22px;
-}
-
-header p {
-    margin: 7px 0 0;
-    color: #cbd5e1;
-    font-size: 13px;
-}
-
-main {
-    max-width: 1150px;
-    margin: 30px auto;
-    padding: 0 18px;
-}
-
-.notice {
-    padding: 15px;
-    background: #fff7df;
-    border: 1px solid #f4d98d;
-    border-radius: 10px;
-    color: #785400;
-    line-height: 1.6;
-    margin-bottom: 20px;
-}
-
-.card {
-    background: var(--white);
-    padding: 22px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    margin-bottom: 22px;
-    box-shadow: 0 4px 18px rgba(20,40,80,.04);
-}
-
-h2 {
-    font-size: 19px;
-    margin: 0 0 18px;
-}
-
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-}
-
-.field label {
-    display: block;
-    font-size: 13px;
-    font-weight: bold;
-    margin-bottom: 7px;
-}
-
-.field input,
-.field select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 14px;
-    background: white;
-}
-
-.full { grid-column: 1 / -1; }
-
-button {
-    border: 0;
-    border-radius: 8px;
-    padding: 12px 18px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.primary {
-    background: var(--blue);
-    color: white;
-}
-
-.secondary {
-    background: #e9eefb;
-    color: var(--navy);
-}
-
-.table-wrap { overflow-x: auto; }
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 650px;
-}
-
-th, td {
-    text-align: left;
-    padding: 13px 10px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-}
-
-th {
-    color: var(--muted);
-    background: #f8faff;
-}
-
-.status {
-    display: inline-block;
-    padding: 5px 9px;
-    border-radius: 20px;
-    background: #e8f7ef;
-    color: var(--green);
-    font-size: 11px;
-    font-weight: bold;
-}
-
-.muted { color: var(--muted); }
-
-@media(max-width:650px) {
-    .form-grid { grid-template-columns: 1fr; }
-    .full { grid-column: auto; }
-    .card { padding: 16px; }
-}
-</style>
-</head>
-
-<body>
-
-<header>
-    <h1>BAZAR GHOR</h1>
-    <p>Shipping & Delivery Management</p>
-</header>
-
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f4f7fb;--text:#192b3d;--muted:#718096;--line:#e3eaf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Arial,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(115deg,#10243a,#174b78);color:#fff;padding:16px max(16px,calc((100vw - 1160px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-weight:900}.brand img{width:40px;height:40px;object-fit:contain}
+nav{display:flex;gap:7px;flex-wrap:wrap}nav a{color:#fff;text-decoration:none;padding:8px 11px;border:1px solid #ffffff38;border-radius:8px;font-size:12px;font-weight:800}
+main{max-width:1100px;margin:27px auto;padding:0 16px 40px}h1{font-size:25px;margin:0 0 5px}.intro{color:var(--muted);font-size:13px;margin:0 0 18px}
+.notice{background:#fff7e5;border:1px solid #f0dcae;color:#78561a;border-radius:12px;padding:14px;margin:16px 0;font-size:13px;line-height:1.7}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:19px;box-shadow:0 5px 20px #10243a09}
+.card h2{font-size:17px;margin:0 0 7px;color:var(--navy)}.card p{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.7}
+.value{font-size:27px;font-weight:900;color:var(--blue);margin:7px 0 13px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.action{display:inline-flex;align-items:center;justify-content:center;padding:10px 13px;background:var(--blue);color:white;text-decoration:none;border-radius:8px;font-size:12px;font-weight:800}
+.action.secondary{background:#edf3fa;color:var(--navy);border:1px solid #dce5ef}.status{font-size:12px;color:var(--muted);margin-top:12px}
+.flow{display:grid;gap:10px;margin-top:14px}.flow-row{display:flex;gap:12px;align-items:flex-start;padding:11px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+.num{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border-radius:50%;background:#e9f1fc;color:#1d57a3;font-weight:900;font-size:12px}
+.flow-row strong{display:block;font-size:13px}.flow-row small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+@media(max-width:680px){main{margin:18px auto}.grid{grid-template-columns:1fr}.card{padding:15px}h1{font-size:22px}}
+</style></head><body>
+<header><a class="brand" href="/pages/dashboard.html"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="">বাজার ঘর · Admin</a>
+<nav><a href="/pages/dashboard.html">ড্যাশবোর্ড</a><a href="/pages/orders.html">অর্ডার</a><a href="/pages/delivery-management.html">Delivery Management</a></nav></header>
 <main>
-
-    <div class="notice">
-        <strong>Setup notice:</strong>
-        This is the shipping management interface prototype.
-        Backend API, admin authentication and database connection
-        must be integrated before real shipping data can be saved.
-    </div>
-
-    <section class="card">
-        <h2>Create Delivery Zone</h2>
-
-        <form id="zoneForm" class="form-grid">
-
-            <div class="field">
-                <label>Zone Name</label>
-                <input name="zone_name" required
-                       placeholder="Example: Dhaka City">
-            </div>
-
-            <div class="field">
-                <label>City</label>
-                <input name="city" required
-                       placeholder="Example: Dhaka">
-            </div>
-
-            <div class="field">
-                <label>Area (Optional)</label>
-                <input name="area"
-                       placeholder="Example: Mirpur">
-            </div>
-
-            <div class="field">
-                <label>Delivery Charge (BDT)</label>
-                <input name="shipping_charge" type="number"
-                       min="0" step="0.01" value="60" required>
-            </div>
-
-            <div class="field">
-                <label>Free Delivery Minimum (BDT)</label>
-                <input name="free_delivery_minimum" type="number"
-                       min="0" step="0.01"
-                       placeholder="Example: 1500">
-            </div>
-
-            <div class="field">
-                <label>Minimum Delivery Days</label>
-                <input name="estimated_min_days" type="number"
-                       min="0" value="2" required>
-            </div>
-
-            <div class="field">
-                <label>Maximum Delivery Days</label>
-                <input name="estimated_max_days" type="number"
-                       min="0" value="5" required>
-            </div>
-
-            <div class="field">
-                <label>Status</label>
-                <select name="is_active">
-                    <option value="true">Active</option>
-                    <option value="false">Inactive</option>
-                </select>
-            </div>
-
-            <div class="full">
-                <button class="primary" type="submit">
-                    Prepare Zone Record
-                </button>
-            </div>
-
-        </form>
-
-        <p id="zoneMessage" class="muted"></p>
-    </section>
-
-
-    <section class="card">
-        <h2>Courier Management</h2>
-
-        <form id="courierForm" class="form-grid">
-
-            <div class="field">
-                <label>Courier Name</label>
-                <input name="courier_name" required
-                       placeholder="Courier company name">
-            </div>
-
-            <div class="field">
-                <label>Support Phone (Optional)</label>
-                <input name="support_phone"
-                       placeholder="Official support number">
-            </div>
-
-            <div class="field full">
-                <label>Tracking URL Template (Optional)</label>
-                <input name="tracking_url_template"
-                       placeholder="Official tracking page URL">
-            </div>
-
-            <div class="full">
-                <button class="primary" type="submit">
-                    Prepare Courier Record
-                </button>
-            </div>
-
-        </form>
-
-        <p id="courierMessage" class="muted"></p>
-    </section>
-
-
-    <section class="card">
-        <h2>Shipment Status Reference</h2>
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Status</th>
-                        <th>Meaning</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>Pending</td>
-                        <td>Shipment not yet processed</td>
-                    </tr>
-                    <tr>
-                        <td>Processing</td>
-                        <td>Preparing the order</td>
-                    </tr>
-                    <tr>
-                        <td>Shipped</td>
-                        <td>Handed over for delivery</td>
-                    </tr>
-                    <tr>
-                        <td>In Transit</td>
-                        <td>Moving through the delivery network</td>
-                    </tr>
-                    <tr>
-                        <td>Out for Delivery</td>
-                        <td>Courier is delivering the parcel</td>
-                    </tr>
-                    <tr>
-                        <td>Delivered</td>
-                        <td>Delivery completed</td>
-                    </tr>
-                    <tr>
-                        <td>Failed / Returned / Cancelled</td>
-                        <td>Delivery could not be completed or was stopped</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-</main>
-
+<h1>Shipping & Delivery</h1><p class="intro">ডেলিভারি চার্জ কনফিগারেশন এবং বাস্তব অর্ডারের ডেলিভারি পরিচালনা।</p>
+<div class="notice"><strong>বর্তমান ব্যবস্থা:</strong> Checkout-এ একটি Store-wide Default Delivery Charge ব্যবহৃত হয়। আগের Prototype Zone/Courier ফর্মগুলো কোনো বাস্তব ডেটা সংরক্ষণ করত না। জেলা/এলাকা অনুযায়ী আলাদা চার্জ এখনো চালু নয়।</div>
+<section class="grid">
+<article class="card"><h2>Default Delivery Charge</h2><p>এই চার্জ নতুন অর্ডারের জন্য প্রযোজ্য। বিদ্যমান অর্ডারের চার্জ বদলায় না।</p><div class="value" id="deliveryCharge">লোড হচ্ছে…</div><div class="actions"><a class="action" href="/pages/settings.html">চার্জ সেটিংস খুলুন</a></div><div class="status" id="settingsStatus" role="status" aria-live="polite"></div></article>
+<article class="card"><h2>Order Delivery Operations</h2><p>বাস্তব অর্ডারের Delivery Status, Tracking Number, Courier Name, Delivery Location এবং Note আপডেট করুন।</p><div class="actions"><a class="action" href="/pages/delivery-management.html">Delivery Management খুলুন</a></div></article>
+<article class="card"><h2>Customer Order Tracking</h2><p>ক্রেতা Tracking Number ও অর্ডারে দেওয়া ফোন নম্বর দিয়ে নিজের অর্ডারের অগ্রগতি দেখতে পারবেন।</p><div class="actions"><a class="action secondary" href="/pages/track-order.html" target="_blank" rel="noopener">Tracking পেজ দেখুন</a></div></article>
+<article class="card"><h2>Shipping Zone Pricing</h2><p>ঢাকা বা অন্য জেলার জন্য আলাদা চার্জ এখনো সংরক্ষিত বা Checkout-এ প্রয়োগ করা হয় না। কোনো এলাকার হার নির্ধারিত না থাকায় নতুন চার্জ বানিয়ে চালু করা হয়নি।</p><div class="status">Status: Not configured</div></article>
+</section>
+<section class="card" style="margin-top:14px"><h2>Delivery Workflow</h2><div class="flow">
+<div class="flow-row"><span class="num">1</span><div><strong>নতুন অর্ডার দেখুন</strong><small>Orders / Delivery Management থেকে অর্ডার নির্বাচন করুন।</small></div></div>
+<div class="flow-row"><span class="num">2</span><div><strong>Delivery তথ্য আপডেট করুন</strong><small>Tracking Number, Courier Name, Location, Note ও Status সংরক্ষণ করুন।</small></div></div>
+<div class="flow-row"><span class="num">3</span><div><strong>ক্রেতার Tracking যাচাই</strong><small>ক্রেতা Tracking Number ও ফোন নম্বর দিয়ে অগ্রগতি দেখতে পারবেন।</small></div></div>
+</div></section></main>
 <script>
 "use strict";
-
-document.getElementById("zoneForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const data = Object.fromEntries(new FormData(this).entries());
-
-    const minimum = Number(data.estimated_min_days);
-    const maximum = Number(data.estimated_max_days);
-    const charge = Number(data.shipping_charge);
-
-    if (charge < 0 || minimum < 0 || maximum < minimum) {
-        document.getElementById("zoneMessage").textContent =
-            "Please check the delivery charge and estimated delivery days.";
-        return;
-    }
-
-    document.getElementById("zoneMessage").textContent =
-        "Zone information validated. Backend API integration is still required to save it.";
-
-    console.log("Shipping zone draft:", data);
-});
-
-document.getElementById("courierForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-
-    const data = Object.fromEntries(new FormData(this).entries());
-
-    document.getElementById("courierMessage").textContent =
-        "Courier information validated. Backend API integration is still required to save it.";
-
-    console.log("Courier draft:", data);
-});
-</script>
-
-</body>
-</html>
+(async function(){
+ const value=document.getElementById("deliveryCharge"),status=document.getElementById("settingsStatus");
+ try{
+  const response=await fetch("/api/admin/settings",{credentials:"same-origin",cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){status.textContent="Admin login প্রয়োজন।";return;}
+  if(!response.ok||data.success===false)throw new Error(data.message||"সেটিংস লোড করা যায়নি।");
+  const amount=Number(data.settings&&data.settings.delivery_charge)||0;
+  value.textContent="৳"+amount.toLocaleString("en-BD",{minimumFractionDigits:2,maximumFractionDigits:2});
+  status.textContent="বর্তমান সংরক্ষিত Store-wide delivery charge";
+ }catch(error){value.textContent="—";status.textContent=error.message||"সেটিংস লোড করা যায়নি।";}
+})();
+</script><script src="/assets/seo.js" defer></script></body></html>
