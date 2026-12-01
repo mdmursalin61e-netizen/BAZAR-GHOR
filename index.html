@@ -4716,6 +4716,28 @@ body.bazar-image-lightbox-open{overflow:hidden}
     transition:none!important
   }
 }
+
+.market-hero-carousel{touch-action:pan-y}
+.market-hero-carousel .hero-model-image{
+  display:block;width:100%;height:100%;object-fit:contain;
+  object-position:center bottom;filter:drop-shadow(0 13px 16px rgba(0,0,0,.28))
+}
+.market-hero-carousel .hero-slide--gold{
+  background:
+    radial-gradient(ellipse at 78% 43%,rgba(235,196,118,.28),transparent 43%),
+    linear-gradient(118deg,#102b2c 0%,#17443c 53%,#245b48 100%)
+}
+.market-hero-carousel .hero-slide--gold .hero-slide-kicker{color:#f2d18e}
+.market-hero-carousel .hero-slide--gold .hero-slide-copy h2 strong{color:#f3d28c}
+.market-hero-carousel .hero-slide--gold .hero-slide-copy p{color:rgba(255,255,255,.86)!important}
+.market-hero-carousel .hero-bag-visual{right:1.5%;width:50%}
+@media(max-width:760px){
+  .market-hero-carousel .hero-model-image{object-position:center bottom}
+  .market-hero-carousel .hero-bag-visual{right:-7%;width:53%;opacity:.94}
+}
+@media(max-width:420px){
+  .market-hero-carousel .hero-bag-visual{right:-10%;width:58%;opacity:.88}
+}
 </style>
 </head>
 
@@ -4788,70 +4810,53 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <div class="hero-trust-line"><span>✦</span> ফ্যাশন <i>•</i> গ্যাজেট <i>•</i> দৈনন্দিন পণ্য</div>
     </div>
     <div class="hero-slide-visual hero-model-visual" aria-hidden="false">
-      <svg viewBox="0 0 520 420" role="img" aria-labelledby="heroModelTitle" xmlns="http://www.w3.org/2000/svg">
-        <title id="heroModelTitle">ফোন ও শপিং ব্যাগসহ বাজার ঘরের মডেল ইলাস্ট্রেশন</title>
-        <defs>
-          <radialGradient id="modelAura"><stop offset="0" stop-color="#d6ad60" stop-opacity=".26"/><stop offset="1" stop-color="#d6ad60" stop-opacity="0"/></radialGradient>
-          <linearGradient id="modelDress" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#376c59"/><stop offset=".55" stop-color="#1d493f"/><stop offset="1" stop-color="#102c2a"/></linearGradient>
-          <linearGradient id="modelGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bb"/><stop offset=".55" stop-color="#d7aa59"/><stop offset="1" stop-color="#a87532"/></linearGradient>
-          <linearGradient id="modelBag" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9c87d"/><stop offset="1" stop-color="#b7833f"/></linearGradient>
-          <filter id="modelShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#061d1a" flood-opacity=".32"/></filter>
-        </defs>
-        <circle cx="285" cy="210" r="190" fill="url(#modelAura)"/>
-        <circle cx="285" cy="210" r="158" fill="none" stroke="#e8c477" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="4 10"/>
-        <path d="M68 114l7 15 15 7-15 7-7 15-7-15-15-7 15-7zM432 83l5 11 11 5-11 5-5 11-5-11-11-5 11-5zM390 315l5 10 10 5-10 5-5 10-5-10-10-5 10-5z" fill="#efcf83" opacity=".9"/>
-        <circle cx="116" cy="196" r="5" fill="#f5d996"/><circle cx="449" cy="231" r="4" fill="#f5d996"/>
-        <g filter="url(#modelShadow)">
-          <path d="M250 104c-18-26-8-66 22-82 28-16 76-10 96 15 21 26 11 61 7 88l-1 79c-2 42-17 63-42 69l-73-13c-22-22-30-50-23-87z" fill="#1d1817"/>
-          <path d="M273 171c-21 20-31 43-34 72l-34 135 163 8 3-143c-3-36-20-61-50-76z" fill="url(#modelDress)"/>
-          <path d="M274 186c-20 12-30 28-40 51l-37 67c-6 12-2 24 9 28 10 4 20-2 26-13l53-82z" fill="#bd805d"/>
-          <path d="M354 187c20 10 35 24 47 44l23 33c7 10 5 22-5 28-10 6-20 2-27-8l-50-64z" fill="#bd805d"/>
-          <path d="M289 160h49v48c-12 15-35 14-49-2z" fill="#c88b68"/>
-          <ellipse cx="313" cy="119" rx="48" ry="59" fill="#d59a74"/>
-          <path d="M265 126c-7-47 9-83 48-91 40-8 69 17 65 65-13-6-20-14-26-26-17 20-45 29-87 25z" fill="#211b1c"/>
-          <path d="M264 115c-11 24-5 60 8 80 6-20 11-34 8-52zM360 108c11 16 14 37 7 60-8-8-12-21-12-36z" fill="#211b1c"/>
-          <path d="M295 119q8-5 15 0M330 119q8-5 15 0" fill="none" stroke="#4b2e28" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="304" cy="128" r="2.8" fill="#2c211d"/><circle cx="338" cy="128" r="2.8" fill="#2c211d"/>
-          <path d="M319 132l-3 12 7 2M307 153q12 9 25-1" fill="none" stroke="#88513e" stroke-width="2" stroke-linecap="round"/>
-          <path d="M269 102c10-36 36-51 69-47 16 2 28 9 38 22-20-5-32-14-40-27-16 18-42 28-69 27z" fill="#201a1b"/>
-          <path d="M275 202q36 23 75-2l20 31q-37 31-111 2z" fill="#d4aa61"/>
-          <path d="M290 211q22 10 43-2l11 18q-31 16-66 1z" fill="#f1d38f"/>
-          <path d="M246 237l-30 65M365 229l39 47" stroke="#d6ad60" stroke-width="5" stroke-linecap="round"/>
-          <path d="M248 239q-19 6-30 28l-19 33" fill="none" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
-          <path d="M365 236q26 2 40 27l12 15" fill="none" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
-          <path d="M226 306l-6 12" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
-          <path d="M414 275l13-12" stroke="#d39a74" stroke-width="17" stroke-linecap="round"/>
-          <path d="M273 221q39 26 78 0l-9 150h-87z" fill="url(#modelDress)"/>
-          <path d="M283 234l-21 137M343 234l10 137" stroke="#d7b36c" stroke-opacity=".8" stroke-width="3"/>
-          <path d="M296 249l16 19 16-19" fill="none" stroke="#e8c477" stroke-width="3"/>
-          <path d="M303 269l9 12 9-12" fill="none" stroke="#e8c477" stroke-width="2"/>
-          <path d="M407 281q10-4 19 0" fill="none" stroke="#d39a74" stroke-width="10" stroke-linecap="round"/>
-        </g>
-        <g transform="translate(408 178) rotate(8)" filter="url(#modelShadow)">
-          <rect x="0" y="0" width="56" height="91" rx="11" fill="#121d20" stroke="#e8c477" stroke-width="2.5"/>
-          <rect x="5" y="8" width="46" height="73" rx="7" fill="#e8efe8"/>
-          <circle cx="28" cy="17" r="2.5" fill="#45564e"/>
-          <rect x="13" y="30" width="30" height="30" rx="8" fill="#17443c"/>
-          <text x="28" y="50" font-size="13" font-weight="800" text-anchor="middle" fill="#f3d28c">BG</text>
-          <path d="M17 67h22" stroke="#b2bcb1" stroke-width="3" stroke-linecap="round"/>
-        </g>
-        <g filter="url(#modelShadow)">
-          <path d="M64 273h95l-10 126H76z" fill="url(#modelBag)" stroke="#f3d28c" stroke-width="2"/>
-          <path d="M88 276c0-40 43-40 43 0" fill="none" stroke="#e8c477" stroke-width="5"/>
-          <path d="M94 311h38" stroke="#84582f" stroke-opacity=".65" stroke-width="2"/>
-          <text x="112" y="337" fill="#17372f" font-size="13" text-anchor="middle" font-weight="900">BAZAR</text>
-          <text x="112" y="354" fill="#17372f" font-size="13" text-anchor="middle" font-weight="900">GHOR</text>
-          <path d="M139 306h74l-6 92h-63z" fill="#f5e7c8" stroke="#d7b36c" stroke-width="2"/>
-          <path d="M157 307c0-31 37-31 37 0" fill="none" stroke="#c69a51" stroke-width="4"/>
-          <path d="M151 327h50" stroke="#c8a36a" stroke-width="2"/>
-          <rect x="173" y="342" width="28" height="22" rx="4" fill="#d9b86c"/>
-          <path d="M180 353h14" stroke="#315044" stroke-width="2"/>
-        </g>
-      </svg>
+      <img class="hero-model-image" src="/assets/brand/bazar-ghor-model.webp?v=20261201-model1" alt="ছবির ভিত্তিতে তৈরি 3D কার্টুন মডেল, হাতে ফোন ও শপিং ব্যাগ" width="180" height="255" loading="eager" fetchpriority="high" decoding="async">
     </div>
   </div>
 
-  <div class="hero-slide hero-slide--orange" data-hero-slide aria-hidden="true">
+  <div class="hero-slide hero-slide--gold" data-hero-slide aria-hidden="true">
+  <div class="hero-slide-glow" aria-hidden="true"></div>
+  <div class="hero-slide-copy">
+    <div class="hero-brand-pill"><span class="hero-brand-symbol">BG</span><span>BAZAR GHOR</span></div>
+    <span class="hero-slide-kicker">স্মার্ট কেনাকাটা, সবার জন্য</span>
+    <h2>পছন্দের সবকিছু<br><strong>এক ঠিকানায়!</strong></h2>
+    <p>দৈনন্দিন প্রয়োজন, ফ্যাশন ও ঘরের পণ্য—সহজে খুঁজুন বাজার ঘরে।</p>
+    <a class="hero-slide-cta hero-slide-cta--gold" href="#products">সব পণ্য দেখুন <span aria-hidden="true">›</span></a>
+    <div class="hero-trust-line"><span>✦</span> সহজ অর্ডার <i>•</i> নির্ভরযোগ্য সেবা <i>•</i> দ্রুত ডেলিভারি</div>
+  </div>
+  <div class="hero-slide-visual hero-bag-visual" aria-hidden="true">
+    <svg viewBox="0 0 520 420" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="greenBag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#326c55"/><stop offset="1" stop-color="#0d302b"/></linearGradient>
+        <linearGradient id="goldBag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c3"/><stop offset=".58" stop-color="#dfba70"/><stop offset="1" stop-color="#b9823b"/></linearGradient>
+        <linearGradient id="creamBag" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#e8d8b7"/></linearGradient>
+        <filter id="bagsShadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="13" stdDeviation="12" flood-color="#061c17" flood-opacity=".35"/></filter>
+      </defs>
+      <circle cx="275" cy="213" r="183" fill="#e8c477" opacity=".10"/>
+      <circle cx="275" cy="213" r="151" fill="none" stroke="#e8c477" stroke-opacity=".38" stroke-width="2" stroke-dasharray="4 10"/>
+      <path d="M80 96l7 15 15 7-15 7-7 15-7-15-15-7 15-7zM435 99l6 13 13 6-13 6-6 13-6-13-13-6 13-6zM410 325l5 11 11 5-11 5-5 11-5-11-11-5 11-5z" fill="#f4d792"/>
+      <g filter="url(#bagsShadow)">
+        <path d="M105 180h125l-10 208H115z" fill="url(#creamBag)" stroke="#f4dcaa" stroke-width="3"/>
+        <path d="M131 183c0-75 73-75 73 0" fill="none" stroke="#d4ad66" stroke-width="8" stroke-linecap="round"/>
+        <path d="M137 242h61" stroke="#c7b48c" stroke-width="3"/>
+        <circle cx="167" cy="288" r="31" fill="#e8c477"/>
+        <text x="167" y="296" text-anchor="middle" fill="#173d32" font-size="23" font-weight="900">BG</text>
+        <path d="M270 154h140l-13 235H282z" fill="url(#greenBag)" stroke="#e8c477" stroke-width="3"/>
+        <path d="M300 157c0-93 80-93 80 0" fill="none" stroke="#e8c477" stroke-width="8" stroke-linecap="round"/>
+        <path d="M307 223h64" stroke="#f3d28c" stroke-opacity=".7" stroke-width="2"/>
+        <path d="M314 254h52" stroke="#f3d28c" stroke-opacity=".7" stroke-width="2"/>
+        <text x="340" y="310" text-anchor="middle" fill="#f3d28c" font-size="24" font-weight="900">BAZAR</text>
+        <text x="340" y="339" text-anchor="middle" fill="#f3d28c" font-size="24" font-weight="900">GHOR</text>
+        <path d="M390 241h83l-8 149h-67z" fill="url(#goldBag)" stroke="#fff0c5" stroke-width="3"/>
+        <path d="M407 243c0-59 49-59 49 0" fill="none" stroke="#fff0c5" stroke-width="7"/>
+      </g>
+      <g transform="translate(80 54)">
+        <rect x="0" y="0" width="72" height="72" rx="22" fill="#f4d792" opacity=".15"/>
+        <path d="M21 38h30l-3 23H24zM27 38l4-12h12l5 12M33 48h2M43 48h2" fill="none" stroke="#f3d28c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </div>
+</div><div class="hero-slide hero-slide--orange" data-hero-slide aria-hidden="true">
     <div class="hero-slide-copy">
       <div class="hero-brand-pill hero-brand-pill--orange"><span class="hero-brand-symbol">BG</span><span>BAZAR GHOR</span></div>
       <span class="hero-slide-kicker">টেক ও গ্যাজেট কালেকশন</span>
@@ -4912,8 +4917,9 @@ body.bazar-image-lightbox-open{overflow:hidden}
   <div class="hero-carousel-dots" role="group" aria-label="ব্যানার নির্বাচন">
     <button type="button" data-hero-dot="0" class="is-active" aria-label="প্রথম ব্যানার" aria-pressed="true"></button>
     <button type="button" data-hero-dot="1" aria-label="দ্বিতীয় ব্যানার" aria-pressed="false"></button>
+    <button type="button" data-hero-dot="2" aria-label="তৃতীয় ব্যানার" aria-pressed="false"></button>
   </div>
-  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট দুইটি</span>
+  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট তিনটি</span>
 </section>
 
 
@@ -7417,7 +7423,7 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 })();
 </script>
 <script src="/assets/password-visibility.js?v=1" defer></script>
-<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V1">
+<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V2">
 (function(){
   "use strict";
   var root=document.getElementById("marketHeroCarousel");
@@ -7427,11 +7433,19 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
   var previous=root.querySelector("[data-hero-prev]");
   var next=root.querySelector("[data-hero-next]");
   var status=root.querySelector(".hero-carousel-status");
-  if(slides.length!==2 || dots.length!==2 || !previous || !next) return;
-  var active=0;
-  var touchStartX=null;
+  if(slides.length!==3 || dots.length!==slides.length || !previous || !next) return;
+  var active=0,touchStartX=null,timer=null,hovering=false,focused=false,touching=false;
+  var reducedMotion=!!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
-  function showSlide(index){
+  function stopAutoplay(){
+    if(timer!==null){window.clearInterval(timer);timer=null;}
+  }
+  function startAutoplay(){
+    stopAutoplay();
+    if(hovering || focused || touching || document.hidden || reducedMotion) return;
+    timer=window.setInterval(function(){showSlide(active+1,false);},5000);
+  }
+  function showSlide(index,manual){
     active=(index+slides.length)%slides.length;
     slides.forEach(function(slide,i){
       var selected=i===active;
@@ -7443,43 +7457,52 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
       dot.classList.toggle("is-active",selected);
       dot.setAttribute("aria-pressed",selected?"true":"false");
     });
-    if(status) status.textContent=(active===0?"প্রথম":"দ্বিতীয়")+" ব্যানার, মোট দুইটি";
+    if(status){
+      status.textContent=["প্রথম","দ্বিতীয়","তৃতীয়"][active]+" ব্যানার, মোট তিনটি";
+    }
+    if(manual) startAutoplay();
   }
 
-  previous.addEventListener("click",function(){showSlide(active-1);});
-  next.addEventListener("click",function(){showSlide(active+1);});
+  previous.addEventListener("click",function(){showSlide(active-1,true);});
+  next.addEventListener("click",function(){showSlide(active+1,true);});
   dots.forEach(function(dot){
     dot.addEventListener("click",function(){
       var index=Number(dot.getAttribute("data-hero-dot"));
-      if(Number.isInteger(index)) showSlide(index);
+      if(Number.isInteger(index) && index>=0 && index<slides.length) showSlide(index,true);
     });
   });
 
-  root.addEventListener("touchstart",function(event){
-    if(event.touches && event.touches.length===1){
-      touchStartX=event.touches[0].clientX;
-    }else{
-      touchStartX=null;
-    }
-  },{passive:true});
-
-  root.addEventListener("touchend",function(event){
-    if(touchStartX===null || !event.changedTouches || !event.changedTouches.length) return;
-    var distance=event.changedTouches[0].clientX-touchStartX;
-    touchStartX=null;
-    if(Math.abs(distance)>45){
-      showSlide(distance<0?active+1:active-1);
-      if(event.cancelable) event.preventDefault();
-    }
-  },{passive:false});
-
-  root.addEventListener("keydown",function(event){
-    if(event.key==="ArrowRight"){event.preventDefault();showSlide(active+1);}
-    if(event.key==="ArrowLeft"){event.preventDefault();showSlide(active-1);}
+  root.addEventListener("mouseenter",function(){hovering=true;stopAutoplay();});
+  root.addEventListener("mouseleave",function(){hovering=false;startAutoplay();});
+  root.addEventListener("focusin",function(){focused=true;stopAutoplay();});
+  root.addEventListener("focusout",function(event){
+    if(!root.contains(event.relatedTarget)){focused=false;startAutoplay();}
   });
 
+  root.addEventListener("touchstart",function(event){
+    touching=true;stopAutoplay();
+    touchStartX=(event.touches && event.touches.length===1)?event.touches[0].clientX:null;
+  },{passive:true});
+  root.addEventListener("touchend",function(event){
+    if(touchStartX!==null && event.changedTouches && event.changedTouches.length){
+      var distance=event.changedTouches[0].clientX-touchStartX;
+      if(Math.abs(distance)>45) showSlide(distance<0?active+1:active-1,false);
+    }
+    touchStartX=null;touching=false;startAutoplay();
+  },{passive:true});
+  root.addEventListener("touchcancel",function(){
+    touchStartX=null;touching=false;startAutoplay();
+  },{passive:true});
+  root.addEventListener("keydown",function(event){
+    if(event.key==="ArrowRight"){event.preventDefault();showSlide(active+1,true);}
+    if(event.key==="ArrowLeft"){event.preventDefault();showSlide(active-1,true);}
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden) stopAutoplay(); else startAutoplay();
+  });
   root.dataset.carouselReady="true";
-  showSlide(0);
+  showSlide(0,false);
+  startAutoplay();
 })();
 </script>
 </body>
