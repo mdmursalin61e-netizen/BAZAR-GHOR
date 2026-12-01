@@ -91,6 +91,30 @@ body.supplier-auth-page,body.supplier-dashboard-page,body.supplier-admin-page,bo
 .supplier-info-page .primary{background:var(--bgh-green)!important}
 .supplier-info-page .secondary{background:#eaf1ed!important;color:#294b3b!important}
 .supplier-info-page footer,.supplier-center-page footer{color:#788897}
+/* Supplier Operations page layout */
+.supplier-center-page{min-height:100vh;margin:0;display:flex;flex-direction:column}
+.supplier-center-page header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.supplier-center-page header>a:last-child{display:inline-flex;align-items:center;padding:10px 15px;border-radius:9px;background:var(--bgh-green);color:#fff;font-size:13px;font-weight:800;text-decoration:none}
+.supplier-center-page main{flex:1}
+.supplier-center-page .heading{margin-bottom:25px}
+.supplier-center-page .heading h1{margin:0 0 8px;color:var(--bgh-ink);font-size:clamp(26px,4vw,34px);line-height:1.2}
+.supplier-center-page .muted{color:var(--bgh-muted);font-size:13px;line-height:1.75}
+.supplier-center-page .hero{margin-bottom:23px;padding:30px;color:#fff}
+.supplier-center-page .hero h2{margin:0 0 10px;color:#fff;font-size:clamp(21px,3vw,27px)}
+.supplier-center-page .hero p{max-width:760px;margin:0;color:#e0eee6;line-height:1.8}
+.supplier-center-page .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.supplier-center-page .card{display:flex;flex-direction:column;min-height:210px;padding:22px!important;background:#fff}
+.supplier-center-page .card-icon{margin-bottom:13px;font-size:28px;line-height:1}
+.supplier-center-page .card h3{margin:0 0 8px;color:var(--bgh-ink);font-size:17px}
+.supplier-center-page .card p{flex:1;margin:0 0 17px;color:var(--bgh-muted);font-size:13px;line-height:1.75}
+.supplier-center-page .card a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:10px 13px;color:#fff;font-size:12px;font-weight:800;text-align:center;text-decoration:none}
+.supplier-center-page .section{margin-top:28px}
+.supplier-center-page .steps{padding:22px;background:#fff}
+.supplier-center-page .steps h2{margin:0 0 10px;color:var(--bgh-ink);font-size:20px}
+.supplier-center-page .step{padding:13px 0;border-bottom:1px solid #edf1ee;font-size:13px;line-height:1.75}
+.supplier-center-page .step:last-child{border-bottom:0}
+.supplier-center-page .notice{margin-top:23px;padding:15px;border:1px solid #f0dfba;border-left:4px solid #d69b28;border-radius:10px;background:#fff8e8;color:#79591e;font-size:13px;line-height:1.75}
+.supplier-center-page footer{padding:25px;text-align:center;font-size:12px}
 @media(max-width:820px){.supplier-auth-shell{max-width:580px;grid-template-columns:1fr;min-height:0}.supplier-auth-aside{padding:25px 27px;gap:24px}.supplier-auth-aside h1{font-size:29px}.supplier-auth-points{grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.supplier-auth-panel{padding:30px 25px}.supplier-dashboard-header{position:static}}
 @media(max-width:600px){.supplier-auth-page{padding:12px!important}.supplier-auth-shell{border-radius:18px}.supplier-auth-aside{padding:22px}.supplier-auth-points{grid-template-columns:1fr}.supplier-auth-panel{padding:27px 20px}.supplier-auth-card h2{font-size:25px}.supplier-dashboard-nav{width:100%;order:3}.supplier-dashboard-nav a{flex:1;text-align:center;background:#ffffff0d}.supplier-dashboard-page .container{width:94%!important;margin:17px auto!important}.supplier-dashboard-page .welcome,.supplier-dashboard-page .section{padding:17px!important}.supplier-admin-page{padding:12px!important}.supplier-admin-page .card{padding:15px!important}.supplier-center-page .hero{padding:22px!important}}
 @media(prefers-reduced-motion:reduce){.supplier-dashboard-page *,.supplier-admin-page *,.supplier-auth-page *{scroll-behavior:auto!important;transition:none!important}}
