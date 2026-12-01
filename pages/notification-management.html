@@ -28,6 +28,10 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf2;font-size:13px}
 .table-wrap{overflow-x:auto}
 .count{font-size:25px;font-weight:bold;color:#2457d6}
+.danger{background:#b42332;color:#fff;padding:8px 10px;font-size:12px}
+.status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2f7;color:#52627a;font-size:11px}
+.status-pill.unread{background:#fff4df;color:#9a5a0b}
+.table-empty{padding:18px;text-align:center;color:#64748b}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
 </style>
 </head>
@@ -96,6 +100,19 @@ th,td{text-align:left;padding:10px;border-bottom:1px solid #e5eaf2;font-size:13p
         </div>
     </form>
 </section>
+
+<section class="card">
+    <h2>Saved Notification History</h2>
+    <p class="muted">সর্বশেষ ১০০টি In-App Notification এখানে দেখা ও আলাদাভাবে Delete করা যাবে। এটি অর্ডার বা পেমেন্ট রেকর্ড মুছবে না।</p>
+    <button type="button" class="secondary" id="reloadHistory">Refresh History</button>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Notification</th><th>Type</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+            <tbody id="notificationHistoryRows"><tr><td colspan="7">Loading notification history...</td></tr></tbody>
+        </table>
+    </div>
+    <p class="muted" id="historyStatus" aria-live="polite"></p>
+</section>
 </main>
 
 <script>
@@ -110,6 +127,8 @@ const customerField = document.getElementById("customerField");
 const form = document.getElementById("notificationForm");
 const sendButton = document.getElementById("sendButton");
 const statusBox = document.getElementById("status");
+const notificationHistoryRows = document.getElementById("notificationHistoryRows");
+const historyStatus = document.getElementById("historyStatus");
 
 let customers = [];
 
@@ -255,9 +274,112 @@ form.addEventListener("submit", async function(event) {
 });
 
 document.getElementById("reloadCustomers").addEventListener("click", loadCustomers);
+document.getElementById("reloadHistory").addEventListener("click", loadNotificationHistory);
+
+
+
+async function loadNotificationHistory() {
+    historyStatus.textContent = "Loading saved notifications...";
+    notificationHistoryRows.innerHTML = "<tr><td colspan='7'>Loading...</td></tr>";
+
+    try {
+        const response = await fetch("/api/admin/customer-notifications?limit=100", {
+            credentials: "include",
+            cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.replace("/pages/admin.html");
+            return;
+        }
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not load notification history.");
+        }
+
+        const notifications = Array.isArray(data.notifications) ? data.notifications : [];
+        if (!notifications.length) {
+            notificationHistoryRows.innerHTML = "<tr><td colspan='7' class='table-empty'>No saved notifications found.</td></tr>";
+            historyStatus.textContent = "No notification records are available.";
+            return;
+        }
+
+        notificationHistoryRows.innerHTML = "";
+        for (const item of notifications) {
+            const row = document.createElement("tr");
+            const values = [
+                item.id,
+                (item.customer_name || "Customer") + " (#" + item.customer_id + ")",
+                (item.title || "") + " — " + (item.message || ""),
+                item.notification_type || "general",
+                item.is_read ? "Read" : "Unread",
+                item.created_at ? new Date(item.created_at).toLocaleString() : "-"
+            ];
+
+            values.forEach((value, index) => {
+                const cell = document.createElement("td");
+                cell.textContent = String(value ?? "-");
+                if (index === 4) {
+                    const pill = document.createElement("span");
+                    pill.className = "status-pill" + (item.is_read ? "" : " unread");
+                    pill.textContent = String(value);
+                    cell.textContent = "";
+                    cell.appendChild(pill);
+                }
+                row.appendChild(cell);
+            });
+
+            const actionCell = document.createElement("td");
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.className = "danger";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => deleteNotification(item.id, deleteButton));
+            actionCell.appendChild(deleteButton);
+            row.appendChild(actionCell);
+            notificationHistoryRows.appendChild(row);
+        }
+
+        historyStatus.textContent = "Showing " + notifications.length + " most recent notification records.";
+    } catch (error) {
+        notificationHistoryRows.innerHTML = "<tr><td colspan='7'>Could not load notification history.</td></tr>";
+        historyStatus.textContent = error.message;
+    }
+}
+
+async function deleteNotification(id, button) {
+    if (!confirm("Permanently delete this saved in-app notification? Order, payment and transaction records will not be changed.")) return;
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+    try {
+        const response = await fetch("/api/admin/customer-notifications/" + encodeURIComponent(id), {
+            method: "DELETE",
+            credentials: "include",
+            cache: "no-store"
+        });
+        const data = await response.json();
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.replace("/pages/admin.html");
+            return;
+        }
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not delete notification.");
+        }
+
+        historyStatus.textContent = data.message || "Notification deleted.";
+        await loadNotificationHistory();
+    } catch (error) {
+        historyStatus.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "Delete";
+    }
+}
 
 updateTargetUI();
 loadCustomers();
+loadNotificationHistory();
 </script>
 </body>
 </html>
