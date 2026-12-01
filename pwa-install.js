@@ -23,6 +23,8 @@
     let banner = null;
     let guide = null;
     let dismissedForThisPage = false;
+    let appInstalledThisPage = false;
+    let installAcceptedForThisPage = false;
 
     function supportsReliableRelatedAppCheck() {
         const ua = navigator.userAgent || "";
@@ -415,11 +417,13 @@
         try {
             await installEvent.prompt();
             const result = await installEvent.userChoice;
-            dismissedForThisPage = true;
-            hideBanner();
             if (result && result.outcome === "accepted") {
+                installAcceptedForThisPage = true;
                 console.info("বাজার ঘর installation accepted; waiting for appinstalled.");
+            } else {
+                dismissedForThisPage = true;
             }
+            hideBanner();
         } catch (error) {
             console.warn("বাজার ঘর install prompt:", error);
             if (button) button.disabled = false;
@@ -460,7 +464,8 @@
 
     window.addEventListener("appinstalled", function () {
         deferredPrompt = null;
-        dismissedForThisPage = true;
+        appInstalledThisPage = true;
+        installAcceptedForThisPage = false;
         hideBanner();
     });
 
@@ -473,10 +478,24 @@
         installCheckPromise = (async function () {
             const status = await getInstallStatus();
             if (status === "installed") {
+                appInstalledThisPage = true;
+                installAcceptedForThisPage = false;
                 hideBanner();
                 return;
             }
-            // Unknown is not proof of installation. Keep the invitation, not a false Installed label.
+            if (status === "not-installed") {
+                // A confirmed uninstall must re-enable the invitation on this still-open tab.
+                appInstalledThisPage = false;
+                installAcceptedForThisPage = false;
+                if (!dismissedForThisPage) createBanner();
+                return;
+            }
+            // Unknown is not proof of installation. If this page witnessed a successful install,
+            // keep hiding the banner for this page; other unsupported browsers still get the invite.
+            if (appInstalledThisPage || installAcceptedForThisPage) {
+                hideBanner();
+                return;
+            }
             if (!dismissedForThisPage) createBanner();
         })();
         try {
