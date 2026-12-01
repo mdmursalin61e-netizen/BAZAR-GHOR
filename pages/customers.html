@@ -501,7 +501,8 @@
               showArchived
                 ? `<button type="button" class="green" onclick="restoreCustomer(${id})">Restore</button>
                    <button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`
-                : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Archive</button>`
+                : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Archive</button>
+                   <button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`
             }
           </td>
         </tr>
@@ -792,7 +793,7 @@
       }
 
       if (!confirm(
-        "This customer has no orders. Permanently delete this customer? This cannot be undone."
+        "No order was found. Continue with permanent deletion? The server will still protect linked messages, reviews and return/refund history."
       )) return;
 
       const data = await apiRequest(
