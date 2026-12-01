@@ -1,25 +1,21 @@
-name: Keep BAZAR GHOR database warm
+name: BAZAR GHOR database health check
 
 on:
-  schedule:
-    # GitHub Actions schedule uses UTC; run a DB query about every five minutes.
-    - cron: "*/5 * * * *"
+  # Run manually while on Neon Free. Do not schedule frequent pings:
+  # Neon Free includes 100 CU-hours/project/month and suspends compute
+  # after 5 minutes idle; a 24/7 keepalive can exceed the included quota.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: bazar-ghor-database-keepalive
-  cancel-in-progress: true
-
 jobs:
-  keep-database-active:
-    name: Ping the live database health endpoint
+  check-database:
+    name: Check the live database connection
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Check backend and run a real database query
+      - name: Run a real database health query
         shell: bash
         run: |
           set -euo pipefail
