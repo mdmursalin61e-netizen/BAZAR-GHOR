@@ -497,11 +497,20 @@
 
                 const deleteButton = document.createElement("button");
                 deleteButton.type = "button";
-                deleteButton.textContent = "Delete";
+                deleteButton.textContent = supplier.status === "active" ? "Deactivate" : "Inactive";
+                deleteButton.disabled = supplier.status !== "active";
                 deleteButton.className = "delete-btn";
                 deleteButton.addEventListener("click", () => deleteSupplier(supplier.id));
 
                 actionCell.append(editButton, deleteButton);
+                if (supplier.status === "inactive") {
+                    const permanentButton = document.createElement("button");
+                    permanentButton.type = "button";
+                    permanentButton.textContent = "Remove permanently";
+                    permanentButton.className = "delete-btn";
+                    permanentButton.addEventListener("click", () => permanentlyDeleteSupplier(supplier.id));
+                    actionCell.appendChild(permanentButton);
+                }
                 row.appendChild(actionCell);
                 table.appendChild(row);
             });
@@ -592,7 +601,12 @@
                 toggleButton.className = "toggle-btn";
                 toggleButton.addEventListener("click", () => toggleAccountStatus(account));
 
-                actionCell.append(resetButton, toggleButton);
+                const deleteAccountButton = document.createElement("button");
+                deleteAccountButton.type = "button";
+                deleteAccountButton.textContent = "Delete Account";
+                deleteAccountButton.className = "delete-btn";
+                deleteAccountButton.addEventListener("click", () => deleteSupplierAccount(account));
+                actionCell.append(resetButton, toggleButton, deleteAccountButton);
                 row.appendChild(actionCell);
 
                 accountTable.appendChild(row);
@@ -802,7 +816,7 @@
     }
 
     async function deleteSupplier(id) {
-        if (!confirm("Are you sure you want to delete this supplier?")) return;
+        if (!confirm("Deactivate this supplier? Linked product and order history will be preserved.")) return;
 
         try {
             await apiRequest(
@@ -810,10 +824,35 @@
                 { method: "DELETE" }
             );
 
-            showMessage("Supplier deleted successfully.");
+            showMessage("Supplier deactivated. Linked records were preserved.");
             await loadSuppliers();
             await loadSupplierAccounts();
 
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    }
+
+
+    async function permanentlyDeleteSupplier(id) {
+        if (!confirm("Permanently remove this inactive supplier? This is allowed only when it has no accounts, products, orders or messages.")) return;
+        try {
+            const result = await apiRequest("/api/admin/suppliers/" + encodeURIComponent(id) + "/permanent", { method: "DELETE" });
+            showMessage(result.message || "Supplier permanently deleted.");
+            await loadSuppliers();
+            await loadSupplierAccounts();
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    }
+
+    async function deleteSupplierAccount(account) {
+        if (!account || !account.id) return;
+        if (!confirm("Permanently delete the supplier login account for " + account.username + "? The supplier profile and business history will remain.")) return;
+        try {
+            const result = await apiRequest("/api/admin/supplier-users/" + encodeURIComponent(account.id), { method: "DELETE" });
+            showMessage(result.message || "Supplier login account deleted.");
+            await loadSupplierAccounts();
         } catch (error) {
             showMessage(error.message, false);
         }

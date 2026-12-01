@@ -166,7 +166,7 @@ function run() {
         reportFailure("package.json is invalid", error.message);
     }
 
-    console.log("\nGhorer Bazar validation");
+    console.log("\nBAZAR GHOR validation");
     console.log("HTML pages checked: " + htmlFiles.length);
     console.log("JavaScript files/inline scripts checked: " + checkedScripts);
 

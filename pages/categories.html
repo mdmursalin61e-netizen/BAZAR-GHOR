@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Category Management | বাজার ঘর</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#f3f6fb;color:#1b2a41;font-family:Arial,sans-serif}
+.shell{width:min(1100px,100%);margin:0 auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+.brand{color:#10243a;font-size:20px;font-weight:800}
+.brand span{display:block;margin-top:4px;color:#6b7890;font-size:11px;letter-spacing:1.4px}
+a{color:#2457d6;text-decoration:none;font-weight:700}
+.card{margin-bottom:18px;padding:22px;border:1px solid #e5eaf2;border-radius:15px;background:#fff;box-shadow:0 8px 28px #10243a0a}
+h1{margin:0 0 8px;font-size:26px}h2{margin:0 0 8px;font-size:18px}
+.muted{margin:0;color:#6b7890;font-size:13px;line-height:1.7}
+.form-row{display:flex;gap:10px;margin-top:16px}
+input{flex:1;min-width:0;padding:12px 13px;border:1px solid #d6deea;border-radius:9px;font-size:14px}
+button{padding:10px 13px;border:0;border-radius:8px;background:#2457d6;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{background:#eaf0f8;color:#24364e}button.danger{background:#b42332;color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #91b3ff;outline-offset:2px}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:630px}
+th,td{padding:13px 11px;border-bottom:1px solid #edf0f5;text-align:left;font-size:13px}
+th{background:#f7f9fc;color:#52627a;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.status{display:inline-block;padding:5px 8px;border-radius:30px;background:#e8f7ef;color:#147447;font-size:11px;font-weight:700}
+.status.inactive{background:#fff2df;color:#9a5a0b}
+.actions{display:flex;flex-wrap:wrap;gap:6px}
+.notice{margin-top:14px;font-size:13px;line-height:1.6}.notice.error{color:#b42332}.notice.success{color:#147447}
+.empty{padding:28px;text-align:center;color:#6b7890}
+@media(max-width:600px){body{padding:14px}.topbar{align-items:flex-start;flex-direction:column}.card{padding:17px}h1{font-size:22px}.form-row{flex-direction:column}.form-row button{width:100%}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="topbar">
+<div class="brand">বাজার ঘর <span>BAZAR GHOR · ADMIN</span></div>
+<a href="/pages/dashboard.html">← Back to Dashboard</a>
+</header>
+<section class="card">
+<h1>Category Management</h1>
+<p class="muted">Add, deactivate, reactivate or remove unused product categories. A category used by a product cannot be permanently deleted.</p>
+</section>
+<section class="card">
+<h2>Add Category</h2>
+<form id="categoryForm" class="form-row">
+<input id="categoryName" name="name" maxlength="80" minlength="2" placeholder="Enter category name" required>
+<button id="addButton" type="submit">Add Category</button>
+</form>
+<p id="formMessage" class="notice" aria-live="polite"></p>
+</section>
+<section class="card">
+<div class="topbar">
+<div><h2>Saved Categories</h2><p class="muted">Product count includes active and archived products.</p></div>
+<button id="refreshButton" class="secondary" type="button">Refresh</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Category</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="categoryRows"><tr><td colspan="5" class="empty">Loading categories…</td></tr></tbody>
+</table>
+</div>
+<p id="tableMessage" class="notice" aria-live="polite"></p>
+</section>
+</main>
+<script>
+"use strict";
+const rows=document.getElementById("categoryRows");
+const tableMessage=document.getElementById("tableMessage");
+const formMessage=document.getElementById("formMessage");
+const categoryForm=document.getElementById("categoryForm");
+const categoryName=document.getElementById("categoryName");
+const addButton=document.getElementById("addButton");
+
+function escapeHTML(value){
+    return String(value??"").replace(/[&<>"']/g,character=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[character]);
+}
+async function apiRequest(url,options={}){
+    const headers={...(options.headers||{})};
+    if(options.body&&typeof options.body!=="string"){
+        headers["Content-Type"]="application/json";
+        options={...options,body:JSON.stringify(options.body)};
+    }
+    const response=await fetch(url,{...options,headers,credentials:"include",cache:"no-store"});
+    let data={};
+    try{data=await response.json();}catch(error){data={};}
+    if(response.status===401||response.status===403){
+        const error=new Error("Admin login required.");error.authRequired=true;throw error;
+    }
+    if(!response.ok||data.success===false)throw new Error(data.message||"Request failed.");
+    return data;
+}
+function showMessage(element,message,success=false){
+    element.textContent=message||"";
+    element.className="notice"+(message?(success?" success":" error"):"");
+}
+function renderCategories(categories){
+    if(!categories.length){
+        rows.innerHTML='<tr><td colspan="5" class="empty">No categories found. Add your first category above.</td></tr>';
+        return;
+    }
+    rows.innerHTML=categories.map(category=>{
+        const active=category.is_active===true;
+        const count=Number(category.product_count||0);
+        const deleteButton=count===0
+            ? '<button class="danger" type="button" data-action="delete">Delete</button>'
+            : '<button class="danger" type="button" disabled title="Reassign all products first">Delete</button>';
+        return `
+            <tr data-id="${escapeHTML(category.id)}">
+                <td>${escapeHTML(category.id)}</td>
+                <td><strong>${escapeHTML(category.name)}</strong></td>
+                <td>${count}</td>
+                <td><span class="status ${active?"":"inactive"}">${active?"Active":"Inactive"}</span></td>
+                <td><div class="actions">
+                    <button class="secondary" type="button" data-action="toggle" data-active="${active?"true":"false"}">${active?"Deactivate":"Activate"}</button>
+                    ${deleteButton}
+                </div></td>
+            </tr>`;
+    }).join("");
+}
+async function loadCategories(){
+    rows.innerHTML='<tr><td colspan="5" class="empty">Loading categories…</td></tr>';
+    showMessage(tableMessage,"");
+    try{
+        const data=await apiRequest("/api/admin/categories");
+        renderCategories(Array.isArray(data.categories)?data.categories:[]);
+    }catch(error){
+        if(error.authRequired){window.location.replace("/pages/admin.html");return;}
+        rows.innerHTML='<tr><td colspan="5" class="empty">Could not load categories.</td></tr>';
+        showMessage(tableMessage,error.message);
+    }
+}
+categoryForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const name=categoryName.value.trim();
+    if(name.length<2||name.length>80){
+        showMessage(formMessage,"Category name must be between 2 and 80 characters.");
+        return;
+    }
+    addButton.disabled=true;addButton.textContent="Saving…";
+    try{
+        const data=await apiRequest("/api/admin/categories",{method:"POST",body:{name}});
+        categoryForm.reset();
+        showMessage(formMessage,data.message||"Category added.",true);
+        await loadCategories();
+    }catch(error){
+        if(error.authRequired){window.location.replace("/pages/admin.html");return;}
+        showMessage(formMessage,error.message);
+    }finally{addButton.disabled=false;addButton.textContent="Add Category";}
+});
+rows.addEventListener("click",async event=>{
+    const button=event.target.closest("button[data-action]");
+    const row=button?.closest("tr[data-id]");
+    if(!button||!row||button.disabled)return;
+    const id=row.dataset.id,action=button.dataset.action;
+    button.disabled=true;
+    try{
+        if(action==="toggle"){
+            const active=button.dataset.active!=="true";
+            if(!confirm((active?"Activate":"Deactivate")+" this category?"))return;
+            await apiRequest("/api/admin/categories/"+encodeURIComponent(id)+"/status",{
+                method:"PATCH",body:{is_active:active}
+            });
+            showMessage(tableMessage,active?"Category activated.":"Category deactivated.",true);
+        }else if(action==="delete"){
+            if(!confirm("Permanently delete this unused category?"))return;
+            const data=await apiRequest("/api/admin/categories/"+encodeURIComponent(id),{method:"DELETE"});
+            showMessage(tableMessage,data.message||"Category deleted.",true);
+        }
+        await loadCategories();
+    }catch(error){
+        if(error.authRequired){window.location.replace("/pages/admin.html");return;}
+        showMessage(tableMessage,error.message);
+    }finally{if(button.isConnected)button.disabled=false;}
+});
+document.getElementById("refreshButton").addEventListener("click",loadCategories);
+loadCategories();
+</script>
+</body>
+</html>

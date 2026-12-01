@@ -1373,7 +1373,8 @@
                     <td>
                         <div class="actions">
                             ${showingArchivedProducts
-                                ? `<button type="button" class="edit" onclick="restoreProduct(${p.id})">Restore</button>`
+                                ? `<button type="button" class="edit" onclick="restoreProduct(${p.id})">Restore</button>
+                                   <button type="button" class="delete" onclick="permanentlyDeleteProduct(${p.id})">Delete permanently</button>`
                                 : `<button type="button" class="edit" onclick="startEditProduct(${p.id})">Edit</button>
                                    <button type="button" class="delete" onclick="deleteProduct(${p.id})">Archive</button>`}
                         </div>
@@ -1434,6 +1435,17 @@
         try {
             await api(`/api/admin/products/${id}/archive`, { method: "PATCH" });
             showMessage("Product archived. Its historical records were preserved.", true);
+            await loadProducts();
+        } catch (error) {
+            showMessage(error.message);
+        }
+    };
+
+    window.permanentlyDeleteProduct = async function(id) {
+        if (!confirm("Permanently delete this archived product? This is allowed only when it has no order, review, supplier or stock history.")) return;
+        try {
+            const result = await api(`/api/admin/products/${encodeURIComponent(id)}/permanent`, { method: "DELETE" });
+            showMessage(result.message || "Product permanently deleted.", true);
             await loadProducts();
         } catch (error) {
             showMessage(error.message);

@@ -1004,6 +1004,59 @@ app.get(
 );
 
 
+// Admin notification history and single-record cleanup.
+app.get("/api/admin/customer-notifications", requireAdmin, async (req, res) => {
+    try {
+        const requestedLimit = Number(req.query.limit || 100);
+        const limit = Number.isInteger(requestedLimit)
+            ? Math.min(Math.max(requestedLimit, 1), 200)
+            : 100;
+
+        const notifications = await sql`
+            SELECT
+                n.id,
+                n.customer_id,
+                c.name AS customer_name,
+                n.title,
+                n.message,
+                n.notification_type,
+                n.is_read,
+                n.created_at
+            FROM customer_notifications n
+            LEFT JOIN customers c ON c.id = n.customer_id
+            ORDER BY n.created_at DESC, n.id DESC
+            LIMIT ${limit}
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, notifications });
+    } catch (error) {
+        console.error("Admin notification history error:", error);
+        return bad(res, "Could not load notification history.", 500);
+    }
+});
+
+app.delete("/api/admin/customer-notifications/:id", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) return bad(res, "Invalid notification ID.");
+
+        const deleted = await sql`
+            DELETE FROM customer_notifications
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+        if (!deleted.length) return bad(res, "Notification not found.", 404);
+
+        return res.json({
+            success: true,
+            message: "Notification permanently deleted."
+        });
+    } catch (error) {
+        console.error("Admin delete notification error:", error);
+        return bad(res, "Could not delete notification.", 500);
+    }
+});
+
 // Send a real in-app notification to one customer or all active customers.
 app.post(
     "/api/admin/notifications/send",
@@ -2441,6 +2494,104 @@ app.get("/api/categories", async (req, res) => {
     }
 });
 
+
+ // =====================================================
+ // ADMIN CATEGORY MANAGEMENT
+ // =====================================================
+ app.get("/api/admin/categories", requireAdmin, async (req, res) => {
+     try {
+         const categories = await sql`
+             SELECT c.id, c.name, c.is_active, c.created_at,
+                    COUNT(p.id)::INTEGER AS product_count
+             FROM categories c
+             LEFT JOIN products p
+               ON LOWER(TRIM(COALESCE(p.category, ''))) = LOWER(TRIM(c.name))
+             GROUP BY c.id
+             ORDER BY LOWER(c.name), c.id
+         `;
+         res.setHeader("Cache-Control", "no-store");
+         return res.json({ success: true, categories });
+     } catch (error) {
+         console.error("Admin category list error:", error);
+         return bad(res, "Could not load categories.", 500);
+     }
+ });
+
+ app.post("/api/admin/categories", requireAdmin, async (req, res) => {
+     try {
+         const name = str(req.body?.name);
+         if (name.length < 2 || name.length > 80) return bad(res, "Category name must be between 2 and 80 characters.");
+         const inserted = await sql`
+             INSERT INTO categories (name, is_active)
+             VALUES (${name}, TRUE)
+             RETURNING id, name, is_active, created_at
+         `;
+         clearPublicCache("categories");
+         return res.status(201).json({ success: true, message: "Category created successfully.", category: inserted[0] });
+     } catch (error) {
+         if (error.code === "23505") return bad(res, "A category with this name already exists.", 409);
+         console.error("Admin category create error:", error);
+         return bad(res, "Could not create category.", 500);
+     }
+ });
+
+ app.patch("/api/admin/categories/:id/status", requireAdmin, async (req, res) => {
+     try {
+         if (!isValidId(req.params.id)) return bad(res, "Invalid category ID.");
+         if (typeof req.body?.is_active !== "boolean") return bad(res, "Please select a valid category status.");
+         const updated = await sql`
+             UPDATE categories SET is_active = ${req.body.is_active}
+             WHERE id = ${req.params.id}
+             RETURNING id, name, is_active
+         `;
+         if (!updated.length) return bad(res, "Category not found.", 404);
+         clearPublicCache("categories");
+         return res.json({
+             success: true,
+             message: req.body.is_active ? "Category activated." : "Category deactivated.",
+             category: updated[0]
+         });
+     } catch (error) {
+         console.error("Admin category status error:", error);
+         return bad(res, "Could not update category status.", 500);
+     }
+ });
+
+ app.delete("/api/admin/categories/:id", requireAdmin, async (req, res) => {
+     try {
+         if (!isValidId(req.params.id)) return bad(res, "Invalid category ID.");
+         const deleted = await sql`
+             DELETE FROM categories c
+             WHERE c.id = ${req.params.id}
+               AND NOT EXISTS (
+                   SELECT 1 FROM products p
+                   WHERE LOWER(TRIM(COALESCE(p.category, ''))) = LOWER(TRIM(c.name))
+               )
+             RETURNING c.id
+         `;
+         if (!deleted.length) {
+             const existing = await sql`
+                 SELECT c.id, c.name,
+                     (SELECT COUNT(*)::INTEGER FROM products p
+                      WHERE LOWER(TRIM(COALESCE(p.category, ''))) = LOWER(TRIM(c.name))) AS product_count
+                 FROM categories c WHERE c.id = ${req.params.id} LIMIT 1
+             `;
+             if (!existing.length) return bad(res, "Category not found.", 404);
+             return bad(res,
+                 "This category is still assigned to " + existing[0].product_count +
+                 " product(s). Reassign those products first, or deactivate this category.",
+                 409
+             );
+         }
+         clearPublicCache("categories");
+         return res.json({ success: true, message: "Category permanently deleted." });
+     } catch (error) {
+         console.error("Admin category delete error:", error);
+         return bad(res, "Could not delete category.", 500);
+     }
+ });
+ // END ADMIN CATEGORY MANAGEMENT
+
 app.get("/api/products", async (req, res) => {
     try {
         let products = getPublicCache("products");
@@ -2932,6 +3083,23 @@ app.patch(
 );
 
 
+
+ app.delete("/api/admin/product-reviews/:id", requireAdmin, async (req, res) => {
+     try {
+         if (!isValidId(req.params.id)) return bad(res, "Invalid review ID.");
+         const deleted = await sql`
+             DELETE FROM product_reviews WHERE id = ${req.params.id}
+             RETURNING id, product_id
+         `;
+         if (!deleted.length) return bad(res, "Review not found.", 404);
+         clearPublicCache("products");
+         return res.json({ success: true, message: "Review permanently deleted." });
+     } catch (error) {
+         console.error("Admin delete review error:", error);
+         return bad(res, "Could not delete review.", 500);
+     }
+ });
+
 // END ADMIN PRODUCT REVIEW MODERATION
 
 // Product Details Page API (Gallery up to 4 images + Description + Public Links only)
@@ -3026,6 +3194,87 @@ app.get("/api/services", async (req, res) => {
 });
 
 // =====================================
+
+ // =====================================================
+ // ADMIN SERVICE MANAGEMENT
+ // =====================================================
+ app.get("/api/admin/services", requireAdmin, async (req, res) => {
+     try {
+         const services = await sql`
+             SELECT id, title, slug, description, is_active, created_at
+             FROM services ORDER BY id DESC
+         `;
+         res.setHeader("Cache-Control", "no-store");
+         return res.json({ success: true, services });
+     } catch (error) {
+         console.error("Admin services list error:", error);
+         return bad(res, "Could not load services.", 500);
+     }
+ });
+
+ app.post("/api/admin/services", requireAdmin, async (req, res) => {
+     try {
+         const title = str(req.body?.title);
+         const slug = str(req.body?.slug).toLowerCase();
+         const description = str(req.body?.description);
+         const active = req.body?.is_active !== false;
+         if (!title || title.length > 180) return bad(res, "Enter a service title (maximum 180 characters).");
+         if (!/^[a-z0-9-]{2,180}$/.test(slug)) return bad(res, "Slug must use 2-180 lowercase letters, numbers or hyphens.");
+         if (!description || description.length > 5000) return bad(res, "Enter a service description (maximum 5000 characters).");
+         const inserted = await sql`
+             INSERT INTO services (title, slug, description, is_active)
+             VALUES (${title}, ${slug}, ${description}, ${active})
+             RETURNING id, title, slug, description, is_active, created_at
+         `;
+         clearPublicCache("services");
+         return res.status(201).json({ success: true, message: "Service created successfully.", service: inserted[0] });
+     } catch (error) {
+         if (error.code === "23505") return bad(res, "A service with this slug already exists.", 409);
+         console.error("Admin create service error:", error);
+         return bad(res, "Could not create service.", 500);
+     }
+ });
+
+ app.put("/api/admin/services/:id", requireAdmin, async (req, res) => {
+     try {
+         if (!isValidId(req.params.id)) return bad(res, "Invalid service ID.");
+         const title = str(req.body?.title);
+         const slug = str(req.body?.slug).toLowerCase();
+         const description = str(req.body?.description);
+         const active = req.body?.is_active !== false;
+         if (!title || title.length > 180) return bad(res, "Enter a service title (maximum 180 characters).");
+         if (!/^[a-z0-9-]{2,180}$/.test(slug)) return bad(res, "Slug must use 2-180 lowercase letters, numbers or hyphens.");
+         if (!description || description.length > 5000) return bad(res, "Enter a service description (maximum 5000 characters).");
+         const updated = await sql`
+             UPDATE services SET title = ${title}, slug = ${slug},
+                 description = ${description}, is_active = ${active}
+             WHERE id = ${req.params.id}
+             RETURNING id, title, slug, description, is_active, created_at
+         `;
+         if (!updated.length) return bad(res, "Service not found.", 404);
+         clearPublicCache("services");
+         return res.json({ success: true, message: "Service updated successfully.", service: updated[0] });
+     } catch (error) {
+         if (error.code === "23505") return bad(res, "A service with this slug already exists.", 409);
+         console.error("Admin update service error:", error);
+         return bad(res, "Could not update service.", 500);
+     }
+ });
+
+ app.delete("/api/admin/services/:id", requireAdmin, async (req, res) => {
+     try {
+         if (!isValidId(req.params.id)) return bad(res, "Invalid service ID.");
+         const deleted = await sql`DELETE FROM services WHERE id = ${req.params.id} RETURNING id`;
+         if (!deleted.length) return bad(res, "Service not found.", 404);
+         clearPublicCache("services");
+         return res.json({ success: true, message: "Service permanently deleted." });
+     } catch (error) {
+         console.error("Admin delete service error:", error);
+         return bad(res, "Could not delete service.", 500);
+     }
+ });
+ // END ADMIN SERVICE MANAGEMENT
+
 // CUSTOMER REGISTRATION / LOGIN / PROFILE
 // =====================================
 
@@ -7013,7 +7262,7 @@ app.patch("/api/admin/customers/:id/restore", requireAdmin, async (req, res) => 
 
 
 // 8. PERMANENT DELETE
-// Customer with order/message history cannot be deleted.
+// Clean accounts may be deleted directly; linked history is protected.
 app.delete("/api/admin/customers/:id", requireAdmin, async (req, res) => {
     try {
         const id = String(req.params.id);
@@ -7031,10 +7280,6 @@ app.delete("/api/admin/customers/:id", requireAdmin, async (req, res) => {
 
         if (!customer.length) {
             return bad(res, "Customer not found.", 404);
-        }
-
-        if (!customer[0].is_archived) {
-            return bad(res, "Archive the customer before deleting.", 409);
         }
 
         const orders = await sql`
@@ -7063,6 +7308,18 @@ app.delete("/api/admin/customers/:id", requireAdmin, async (req, res) => {
             return bad(
                 res,
                 "This customer has message history and cannot be deleted.",
+                409
+            );
+        }
+
+        const extraHistory = await sql`
+            SELECT
+                EXISTS(SELECT 1 FROM return_requests WHERE customer_id = ${id}) AS has_returns,
+                EXISTS(SELECT 1 FROM product_reviews WHERE customer_id = ${id}) AS has_reviews
+        `;
+        if (extraHistory[0]?.has_returns || extraHistory[0]?.has_reviews) {
+            return bad(res,
+                "This customer has return/refund or review history. Keep the account archived to preserve those records.",
                 409
             );
         }
@@ -7651,6 +7908,49 @@ app.patch("/api/admin/products/:id/restore", requireAdmin, async (req, res) => {
         return bad(res, "Could not restore product.", 500);
     }
 });
+
+
+ // Permanently delete only an archived product with no historical references.
+ app.delete("/api/admin/products/:id/permanent", requireAdmin, async (req, res) => {
+     try {
+         const id = String(req.params.id);
+         if (!isValidId(id)) return bad(res, "Invalid product ID.");
+         const product = await sql`
+             SELECT id, is_archived FROM products WHERE id = ${id} LIMIT 1
+         `;
+         if (!product.length) return bad(res, "Product not found.", 404);
+         if (!product[0].is_archived) return bad(res, "Archive the product before permanent deletion.", 409);
+
+         const refs = await sql`
+             SELECT
+                 (SELECT COUNT(*)::INTEGER FROM order_items WHERE product_id = ${id}) AS order_items,
+                 (SELECT COUNT(*)::INTEGER FROM product_reviews WHERE product_id = ${id}) AS reviews,
+                 (SELECT COUNT(*)::INTEGER FROM supplier_products WHERE product_id = ${id}) AS supplier_products,
+                 (SELECT COUNT(*)::INTEGER FROM inventory_movements WHERE product_id = ${id}) AS inventory_movements,
+                 (SELECT COUNT(*)::INTEGER FROM order_stock_ledger WHERE product_id = ${id}) AS stock_ledger
+         `;
+         if (Object.values(refs[0] || {}).some(value => Number(value) > 0)) {
+             return bad(res,
+                 "This product has order, review, supplier or stock history. It cannot be permanently deleted; keep it archived so its history remains safe.",
+                 409
+             );
+         }
+
+         await sql`DELETE FROM product_links WHERE product_id = ${id}`;
+         const deleted = await sql`
+             DELETE FROM products
+             WHERE id = ${id} AND COALESCE(is_archived, FALSE) = TRUE
+             RETURNING id
+         `;
+         if (!deleted.length) return bad(res, "Product could not be deleted. Refresh and try again.", 409);
+         clearPublicCache("products");
+         clearPublicCache("categories");
+         return res.json({ success: true, message: "Archived product permanently deleted." });
+     } catch (error) {
+         console.error("Permanent product delete error:", error);
+         return bad(res, "Could not permanently delete this product.", 500);
+     }
+ });
 
 // Compatibility for older admin pages: DELETE now means reversible archive.
 // Product, order-item, inventory and supplier history is intentionally retained.
