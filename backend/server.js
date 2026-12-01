@@ -1004,6 +1004,59 @@ app.get(
 );
 
 
+// Admin notification history and single-record cleanup.
+app.get("/api/admin/customer-notifications", requireAdmin, async (req, res) => {
+    try {
+        const requestedLimit = Number(req.query.limit || 100);
+        const limit = Number.isInteger(requestedLimit)
+            ? Math.min(Math.max(requestedLimit, 1), 200)
+            : 100;
+
+        const notifications = await sql`
+            SELECT
+                n.id,
+                n.customer_id,
+                c.name AS customer_name,
+                n.title,
+                n.message,
+                n.notification_type,
+                n.is_read,
+                n.created_at
+            FROM customer_notifications n
+            LEFT JOIN customers c ON c.id = n.customer_id
+            ORDER BY n.created_at DESC, n.id DESC
+            LIMIT ${limit}
+        `;
+
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, notifications });
+    } catch (error) {
+        console.error("Admin notification history error:", error);
+        return bad(res, "Could not load notification history.", 500);
+    }
+});
+
+app.delete("/api/admin/customer-notifications/:id", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(req.params.id)) return bad(res, "Invalid notification ID.");
+
+        const deleted = await sql`
+            DELETE FROM customer_notifications
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+        if (!deleted.length) return bad(res, "Notification not found.", 404);
+
+        return res.json({
+            success: true,
+            message: "Notification permanently deleted."
+        });
+    } catch (error) {
+        console.error("Admin delete notification error:", error);
+        return bad(res, "Could not delete notification.", 500);
+    }
+});
+
 // Send a real in-app notification to one customer or all active customers.
 app.post(
     "/api/admin/notifications/send",
