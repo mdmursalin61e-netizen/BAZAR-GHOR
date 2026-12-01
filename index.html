@@ -5296,7 +5296,7 @@ function renderFooterContact(){
   if(!target)return;
   const items=[];
   const rawNumber=String(settings.whatsapp_number||"").trim();
-  let digits=rawNumber.replace(/\\D/g,"");
+  let digits=rawNumber.replace(/\D/g,"");
   if(digits.startsWith("00"))digits=digits.slice(2);
   if(digits.startsWith("0"))digits="88"+digits;
   else if(digits && !digits.startsWith("880"))digits="880"+digits;
@@ -5321,7 +5321,7 @@ function renderFooterContact(){
     `);
   }
   const email=String(settings.contact_email||"").trim();
-  if(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     items.push(`
       <a class="footer-contact-link" href="mailto:${encodeURIComponent(email)}">
         <span class="footer-contact-icon email" aria-hidden="true">✉</span>
