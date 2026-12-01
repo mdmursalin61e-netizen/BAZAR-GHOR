@@ -4463,6 +4463,28 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
   .market-bottom-nav #mobileAccountBtn { display:flex!important; }
 }
 </style>
+<style id="bazar-ghor-product-enhancements">
+/* BAZAR_GHOR_PRODUCT_VIEW_ENHANCEMENTS_V1 */
+.product-view-image{position:relative}
+.product-view-image img{cursor:zoom-in}
+.product-image-zoom-hint{display:block;margin-top:6px;text-align:center;color:#8a776a;font-size:10px}
+.bazar-image-lightbox[hidden]{display:none!important}
+.bazar-image-lightbox{position:fixed;inset:0;z-index:30000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));background:rgba(8,12,20,.96)}
+.bazar-image-lightbox img{display:block;width:auto;height:auto;max-width:96vw;max-height:84dvh;object-fit:contain;border-radius:8px;box-shadow:0 14px 55px rgba(0,0,0,.4);background:#fff}
+.bazar-image-lightbox>p{margin:0;color:#fff;font-size:11px;text-align:center}
+.bazar-image-lightbox-close{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:42px;height:42px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:30px;line-height:1;cursor:pointer}
+body.bazar-image-lightbox-open{overflow:hidden}
+.bazar-related-products{padding:17px 20px 20px;border-top:1px solid #ece5df;background:#fffaf6}
+.bazar-related-heading h3{margin:0;color:#30251f;font-size:16px}
+.bazar-related-heading p{margin:3px 0 12px;color:#85776d;font-size:11px}
+.bazar-related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.bazar-related-card{display:flex;flex-direction:column;min-width:0;gap:7px;padding:8px;border:1px solid #efe3d8;border-radius:11px;background:#fff;text-align:left;cursor:pointer}
+.bazar-related-card img,.bazar-related-placeholder{display:grid;place-items:center;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:8px;background:#f8f4ef;font-size:26px}
+.bazar-related-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bazar-related-copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;line-height:1.35;color:#35291f}
+.bazar-related-copy small{color:#d85b1b;font-size:12px;font-weight:900}
+@media(max-width:650px){.bazar-related-products{padding:14px 12px}.bazar-related-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bazar-related-card{padding:7px}}
+</style>
 </head>
 
 <body>
@@ -4649,6 +4671,14 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
     <button type="button" class="modal-close" id="closeProductModal" aria-label="Close">×</button>
     <div id="productViewContent"></div>
   </div>
+</div>
+
+
+<!-- BAZAR_GHOR_PRODUCT_IMAGE_LIGHTBOX_V1 -->
+<div class="bazar-image-lightbox" id="productImageLightbox" role="dialog" aria-modal="true" aria-label="পণ্যের ছবি বড় করে দেখা" aria-hidden="true" hidden>
+  <button type="button" class="bazar-image-lightbox-close" data-close-product-image aria-label="ছবি বন্ধ করুন">×</button>
+  <img id="productLightboxImage" alt="পণ্যের বড় ছবি">
+  <p>বন্ধ করতে × অথবা ছবির বাইরের অংশে চাপ দিন</p>
 </div>
 
 <!-- Authentication Modal -->
@@ -4955,6 +4985,73 @@ function getGalleryList(p){
   }
   if(!list.length && isSafeImg(p.image_url)) list.push(p.image_url.trim());
   return list.slice(0, MAX_GALLERY);
+}
+
+
+function relatedProductsHTML(currentProduct){
+  const currentId=String(currentProduct && currentProduct.id);
+  const currentCategory=String(
+    (typeof bazarDisplayCategory==="function" ? bazarDisplayCategory(currentProduct) : "") ||
+    currentProduct.category || ""
+  ).trim().toLowerCase();
+  const words=String(currentProduct.name||"").toLowerCase()
+    .split(/[\\s,._+&-]+/).filter(word=>word.length>2);
+
+  const candidates=allProducts
+    .filter(item=>String(item.id)!==currentId)
+    .map(item=>{
+      const category=String(
+        (typeof bazarDisplayCategory==="function" ? bazarDisplayCategory(item) : "") ||
+        item.category || ""
+      ).trim().toLowerCase();
+      const searchable=String((item.name||"")+" "+(item.description||"")+" "+(item.category||"")).toLowerCase();
+      let score=0;
+      if(currentCategory && category===currentCategory) score+=100;
+      words.forEach(word=>{if(searchable.includes(word)) score+=3;});
+      if(Number(item.review_count)>0) score+=Math.min(2,Number(item.review_count)/20);
+      return {item,score};
+    })
+    .filter(entry=>entry.score>0)
+    .sort((a,b)=>b.score-a.score)
+    .slice(0,8)
+    .map(entry=>entry.item);
+
+  if(!candidates.length) return "";
+  const cards=candidates.map(item=>{
+    const image=getGalleryList(item)[0]||"";
+    const itemPrice=pricing(item);
+    return '<button type="button" class="bazar-related-card" data-related-view="'+esc(item.id)+'">'+
+      (image?'<img src="'+esc(image)+'" alt="'+esc(item.name)+'" loading="lazy">':'<span class="bazar-related-placeholder">🛍️</span>')+
+      '<span class="bazar-related-copy"><strong>'+esc(item.name)+'</strong><small>৳'+money(itemPrice.final)+'</small></span>'+
+    '</button>';
+  }).join("");
+
+  return '<section class="bazar-related-products" id="productRelatedProducts">'+
+    '<div class="bazar-related-heading"><h3>🛍️ এই পণ্যের সঙ্গে সম্পর্কিত আরও পণ্য</h3>'+
+    '<p>একই ক্যাটাগরি ও মিল আছে—এমন পণ্যগুলো দেখুন</p></div>'+
+    '<div class="bazar-related-grid">'+cards+'</div></section>';
+}
+
+function openProductImageLightbox(src,altText){
+  if(!isSafeImg(src)) return;
+  const viewer=$("productImageLightbox");
+  const image=$("productLightboxImage");
+  if(!viewer||!image) return;
+  image.src=src;
+  image.alt=altText||"পণ্যের বড় ছবি";
+  viewer.hidden=false;
+  viewer.setAttribute("aria-hidden","false");
+  document.body.classList.add("bazar-image-lightbox-open");
+}
+
+function closeProductImageLightbox(){
+  const viewer=$("productImageLightbox");
+  const image=$("productLightboxImage");
+  if(!viewer) return;
+  viewer.hidden=true;
+  viewer.setAttribute("aria-hidden","true");
+  if(image) image.removeAttribute("src");
+  document.body.classList.remove("bazar-image-lightbox-open");
 }
 
 function getPublicLinks(p){
@@ -5396,6 +5493,7 @@ function openProductModal(id){
             ? `<img id="detailMainImg" src="${esc(mainImg)}" alt="${esc(p.name)}">`
             : `<div class="product-no-img">🛍️</div>`}
         </div>
+        <small class="product-image-zoom-hint">ছবি বড় করে দেখতে চাপ দিন</small>
         ${thumbsHtml}
       </div>
       <div class="product-view-info">
@@ -5418,6 +5516,7 @@ function openProductModal(id){
       <div id="productReviewList" class="review-list"></div>
       <div id="productReviewFormWrap"></div>
     </section>
+    ${relatedProductsHTML(p)}
   `;
 
   const thumbsWrap = $("detailThumbs");
@@ -5434,6 +5533,8 @@ function openProductModal(id){
   }
 
   openModal("productModal");
+  const productModalBox=document.querySelector("#productModal .modal-box");
+  if(productModalBox) productModalBox.scrollTop=0;
   loadProductReviews(id);
 }
 
@@ -6479,6 +6580,13 @@ function renderSearchSuggestions(){
 /* Events */
 
 document.addEventListener("click",e=>{
+  const closeImage=e.target.closest("[data-close-product-image]");
+  if(closeImage){closeProductImageLightbox();return;}
+  if(e.target.id==="productImageLightbox"){closeProductImageLightbox();return;}
+  const detailImage=e.target.closest("#detailMainImg");
+  if(detailImage) openProductImageLightbox(detailImage.currentSrc||detailImage.src,detailImage.alt);
+  const relatedId=e.target.closest("[data-related-view]")?.dataset.relatedView;
+  if(relatedId){openProductModal(relatedId);return;}
   const closeId=e.target.closest("[data-close]")?.dataset.close;
   if(closeId) closeModal(closeId);
   if(e.target.classList.contains("modal")) closeModal(e.target.id);
@@ -6530,6 +6638,8 @@ document.addEventListener("click",e=>{
 
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){
+    const viewer=$("productImageLightbox");
+    if(viewer&&!viewer.hidden){closeProductImageLightbox();return;}
     const open=document.querySelector(".modal.open");
     if(open) closeModal(open.id);
   }
