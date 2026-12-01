@@ -2,7 +2,7 @@
   "name": "bazar-ghor",
   "version": "1.0.0",
   "private": true,
-  "description": "ঘরের বাজার (Ghorer Bazar) - Bangladeshi online marketplace",
+  "description": "বাজার ঘর (BAZAR GHOR) - Bangladeshi online marketplace",
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
