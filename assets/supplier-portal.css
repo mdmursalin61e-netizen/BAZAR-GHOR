@@ -92,8 +92,9 @@ body.supplier-auth-page,body.supplier-dashboard-page,body.supplier-admin-page,bo
 .supplier-info-page .secondary{background:#eaf1ed!important;color:#294b3b!important}
 .supplier-info-page footer,.supplier-center-page footer{color:#788897}
 /* Supplier Operations page layout */
-.supplier-center-page{min-height:100vh}
+.supplier-center-page{min-height:100vh;margin:0;display:flex;flex-direction:column}
 .supplier-center-page header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.supplier-center-page header>a:last-child{display:inline-flex;align-items:center;padding:10px 15px;border-radius:9px;background:var(--bgh-green);color:#fff;font-size:13px;font-weight:800;text-decoration:none}
 .supplier-center-page main{flex:1}
 .supplier-center-page .heading{margin-bottom:25px}
 .supplier-center-page .heading h1{margin:0 0 8px;color:var(--bgh-ink);font-size:clamp(26px,4vw,34px);line-height:1.2}
