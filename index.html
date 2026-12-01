@@ -4722,9 +4722,20 @@ body.bazar-image-lightbox-open{overflow:hidden}
 .market-hero-carousel{touch-action:pan-y}
 .market-hero-carousel .hero-model-visual{right:1%;width:49%;opacity:1}
 .market-hero-carousel .hero-model-image{
-  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
-  object-fit:contain;object-position:center bottom;
+  display:block;width:100%;height:calc(100% - 16px);max-width:100%;max-height:calc(100% - 16px);
+  object-fit:contain;object-position:center bottom;transform:translateY(7px) scale(.97);
   filter:drop-shadow(0 14px 17px rgba(0,0,0,.32))
+}
+/* Reuse the exact installed-app icon on the model's phone and shopping bag. */
+.market-hero-carousel .hero-model-logo{
+  position:absolute;z-index:5;display:block;object-fit:contain;pointer-events:none;
+  border-radius:5px;box-shadow:0 2px 7px rgba(0,0,0,.28);
+}
+.market-hero-carousel .hero-model-logo--phone{
+  left:11.5%;top:27%;width:12%;height:auto;
+}
+.market-hero-carousel .hero-model-logo--bag{
+  left:65%;top:64%;width:15%;height:auto;border-radius:4px;
 }
 .market-hero-carousel .hero-slide--gold{
   background:
@@ -4758,7 +4769,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <header class="market-header" id="home">
   <div class="market-header-inner">
     <a href="#home" class="market-brand" aria-label="বাজার ঘর হোম">
-      <img src="/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2" alt="বাজার ঘর লোগো">
+      <img src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-brand3" alt="বাজার ঘর-এর আসল অ্যাপ লোগো">
       <span class="market-brand-copy">
         <strong>বাজার ঘর</strong>
         <small>BAZAR GHOR · স্মার্ট কেনাকাটা, সবার জন্য</small>
@@ -4814,7 +4825,9 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <div class="hero-trust-line"><span>✦</span> ফ্যাশন <i>•</i> গ্যাজেট <i>•</i> দৈনন্দিন পণ্য</div>
     </div>
     <div class="hero-slide-visual hero-model-visual" aria-hidden="false">
-      <img class="hero-model-image" src="/assets/brand/bazar-ghor-model-jacket.webp?v=20261202-jacket1" alt="BAZAR GHOR-এর কালো জ্যাকেট পরা মডেল, আসল লোগোসহ ফোন ও শপিং ব্যাগ" width="320" height="384" loading="eager" fetchpriority="high" decoding="async">
+      <img class="hero-model-image" src="/assets/brand/bazar-ghor-model-jacket.webp?v=20261202-jacket2" alt="BAZAR GHOR-এর কালো জ্যাকেট পরা মডেল, মাথার সম্পূর্ণ চুলসহ হাতে ফোন ও ব্র্যান্ডেড শপিং ব্যাগ" width="320" height="384" loading="eager" fetchpriority="high" decoding="async">
+      <img class="hero-model-logo hero-model-logo--phone" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-brand3" alt="" aria-hidden="true">
+      <img class="hero-model-logo hero-model-logo--bag" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-brand3" alt="" aria-hidden="true">
     </div>
   </div>
 
