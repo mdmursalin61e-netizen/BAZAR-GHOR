@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v19-exact-app-logo-full-hair";
+const CACHE_VERSION = "bazar-ghor-pwa-v20-hero-logo-alignment-compact-mobile";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -12,7 +12,7 @@ const APP_SHELL = [
     "/manifest.webmanifest",
     "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2",
     "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2",
-    "/assets/brand/bazar-ghor-model-jacket.webp?v=20261202-jacket1",
+    "/assets/brand/bazar-ghor-model-jacket.webp?v=20261202-mascot3",
     "/assets/brand/bazar-ghor-icon-maskable-512.webp?v=20261130-brand2",
     "/assets/brand/bazar-ghor-apple-touch.png",
     "/assets/brand/bazar-ghor-favicon-32.png"
