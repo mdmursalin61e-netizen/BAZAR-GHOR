@@ -584,6 +584,21 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
 
 
 // =====================================
+
+    router.delete("/admin/supplier-users/:id", requireAdmin, async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            if (!/^[1-9]\\d*$/.test(id)) return res.status(400).json({ success: false, message: "Invalid supplier account ID." });
+            const deleted = await sql`DELETE FROM supplier_users WHERE id = ${id} RETURNING id`;
+            if (!deleted.length) return res.status(404).json({ success: false, message: "Supplier account not found." });
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({ success: true, message: "Supplier login account permanently deleted." });
+        } catch (error) {
+            console.error("Admin delete supplier account error:", error);
+            return res.status(500).json({ success: false, message: "Could not delete supplier account." });
+        }
+    });
+
 // ADMIN: SUPPLIER DIRECTORY MANAGEMENT
 // =====================================
 
@@ -789,6 +804,42 @@ router.delete("/admin/suppliers/:id", requireAdmin, async (req, res) => {
         });
     }
 });
+
+
+    router.delete("/admin/suppliers/:id/permanent", requireAdmin, async (req, res) => {
+        try {
+            const id = String(req.params.id);
+            if (!/^[1-9]\\d*$/.test(id)) return res.status(400).json({ success: false, message: "Invalid supplier ID." });
+            const supplier = await sql`SELECT id, status FROM suppliers WHERE id = ${id} LIMIT 1`;
+            if (!supplier.length) return res.status(404).json({ success: false, message: "Supplier not found." });
+            if (supplier[0].status !== "inactive") {
+                return res.status(409).json({ success: false, message: "Deactivate the supplier before permanent deletion." });
+            }
+            const refs = await sql`
+                SELECT
+                    (SELECT COUNT(*)::INTEGER FROM supplier_users WHERE supplier_id = ${id}) AS accounts,
+                    (SELECT COUNT(*)::INTEGER FROM supplier_products WHERE supplier_id = ${id}) AS products,
+                    (SELECT COUNT(*)::INTEGER FROM supplier_order_handoffs WHERE supplier_id = ${id}) AS handoffs,
+                    (SELECT COUNT(*)::INTEGER FROM orders WHERE supplier_id = ${id}) AS orders,
+                    (SELECT COUNT(*)::INTEGER FROM supplier_messages WHERE supplier_id = ${id}) AS messages
+            `;
+            if (Object.values(refs[0] || {}).some(value => Number(value) > 0)) {
+                return res.status(409).json({
+                    success: false,
+                    message: "This supplier has accounts, products, orders or message history. Keep it inactive so linked records remain safe."
+                });
+            }
+            const deleted = await sql`
+                DELETE FROM suppliers WHERE id = ${id} AND status = 'inactive' RETURNING id
+            `;
+            if (!deleted.length) return res.status(409).json({ success: false, message: "Supplier could not be removed. Refresh and try again." });
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({ success: true, message: "Inactive supplier permanently deleted." });
+        } catch (error) {
+            console.error("Permanent supplier delete error:", error);
+            return res.status(500).json({ success: false, message: "Could not permanently delete this supplier." });
+        }
+    });
 
 return {
         router,
