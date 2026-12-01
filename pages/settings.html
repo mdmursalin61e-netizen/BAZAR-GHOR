@@ -131,7 +131,7 @@ $("settingsForm").addEventListener("submit",async event=>{
     return;
   }
   const contactEmail = $("contact_email").value.trim();
-  if (contactEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contactEmail)) {
+  if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
     showStatus("সঠিক Business Email লিখুন।","err");
     return;
   }
