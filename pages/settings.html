@@ -130,6 +130,12 @@ $("settingsForm").addEventListener("submit",async event=>{
     showStatus("সঠিক ডেলিভারি চার্জ লিখুন।","err");
     return;
   }
+  const whatsappNumber = $("whatsapp_number").value.trim();
+  const whatsappDigits = whatsappNumber.replace(/\D/g,"");
+  if (whatsappNumber && (whatsappDigits.length < 10 || whatsappDigits.length > 15)) {
+    showStatus("সঠিক Business WhatsApp নম্বর দিন।","err");
+    return;
+  }
   const contactEmail = $("contact_email").value.trim();
   if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
     showStatus("সঠিক Business Email লিখুন।","err");
@@ -154,7 +160,7 @@ $("settingsForm").addEventListener("submit",async event=>{
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         delivery_charge:String(charge),
-        whatsapp_number:$("whatsapp_number").value.trim(),
+        whatsapp_number:whatsappNumber,
         contact_email:contactEmail,
         facebook_url:facebook
       })
