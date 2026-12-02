@@ -526,14 +526,9 @@
           )}</td>
           <td class="actions">
             <button type="button" class="blue" onclick="viewCustomer(${id})">View</button>
-
-            ${
-              showArchived
-                ? `<button type="button" class="green" onclick="restoreCustomer(${id})">Restore</button>
-                   ${customer.account_type === "business" ? "" : `<button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`}`
-                : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Disable</button>
-                   ${customer.account_type === "business" ? "" : `<button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`}`
-            }
+            ${customer.account_type === "business" ? `<button type="button" class="green" onclick="manageBusinessProducts(${id})">Products</button>` : ""}
+            ${showArchived ? `<button type="button" class="green" onclick="restoreCustomer(${id})">Restore</button>` : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Disable</button>`}
+            ${customer.account_type === "business" ? `<button type="button" class="red" onclick="deleteBusinessAccount(${id})">Remove Business</button>` : (!showArchived ? `<button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>` : "")}
           </td>
         </tr>
       `;
@@ -637,10 +632,9 @@
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="blue" onclick="showEditForm()">Edit Customer</button>
-        <button type="button" class="green" onclick="showOrderHistory(${Number(customer.id)})">
-          Order History
-        </button>
+        <button type="button" class="blue" onclick="showEditForm()">Edit Account</button>
+        ${customer.account_type === "business" ? `<button type="button" class="green" onclick="manageBusinessProducts(${Number(customer.id)})">Manage Business Products</button><button type="button" class="red" onclick="deleteBusinessAccount(${Number(customer.id)})">Remove Business Account</button>` : ""}
+        <button type="button" class="green" onclick="showOrderHistory(${Number(customer.id)})">Order History</button>
         <button type="button" class="gray" onclick="closeModal()">Close</button>
       </div>
     `;
