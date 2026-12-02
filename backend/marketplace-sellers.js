@@ -97,6 +97,19 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                 WHERE id = ${customerId}
                   AND COALESCE(is_archived, FALSE) = FALSE
                 RETURNING id, account_type, business_name
+            `,
+            sql`
+                UPDATE products p
+                SET is_active = TRUE, updated_at = NOW()
+                FROM marketplace_seller_profiles m
+                INNER JOIN supplier_products sp ON sp.supplier_id = m.supplier_id
+                WHERE m.customer_id = ${customerId}
+                  AND m.status = 'approved'
+                  AND sp.product_id = p.id
+                  AND sp.approval_status = 'approved'
+                  AND COALESCE(sp.admin_approval_note, '') NOT IN (
+                      'Deleted by Admin', 'Deleted by Supplier', 'Deactivated by Admin'
+                  )
             `
         ]);
 
@@ -347,6 +360,26 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     SET status = 'inactive', updated_at = NOW()
                     WHERE id = ${profile[0].supplier_id || 0}
                     RETURNING id
+                `,
+                sql`
+                    UPDATE products p
+                    SET is_active = FALSE, updated_at = NOW()
+                    FROM marketplace_seller_profiles m
+                    INNER JOIN supplier_products sp ON sp.supplier_id = m.supplier_id
+                    WHERE m.customer_id = ${req.customer.id}
+                      AND sp.product_id = p.id
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM supplier_products other_sp
+                          INNER JOIN suppliers other_supplier ON other_supplier.id = other_sp.supplier_id
+                          WHERE other_sp.product_id = p.id
+                            AND other_sp.id <> sp.id
+                            AND other_sp.approval_status = 'approved'
+                            AND other_supplier.status = 'active'
+                            AND COALESCE(other_sp.admin_approval_note, '') NOT IN (
+                                'Deleted by Admin', 'Deleted by Supplier', 'Deactivated by Admin'
+                            )
+                      )
                 `
             ]);
             if (!accounts.length || !profiles.length) {
@@ -455,7 +488,15 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                         price = ${sellingPrice},
                         stock_quantity = ${stock},
                         is_active = CASE
-                            WHEN ${approvalStatus} = 'approved' THEN TRUE
+                            WHEN ${approvalStatus} = 'approved'
+                              AND EXISTS (
+                                  SELECT 1
+                                  FROM marketplace_seller_profiles active_profile
+                                  INNER JOIN suppliers active_supplier ON active_supplier.id = active_profile.supplier_id
+                                  WHERE active_profile.customer_id = ${req.params.customerId}
+                                    AND active_profile.status = 'approved'
+                                    AND active_supplier.status = 'active'
+                              ) THEN TRUE
                             WHEN EXISTS (
                                 SELECT 1
                                 FROM supplier_products other_sp
@@ -554,6 +595,26 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                           AND supplier_id IS NOT NULL
                     )
                     RETURNING id
+                `,
+                sql`
+                    UPDATE products p
+                    SET is_active = FALSE, updated_at = NOW()
+                    FROM marketplace_seller_profiles m
+                    INNER JOIN supplier_products sp ON sp.supplier_id = m.supplier_id
+                    WHERE m.customer_id = ${req.params.customerId}
+                      AND sp.product_id = p.id
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM supplier_products other_sp
+                          INNER JOIN suppliers other_supplier ON other_supplier.id = other_sp.supplier_id
+                          WHERE other_sp.product_id = p.id
+                            AND other_sp.id <> sp.id
+                            AND other_sp.approval_status = 'approved'
+                            AND other_supplier.status = 'active'
+                            AND COALESCE(other_sp.admin_approval_note, '') NOT IN (
+                                'Deleted by Admin', 'Deleted by Supplier', 'Deactivated by Admin'
+                            )
+                      )
                 `
             ]);
             if (!accounts.length) return res.status(404).json({ success: false, message: "সক্রিয় Business Account পাওয়া যায়নি।" });
