@@ -3957,6 +3957,48 @@ app.get("/api/customer/me", requireCustomer, (req, res) => {
     });
 });
 
+// CUSTOMER CHANGE PASSWORD API
+app.post("/api/customer/change-password", requireCustomer, customerLoginLimiter, async (req, res) => {
+    try {
+        const currentPassword = req.body?.currentPassword;
+        const newPassword = req.body?.newPassword;
+        const confirmPassword = req.body?.confirmPassword;
+        if (typeof currentPassword !== "string" || !currentPassword) return bad(res, "বর্তমান পাসওয়ার্ড লিখুন।");
+        if (typeof newPassword !== "string" || newPassword.length < 8 || newPassword.length > 128) {
+            return bad(res, "নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।");
+        }
+        if (newPassword !== confirmPassword) return bad(res, "নতুন পাসওয়ার্ড দুটি মিলছে না।");
+        const rows = await sql`
+            SELECT id, password_hash
+            FROM customers
+            WHERE id = ${req.customer.id} AND password_hash IS NOT NULL
+            LIMIT 1
+        `;
+        if (!rows.length) return bad(res, "Customer account পাওয়া যায়নি।", 404);
+        const customer = rows[0];
+        if (!await bcrypt.compare(currentPassword, customer.password_hash)) {
+            return bad(res, "বর্তমান পাসওয়ার্ড সঠিক নয়।", 401);
+        }
+        if (await bcrypt.compare(newPassword, customer.password_hash)) return bad(res, "আগের পাসওয়ার্ডের বদলে নতুন পাসওয়ার্ড দিন।");
+        const passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+        const updated = await sql`
+            UPDATE customers
+            SET password_hash = ${passwordHash}, token_version = COALESCE(token_version, 0) + 1
+            WHERE id = ${customer.id}
+            RETURNING id, name, email, phone, address, avatar_data, created_at, token_version
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({
+            success: true,
+            message: "পাসওয়ার্ড পরিবর্তন হয়েছে। এই ডিভাইসে আপনার লগইন চালু আছে।",
+            token: signCustomerToken(updated[0])
+        });
+    } catch (error) {
+        console.error("Customer password change error:", error);
+        return bad(res, "পাসওয়ার্ড পরিবর্তন করা যায়নি।", 500);
+    }
+});
+
 app.put("/api/customer/profile", requireCustomer, async (req, res) => {
     try {
         const { name, phone, address } = req.body || {};
