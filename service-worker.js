@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v49-mobile-smooth-rendering";
+const CACHE_VERSION = "bazar-ghor-pwa-v50-mobile-search-navigation";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -10,10 +10,12 @@ const APP_SHELL = [
     "/",
     "/offline.html",
     "/manifest.webmanifest",
-    "/assets/css/page-transitions.css?v=20261202-slide-nav-1",
+    "/assets/css/page-transitions.css?v=20261202-slide-nav-2",
     "/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1",
     "/assets/css/hero-3d-banners.css?v=20261202-mobile-3d-light-1",
     "/assets/css/mobile-performance.css?v=20261202-mobile-smooth-2",
+    "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
+    "/assets/js/mobile-search-dock.js?v=20261202-search-dock-1",
     "/assets/js/page-transitions.js?v=20261202-slide-nav-1",
     "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2",
     "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2",
