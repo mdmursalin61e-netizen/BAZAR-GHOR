@@ -1094,7 +1094,7 @@ function createSupplierProductsRouter({
                         ${JSON.stringify(d.imageUrls)}::jsonb,
                         ${d.category || null},
                         ${req.supplier.id},
-                        ${isMarketplaceSeller}
+                        FALSE
                     )
                     RETURNING id
                 ),
@@ -1115,7 +1115,7 @@ function createSupplierProductsRouter({
                         ${d.stock},
                         ${d.sku || null},
                         ${d.proposedPrice},
-                        ${isMarketplaceSeller ? "approved" : "pending"},
+                        "pending",
                         0
                     FROM new_product
                     RETURNING id, product_id
@@ -1133,7 +1133,7 @@ function createSupplierProductsRouter({
 
             return res.status(201).json({
                 success: true,
-                message: isMarketplaceSeller ? "পণ্য প্রকাশ করা হয়েছে। Admin প্রয়োজন হলে এটি সরাতে পারবেন।" : "Product submitted. Waiting for Admin approval.",
+                message: "পণ্য জমা হয়েছে। Admin অনুমোদন করলে Business Store-এ প্রকাশ হবে।",
                 id: result[0].id,
                 product_id: result[0].product_id
             });
