@@ -75,6 +75,108 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
         const token = getSupplierToken(req);
 
         if (!token) {
+            const authorization = String(req.headers.authorization || "");
+            if (authorization.startsWith("Bearer ")) {
+                let customerSession;
+                try {
+                    customerSession = jwt.verify(authorization.slice(7), jwtSecret, {
+                        algorithms: ["HS256"]
+                    });
+                } catch {
+                    return res.status(401).json({
+                        success: false,
+                        message: "Customer session expired. Please login again."
+                    });
+                }
+
+                if (customerSession.type !== "customer" || !customerSession.sub) {
+                    return res.status(401).json({
+                        success: false,
+                        message: "Invalid seller session."
+                    });
+                }
+
+                try {
+                    const sellerRows = await sql`
+                        SELECT
+                            c.id AS customer_id,
+                            c.email,
+                            m.status AS marketplace_status,
+                            m.supplier_id,
+                            m.slug AS store_slug,
+                            m.description AS store_description,
+                            s.supplier_name,
+                            s.business_name,
+                            s.phone,
+                            s.whatsapp,
+                            s.district,
+                            s.address,
+                            s.status AS supplier_status
+                        FROM customers c
+                        LEFT JOIN marketplace_seller_profiles m
+                            ON m.customer_id = c.id
+                        LEFT JOIN suppliers s
+                            ON s.id = m.supplier_id
+                        WHERE c.id = ${customerSession.sub}
+                          AND c.password_hash IS NOT NULL
+                          AND c.account_status = 'active'
+                          AND COALESCE(c.is_archived, FALSE) = FALSE
+                          AND COALESCE(c.token_version, 0) = COALESCE(${customerSession.tv}, 0)
+                        LIMIT 1
+                    `;
+
+                    if (!sellerRows.length) {
+                        return res.status(401).json({
+                            success: false,
+                            message: "Customer account is unavailable."
+                        });
+                    }
+
+                    const seller = sellerRows[0];
+                    if (!seller.marketplace_status) {
+                        return res.status(403).json({
+                            success: false,
+                            message: "Apply for a BAZAR GHOR seller account first."
+                        });
+                    }
+                    if (seller.marketplace_status !== "approved" || !seller.supplier_id || seller.supplier_status !== "active") {
+                        return res.status(403).json({
+                            success: false,
+                            message: seller.marketplace_status === "pending_review"
+                                ? "Your seller application is waiting for Admin approval."
+                                : "Your seller account is not currently active."
+                        });
+                    }
+
+                    req.supplierUser = {
+                        id: seller.customer_id,
+                        username: seller.email || String(seller.customer_id),
+                        marketplace_seller: true
+                    };
+                    req.supplier = {
+                        id: seller.supplier_id,
+                        supplier_name: seller.supplier_name,
+                        business_name: seller.business_name,
+                        phone: seller.phone,
+                        whatsapp: seller.whatsapp,
+                        district: seller.district,
+                        address: seller.address,
+                        status: seller.supplier_status,
+                        role: "supplier",
+                        is_marketplace_seller: true,
+                        store_slug: seller.store_slug,
+                        store_description: seller.store_description
+                    };
+                    return next();
+                } catch (error) {
+                    console.error("Marketplace seller authentication error:", error);
+                    return res.status(503).json({
+                        success: false,
+                        message: "Seller authentication service is temporarily unavailable."
+                    });
+                }
+            }
+
             return res.status(401).json({
                 success: false,
                 message: "Please login first."

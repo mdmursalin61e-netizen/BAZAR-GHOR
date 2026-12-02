@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Marketplace Sellers | BAZAR GHOR Admin</title>
+<link rel="icon" href="/assets/brand/bazar-ghor-favicon-32.png">
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+<style>
+main{max-width:1200px;margin:25px auto;padding:0 16px 60px}
+.heading{margin:0 0 18px}.heading h1{margin:4px 0;color:#152a43}
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0}
+.toolbar button{border:1px solid #dce4ef;border-radius:999px;padding:8px 13px;background:#fff;color:#33465d;font-weight:800;cursor:pointer}
+.toolbar button.active{background:#173e67;color:#fff;border-color:#173e67}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.seller{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:17px;box-shadow:0 8px 22px #10243a0b}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:start}
+h2{margin:0;color:#172e4a;font-size:18px}
+small,.muted{color:#718096}
+.pill{display:inline-flex;padding:5px 9px;border-radius:999px;background:#fff3d7;color:#896019;font-size:11px;font-weight:900}
+.pill.approved{background:#e2f5eb;color:#16633d}.pill.rejected,.pill.suspended{background:#fff0f0;color:#ad2936}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.detail{background:#f7f9fc;border-radius:10px;padding:9px}
+.detail b{display:block;font-size:10px;color:#7b8798}
+.detail span{font-size:13px;overflow-wrap:anywhere}
+.description{font-size:13px;color:#526276;line-height:1.6;white-space:pre-wrap}
+.note{width:100%;min-height:65px;border:1px solid #dce4ef;border-radius:9px;padding:9px;font:inherit;margin-top:11px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.actions button{border:0;border-radius:9px;padding:9px 13px;font-weight:900;cursor:pointer}
+.approve{background:#176b49;color:white}.reject{background:#fff0f0;color:#a92e3a}.suspend{background:#263c58;color:white}
+.empty{grid-column:1/-1;background:white;border:1px dashed #cbd5e1;border-radius:14px;padding:28px;text-align:center;color:#718096}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.details{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><a href="/pages/supplier-center.html">← Supplier Operations</a></header>
+<main>
+  <div class="heading"><p class="muted">ADMIN WORKSPACE · MARKETPLACE</p><h1>Seller Applications</h1><p class="muted">Review customer-owned stores before enabling Seller Center access.</p></div>
+  <div class="toolbar">
+    <button class="active" data-filter="all">সব</button>
+    <button data-filter="pending_review">নতুন আবেদন</button>
+    <button data-filter="approved">অনুমোদিত</button>
+    <button data-filter="rejected">প্রত্যাখ্যাত</button>
+    <button data-filter="suspended">বন্ধ</button>
+  </div>
+  <div class="grid" id="sellerList"><div class="empty">Seller application লোড হচ্ছে...</div></div>
+</main>
+<script>
+"use strict";
+const list = document.getElementById("sellerList");
+let sellers = [];
+let filter = "all";
+function escapeHTML(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function label(status) {
+  return ({pending_review:"Pending Review",approved:"Approved",rejected:"Rejected",suspended:"Suspended"})[status] || status;
+}
+async function api(url, options) {
+  const response = await fetch(url, {
+    method: options && options.method || "GET",
+    credentials: "include",
+    cache: "no-store",
+    headers: {"Content-Type":"application/json"},
+    body: options && options.body ? JSON.stringify(options.body) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.success) throw new Error(data.message || "Request failed.");
+  return data;
+}
+function render() {
+  const view = filter === "all" ? sellers : sellers.filter(item => item.status === filter);
+  if (!view.length) {
+    list.innerHTML = '<div class="empty">এই ফিল্টারে কোনো Seller application নেই।</div>';
+    return;
+  }
+  list.innerHTML = view.map(seller => {
+    const statusClass = ["approved","rejected","suspended"].includes(seller.status) ? seller.status : "";
+    return '<article class="seller" data-id="' + escapeHTML(seller.id) + '">' +
+      '<div class="top"><div><h2>' + escapeHTML(seller.shop_name) + '</h2><small>' + escapeHTML(seller.slug) + '</small></div><span class="pill ' + statusClass + '">' + label(seller.status) + '</span></div>' +
+      '<div class="details">' +
+        '<div class="detail"><b>CUSTOMER</b><span>' + escapeHTML(seller.customer_name) + '</span></div>' +
+        '<div class="detail"><b>EMAIL</b><span>' + escapeHTML(seller.customer_email) + '</span></div>' +
+        '<div class="detail"><b>PHONE</b><span>' + escapeHTML(seller.contact_phone) + '</span></div>' +
+        '<div class="detail"><b>CATEGORY</b><span>' + escapeHTML(seller.category) + '</span></div>' +
+        '<div class="detail"><b>DISTRICT</b><span>' + escapeHTML(seller.district) + '</span></div>' +
+        '<div class="detail"><b>PRODUCTS</b><span>' + escapeHTML(seller.product_count) + '</span></div>' +
+      '</div>' +
+      '<p class="description">' + escapeHTML(seller.description || "দোকানের বিবরণ দেওয়া হয়নি।") + '</p>' +
+      '<p class="muted" style="font-size:12px">ঠিকানা: ' + escapeHTML(seller.address) + '</p>' +
+      '<textarea class="note" data-note placeholder="Admin note / প্রত্যাখ্যানের কারণ">' + escapeHTML(seller.admin_note || "") + '</textarea>' +
+      '<div class="actions">' +
+        '<button class="approve" data-action="approved">Approve seller</button>' +
+        '<button class="reject" data-action="rejected">Reject</button>' +
+        '<button class="suspend" data-action="suspended">Suspend store</button>' +
+        (seller.status === "approved" ? '<a href="/pages/supplier-products.html" style="align-self:center;font-size:12px;font-weight:800">Review products →</a>' : '') +
+      '</div></article>';
+  }).join("");
+}
+async function load() {
+  list.innerHTML = '<div class="empty">লোড হচ্ছে...</div>';
+  try {
+    const data = await api("/api/admin/marketplace/sellers");
+    sellers = Array.isArray(data.sellers) ? data.sellers : [];
+    render();
+  } catch (error) {
+    list.innerHTML = '<div class="empty">' + escapeHTML(error.message) + '</div>';
+  }
+}
+document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
+  filter = button.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach(item => item.classList.toggle("active", item === button));
+  render();
+}));
+list.addEventListener("click", async event => {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+  const card = button.closest("[data-id]");
+  if (!card) return;
+  const seller = sellers.find(item => String(item.id) === card.dataset.id);
+  if (!seller) return;
+  const status = button.dataset.action;
+  if (!window.confirm("আপনি কি এই Seller-এর status '" + status + "' করতে চান?")) return;
+  button.disabled = true;
+  try {
+    await api("/api/admin/marketplace/sellers/" + encodeURIComponent(seller.id) + "/status", {
+      method:"PATCH",
+      body:{status,admin_note:card.querySelector("[data-note]").value.trim()}
+    });
+    await load();
+  } catch (error) {
+    alert(error.message);
+    button.disabled = false;
+  }
+});
+load();
+</script>
+</body>
+</html>

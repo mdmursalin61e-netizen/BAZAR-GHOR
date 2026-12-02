@@ -13,6 +13,7 @@ const webpush = require("web-push");
 const { sql, testConnection } = require("./db");
 const createSupplierProductsRouter = require("./supplier-products");
 const createSupplierAuth = require("./supplier-auth");
+const createMarketplaceSellerRouter = require("./marketplace-sellers");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -1496,6 +1497,14 @@ app.post(
 const supplierAuth = createSupplierAuth({ sql, requireAdmin, jwtSecret: JWT_SECRET });
 app.use("/api", supplierAuth.router);
 
+const marketplaceSellerRouter = createMarketplaceSellerRouter({
+    sql,
+    requireCustomer,
+    requireAdmin,
+    clearPublicCache
+});
+app.use("/api", marketplaceSellerRouter);
+
 app.use(
     "/api/admin",
     createSupplierProductsRouter({
@@ -2810,6 +2819,36 @@ await step("product_stock_thresholds default records", () => sql`
             ON product_reviews(order_item_id)
         `;
     });
+    await step("marketplace seller profiles", async () => {
+        await sql`CREATE TABLE IF NOT EXISTS marketplace_seller_profiles (
+            id BIGSERIAL PRIMARY KEY,
+            customer_id BIGINT NOT NULL UNIQUE REFERENCES customers(id) ON DELETE CASCADE,
+            supplier_id BIGINT UNIQUE REFERENCES suppliers(id) ON DELETE SET NULL,
+            shop_name VARCHAR(160) NOT NULL,
+            slug VARCHAR(190) NOT NULL UNIQUE,
+            category VARCHAR(100) NOT NULL,
+            description TEXT NOT NULL DEFAULT '',
+            district VARCHAR(100) NOT NULL,
+            address TEXT NOT NULL,
+            contact_phone VARCHAR(30) NOT NULL,
+            adult_manager_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
+            status VARCHAR(24) NOT NULL DEFAULT 'pending_review'
+                CHECK (status IN ('pending_review','approved','rejected','suspended')),
+            admin_note TEXT,
+            plan_code VARCHAR(30) NOT NULL DEFAULT 'free',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )`;
+        await sql`ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS marketplace_seller_profile_id BIGINT`;
+        await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_suppliers_marketplace_profile
+            ON suppliers(marketplace_seller_profile_id)
+            WHERE marketplace_seller_profile_id IS NOT NULL`;
+        await sql`CREATE INDEX IF NOT EXISTS idx_marketplace_seller_status
+            ON marketplace_seller_profiles(status, created_at DESC)`;
+        await sql`CREATE INDEX IF NOT EXISTS idx_marketplace_seller_slug
+            ON marketplace_seller_profiles(slug)`;
+    });
+
     console.log("Database migrations finished.");
 }
 
@@ -3032,6 +3071,17 @@ app.get("/api/products", async (req, res) => {
                 FROM products p
                 WHERE p.is_active = TRUE
                   AND COALESCE(p.is_archived, FALSE) = FALSE
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM suppliers marketplace_supplier
+                      INNER JOIN marketplace_seller_profiles marketplace_profile
+                          ON marketplace_profile.id = marketplace_supplier.marketplace_seller_profile_id
+                      WHERE marketplace_supplier.id = p.supplier_id
+                        AND (
+                            marketplace_profile.status <> 'approved'
+                            OR marketplace_supplier.status <> 'active'
+                        )
+                  )
                 ORDER BY p.id DESC
             `;
 
@@ -4609,6 +4659,40 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     subtotal,
                     line_total
             ),
+            created_handoffs AS (
+                INSERT INTO supplier_order_handoffs (
+                    order_id, order_item_id, supplier_id, supplier_product_id,
+                    quantity, unit_price, subtotal, status, sent_at, updated_at
+                )
+                SELECT
+                    ci.order_id,
+                    ci.id,
+                    p.supplier_id,
+                    sp.id,
+                    ci.quantity,
+                    ci.unit_price,
+                    ci.line_total,
+                    'sent',
+                    NOW(),
+                    NOW()
+                FROM created_items ci
+                INNER JOIN products p ON p.id = ci.product_id
+                INNER JOIN suppliers seller_supplier
+                    ON seller_supplier.id = p.supplier_id
+                   AND seller_supplier.status = 'active'
+                INNER JOIN supplier_products sp
+                    ON sp.product_id = p.id
+                   AND sp.supplier_id = p.supplier_id
+                   AND sp.approval_status = 'approved'
+                WHERE p.supplier_id IS NOT NULL
+                  AND COALESCE(sp.admin_approval_note, '') NOT IN (
+                      'Deleted by Admin',
+                      'Deleted by Supplier',
+                      'Deactivated by Admin'
+                  )
+                RETURNING id
+            ),
+
             stock_ledger AS (
                 INSERT INTO order_stock_ledger (
                     order_id,
@@ -4643,7 +4727,8 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
 
                 (SELECT all_found FROM validation) AS all_found,
                 (SELECT all_available FROM validation) AS all_available,
-                (SELECT COUNT(*) FROM stock_ledger) AS ledger_count
+                (SELECT COUNT(*) FROM stock_ledger) AS ledger_count,
+                (SELECT COUNT(*) FROM created_handoffs) AS supplier_handoff_count
         `;
 
         const result = stockResult[0] || {};

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<meta name="description" content="BAZAR GHOR seller storefront.">
+<title>Seller Store | BAZAR GHOR</title>
+<link rel="icon" href="/assets/brand/bazar-ghor-favicon-32.png">
+<link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+<style>
+:root{--navy:#10243a;--blue:#2457d6;--gold:#e8c477;--bg:#f4f7fb;--text:#1d2d43;--muted:#6e7d92;--line:#e4eaf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Inter,"Hind Siliguri",Arial,sans-serif}
+header{background:linear-gradient(112deg,#10243a,#174b78);color:white;padding:15px max(16px,calc((100vw - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:white;text-decoration:none;font-weight:900}
+.brand img{width:42px;height:42px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}
+.brand small{display:block;color:#d7e6f6;font-size:10px;letter-spacing:.1em}
+header a.back{color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800}
+main{max-width:1200px;margin:26px auto;padding:0 16px 60px}
+.store-hero{position:relative;overflow:hidden;border:1px solid #e8d3a7;border-radius:22px;padding:clamp(22px,5vw,46px);background:radial-gradient(circle at 88% 12%,#fae8b777,transparent 35%),linear-gradient(118deg,#10243e,#17556a 62%,#26725e);color:#fff;box-shadow:0 18px 42px #10243a1c}
+.store-hero:after{content:"";position:absolute;right:-50px;bottom:-145px;width:300px;height:300px;border:1px solid #f1d79977;border-radius:50%;box-shadow:0 0 0 22px #f1d79918,0 0 0 48px #f1d79912;pointer-events:none}
+.eyebrow{font-size:11px;font-weight:900;letter-spacing:.15em;color:#f7dc9d}
+h1{font-size:clamp(25px,5vw,42px);line-height:1.2;margin:8px 0}
+.store-description{max-width:700px;color:#e6f1f5;margin:10px 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.meta span{border:1px solid #ffffff3d;border-radius:999px;background:#ffffff12;padding:6px 11px;font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:25px 0 13px}
+.section-head h2{margin:0;font-size:21px;color:var(--navy)}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.product{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 8px 22px #10243a0b}
+.product img{display:block;width:100%;height:190px;object-fit:contain;background:linear-gradient(145deg,#fff,#f2f5fa);padding:10px}
+.product-info{padding:13px}
+.product-category{font-size:10px;color:#718096;font-weight:800}
+.product h3{margin:4px 0 8px;font-size:14px;line-height:1.45;min-height:40px}
+.price{font-size:19px;color:#173d67;font-weight:900}
+.stock{font-size:11px;color:#238255;margin:4px 0 10px}
+.buy{display:flex;align-items:center;justify-content:center;width:100%;padding:10px;border-radius:9px;background:linear-gradient(135deg,#f8df9b,#d7a84f);color:#25364c;text-decoration:none;font-size:12px;font-weight:900}
+.empty,.message{background:white;border:1px dashed #cad5e2;border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:850px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.product img{height:160px}}
+@media(max-width:600px){header{padding:12px}.brand img{width:36px;height:36px}main{margin:15px auto;padding:0 10px 50px}.store-hero{border-radius:17px;padding:20px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product img{height:145px}.product-info{padding:10px}.product h3{font-size:12px}.price{font-size:17px}.section-head h2{font-size:18px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt=""><span>BAZAR GHOR<small>COMMUNITY SELLER STORE</small></span></a>
+  <a class="back" href="/">← বাজার ঘরে ফিরে যান</a>
+</header>
+<main>
+  <section class="store-hero">
+    <div class="eyebrow">BAZAR GHOR VERIFIED SELLER</div>
+    <h1 id="shopName">দোকান লোড হচ্ছে...</h1>
+    <p class="store-description" id="shopDescription">দোকানের তথ্য আনা হচ্ছে।</p>
+    <div class="meta" id="shopMeta"></div>
+  </section>
+  <div class="section-head">
+    <div><h2>এই দোকানের পণ্য</h2><p id="productCount">অনুমোদিত ও বর্তমানে পাওয়া পণ্য</p></div>
+  </div>
+  <section id="sellerProducts" class="products"><div class="message">পণ্য লোড হচ্ছে...</div></section>
+</main>
+<footer>© 2026 BAZAR GHOR · Seller Store</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function escapeHTML(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+function safeImage(value) {
+  const url = String(value || "");
+  if (url.startsWith("/uploads/") || url.startsWith("/assets/")) return url;
+  try { const parsed = new URL(url); return ["https:","http:"].includes(parsed.protocol) ? url : ""; }
+  catch { return ""; }
+}
+async function loadStore() {
+  const slug = new URLSearchParams(location.search).get("slug");
+  const target = $("sellerProducts");
+  if (!slug) {
+    $("shopName").textContent = "দোকান পাওয়া যায়নি";
+    $("shopDescription").textContent = "সঠিক Store link ব্যবহার করুন।";
+    target.innerHTML = '<div class="message">এই দোকানটি পাওয়া যায়নি।</div>';
+    return;
+  }
+  try {
+    const response = await fetch("/api/marketplace/sellers/" + encodeURIComponent(slug), {cache:"no-store"});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success || !data.seller) throw new Error(data.message || "দোকান লোড করা যায়নি।");
+    const seller = data.seller;
+    const products = Array.isArray(data.products) ? data.products : [];
+    $("shopName").textContent = seller.shop_name || "BAZAR GHOR Seller";
+    $("shopDescription").textContent = seller.description || "এই দোকানের অনুমোদিত পণ্যগুলো দেখুন।";
+    $("shopMeta").innerHTML = [
+      seller.category ? '<span>' + escapeHTML(seller.category) + '</span>' : "",
+      seller.district ? '<span>📍 ' + escapeHTML(seller.district) + '</span>' : "",
+      '<span>✓ Admin-approved seller</span>'
+    ].join("");
+    $("productCount").textContent = products.length + "টি অনুমোদিত পণ্য";
+    if (!products.length) {
+      target.innerHTML = '<div class="empty">এই দোকানে এখনো কোনো অনুমোদিত পণ্য নেই।</div>';
+      return;
+    }
+    target.innerHTML = products.map(product => {
+      let images = Array.isArray(product.image_urls) ? product.image_urls : [];
+      if (!images.length && product.image_url) images = [product.image_url];
+      const image = safeImage(images[0]) || "/assets/brand/bazar-ghor-icon-192.webp";
+      const price = Number(product.selling_price || product.price || 0);
+      const stock = Number(product.stock_available ?? product.stock_quantity ?? 0);
+      return '<article class="product">' +
+        '<img src="' + escapeHTML(image) + '" alt="' + escapeHTML(product.name) + '" loading="lazy">' +
+        '<div class="product-info">' +
+          '<div class="product-category">' + escapeHTML(product.category || seller.category || "পণ্য") + '</div>' +
+          '<h3>' + escapeHTML(product.name) + '</h3>' +
+          '<div class="price">৳' + escapeHTML(price.toLocaleString("en-BD",{maximumFractionDigits:2})) + '</div>' +
+          '<div class="stock">' + (stock > 0 ? "স্টকে আছে: " + stock : "স্টক শেষ") + '</div>' +
+          '<a class="buy" href="/?product=' + encodeURIComponent(product.id) + '">পণ্য দেখুন ও কিনুন</a>' +
+        '</div></article>';
+    }).join("");
+  } catch (error) {
+    $("shopName").textContent = "দোকান লোড করা যায়নি";
+    $("shopDescription").textContent = error.message || "পরে আবার চেষ্টা করুন।";
+    target.innerHTML = '<div class="message">' + escapeHTML(error.message) + '</div>';
+  }
+}
+loadStore();
+</script>
+</body>
+</html>

@@ -540,7 +540,7 @@
 <link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
 </head>
 
-<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>SUPPLIER PORTAL</small></span></a><nav class="supplier-dashboard-nav" aria-label="Supplier dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a></nav><button class="logout-btn" id="logoutBtn">Logout</button></header>
+<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>SUPPLIER PORTAL</small></span></a><nav class="supplier-dashboard-nav" aria-label="Seller dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">Logout</button></header>
 
 <main class="container">
 
@@ -907,6 +907,10 @@
         const headers = {
             ...(options.headers || {})
         };
+        try {
+            const customerToken = localStorage.getItem("bazarGhorCustomerToken") || "";
+            if (customerToken) headers.Authorization = "Bearer " + customerToken;
+        } catch (error) {}
         if (!(options.body instanceof FormData)) {
             headers["Content-Type"] = "application/json";
         }
@@ -1137,6 +1141,11 @@
             setText("infoPhone", supplier.phone);
             setText("infoDistrict", supplier.district);
             setText("infoStatus", supplier.status);
+            const publicStoreLink = document.getElementById("publicStoreLink");
+            if (publicStoreLink && supplier.is_marketplace_seller && supplier.store_slug) {
+                publicStoreLink.href = "/pages/seller-store.html?slug=" + encodeURIComponent(supplier.store_slug);
+                publicStoreLink.hidden = false;
+            }
 
             await Promise.all([
                 loadProducts(),

@@ -1050,6 +1050,18 @@ function createSupplierProductsRouter({
 
             const d = validation.data;
 
+            if (req.supplier.is_marketplace_seller) {
+                const restrictedPattern = /\\b(firearms?|guns?|ammunition|weapons?|switchblades?|tasers?|pepper\\s*spray|narcotics?|recreational\\s*drugs?|marijuana|cannabis|alcohol|liquor|tobacco|cigarettes?|vapes?|nicotine|gambling|betting|pornography|adult\\s*products?)\\b/i;
+                if (restrictedPattern.test([d.name, d.category, d.description].join(" "))) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "This product type is not allowed on BAZAR GHOR."
+                    });
+                }
+            }
+
+
+
             const result = await sql`
                 WITH new_product AS (
                     INSERT INTO products (
@@ -1161,6 +1173,18 @@ function createSupplierProductsRouter({
             }
 
             const d = validation.data;
+
+            if (req.supplier.is_marketplace_seller) {
+                const restrictedPattern = /\\b(firearms?|guns?|ammunition|weapons?|switchblades?|tasers?|pepper\\s*spray|narcotics?|recreational\\s*drugs?|marijuana|cannabis|alcohol|liquor|tobacco|cigarettes?|vapes?|nicotine|gambling|betting|pornography|adult\\s*products?)\\b/i;
+                if (restrictedPattern.test([d.name, d.category, d.description].join(" "))) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "This product type is not allowed on BAZAR GHOR."
+                    });
+                }
+            }
+
+
             const target = existing[0];
 
             await sql`

@@ -270,6 +270,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
             <button class="active" data-section="profile">My Profile</button>
             <button data-section="addresses">Delivery Addresses</button>
             <button data-section="orders">My Orders</button>
+            <button data-section="seller">Sell on BAZAR GHOR</button>
             <a class="sidebar-link" href="/pages/my-support-messages.html">My Support Messages</a>
 <button type="button" onclick="window.location.href='/pages/returns.html'">Returns & Refunds</button>
             <button class="logout" id="logoutButton">Logout</button>
@@ -418,6 +419,54 @@ button:disabled{opacity:.55;cursor:not-allowed}
                     <div class="empty">Loading orders...</div>
                 </div>
 
+            </div>
+
+            <!-- BAZAR GHOR MARKETPLACE SELLER PROFILE -->
+            <div class="section" id="sellerSection">
+                <h2>Sell on BAZAR GHOR</h2>
+                <p class="muted">একই Customer Account দিয়ে পণ্য কিনুন, আর Admin অনুমোদনের পর নিজের দোকান থেকে পণ্য বিক্রি করুন।</p>
+                <div id="sellerProfileStatus" class="status" role="status" aria-live="polite"></div>
+                <div id="sellerProfileCard" class="notice" hidden></div>
+                <form id="sellerApplicationForm">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="sellerShopName">দোকানের নাম</label>
+                            <input id="sellerShopName" maxlength="160" required placeholder="যেমন: Mursalin Fashion House">
+                        </div>
+                        <div class="field">
+                            <label for="sellerCategory">প্রধান পণ্যের ক্যাটাগরি</label>
+                            <select id="sellerCategory" required>
+                                <option value="">ক্যাটাগরি নির্বাচন করুন</option>
+                                <option>Fashion &amp; Clothing</option>
+                                <option>Electronics &amp; Gadgets</option>
+                                <option>Home &amp; Living</option>
+                                <option>Beauty &amp; Personal Care</option>
+                                <option>Books &amp; Stationery</option>
+                                <option>Sports &amp; Outdoors</option>
+                                <option>Food &amp; Grocery</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="sellerDistrict">জেলা</label>
+                            <input id="sellerDistrict" maxlength="100" required placeholder="আপনার জেলা">
+                        </div>
+                        <div class="field">
+                            <label for="sellerAddress">দোকানের ঠিকানা / এলাকা</label>
+                            <input id="sellerAddress" maxlength="500" required placeholder="এলাকা, উপজেলা, জেলা">
+                        </div>
+                        <div class="field full">
+                            <label for="sellerDescription">দোকান সম্পর্কে</label>
+                            <textarea id="sellerDescription" maxlength="1500" rows="4" placeholder="আপনার দোকান ও পণ্য সম্পর্কে সংক্ষেপে লিখুন"></textarea>
+                        </div>
+                    </div>
+                    <label style="display:flex;align-items:flex-start;gap:9px;margin:16px 0;font-size:13px">
+                        <input type="checkbox" id="sellerAdultConfirm" required style="width:auto;margin-top:4px">
+                        <span>আমি নিশ্চিত করছি যে দোকানটি একজন প্রাপ্তবয়স্ক ব্যক্তি পরিচালনা করবেন; আবেদনকারী ১৮ বছরের কম হলে parent/guardian দোকানটি পরিচালনা ও তত্ত্বাবধান করবেন।</span>
+                    </label>
+                    <button type="submit" class="primary" id="sellerApplyButton">ফ্রি Seller Account-এর আবেদন করুন</button>
+                </form>
+                <p class="muted" style="margin-top:14px">প্রথম ধাপে Seller Account ফ্রি। আবেদন Admin যাচাই করবেন, এবং প্রতিটি পণ্য প্রকাশের আগে আলাদা product review হবে। এখনো কোনো automatic payout বা paid plan চালু নেই।</p>
             </div>
 
         </section>
@@ -1108,6 +1157,110 @@ async function loadOrders() {
 }
 
 
+// MARKETPLACE SELLER PROFILE
+async function loadSellerProfile() {
+    const statusBox = $("sellerProfileStatus");
+    const card = $("sellerProfileCard");
+    const form = $("sellerApplicationForm");
+    if (!statusBox || !card || !form) return;
+
+    try {
+        const data = await api("/api/marketplace/seller/me");
+        const seller = data.seller || null;
+
+        if (!seller) {
+            card.hidden = true;
+            form.hidden = false;
+            return;
+        }
+
+        $("sellerShopName").value = seller.shop_name || "";
+        $("sellerCategory").value = seller.category || "";
+        $("sellerDistrict").value = seller.district || "";
+        $("sellerAddress").value = seller.address || "";
+        $("sellerDescription").value = seller.description || "";
+
+        card.hidden = false;
+        form.hidden = seller.status !== "rejected";
+        card.replaceChildren();
+
+        const heading = document.createElement("strong");
+        const labels = {
+            pending_review: "Admin review চলছে",
+            approved: "দোকান অনুমোদিত",
+            rejected: "আবেদন সংশোধন করে আবার জমা দিন",
+            suspended: "দোকান সাময়িকভাবে বন্ধ"
+        };
+        heading.textContent = (labels[seller.status] || "Seller profile") + " · " + (seller.shop_name || "");
+        const details = document.createElement("p");
+        details.style.margin = "8px 0";
+        details.textContent = seller.admin_note || (
+            seller.status === "pending_review"
+                ? "Admin আপনার দোকানের তথ্য যাচাই করছেন। অনুমোদন না পাওয়া পর্যন্ত পণ্য যোগ করা যাবে না।"
+                : seller.status === "approved"
+                    ? "আপনার দোকান চালু। এখন Seller Center থেকে পণ্য, দাম, স্টক ও অর্ডার পরিচালনা করুন।"
+                    : seller.status === "suspended"
+                        ? "সহায়তার জন্য BAZAR GHOR Support-এর সঙ্গে যোগাযোগ করুন।"
+                        : "Admin-এর নোট অনুযায়ী তথ্য সংশোধন করে আবার জমা দিতে পারবেন।"
+        );
+        card.append(heading, details);
+
+        if (seller.status === "approved") {
+            const actions = document.createElement("div");
+            actions.style.display = "flex";
+            actions.style.flexWrap = "wrap";
+            actions.style.gap = "10px";
+            const storeLink = document.createElement("a");
+            storeLink.className = "primary";
+            storeLink.href = "/pages/seller-store.html?slug=" + encodeURIComponent(seller.slug);
+            storeLink.textContent = "আমার Public Store দেখুন";
+            const dashboardLink = document.createElement("a");
+            dashboardLink.className = "secondary";
+            dashboardLink.href = "/pages/supplier-dashboard.html";
+            dashboardLink.textContent = "Seller Center খুলুন";
+            actions.append(storeLink, dashboardLink);
+            card.appendChild(actions);
+        }
+
+        statusBox.textContent = "";
+        statusBox.style.display = "none";
+    } catch (error) {
+        statusBox.textContent = error.message || "Seller profile লোড করা যায়নি।";
+        statusBox.style.display = "block";
+    }
+}
+
+$("sellerApplicationForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = $("sellerApplyButton");
+    button.disabled = true;
+    button.textContent = "আবেদন জমা হচ্ছে...";
+    try {
+        await api("/api/marketplace/seller/apply", {
+            method: "POST",
+            body: {
+                shop_name: $("sellerShopName").value.trim(),
+                category: $("sellerCategory").value,
+                district: $("sellerDistrict").value.trim(),
+                address: $("sellerAddress").value.trim(),
+                description: $("sellerDescription").value.trim(),
+                adult_manager_confirmed: $("sellerAdultConfirm").checked
+            }
+        });
+        $("sellerProfileStatus").textContent = "আবেদন জমা হয়েছে। Admin review শেষ হলে এখানে Seller Center-এর লিংক দেখা যাবে।";
+        $("sellerProfileStatus").style.display = "block";
+        $("sellerProfileStatus").style.color = "#137448";
+        await loadSellerProfile();
+    } catch (error) {
+        $("sellerProfileStatus").textContent = error.message || "আবেদন জমা দেওয়া যায়নি।";
+        $("sellerProfileStatus").style.display = "block";
+        $("sellerProfileStatus").style.color = "#b42332";
+    } finally {
+        button.disabled = false;
+        button.textContent = "ফ্রি Seller Account-এর আবেদন করুন";
+    }
+});
+
 // REFRESH ALL ACCOUNT DATA
 
 async function loadAccount() {
@@ -1124,9 +1277,12 @@ async function loadAccount() {
 
     try {
 
-        await loadProfile();
-        await loadAddresses();
-        await loadOrders();
+        await Promise.all([
+            loadProfile(),
+            loadAddresses(),
+            loadOrders(),
+            loadSellerProfile()
+        ]);
 
         $("globalStatus").style.display = "none";
 

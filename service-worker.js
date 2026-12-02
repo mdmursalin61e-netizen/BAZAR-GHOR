@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v35-three-tone-hero-counter";
+const CACHE_VERSION = "bazar-ghor-pwa-v36-buyer-seller-marketplace";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -27,7 +27,8 @@ const PUBLIC_PAGES = [
     "/pages/privacy-policy.html",
     "/pages/terms.html",
     "/pages/shipping-policy.html",
-    "/pages/return-refund-policy.html"
+    "/pages/return-refund-policy.html",
+    "/pages/seller-store.html"
 ];
 
 const PRIVATE_PATHS = [
@@ -56,6 +57,8 @@ const PRIVATE_PATHS = [
     "/pages/security-center",
     "/pages/settings",
     "/pages/supplier",
+    "/pages/supplier-dashboard",
+    "/pages/marketplace-sellers",
     "/pages/checkout",
     "/pages/cart",
     "/pages/customer-support",

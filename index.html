@@ -6434,6 +6434,15 @@ async function loadProducts(){
     renderCategories(allProducts);
     renderProducts();
 
+    const requestedProductId = new URLSearchParams(window.location.search).get("product");
+    if (requestedProductId) {
+      const matchingProduct = allProducts.find(item => String(item.id) === String(requestedProductId));
+      if (matchingProduct) {
+        openProductModal(matchingProduct.id);
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+      }
+    }
+
     // Load ratings after products are already visible.
     if(typeof loadProductRatingSummaries === "function"){
       loadProductRatingSummaries();
