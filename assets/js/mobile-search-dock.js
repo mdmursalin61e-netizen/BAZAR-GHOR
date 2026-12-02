@@ -35,10 +35,9 @@
 
     function setOpen(open) {
       root.classList.toggle("is-open", open);
-      root.setAttribute("aria-hidden", open ? "false" : "true");
+      panel.setAttribute("aria-hidden", open ? "false" : "true");
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
       toggle.setAttribute("aria-label", open ? "ফিল্টার বন্ধ করুন" : "ফিল্টার ও সাজানোর অপশন খুলুন");
-      toggle.querySelector(".bgh-arrow").textContent = open ? "⌄" : "⌃";
     }
 
     toggle.addEventListener("click", () => {
@@ -115,7 +114,6 @@
     function setOpen(open) {
       document.body.classList.toggle("bgh-filter-drawer-open", open);
       toggle.setAttribute("aria-expanded", open ? "true" : "false");
-      toggle.querySelector(".bgh-arrow").textContent = open ? "⌄" : "⌃";
     }
 
     toggle.addEventListener("click", () => setOpen(!document.body.classList.contains("bgh-filter-drawer-open")));
