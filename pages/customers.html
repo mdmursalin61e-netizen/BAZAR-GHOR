@@ -347,6 +347,7 @@
           <th>Email</th>
           <th>Phone</th>
           <th>Store Status</th>
+          <th>Products</th>
           <th>Created At</th>
           <th>Actions</th>
         </tr>
@@ -354,7 +355,7 @@
 
       <tbody id="customersTable">
         <tr>
-          <td colspan="9" class="empty">Loading customers...</td>
+          <td colspan="10" class="empty">Loading customers...</td>
         </tr>
       </tbody>
     </table>
@@ -429,7 +430,7 @@
     const table = document.getElementById("customersTable");
 
     table.innerHTML = `
-      <tr><td colspan="9" class="empty">Loading customers...</td></tr>
+      <tr><td colspan="10" class="empty">Loading customers...</td></tr>
     `;
 
     try {
@@ -445,7 +446,7 @@
 
     } catch (error) {
       table.innerHTML = `
-        <tr><td colspan="9" class="empty">${escapeHTML(error.message)}</td></tr>
+        <tr><td colspan="10" class="empty">${escapeHTML(error.message)}</td></tr>
       `;
       showMessage(error.message);
     }
@@ -502,7 +503,7 @@
 
     if (!customers.length) {
       table.innerHTML = `
-        <tr><td colspan="9" class="empty">No customers found.</td></tr>
+        <tr><td colspan="10" class="empty">No customers found.</td></tr>
       `;
       return;
     }
@@ -519,6 +520,7 @@
           <td>${escapeHTML(customer.email || "-")}</td>
           <td>${escapeHTML(customer.phone || "-")}</td>
           <td>${escapeHTML(customer.store_status || (customer.account_type === "business" ? "Store not found" : "—"))}</td>
+          <td>${customer.account_type === "business" ? escapeHTML(customer.business_product_count || 0) : "—"}</td>
           <td>${escapeHTML(
             customer.created_at
               ? new Date(customer.created_at).toLocaleString()
