@@ -5953,12 +5953,15 @@ document.querySelectorAll('a[href="#home"]').forEach(link=>{
 const CART_KEY = "bazarGhorCart";
 const TOKEN_KEY = "bazarGhorCustomerToken";
 const initialAuthParams = new URLSearchParams(window.location.search);
-let accountRedirectAfterAuth = initialAuthParams.get("return") === "/pages/my-account.html";
+const requestedAuthReturn = initialAuthParams.get("return") || "";
+const allowedAccountReturn = /^\/pages\/my-account\.html(?:\?section=(?:overview|profile|addresses|orders|saved|seller|messages|security))?$/.test(requestedAuthReturn);
+let accountRedirectAfterAuth = allowedAccountReturn;
+let accountRedirectTarget = allowedAccountReturn ? requestedAuthReturn : "/pages/my-account.html";
 
 function continueToAccountAfterAuth(){
   if(!accountRedirectAfterAuth) return false;
   accountRedirectAfterAuth = false;
-  window.location.assign("/pages/my-account.html");
+  window.location.assign(accountRedirectTarget);
   return true;
 }
 const MAX_GALLERY = 4;
@@ -7182,7 +7185,7 @@ $("savedAddressSelect").addEventListener(
 
             $("customerName").value = customer?.name || "";
             $("customerPhone").value = customer?.phone || "";
-            $("customerAddress").value = customer?.address || "";
+            $("customerAddress").value = "";
             $("deleteSelectedAddress").hidden = true;
 
             return;
@@ -7655,6 +7658,7 @@ function openAccount(){
   // One account entry point: the complete customer dashboard.
   // A signed-in customer goes straight there; a signed-out customer logs in first.
   if(!getToken()){
+    accountRedirectTarget = "/pages/my-account.html";
     accountRedirectAfterAuth = true;
     setMsg($("authMessage"),"");
     openModal("authModal");
