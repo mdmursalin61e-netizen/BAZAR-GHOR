@@ -1399,7 +1399,7 @@ async function loadAccount() {
 
         showStatus("globalStatus", "আপনি এখনো লগইন করেননি। অ্যাকাউন্টের সব সুবিধা দেখতে লগইন করুন।");
         const loginLink = document.createElement("a");
-        loginLink.href = "/?login=1";
+        loginLink.href = "/?login=1&return=%2Fpages%2Fmy-account.html";
         loginLink.textContent = "এখানে লগইন করুন";
         loginLink.style.cssText = "display:inline-block;margin:8px 0 0 8px;color:#205cb2;font-weight:700";
         $("globalStatus").appendChild(loginLink);
@@ -1408,8 +1408,11 @@ async function loadAccount() {
 
     try {
 
+        // Refresh and persist the rolling customer token before loading account sections.
+        // Profile edits and the other account updates must not sign the customer out.
+        await loadProfile();
+
         await Promise.all([
-            loadProfile(),
             loadAddresses(),
             loadOrders(),
             loadSellerProfile()

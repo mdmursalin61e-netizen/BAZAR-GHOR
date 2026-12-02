@@ -5938,6 +5938,15 @@ document.querySelectorAll('a[href="#home"]').forEach(link=>{
 
 const CART_KEY = "bazarGhorCart";
 const TOKEN_KEY = "bazarGhorCustomerToken";
+const initialAuthParams = new URLSearchParams(window.location.search);
+let accountRedirectAfterAuth = initialAuthParams.get("return") === "/pages/my-account.html";
+
+function continueToAccountAfterAuth(){
+  if(!accountRedirectAfterAuth) return false;
+  accountRedirectAfterAuth = false;
+  window.location.assign("/pages/my-account.html");
+  return true;
+}
 const MAX_GALLERY = 4;
 const MAX_LINKS = 25;
 
@@ -7552,21 +7561,15 @@ function syncAccountUI(){
 }
 
 function openAccount(){
-  if(!customer){
+  // One account entry point: the complete customer dashboard.
+  // A signed-in customer goes straight there; a signed-out customer logs in first.
+  if(!getToken()){
+    accountRedirectAfterAuth = true;
     setMsg($("authMessage"),"");
     openModal("authModal");
     return;
   }
-  $("accountTitle").textContent=customer.name || "My Account";
-  $("accountSub").textContent=`${customer.email || ""} · ${customer.phone || ""}`;
-  $("pfName").value=customer.name || "";
-  $("pfEmail").value=customer.email || "";
-  $("pfPhone").value=customer.phone || "";
-  $("pfAddress").value=customer.address || "";
-  $("pfPass").value="";
-  setMsg($("profileMessage"),"");
-  switchAccTab("profile");
-  openModal("accountModal");
+  window.location.assign("/pages/my-account.html");
 }
 
 function switchAccTab(tab){
@@ -7806,7 +7809,13 @@ document.addEventListener("click",e=>{
   const accTab=e.target.closest("[data-acc]")?.dataset.acc;
   if(accTab) switchAccTab(accTab);
 
-  if(e.target.id==="checkoutAuthLink"){e.preventDefault();closeModal("checkoutModal");openAccount()}
+  if(e.target.id==="checkoutAuthLink"){
+    e.preventDefault();
+    closeModal("checkoutModal");
+    accountRedirectAfterAuth = false;
+    setMsg($("authMessage"),"");
+    openModal("authModal");
+  }
 });
 
 document.addEventListener("keydown",e=>{
@@ -7966,6 +7975,7 @@ $("loginForm").addEventListener("submit",async e=>{
     setToken(d.token);
     customer=d.customer;
     syncAccountUI();
+    if(continueToAccountAfterAuth()) return;
     closeModal("authModal");
     showCartToast(`স্বাগতম, ${customer.name}!`);
     button.disabled=false;
@@ -7993,6 +8003,7 @@ $("registerForm").addEventListener("submit",async e=>{
     setToken(d.token);
     customer=d.customer;
     syncAccountUI();
+    if(continueToAccountAfterAuth()) return;
     closeModal("authModal");
     showCartToast(`অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম, ${customer.name}`);
     button.disabled=false;

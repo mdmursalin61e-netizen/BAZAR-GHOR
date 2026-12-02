@@ -4035,7 +4035,12 @@ app.put("/api/customer/profile", requireCustomer, async (req, res) => {
         `;
 
         res.setHeader("Cache-Control", "no-store");
-        return res.json({ success: true, message: "Profile updated.", customer: publicCustomer(updated[0]) });
+        return res.json({
+            success: true,
+            message: "Profile updated.",
+            token: signCustomerToken(updated[0]),
+            customer: publicCustomer(updated[0])
+        });
     } catch (error) {
         console.error("Customer profile update error:", error);
         return bad(res, "Could not update profile.", 500);
