@@ -5745,8 +5745,8 @@ body.bazar-cart-open #bazarCartBackdrop{
 </nav>
 
 <!-- BAZAR_GHOR_MOBILE_SEARCH_FILTER_DOCK_V1 -->
-<div class="bgh-mobile-search-tools" id="bghMobileSearchTools" aria-hidden="true">
-  <section class="bgh-search-dock-panel" id="bghSearchDockPanel" aria-label="সার্চ ফিল্টার ও সাজানোর অপশন">
+<div class="bgh-mobile-search-tools" id="bghMobileSearchTools">
+  <section class="bgh-search-dock-panel" id="bghSearchDockPanel" aria-hidden="true" aria-label="সার্চ ফিল্টার ও সাজানোর অপশন">
     <div class="bgh-search-dock-heading">
       <strong>ফিল্টার ও সাজান</strong>
       <button type="button" class="bgh-search-dock-close" id="bghSearchDockClose" aria-label="বন্ধ করুন">×</button>
@@ -6392,7 +6392,7 @@ function renderProducts(){
   }else if(searchSort==="name-asc"){
     list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
   }else if(searchSort==="discount"){
-    list.sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0));
+    list.sort((a,b)=>Number(pricing(b).pct||0)-Number(pricing(a).pct||0));
   }
 
   if(window.BazarGhorRefreshMobileCategories){
