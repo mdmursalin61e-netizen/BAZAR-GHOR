@@ -4795,19 +4795,111 @@ body.bazar-image-lightbox-open{overflow:hidden}
 .market-hero-carousel .hero-slide--custom>a .hero-custom-image{width:100%;height:100%}
 </style>
 
-<!-- BAZAR_GHOR_ADD_TO_CART_PACKING_ANIMATION_V1 -->
+<!-- BAZAR_GHOR_CENTERED_PACKING_ANIMATION_V2 -->
 <style id="bazarPackingAnimationStyles">
-.bazar-flying-product{position:fixed;z-index:10050;left:0;top:0;width:76px;height:76px;object-fit:contain;padding:5px;background:#fff;border:2px solid #e8bd62;border-radius:16px;box-shadow:0 12px 32px rgba(16,36,58,.24);pointer-events:none;will-change:transform,opacity}
-.bazar-packing-bag{position:fixed;z-index:10051;width:48px;height:54px;left:0;top:0;pointer-events:none;filter:drop-shadow(0 7px 12px rgba(16,36,58,.22));transform:translate(-50%,-50%) scale(.55);opacity:0}
-.bazar-packing-bag.is-visible{animation:bazarBagArrive .28s cubic-bezier(.2,.8,.2,1) forwards}
-.bazar-packing-bag svg{display:block;width:100%;height:100%}
-.bazar-packing-label{position:absolute;left:50%;top:100%;transform:translate(-50%,3px);white-space:nowrap;background:#126b49;color:#fff;border-radius:20px;padding:3px 8px;font:800 10px Inter,'Hind Siliguri',sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.14)}
-.bazar-packing-bag.is-packed{animation:bazarBagPacked .42s ease .05s}
-@keyframes bazarBagArrive{to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-@keyframes bazarBagPacked{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(0)}35%{transform:translate(-50%,-50%) scale(1.13) rotate(-7deg)}70%{transform:translate(-50%,-50%) scale(.96) rotate(5deg)}}
-.market-cart.bazar-cart-success,.market-bottom-nav a[href="#cart"].bazar-cart-success{animation:bazarCartSuccess .55s ease}
-@keyframes bazarCartSuccess{0%,100%{filter:none}35%{filter:drop-shadow(0 0 9px rgba(22,134,83,.65));transform:scale(1.08)}70%{transform:scale(.97)}}
-@media(prefers-reduced-motion:reduce){.bazar-flying-product,.bazar-packing-bag,.market-cart.bazar-cart-success,.market-bottom-nav a[href="#cart"].bazar-cart-success{animation:none!important;transition:none!important}}
+.bazar-pack-overlay{
+  position:fixed;inset:0;z-index:10050;display:grid;place-items:center;
+  padding:18px;background:rgba(7,18,30,.68);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+  opacity:0;animation:bazarPackOverlayIn .22s ease forwards;
+  pointer-events:auto;overscroll-behavior:contain;
+}
+.bazar-pack-panel{
+  width:min(100%,430px);max-height:min(92dvh,680px);overflow:hidden;
+  border:1px solid rgba(255,255,255,.78);border-radius:25px;
+  padding:23px 20px 19px;text-align:center;
+  background:radial-gradient(circle at 50% 33%,#fff 0,#f8fbfa 58%,#edf4f1 100%);
+  box-shadow:0 28px 90px rgba(0,0,0,.32);
+  transform:translateY(12px) scale(.94);animation:bazarPackPanelIn .35s cubic-bezier(.2,.8,.2,1) .04s forwards;
+}
+.bazar-pack-kicker{display:inline-flex;align-items:center;gap:7px;color:#9a702b;font:900 10px Inter,'Hind Siliguri',sans-serif;letter-spacing:1.25px}
+.bazar-pack-kicker:before,.bazar-pack-kicker:after{content:"";width:18px;height:1px;background:#d8b96e}
+.bazar-pack-panel h2{margin:7px 0 2px;color:#102f29;font:900 clamp(20px,5vw,25px) 'Hind Siliguri',Inter,sans-serif;line-height:1.35}
+.bazar-pack-panel .bazar-pack-subtitle{margin:0;color:#718078;font:500 12px 'Hind Siliguri',Inter,sans-serif}
+.bazar-pack-scene{height:260px;display:grid;place-items:center;position:relative;margin:2px auto 0;perspective:900px}
+.bazar-pack-scene:before{content:"";position:absolute;width:220px;height:24px;left:50%;bottom:13px;transform:translateX(-50%);border-radius:50%;background:rgba(14,67,48,.12);filter:blur(10px)}
+.bazar-pack-bag{
+  position:relative;width:224px;height:242px;transform-style:preserve-3d;
+  filter:drop-shadow(0 14px 14px rgba(12,65,45,.17));
+}
+.bazar-pack-handle{
+  position:absolute;z-index:0;left:69px;top:5px;width:86px;height:73px;
+  border:12px solid #d7ae59;border-bottom:0;border-radius:48px 48px 0 0;
+  filter:drop-shadow(0 2px 1px rgba(80,48,8,.15));
+}
+.bazar-pack-back{
+  position:absolute;z-index:1;left:5px;top:62px;width:214px;height:169px;
+  border:2px solid #d5ab54;border-radius:13px 13px 17px 17px;
+  clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);
+  background:linear-gradient(145deg,#21845c 0%,#0a563a 72%,#08432f 100%);
+}
+.bazar-pack-mouth{
+  position:absolute;z-index:2;left:18px;top:57px;width:188px;height:34px;
+  border:3px solid #d8b15e;border-radius:50%;
+  background:linear-gradient(180deg,#062e25,#0c4732);
+  box-shadow:inset 0 4px 8px rgba(0,0,0,.3);
+}
+.bazar-pack-product{
+  position:absolute;z-index:3;left:66px;top:8px;width:92px;height:92px;
+  padding:5px;display:grid;place-items:center;border:3px solid #dfbd72;
+  border-radius:17px;background:#fff;box-shadow:0 10px 25px rgba(16,36,58,.2);
+  transform-origin:center center;will-change:transform,opacity;
+}
+.bazar-pack-product img{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
+.bazar-pack-front{
+  position:absolute;z-index:4;left:5px;top:76px;width:214px;height:155px;
+  border:2px solid #d5ad58;border-radius:12px 12px 17px 17px;
+  clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);
+  background:linear-gradient(125deg,#23865f 0%,#0e6243 54%,#08472f 100%);
+  box-shadow:inset 0 5px 10px rgba(255,255,255,.14);
+}
+.bazar-pack-flap{
+  position:absolute;z-index:5;left:23px;top:58px;width:178px;height:39px;
+  border:2px solid #e4c77e;border-radius:8px 8px 13px 13px;
+  background:linear-gradient(180deg,#247e59,#0c573c);
+  transform-origin:50% 0;transform:perspective(520px) rotateX(-112deg);
+  transition:transform .4s cubic-bezier(.2,.75,.25,1);
+  backface-visibility:hidden;box-shadow:0 4px 8px rgba(0,0,0,.16);
+}
+.bazar-pack-bag.is-closing .bazar-pack-flap{transform:perspective(520px) rotateX(0deg)}
+.bazar-pack-brand{
+  position:absolute;z-index:6;left:50%;top:117px;transform:translateX(-50%);
+  width:55px;height:55px;padding:5px;border:2px solid #e5c77c;border-radius:15px;
+  background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.16);
+}
+.bazar-pack-brand img{width:100%;height:100%;object-fit:contain;display:block}
+.bazar-pack-brand-name{
+  position:absolute;z-index:6;left:0;right:0;top:181px;color:#fff;
+  text-align:center;font:900 11px Inter,sans-serif;letter-spacing:1.2px;
+  text-shadow:0 2px 4px rgba(0,0,0,.35);
+}
+.bazar-pack-sparkle{
+  position:absolute;z-index:7;right:22px;top:105px;width:15px;height:15px;
+  border-radius:50%;background:#ffe7a8;box-shadow:0 0 0 7px rgba(255,231,168,.2),0 0 24px #ffe7a8;
+  opacity:0;transform:scale(.2);
+}
+.bazar-pack-bag.is-packed .bazar-pack-sparkle{animation:bazarPackSparkle .55s ease forwards}
+.bazar-pack-status{
+  min-height:22px;margin:0;color:#126746;font:800 12px 'Hind Siliguri',Inter,sans-serif;
+}
+.bazar-pack-progress{display:flex;justify-content:center;gap:6px;margin:8px auto 0}
+.bazar-pack-progress span{width:6px;height:6px;border-radius:50%;background:#d9e3dc}
+.bazar-pack-progress span.is-active{width:19px;border-radius:9px;background:#16734e}
+.bazar-cart-arrived{animation:bazarCartArrival .72s ease}
+@keyframes bazarPackOverlayIn{to{opacity:1}}
+@keyframes bazarPackPanelIn{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes bazarPackSparkle{35%{opacity:1;transform:scale(1.2)}100%{opacity:.8;transform:scale(.85)}}
+@keyframes bazarCartArrival{0%,100%{transform:scale(1)}25%{transform:scale(1.17);filter:drop-shadow(0 0 10px rgba(31,151,92,.8))}60%{transform:scale(.96)}}
+@media(max-width:520px){
+ .bazar-pack-overlay{padding:13px}
+ .bazar-pack-panel{width:100%;padding:19px 12px 16px;border-radius:22px}
+ .bazar-pack-scene{height:238px;transform:scale(.91);margin:-5px auto -4px}
+ .bazar-pack-panel h2{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bazar-pack-overlay,.bazar-pack-panel,.bazar-pack-product,.bazar-pack-flap,.bazar-pack-bag.is-packed .bazar-pack-sparkle,.bazar-cart-arrived{animation:none!important;transition:none!important}
+ .bazar-pack-overlay{opacity:1}.bazar-pack-panel{opacity:1;transform:none}
+}
 </style>
 
 </head>
@@ -6106,7 +6198,7 @@ async function loadProductReviews(productId){
 
 /* Cart */
 
-function addToCart(id, btn){
+function addToCart(id, btn, skipAnimation=false){
   const p=findProduct(id);
   if(!p) return;
   const st=stockOf(p);
@@ -6131,6 +6223,7 @@ function addToCart(id, btn){
   }
   updateCartCount(true);
   showCartToast("✓ পণ্যটি কার্টে যোগ হয়েছে।");
+  if(!skipAnimation && window.bazarShowPackingAnimation) window.bazarShowPackingAnimation(p);
 
 }
 
@@ -7049,7 +7142,7 @@ document.addEventListener("click",e=>{
   if(dAdd) addToCart(dAdd);
 
   const buyNow=e.target.closest("[data-buy-now]")?.dataset.buyNow;
-  if(buyNow){addToCart(buyNow);closeModal("productModal");openCheckout()}
+  if(buyNow){addToCart(buyNow,null,true);closeModal("productModal");openCheckout()}
 
   const qtyBtn=e.target.closest("[data-qty]");
   if(qtyBtn) changeQty(qtyBtn.dataset.qty,Number(qtyBtn.dataset.d));
@@ -7642,62 +7735,130 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 })();
 </script>
 
-<!-- BAZAR_GHOR_ADD_TO_CART_PACKING_ANIMATION_V1 -->
+<!-- BAZAR_GHOR_CENTERED_PACKING_ANIMATION_V2 -->
 <script id="bazarPackingAnimation">
 (function(){
   "use strict";
-  if(window.__bazarPackingAnimationReady)return;
-  window.__bazarPackingAnimationReady=true;
+  if(window.__bazarCenteredPackingReady)return;
+  window.__bazarCenteredPackingReady=true;
   var logo="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4";
-  var activeBag=null;
-  function cartTarget(){
+  var currentOverlay=null;
+
+  function getCartTarget(){
     var mobile=window.matchMedia("(max-width:650px)").matches;
     var target=mobile?document.querySelector(".market-bottom-nav a[href='#cart']"):document.querySelector(".market-cart");
-    if(!target||!target.getClientRects().length)target=document.querySelector(".market-cart")||document.querySelector(".market-bottom-nav a[href='#cart']");
+    if(!target||!target.getClientRects().length){
+      target=document.querySelector(".market-cart")||document.querySelector(".market-bottom-nav a[href='#cart']");
+    }
     return target;
   }
-  function productImage(button){
-    var image=null;
-    if(button){
-      var card=button.closest(".product");
-      if(card)image=card.querySelector(".product-img-wrap img");
-      if(!image){var detail=button.closest("#productModal");if(detail)image=detail.querySelector("#detailMainImg");}
+
+  function makeOverlay(product){
+    var overlay=document.createElement("div");
+    overlay.className="bazar-pack-overlay";
+    overlay.setAttribute("role","status");
+    overlay.setAttribute("aria-live","polite");
+    overlay.setAttribute("aria-label","পণ্যটি শপিং ব্যাগে প্যাক করা হচ্ছে");
+    var image="";
+    try{
+      var images=typeof getGalleryList==="function"?getGalleryList(product):[];
+      image=Array.isArray(images)&&images.length?String(images[0]):"";
+    }catch(error){image="";}
+    if(!image)image=logo;
+    var safeImage=image.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+    var safeLogo=logo.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+    overlay.innerHTML=
+      '<section class="bazar-pack-panel">'+
+        '<div class="bazar-pack-kicker">BAZAR GHOR · SMART SHOPPING</div>'+
+        '<h2>আপনার পণ্য প্যাক হচ্ছে</h2>'+
+        '<p class="bazar-pack-subtitle">একটি সুন্দর শপিং ব্যাগে পণ্যটি প্রস্তুত করা হচ্ছে</p>'+
+        '<div class="bazar-pack-scene">'+
+          '<div class="bazar-pack-bag">'+
+            '<div class="bazar-pack-handle"></div>'+
+            '<div class="bazar-pack-back"></div>'+
+            '<div class="bazar-pack-mouth"></div>'+
+            '<div class="bazar-pack-product"><img src="'+safeImage+'" alt=""></div>'+
+            '<div class="bazar-pack-front"></div>'+
+            '<div class="bazar-pack-brand"><img src="'+safeLogo+'" alt="BAZAR GHOR"></div>'+
+            '<div class="bazar-pack-brand-name">BAZAR GHOR</div>'+
+            '<div class="bazar-pack-flap"></div>'+
+            '<div class="bazar-pack-sparkle"></div>'+
+          '</div>'+
+        '</div>'+
+        '<p class="bazar-pack-status">পণ্যটি ব্যাগের ভেতরে যাচ্ছে...</p>'+
+        '<div class="bazar-pack-progress" aria-hidden="true"><span class="is-active"></span><span></span><span></span></div>'+
+      '</section>';
+    document.body.appendChild(overlay);
+    currentOverlay=overlay;
+    return overlay;
+  }
+
+  function wait(ms){return new Promise(function(resolve){window.setTimeout(resolve,ms);});}
+
+  async function runPacking(product){
+    var target=getCartTarget();
+    if(!target)return;
+    if(currentOverlay&&currentOverlay.isConnected)currentOverlay.remove();
+    var overlay=makeOverlay(product);
+    var bag=overlay.querySelector(".bazar-pack-bag");
+    var productImage=overlay.querySelector(".bazar-pack-product");
+    var status=overlay.querySelector(".bazar-pack-status");
+    var progress=overlay.querySelectorAll(".bazar-pack-progress span");
+    var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    await wait(reduced?40:220);
+
+    if(productImage.animate){
+      var drop=productImage.animate([
+        {transform:"translateY(-12px) scale(1) rotate(-5deg)",opacity:1},
+        {transform:"translateY(18px) scale(.84) rotate(2deg)",opacity:1,offset:.36},
+        {transform:"translateY(86px) scale(.43) rotate(4deg)",opacity:.12}
+      ],{duration:reduced?1:880,easing:"cubic-bezier(.2,.72,.25,1)",fill:"forwards"});
+      try{await drop.finished;}catch(error){}
+    }else{
+      await wait(reduced?1:880);
+      productImage.style.opacity="0";
+      productImage.style.transform="translateY(86px) scale(.43)";
     }
-    if(!image){var modal=document.getElementById("productModal");if(modal&&modal.classList.contains("open"))image=modal.querySelector("#detailMainImg");}
-    return image&&(image.currentSrc||image.src)||logo;
-  }
-  function showBag(target){
-    if(activeBag){activeBag.remove();activeBag=null;}
-    var rect=target.getBoundingClientRect(),bag=document.createElement("div");
-    bag.className="bazar-packing-bag";
-    bag.style.left=(rect.left+rect.width/2)+"px";bag.style.top=(rect.top+rect.height/2)+"px";
-    bag.innerHTML='<svg viewBox="0 0 64 72" aria-hidden="true"><defs><linearGradient id="bazarBagGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#176b4a"/><stop offset="1" stop-color="#0c4936"/></linearGradient></defs><path d="M13 24h38l4 42H9z" fill="url(#bazarBagGold)" stroke="#d9ad52" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 25v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#d9ad52" stroke-width="4" stroke-linecap="round"/><rect x="23" y="36" width="18" height="18" rx="5" fill="#fff"/><image href="'+logo+'" x="25" y="38" width="14" height="14" preserveAspectRatio="xMidYMid meet"/></svg><span class="bazar-packing-label">প্যাকড!</span>';
-    document.body.appendChild(bag);activeBag=bag;requestAnimationFrame(function(){bag.classList.add("is-visible");});return bag;
-  }
-  function animateIntoBag(button){
-    var target=cartTarget();if(!target)return;
-    var card=button&&button.closest(".product"),image=card&&card.querySelector(".product-img-wrap img");
-    if(!image){var modal=document.getElementById("productModal");image=modal&&modal.querySelector("#detailMainImg");}
-    var origin=(image||button||target).getBoundingClientRect(),destination=target.getBoundingClientRect();
-    var sx=origin.left+origin.width/2-34,sy=origin.top+origin.height/2-34,ex=destination.left+destination.width/2-24,ey=destination.top+destination.height/2-27;
-    var flying=document.createElement("img");flying.className="bazar-flying-product";flying.src=productImage(button);flying.alt="";flying.style.left=sx+"px";flying.style.top=sy+"px";document.body.appendChild(flying);
-    var bag=showBag(target),reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(reduced||!flying.animate){flying.remove();bag.classList.add("is-packed");}
-    else{var animation=flying.animate([{transform:"translate(0,0) scale(1) rotate(0deg)",opacity:1},{transform:"translate("+(ex-sx)+"px,"+(ey-sy-24)+"px) scale(.18) rotate(12deg)",opacity:.9,offset:.78},{transform:"translate("+(ex-sx)+"px,"+(ey-sy-24)+"px) scale(.05)",opacity:0}],{duration:760,easing:"cubic-bezier(.22,.72,.24,1)",fill:"forwards"});animation.onfinish=function(){flying.remove();bag.classList.add("is-packed");};}
-    target.classList.remove("bazar-cart-success");void target.offsetWidth;target.classList.add("bazar-cart-success");window.setTimeout(function(){target.classList.remove("bazar-cart-success");},800);
-    var toast=document.getElementById("cartToastText");if(toast)toast.textContent="পণ্যটি বাজার ঘরের শপিং ব্যাগে প্যাক করা হয়েছে!";
-    window.setTimeout(function(){if(bag.isConnected){bag.style.transition="opacity .25s,transform .25s";bag.style.opacity="0";bag.style.transform="translate(-50%,-50%) scale(.7)";window.setTimeout(function(){bag.remove();if(activeBag===bag)activeBag=null;},280);}},1250);
-  }
-  function install(){
-    var original=window.addToCart;if(typeof original!=="function"||original.__bazarPackingWrapped)return;
-    function wrappedAddToCart(id,button){
-      var count=document.getElementById("desktopCartCount")||document.getElementById("mobileCartCount"),before=Number(count&&count.textContent||0);
-      var result=original.apply(this,arguments);var after=Number(count&&count.textContent||0);
-      if(after>before)animateIntoBag(button||null);return result;
+    if(!overlay.isConnected)return;
+    status.textContent="পণ্যটি ব্যাগের ভেতরে ঢুকে গেছে!";
+    progress[0].classList.remove("is-active");progress[1].classList.add("is-active");
+    bag.classList.add("is-closing");
+    await wait(reduced?20:430);
+    if(!overlay.isConnected)return;
+    bag.classList.add("is-packed");
+    status.textContent="প্যাকিং সম্পন্ন! কার্টে যোগ হচ্ছে...";
+    progress[1].classList.remove("is-active");progress[2].classList.add("is-active");
+    await wait(reduced?20:360);
+
+    var targetRect=target.getBoundingClientRect();
+    var bagRect=bag.getBoundingClientRect();
+    var dx=targetRect.left+targetRect.width/2-(bagRect.left+bagRect.width/2);
+    var dy=targetRect.top+targetRect.height/2-(bagRect.top+bagRect.height/2);
+    if(bag.animate){
+      var flight=bag.animate([
+        {transform:"translate(0px,0px) scale(1)",opacity:1},
+        {transform:"translate("+dx+"px,"+dy+"px) scale(.16)",opacity:.92}
+      ],{duration:reduced?1:650,easing:"cubic-bezier(.2,.72,.2,1)",fill:"forwards"});
+      try{await flight.finished;}catch(error){}
+    }else{
+      await wait(reduced?1:650);
     }
-    wrappedAddToCart.__bazarPackingWrapped=true;window.addToCart=wrappedAddToCart;
+    if(overlay.isConnected)overlay.remove();
+    if(currentOverlay===overlay)currentOverlay=null;
+    target.classList.remove("bazar-cart-arrived");
+    void target.offsetWidth;
+    target.classList.add("bazar-cart-arrived");
+    window.setTimeout(function(){target.classList.remove("bazar-cart-arrived");},800);
   }
-  install();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});window.addEventListener("load",install,{once:true});
+
+  window.bazarShowPackingAnimation=function(product){
+    if(!product)return;
+    runPacking(product).catch(function(error){
+      console.warn("BAZAR GHOR packing animation skipped:",error);
+      if(currentOverlay&&currentOverlay.isConnected)currentOverlay.remove();
+      currentOverlay=null;
+    });
+  };
 })();
 </script>
 
