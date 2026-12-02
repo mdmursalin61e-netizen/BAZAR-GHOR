@@ -4902,6 +4902,148 @@ body.bazar-image-lightbox-open{overflow:hidden}
 }
 </style>
 
+
+<!-- BAZAR_GHOR_FUTURE_MICRO_INTERACTIONS_V1 -->
+<style id="bazarFutureInteractions">
+/* Product cards: refined lift, edge glow and a restrained light sweep */
+.products .product{
+  position:relative;
+  border-color:#e4eaf2;
+  box-shadow:0 3px 12px rgba(16,36,58,.035);
+  transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease;
+}
+.products .product:focus-within{
+  border-color:#9bb7f4;
+  box-shadow:0 0 0 3px rgba(36,87,214,.09),0 12px 28px rgba(16,36,58,.09);
+}
+@media(hover:hover) and (pointer:fine){
+  .products .product:hover{
+    transform:translateY(-5px);
+    border-color:#c5d7fb;
+    box-shadow:0 15px 34px rgba(22,54,100,.13),0 0 0 1px rgba(88,132,220,.08);
+  }
+  .products .product:hover .product-img-wrap img{transform:scale(1.055)}
+}
+
+/* Search: focused glow and softly appearing live suggestions */
+#searchForm:focus-within{
+  border-color:#85a8ee!important;
+  box-shadow:0 0 0 4px rgba(48,103,210,.10),0 8px 24px rgba(30,70,145,.08)!important;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.search-suggestion{
+  animation:bazarSuggestionIn .2s ease both;
+  transition:background .18s ease,transform .18s ease;
+}
+.search-suggestion:nth-child(2){animation-delay:20ms}
+.search-suggestion:nth-child(3){animation-delay:35ms}
+.search-suggestion:nth-child(4){animation-delay:50ms}
+.search-suggestion:nth-child(5){animation-delay:65ms}
+.search-suggestion:nth-child(n+6){animation-delay:80ms}
+.search-suggestion:active{transform:scale(.985)}
+
+/* Category selection: tiny spring on the active chip */
+#categoryButtons .category{
+  will-change:transform;
+}
+#categoryButtons .category:active{transform:scale(.96)}
+#categoryButtons .category.active{
+  animation:bazarCategorySelect .32s cubic-bezier(.2,.8,.25,1);
+}
+@keyframes bazarCategorySelect{
+  0%{transform:scale(.94)}
+  65%{transform:scale(1.045)}
+  100%{transform:scale(1)}
+}
+
+/* Product details: a clean, quick focus transition */
+.modal.open{animation:bazarModalBackdropIn .22s ease both}
+.modal.open .modal-box{
+  transform-origin:center;
+  animation:bazarModalPanelIn .3s cubic-bezier(.2,.8,.25,1) both;
+}
+@keyframes bazarModalBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes bazarModalPanelIn{
+  from{opacity:0;transform:translateY(12px) scale(.975)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+/* Cart drawer: slide from the edge, then settle into place */
+body.bazar-cart-open #cart.bazar-cart-drawer{
+  animation:bazarCartDrawerIn .34s cubic-bezier(.2,.8,.25,1) both;
+}
+body.bazar-cart-open #bazarCartBackdrop{
+  animation:bazarCartBackdropIn .24s ease both;
+}
+@keyframes bazarCartBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes bazarCartDrawerIn{
+  from{opacity:0;transform:translate3d(24px,-50%,0) scale(.985)}
+  to{opacity:1;transform:translate3d(0,-50%,0) scale(1)}
+}
+@keyframes bazarCartDrawerInMobile{
+  from{opacity:0;transform:translate3d(0,24px,0) scale(.99)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+@media(max-width:650px){
+  body.bazar-cart-open #cart.bazar-cart-drawer{
+    animation:bazarCartDrawerInMobile .34s cubic-bezier(.2,.8,.25,1) both;
+  }
+}
+
+/* Existing wishlist button gets a short, friendly heart response */
+.wishlist-add-btn:not(.compare-add-btn){
+  position:relative;
+  overflow:hidden;
+  transition:background .2s ease,border-color .2s ease,transform .18s ease,color .2s ease;
+}
+.wishlist-add-btn:not(.compare-add-btn):active{transform:scale(.975)}
+.wishlist-add-btn.bazar-heart-pop{
+  color:#c52c65;
+  border-color:#f0b4cc;
+  background:linear-gradient(110deg,#fff4f8,#fff);
+}
+.wishlist-add-btn.bazar-heart-pop:after{
+  content:"♥";
+  position:absolute;
+  right:14px;
+  top:50%;
+  color:#e3437f;
+  font-size:17px;
+  line-height:1;
+  pointer-events:none;
+  animation:bazarHeartFloat .72s ease both;
+}
+@keyframes bazarHeartFloat{
+  0%{opacity:0;transform:translateY(-10%) scale(.35)}
+  28%{opacity:1;transform:translateY(-80%) scale(1.25)}
+  100%{opacity:0;transform:translateY(-175%) scale(.8)}
+}
+
+/* Cart rows gently settle in whenever the cart is rendered */
+#cartItems .cart-item{
+  animation:bazarCartRowIn .24s ease both;
+}
+#cartItems .cart-item:nth-child(2){animation-delay:25ms}
+#cartItems .cart-item:nth-child(3){animation-delay:45ms}
+#cartItems .cart-item:nth-child(4){animation-delay:65ms}
+@keyframes bazarCartRowIn{
+  from{opacity:0;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes bazarSuggestionIn{
+  from{opacity:0;transform:translateY(5px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* Respect device accessibility preferences and keep touch devices light */
+@media(prefers-reduced-motion:reduce){
+  .products .product,.search-suggestion,#categoryButtons .category,
+  .modal.open,.modal.open .modal-box,#cartItems .cart-item,
+  .wishlist-add-btn:not(.compare-add-btn){
+    animation:none!important;transition:none!important;transform:none!important;
+  }
+}
+</style>
 </head>
 
 <body>
@@ -7862,5 +8004,25 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 })();
 </script>
 
+
+<!-- BAZAR_GHOR_WISHLIST_HEART_FEEDBACK_V1 -->
+<script id="bazarWishlistHeartFeedback">
+(function(){
+  "use strict";
+  if(window.__bazarWishlistHeartFeedbackReady)return;
+  window.__bazarWishlistHeartFeedbackReady=true;
+  document.addEventListener("click",function(event){
+    var target=event.target instanceof Element?event.target:null;
+    var button=target&&target.closest(".wishlist-add-btn:not(.compare-add-btn)");
+    if(!button)return;
+    button.classList.remove("bazar-heart-pop");
+    void button.offsetWidth;
+    button.classList.add("bazar-heart-pop");
+    window.setTimeout(function(){
+      if(button.isConnected)button.classList.remove("bazar-heart-pop");
+    },820);
+  });
+})();
+</script>
 </body>
 </html>
