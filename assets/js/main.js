@@ -1,1 +1,0 @@
-console.log("[BAZAR GHOR] Website loaded.");
