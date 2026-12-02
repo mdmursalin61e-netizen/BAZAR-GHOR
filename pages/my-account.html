@@ -843,10 +843,29 @@ function money(value) {
 }
 
 
-// SECTION NAVIGATION
+// SECTION NAVIGATION — slide between account panels
 function showAccountSection(sectionName) {
-    document.querySelectorAll(".sidebar [data-section]").forEach(item => item.classList.toggle("active", item.dataset.section === sectionName));
-    document.querySelectorAll(".section").forEach(item => item.classList.toggle("active", item.id === sectionName + "Section"));
+    const panels = [...document.querySelectorAll(".section")];
+    const current = panels.find(panel => panel.classList.contains("active"));
+    const next = document.getElementById(sectionName + "Section");
+    const currentIndex = current ? panels.indexOf(current) : -1;
+    const nextIndex = next ? panels.indexOf(next) : currentIndex;
+    const direction = nextIndex >= currentIndex ? "forward" : "backward";
+
+    document.querySelectorAll(".sidebar [data-section]").forEach(item =>
+        item.classList.toggle("active", item.dataset.section === sectionName)
+    );
+    panels.forEach(item => item.classList.toggle("active", item === next));
+
+    if (next) {
+        next.classList.remove("bgh-account-section-forward", "bgh-account-section-backward");
+        void next.offsetWidth;
+        next.classList.add("bgh-account-section-" + direction);
+        next.addEventListener("animationend", () => {
+            next.classList.remove("bgh-account-section-forward", "bgh-account-section-backward");
+        }, { once: true });
+    }
+
     if (sectionName === "saved") loadSavedItems();
     if (sectionName === "messages") loadSupportMessages();
 }
