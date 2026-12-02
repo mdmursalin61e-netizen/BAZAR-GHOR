@@ -404,7 +404,7 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
     <div class="heading">
         <div class="heading-copy"><h1>আমার অ্যাকাউন্ট</h1><p class="muted" id="welcomeText">আপনার কেনাকাটা, প্রোফাইল ও অর্ডার এক জায়গা থেকে পরিচালনা করুন।</p></div>
         <div class="heading-actions">
-            <button type="button" class="seller-corner-cta" id="sellerCornerButton">🏪 Seller Account তৈরি করুন</button>
+            <button type="button" class="seller-corner-cta" id="sellerCornerButton">🏪 Business Account তৈরি করুন</button>
             <button class="secondary" id="refreshButton">↻ রিফ্রেশ</button>
         </div>
     </div>
@@ -419,7 +419,7 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
             <button data-section="addresses">⌖　ঠিকানা</button>
             <button data-section="orders">▤　আমার অর্ডার</button>
             <button data-section="saved">♡　Wishlist ও Follow</button>
-            <button data-section="seller" id="sellerMenuButton">🏪　Seller Account</button>
+            <button data-section="seller" id="sellerMenuButton">🏪　Business Account</button>
             <button type="button" data-section="messages">✉　মেসেজ ও সহায়তা</button>
             <a class="sidebar-link" href="/pages/returns.html">↶　রিটার্ন ও রিফান্ড</a>
             <button data-section="security">⚿　লগইন ও নিরাপত্তা</button>
@@ -437,11 +437,11 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
                         <button type="button" id="accountAvatarSave" class="avatar-save" hidden>ছবি সেভ করুন</button>
                     </div>
                     <div class="hero-copy">
-                        <span class="eyebrow">BAZAR GHOR CUSTOMER</span>
+                        <span class="eyebrow">BAZAR GHOR ACCOUNT</span>
                         <h2 id="accountDisplayName">স্বাগতম!</h2>
                         <p id="accountDisplayEmail">আপনার অ্যাকাউন্ট</p>
                         <p id="accountDisplayPhone"></p>
-                        <span class="account-status">● Customer Account Active</span>
+                        <span class="account-status" id="accountTypeStatus">● Customer Account Active</span>
                     </div>
                 </div>
                 <h2 style="margin-top:26px">আপনার অ্যাকাউন্ট</h2>
@@ -450,7 +450,7 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
                     <button type="button" class="quick-card" data-section="orders"><span>▤</span><strong>আমার অর্ডার</strong><small>অর্ডার ও ডেলিভারি দেখুন</small></button>
                     <button type="button" class="quick-card" data-section="addresses"><span>⌖</span><strong>ঠিকানা বই</strong><small>ডেলিভারি ঠিকানা সংরক্ষণ</small></button>
                     <button type="button" class="quick-card" data-section="saved"><span>♡</span><strong>Wishlist ও Follow</strong><small>পছন্দের পণ্য ও Store</small></button>
-                    <button type="button" class="quick-card" data-section="seller"><span>▣</span><strong>আমার Store</strong><small>নিজের পণ্য ও বিক্রি পরিচালনা</small></button>
+                    <button type="button" class="quick-card" data-section="seller"><span>▣</span><strong>Business Account</strong><small>নিজের Store ও পণ্য পরিচালনা করুন</small></button>
                 </div>
                 <div class="overview-profile">
                     <div><span>নাম</span><strong id="overviewName">—</strong></div>
@@ -635,9 +635,9 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
             <!-- BAZAR GHOR MARKETPLACE SELLER PROFILE -->
             <div class="section" id="sellerSection">
                 <div class="seller-section-heading">
-                    <div><span class="seller-eyebrow">BAZAR GHOR MARKETPLACE</span><h2>Seller Account</h2>
-                    <p class="muted">আপনার Customer Account একই থাকবে। Seller আবেদন Admin অনুমোদন করলে এখান থেকেই Store পরিচালনার সুবিধা চালু হবে।</p></div>
-                    <span class="seller-free-pill">ফ্রি আবেদন</span>
+                    <div><span class="seller-eyebrow">BAZAR GHOR BUSINESS</span><h2>Customer / Business Account</h2>
+                    <p class="muted">এখান থেকে Customer Account-কে Business Account-এ পরিবর্তন করুন। তথ্য ও অভিভাবকের সম্মতি পূরণ করলে Business Store সঙ্গে সঙ্গে চালু হবে; পণ্য প্রকাশের আগে Admin যাচাই করবেন।</p></div>
+                    <span class="seller-free-pill">ফ্রি Business Account</span>
                 </div>
                 <div id="sellerProfileStatus" class="status" role="status" aria-live="polite"></div>
                 <div id="sellerProfileCard" class="notice" hidden></div>
@@ -686,7 +686,7 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
                         <input type="checkbox" id="sellerAdultConfirm" required style="width:auto;margin-top:4px">
                         <span>আমি নিশ্চিত করছি যে উপরে দেওয়া প্রাপ্তবয়স্ক দায়িত্বশীল ব্যক্তি দোকানটি পরিচালনা ও তত্ত্বাবধান করবেন। আবেদনকারী ১৮ বছরের কম হলে তিনি parent/guardian হবেন।</span>
                     </label>
-                    <button type="submit" class="primary" id="sellerApplyButton">ফ্রি Seller Account-এর আবেদন করুন</button>
+                    <button type="submit" class="primary" id="sellerApplyButton">Business Account চালু করুন</button>
                 </form>
                 <p class="muted" style="margin-top:14px">প্রথম ধাপে Seller Account ফ্রি। আবেদন Admin যাচাই করবেন, এবং প্রতিটি পণ্য প্রকাশের আগে আলাদা product review হবে। এখনো কোনো automatic payout বা paid plan চালু নেই।</p>
             </div>
@@ -707,36 +707,46 @@ const $ = id => document.getElementById(id);
 let customerAddresses = [];
 let customerReturnRequests = [];
 let marketplaceSellerProfile = null;
+let currentAccountType = "customer";
 
 function updateSellerEntry(seller) {
     marketplaceSellerProfile = seller || null;
     const status = seller?.status || "none";
     const corner = $("sellerCornerButton");
     const menu = $("sellerMenuButton");
-    const labels = {
-        none: "🏪 Seller Account তৈরি করুন",
-        pending_review: "⏳ আবেদনের অবস্থা দেখুন",
-        rejected: "↻ Seller আবেদন আবার জমা দিন",
-        approved: "🏪 Seller Center খুলুন",
-        suspended: "⚠ Seller Support দেখুন"
-    };
-    const menuLabels = {
-        none: "🏪 Seller Account তৈরি করুন",
-        pending_review: "⏳ Seller আবেদন Pending",
-        rejected: "↻ Seller আবেদন সংশোধন",
-        approved: "▣　আমার Store",
-        suspended: "⚠　Seller Support"
-    };
-    if (corner) corner.textContent = labels[status] || labels.none;
-    if (menu) menu.textContent = menuLabels[status] || menuLabels.none;
+    const isBusiness = currentAccountType === "business";
+    const activeStore = isBusiness && status === "approved" && Boolean(seller?.supplier_id);
+    const adminBlocked = String(seller?.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+        seller?.admin_note === "BUSINESS_ACCOUNT_REMOVED_BY_ADMIN";
+
+    if (corner) {
+        corner.textContent = activeStore
+            ? "🏪 আমার Business Store খুলুন"
+            : adminBlocked
+                ? "⚠ Business Account বন্ধ"
+                : isBusiness
+                    ? "🏪 Business Store সেটআপ দেখুন"
+                    : "🏪 Business Account তৈরি করুন";
+    }
+    if (menu) {
+        menu.textContent = activeStore
+            ? "▣　আমার Business Store"
+            : adminBlocked
+                ? "⚠　Business Account বন্ধ"
+                : isBusiness
+                    ? "🏪　Business Account"
+                    : "🏪　Business Account তৈরি করুন";
+    }
 }
 
 $("sellerCornerButton").addEventListener("click", () => {
-    if (marketplaceSellerProfile?.status === "approved" && marketplaceSellerProfile?.supplier_id) {
+    const blocked = String(marketplaceSellerProfile?.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+        marketplaceSellerProfile?.admin_note === "BUSINESS_ACCOUNT_REMOVED_BY_ADMIN";
+    if (currentAccountType === "business" && marketplaceSellerProfile?.status === "approved" && marketplaceSellerProfile?.supplier_id) {
         window.location.assign("/pages/my-store.html");
         return;
     }
-    if (marketplaceSellerProfile?.status === "suspended") {
+    if (blocked) {
         showAccountSection("messages");
         return;
     }
@@ -958,6 +968,14 @@ async function loadProfile() {
 
     const data = await api("/api/customer/me");
     const customer = data.customer || {};
+    currentAccountType = customer.account_type === "business" ? "business" : "customer";
+    const accountTypeStatus = $("accountTypeStatus");
+    if (accountTypeStatus) {
+        accountTypeStatus.textContent = currentAccountType === "business"
+            ? "● Business Account Active"
+            : "● Customer Account Active";
+    }
+    updateSellerEntry(marketplaceSellerProfile);
 
     $("customerName").value = customer.name || "";
     $("customerPhone").value = customer.phone || "";
@@ -1554,7 +1572,7 @@ async function loadSellerProfile() {
         if (!seller) {
             updateSellerEntry(null);
             card.hidden = true;
-            form.hidden = false;
+            form.hidden = currentAccountType === "business";
             return;
         }
 
@@ -1567,33 +1585,35 @@ async function loadSellerProfile() {
         $("sellerAdultManagerName").value = seller.adult_manager_name || "";
         $("sellerAdultManagerPhone").value = seller.adult_manager_phone || "";
 
+        const adminBlocked = String(seller.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+            seller.admin_note === "BUSINESS_ACCOUNT_REMOVED_BY_ADMIN";
+        const ownerSwitched = seller.admin_note === "ACCOUNT_TYPE_CHANGED_TO_CUSTOMER_BY_OWNER";
+        const isBusiness = currentAccountType === "business";
         card.hidden = false;
-        // Only rejected applications may be edited and resubmitted.
-        // Pending, approved and suspended accounts cannot open seller tools.
-        form.hidden = seller.status !== "rejected";
+        form.hidden = isBusiness || adminBlocked || (!ownerSwitched && seller.status !== "rejected");
         card.replaceChildren();
 
         const heading = document.createElement("strong");
         const labels = {
-            pending_review: "আবেদন Admin যাচাইয়ের অপেক্ষায়",
-            approved: "Seller Account অনুমোদিত",
-            rejected: "আবেদন সংশোধন করে আবার জমা দিন",
-            suspended: "Seller Account সাময়িকভাবে স্থগিত"
+            pending_review: "Business Account চালু হচ্ছে",
+            approved: "Business Account ও Store সক্রিয়",
+            rejected: "Business Account তথ্য সংশোধন করুন",
+            suspended: ownerSwitched ? "আপনি Customer Account নির্বাচন করেছেন" : "Business Account সাময়িকভাবে বন্ধ"
         };
-        heading.textContent = (labels[seller.status] || "Seller profile") + " · " + (seller.shop_name || "");
+        heading.textContent = (labels[seller.status] || "Business Account") + " · " + (seller.shop_name || "");
         const details = document.createElement("p");
         details.style.margin = "8px 0";
-        details.textContent = seller.admin_note || (
-            seller.status === "pending_review"
-                ? "আপনার আবেদন Admin-এর কাছে জমা হয়েছে। অনুমোদনের আগে পণ্য যোগ, Store পরিচালনা বা Seller Center ব্যবহার করা যাবে না।"
-                : seller.status === "approved"
-                    ? (seller.account_type === "business"
-                        ? "আপনার Business Account ও Store স্বয়ংক্রিয়ভাবে চালু হয়েছে। পণ্য যোগ করতে পারবেন; প্রতিটি পণ্য প্রকাশের আগে Admin যাচাই করবেন।"
-                        : "Admin আপনার Seller Account অনুমোদন করেছেন। এখন Seller Center থেকে পণ্য, দাম, স্টক ও অর্ডার পরিচালনা করতে পারবেন।")
-                    : seller.status === "suspended"
-                        ? "Seller সুবিধা সাময়িকভাবে বন্ধ। BAZAR GHOR Support-এ যোগাযোগ করুন।"
-                        : "Admin-এর নোট অনুযায়ী তথ্য সংশোধন করে আবার জমা দিতে পারবেন।"
-        );
+        details.textContent = adminBlocked
+            ? "এই Business Account Admin বন্ধ করেছেন। প্রয়োজনে Support-এ যোগাযোগ করুন।"
+            : ownerSwitched
+                ? "আপনার Customer Account চালু আছে। একই অ্যাকাউন্ট আবার Business Account-এ পরিবর্তন করতে নিচের তথ্য আপডেট করুন। পুরোনো পণ্য ও অর্ডার ইতিহাস সংরক্ষিত আছে।"
+                : seller.status === "pending_review"
+                    ? "পুরোনো আবেদনটি স্বয়ংক্রিয়ভাবে Business Account-এ চালু করা হচ্ছে।"
+                    : seller.status === "approved"
+                        ? "আপনার Business Account ও Store চালু। পণ্য যোগ করুন; প্রতিটি পণ্য প্রকাশের আগে Admin যাচাই করবেন।"
+                        : seller.status === "suspended"
+                            ? "এই Store বর্তমানে বন্ধ। BAZAR GHOR Support-এ যোগাযোগ করুন।"
+                            : "Business Account চালু করতে তথ্য সংশোধন করুন।";
         card.append(heading, details);
 
         if (seller.status === "approved") {
@@ -1687,14 +1707,33 @@ async function loadSellerProfile() {
 
             shareActions.append(copyButton, shareButton);
             sharePanel.append(shareTitle, shareUrlInput, shareUrl, shareActions);
-            actions.append(storeLink, dashboardLink, sharePanel);
+            const switchButton = document.createElement("button");
+            switchButton.type = "button";
+            switchButton.className = "secondary";
+            switchButton.textContent = "Customer Account-এ ফিরুন";
+            switchButton.addEventListener("click", async () => {
+                if (!window.confirm("Customer Account-এ ফিরবেন? আপনার Store ও পণ্য আপাতত লুকানো হবে, কিন্তু পুরোনো পণ্য ও অর্ডার ইতিহাস মুছে যাবে না।")) return;
+                switchButton.disabled = true;
+                try {
+                    const result = await api("/api/marketplace/seller/account-type", { method: "PATCH" });
+                    showStatus("sellerProfileStatus", result.message || "Customer Account সক্রিয় হয়েছে।", true);
+                    await loadProfile();
+                    await loadSellerProfile();
+                } catch (error) {
+                    showStatus("sellerProfileStatus", error.message || "Account type পরিবর্তন করা যায়নি।");
+                } finally {
+                    switchButton.disabled = false;
+                }
+            });
+
+            actions.append(storeLink, dashboardLink, sharePanel, switchButton);
             card.appendChild(actions);
         }
 
         statusBox.textContent = "";
         statusBox.style.display = "none";
     } catch (error) {
-        statusBox.textContent = error.message || "Seller profile লোড করা যায়নি।";
+        statusBox.textContent = error.message || "Business Account লোড করা যায়নি।";
         statusBox.style.display = "block";
     }
 }
@@ -1703,7 +1742,7 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
     event.preventDefault();
     const button = $("sellerApplyButton");
     button.disabled = true;
-    button.textContent = "আবেদন জমা হচ্ছে...";
+    button.textContent = "Business Account চালু হচ্ছে...";
     try {
         const applicationResult = await api("/api/marketplace/seller/apply", {
             method: "POST",
@@ -1718,7 +1757,7 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
                 adult_manager_confirmed: $("sellerAdultConfirm").checked
             }
         });
-        $("sellerProfileStatus").textContent = applicationResult.message || "আবেদন জমা হয়েছে। Admin অনুমোদন দিলে Seller Center চালু হবে।";
+        $("sellerProfileStatus").textContent = applicationResult.message || "Business Account ও Store চালু হয়েছে।";
         $("sellerProfileStatus").style.display = "block";
         $("sellerProfileStatus").style.color = "#137448";
         await loadSellerProfile();
@@ -1728,9 +1767,9 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
         $("sellerProfileStatus").style.color = "#b42332";
     } finally {
         button.disabled = false;
-        button.textContent = marketplaceSellerProfile?.status === "rejected"
-            ? "সংশোধিত আবেদন জমা করুন"
-            : "ফ্রি Seller Account-এর আবেদন করুন";
+        button.textContent = currentAccountType === "business"
+            ? "Business তথ্য আপডেট করুন"
+            : "Business Account চালু করুন";
     }
 });
 
