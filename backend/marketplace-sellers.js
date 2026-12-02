@@ -105,6 +105,7 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                 INNER JOIN supplier_products sp ON sp.supplier_id = m.supplier_id
                 WHERE m.customer_id = ${customerId}
                   AND m.status = 'approved'
+                  AND COALESCE(p.is_archived, FALSE) = FALSE
                   AND sp.product_id = p.id
                   AND sp.approval_status = 'approved'
                   AND COALESCE(sp.admin_approval_note, '') NOT IN (
