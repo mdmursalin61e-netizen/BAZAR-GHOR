@@ -540,7 +540,7 @@
 <link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
 </head>
 
-<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>SUPPLIER PORTAL</small></span></a><nav class="supplier-dashboard-nav" aria-label="Seller dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">Back to Account</button></header>
+<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>MY BAZAR GHOR STORE</small></span></a><nav class="supplier-dashboard-nav" aria-label="Seller dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">অ্যাকাউন্টে ফিরে যান</button></header>
 
 <main class="container">
 
@@ -548,10 +548,10 @@
     <div id="successMessage" class="message success"></div>
 
     <section class="welcome">
-        <h1>Welcome, <span id="supplierName">Supplier</span>!</h1>
+        <h1>স্বাগতম, <span id="supplierName">Store Owner</span>!</h1>
         <p>
             Welcome to your BAZAR GHOR My Store.
-            Manage your products (up to 4 gallery images &amp; 25 links), receive orders and update delivery progress.
+            Free Plan: সর্বোচ্চ ১০টি পণ্য যোগ করুন, অর্ডার ও বিক্রির অবস্থা দেখুন। পণ্য Admin approval ছাড়াই প্রকাশ হবে; নিয়মভঙ্গ হলে Admin সরাতে পারবেন।
         </p>
     </section>
 
@@ -596,7 +596,7 @@
 
     <!-- SUPPLIER INFORMATION -->
     <section class="section" id="supplierInfoSection">
-        <h2>My Supplier Information</h2>
+        <h2>My Store Information</h2>
 
         <div class="info-grid">
             <div class="info-item">
@@ -1628,12 +1628,9 @@
 
     document.getElementById("refreshOrdersBtn").addEventListener("click", loadOrders);
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-        try {
-            await apiRequest("/api/supplier/logout", { method: "POST" });
-        } finally {
-            window.location.replace("/pages/my-account.html");
-        }
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        // Return to the customer account without ending the customer session.
+        window.location.replace("/pages/my-account.html");
     });
 
     renderGalleryItems();

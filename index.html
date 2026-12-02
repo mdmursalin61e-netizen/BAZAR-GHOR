@@ -6884,6 +6884,16 @@ function saveToWishlist(id){
   });
   try{
     localStorage.setItem(key,JSON.stringify(items));
+    try {
+      const token = localStorage.getItem("bazarGhorCustomerToken") || "";
+      if (token) {
+        fetch("/api/customer/wishlist/" + encodeURIComponent(product.id), {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+          cache: "no-store"
+        }).catch(function(){});
+      }
+    } catch(e) {}
     showCartToast("পণ্যটি Wishlist-এ সংরক্ষণ হয়েছে।");
   }catch(e){
     showCartToast("Wishlist সংরক্ষণ করা যায়নি।");
