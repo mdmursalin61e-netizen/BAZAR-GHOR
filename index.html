@@ -5744,12 +5744,49 @@ body.bazar-cart-open #bazarCartBackdrop{
   </button>
 </nav>
 
+<!-- BAZAR_GHOR_MOBILE_SEARCH_FILTER_DOCK_V1 -->
+<div class="bgh-mobile-search-tools" id="bghMobileSearchTools" aria-hidden="true">
+  <section class="bgh-search-dock-panel" id="bghSearchDockPanel" aria-label="সার্চ ফিল্টার ও সাজানোর অপশন">
+    <div class="bgh-search-dock-heading">
+      <strong>ফিল্টার ও সাজান</strong>
+      <button type="button" class="bgh-search-dock-close" id="bghSearchDockClose" aria-label="বন্ধ করুন">×</button>
+    </div>
+    <label class="bgh-search-dock-label" for="bghSearchDockSort">পণ্য সাজান</label>
+    <select class="bgh-search-dock-sort" id="bghSearchDockSort">
+      <option value="relevance">প্রাসঙ্গিক ফলাফল</option>
+      <option value="newest">নতুন পণ্য আগে</option>
+      <option value="price-low">দাম: কম থেকে বেশি</option>
+      <option value="price-high">দাম: বেশি থেকে কম</option>
+      <option value="name-asc">নাম: A–Z</option>
+      <option value="discount">বেশি ছাড় আগে</option>
+    </select>
+    <span class="bgh-search-dock-label">ক্যাটাগরি বাছুন</span>
+    <div class="bgh-search-dock-categories" id="bghSearchDockCategories"></div>
+  </section>
+  <button type="button" class="bgh-search-dock-toggle" id="bghSearchDockToggle" aria-expanded="false" aria-controls="bghSearchDockPanel" aria-label="ফিল্টার ও সাজানোর অপশন খুলুন">
+    <span class="bgh-arrow" aria-hidden="true">⌃</span>
+    <span>ফিল্টার</span>
+  </button>
+</div>
+
 <!-- Product Modal -->
 <div class="modal" id="productModal" aria-hidden="true">
   <div class="modal-box wide" role="dialog" aria-modal="true">
     <button type="button" class="modal-close" id="closeProductModal" aria-label="Close">×</button>
     <div id="productViewContent"></div>
   </div>
+</div>
+
+<!-- BAZAR_GHOR_PRODUCT_MOBILE_HOME_NAV_V1 -->
+<div class="bgh-product-mobile-nav" id="bghProductMobileNav" hidden aria-label="পণ্য দেখার নেভিগেশন">
+  <button type="button" class="bgh-product-back" id="bghProductBack">
+    <span aria-hidden="true">‹</span> ফিরে যান
+  </button>
+  <button type="button" class="bgh-product-home" id="bghProductHome" aria-label="হোমে ফিরে যান">
+    <span class="bgh-product-home-icon" aria-hidden="true">⌂</span>
+    <span>হোম</span>
+  </button>
+  <span aria-hidden="true"></span>
 </div>
 
 
@@ -6343,6 +6380,24 @@ function renderProducts(){
     return catOk && (!searching || searchable.includes(q));
 
   });
+
+  // Mobile search sort is applied to the same filtered products, not a separate demo list.
+  const searchSort=window.BazarGhorSearchSort||"relevance";
+  if(searchSort==="newest"){
+    list.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
+  }else if(searchSort==="price-low"){
+    list.sort((a,b)=>pricing(a).final-pricing(b).final);
+  }else if(searchSort==="price-high"){
+    list.sort((a,b)=>pricing(b).final-pricing(a).final);
+  }else if(searchSort==="name-asc"){
+    list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
+  }else if(searchSort==="discount"){
+    list.sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0));
+  }
+
+  if(window.BazarGhorRefreshMobileCategories){
+    window.BazarGhorRefreshMobileCategories();
+  }
 
 
   // Main search state
@@ -9221,7 +9276,9 @@ body{
 <!-- BAZAR_GHOR_FUTURISTIC_3D_VISUAL_LAYER_V1 -->
 <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1">
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261202-mobile-smooth-2">
+  <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261202-search-dock-1">
   <link rel="stylesheet" href="/assets/css/product-wishlist-layout.css?v=20261202-product-wishlist-layout-1">
+<script src="/assets/js/mobile-search-dock.js?v=20261202-search-dock-1" defer></script>
 <script src="/assets/js/page-transitions.js?v=20261202-slide-nav-1" defer></script>
 </body>
 </html>
