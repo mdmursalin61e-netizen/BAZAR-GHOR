@@ -344,7 +344,7 @@ button.secondary{border-radius:9px}
             <div class="section active" id="overviewSection">
                 <div class="account-hero">
                     <div class="avatar-area">
-                        <img id="accountAvatarPreview" alt="প্রোফাইল ছবি" src="/assets/images/default-avatar.png">
+                        <img id="accountAvatarPreview" alt="প্রোফাইল ছবি" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2750%27 fill=%27%23eaf0f7%27/%3E%3Ccircle cx=%2750%27 cy=%2737%27 r=%2717%27 fill=%27%2399abc2%27/%3E%3Cpath d=%27M18 92c3-22 15-33 32-33s29 11 32 33%27 fill=%27%2399abc2%27/%3E%3C/svg%3E">
                         <input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
                         <label for="accountAvatarFile" class="avatar-change">ছবি পরিবর্তন</label>
                         <button type="button" id="accountAvatarSave" class="avatar-save" hidden>ছবি সেভ করুন</button>
@@ -1397,11 +1397,12 @@ async function loadAccount() {
 
     if (!getToken()) {
 
-        showStatus(
-            "globalStatus",
-            "You are not logged in. Please login from the BAZAR GHOR homepage."
-        );
-
+        showStatus("globalStatus", "আপনি এখনো লগইন করেননি। অ্যাকাউন্টের সব সুবিধা দেখতে লগইন করুন।");
+        const loginLink = document.createElement("a");
+        loginLink.href = "/?login=1";
+        loginLink.textContent = "এখানে লগইন করুন";
+        loginLink.style.cssText = "display:inline-block;margin:8px 0 0 8px;color:#205cb2;font-weight:700";
+        $("globalStatus").appendChild(loginLink);
         return;
     }
 
