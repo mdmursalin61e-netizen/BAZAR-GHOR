@@ -1115,7 +1115,7 @@ function createSupplierProductsRouter({
                         ${d.stock},
                         ${d.sku || null},
                         ${d.proposedPrice},
-                        "pending",
+                        ${"pending"},
                         0
                     FROM new_product
                     RETURNING id, product_id
