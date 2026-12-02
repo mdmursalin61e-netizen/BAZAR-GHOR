@@ -878,6 +878,8 @@ function publicCustomer(c) {
         name: c.name,
         email: c.email,
         phone: c.phone,
+        account_type: c.account_type || "customer",
+        business_name: c.business_name || "",
         address: c.address || "",
         avatar_data: c.avatar_data || "",
         created_at: c.created_at
@@ -898,7 +900,8 @@ async function loadCustomerFromRequest(req) {
     if (!decoded.sub || decoded.type !== "customer") return null;
 
     const rows = await sql`
-        SELECT id, name, email, phone, address, avatar_data, created_at, token_version, is_archived
+        SELECT id, name, email, phone, account_type, business_name,
+               address, avatar_data, created_at, token_version, is_archived
         FROM customers
         WHERE id = ${decoded.sub}
           AND password_hash IS NOT NULL
@@ -1819,6 +1822,23 @@ async function runMigrations() {
     await step("idx customers archived", () => sql`CREATE INDEX IF NOT EXISTS idx_customers_is_archived ON customers (is_archived)`);
     await step("idx customers email", () => sql`CREATE INDEX IF NOT EXISTS idx_customers_email_lower ON customers (LOWER(email))`);
     await step("idx customers phone", () => sql`CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers (phone)`);
+    await step("customers.account_type and business_name", async () => {
+        await sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS account_type VARCHAR(20) NOT NULL DEFAULT 'customer'`;
+        await sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS business_name VARCHAR(180)`;
+        await sql`UPDATE customers SET account_type = 'customer' WHERE account_type IS NULL OR account_type NOT IN ('customer','business')`;
+        await sql`DO $ BEGIN
+            IF NOT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conname = 'customers_account_type_check'
+                  AND conrelid = 'customers'::regclass
+            ) THEN
+                ALTER TABLE customers
+                ADD CONSTRAINT customers_account_type_check
+                CHECK (account_type IN ('customer','business'));
+            END IF;
+        END $`;
+        await sql`CREATE INDEX IF NOT EXISTS idx_customers_account_type ON customers(account_type, is_archived)`;
+    });
 
 
     // ---- customer notifications ----
@@ -2874,6 +2894,14 @@ await step("product_stock_thresholds default records", () => sql`
             ON marketplace_seller_profiles(slug)`;
     });
 
+    await step("backfill existing marketplace business accounts", () => sql`
+        UPDATE customers c
+        SET account_type = 'business',
+            business_name = COALESCE(NULLIF(BTRIM(c.business_name), ''), m.shop_name)
+        FROM marketplace_seller_profiles m
+        WHERE m.customer_id = c.id
+    `);
+
     console.log("Database migrations finished.");
 }
 
@@ -3771,19 +3799,115 @@ app.get("/api/services", async (req, res) => {
  });
  // END ADMIN SERVICE MANAGEMENT
 
+async function provisionBusinessMarketplaceStore(customerId, business) {
+    const slugBase = str(business.name)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 120);
+    const slug = (slugBase || "bazar-ghor-shop") + "-" + String(customerId);
+    const notes = "BAZAR GHOR business account auto-provisioned for customer #" + String(customerId);
+
+    const rows = await sql`
+        WITH profile AS (
+            INSERT INTO marketplace_seller_profiles (
+                customer_id, shop_name, slug, category, description,
+                district, address, contact_phone, adult_manager_confirmed,
+                adult_manager_name, adult_manager_phone, status, admin_note, plan_code
+            )
+            VALUES (
+                ${customerId}, ${business.name}, ${slug}, ${business.category},
+                ${business.description}, ${business.district}, ${business.address},
+                ${business.contactPhone}, TRUE, ${business.managerName},
+                ${business.managerPhone}, 'approved', NULL, 'free'
+            )
+            RETURNING id, shop_name, district, address, contact_phone
+        ),
+        supplier AS (
+            INSERT INTO suppliers (
+                supplier_name, business_name, phone, whatsapp,
+                district, address, status, notes, marketplace_seller_profile_id
+            )
+            SELECT
+                p.shop_name, p.shop_name, p.contact_phone, p.contact_phone,
+                p.district, p.address, 'active', ${notes}, p.id
+            FROM profile p
+            RETURNING id, marketplace_seller_profile_id
+        ),
+        linked AS (
+            UPDATE marketplace_seller_profiles m
+            SET supplier_id = s.id,
+                status = 'approved',
+                admin_note = NULL,
+                updated_at = NOW()
+            FROM supplier s
+            WHERE m.id = s.marketplace_seller_profile_id
+            RETURNING m.id, m.shop_name, m.slug, m.status, m.supplier_id
+        )
+        SELECT * FROM linked
+    `;
+
+    if (!rows.length) {
+        throw new Error("Business Store could not be provisioned.");
+    }
+    clearPublicCache("products");
+    return rows[0];
+}
+
+// =====================================
 // CUSTOMER REGISTRATION / LOGIN / PROFILE
 // =====================================
 
 async function handleCustomerRegister(req, res) {
     try {
-        const { name, email, phone, password } = req.body || {};
+        const body = req.body || {};
+        const { name, email, phone, password } = body;
 
         const cleanName = str(name);
         const cleanEmail = str(email).toLowerCase();
         const phoneLookup = getCustomerPhoneLookup(phone);
         const cleanPhone = phoneLookup.canonical;
+        const accountType = str(body.account_type || "customer").toLowerCase();
+        const businessName = str(body.business_name);
+        const businessCategory = str(body.business_category);
+        const businessDistrict = str(body.business_district);
+        const businessAddress = str(body.business_address);
+        const businessDescription = str(body.business_description);
+        const adultManagerName = str(body.adult_manager_name);
+        const adultManagerPhoneLookup = getCustomerPhoneLookup(body.adult_manager_phone);
+        const adultManagerPhone = adultManagerPhoneLookup.canonical;
 
         if (!cleanName || cleanName.length > 150) return bad(res, "Please enter a valid name.");
+        if (!["customer", "business"].includes(accountType)) {
+            return bad(res, "Choose Customer Account or Business Account.");
+        }
+        if (accountType === "business") {
+            const managerPhoneDigits = adultManagerPhone.replace(/\D/g, "");
+            if (businessName.length < 2 || businessName.length > 180) {
+                return bad(res, "Enter a valid Business / Store name (2-180 characters).");
+            }
+            if (!businessCategory || businessCategory.length > 100) {
+                return bad(res, "Choose or enter a business category.");
+            }
+            if (!businessDistrict || businessDistrict.length > 100 ||
+                businessAddress.length < 5 || businessAddress.length > 500) {
+                return bad(res, "Enter your business district and full address.");
+            }
+            if (businessDescription.length > 1500) {
+                return bad(res, "Business description must be 1500 characters or less.");
+            }
+            if (!adultManagerName || adultManagerName.length > 160 ||
+                managerPhoneDigits.length < 10 || managerPhoneDigits.length > 15 ||
+                !isValidPhone(adultManagerPhone)) {
+                return bad(res, "Enter the adult manager / guardian's name and a valid phone number.");
+            }
+            if (adultManagerPhone === cleanPhone) {
+                return bad(res, "The adult manager / guardian must provide a separate contact number.");
+            }
+            if (body.adult_manager_confirmed !== true) {
+                return bad(res, "Confirm that an adult manager or guardian will supervise and manage this business account.");
+            }
+        }
         if (!cleanEmail || cleanEmail.length > 255 || !EMAIL_REGEX.test(cleanEmail)) {
             return bad(res, "Please enter a valid email address.");
         }
@@ -3815,6 +3939,17 @@ async function handleCustomerRegister(req, res) {
             LIMIT 1
         `;
 
+        if (accountType === "business" && existing.length > 0) {
+            const existingStore = await sql`
+                SELECT id FROM marketplace_seller_profiles
+                WHERE customer_id = ${existing[0].id}
+                LIMIT 1
+            `;
+            if (existingStore.length) {
+                return bad(res, "This account already has a Seller Store. Please log in to continue.", 409);
+            }
+        }
+
         const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
         let customer;
 
@@ -3837,9 +3972,12 @@ async function handleCustomerRegister(req, res) {
                 SET name = ${cleanName},
                     phone = ${cleanPhone},
                     password_hash = ${passwordHash},
+                    account_type = ${accountType},
+                    business_name = ${accountType === "business" ? businessName : null},
                     last_login_at = NOW()
                 WHERE id = ${old.id} AND password_hash IS NULL
-                RETURNING id, name, email, phone, address, created_at, token_version
+                RETURNING id, name, email, phone, account_type, business_name,
+                          address, created_at, token_version
             `;
 
             if (!updated.length) return bad(res, "This email is already registered.", 409);
@@ -3848,20 +3986,43 @@ async function handleCustomerRegister(req, res) {
             if (phoneTaken.length > 0) return bad(res, "This phone number is already registered.", 409);
 
             const inserted = await sql`
-                INSERT INTO customers (name, email, phone, password_hash, last_login_at)
-                VALUES (${cleanName}, ${cleanEmail}, ${cleanPhone}, ${passwordHash}, NOW())
-                RETURNING id, name, email, phone, address, created_at, token_version
+                INSERT INTO customers (
+                    name, email, phone, password_hash, account_type, business_name, last_login_at
+                )
+                VALUES (
+                    ${cleanName}, ${cleanEmail}, ${cleanPhone}, ${passwordHash},
+                    ${accountType}, ${accountType === "business" ? businessName : null}, NOW()
+                )
+                RETURNING id, name, email, phone, account_type, business_name,
+                          address, created_at, token_version
             `;
             customer = inserted[0];
+        }
+
+        let businessStore = null;
+        if (accountType === "business") {
+            businessStore = await provisionBusinessMarketplaceStore(customer.id, {
+                name: businessName,
+                category: businessCategory,
+                district: businessDistrict,
+                address: businessAddress,
+                description: businessDescription,
+                contactPhone: cleanPhone,
+                managerName: adultManagerName,
+                managerPhone: adultManagerPhone
+            });
         }
 
         res.setHeader("Cache-Control", "no-store");
 
         return res.status(201).json({
             success: true,
-            message: "Registration successful.",
+            message: accountType === "business"
+                ? "Business Account created. Your Business Store is active; submitted products still require Admin product approval."
+                : "Registration successful.",
             token: signCustomerToken(customer),
-            customer: publicCustomer(customer)
+            customer: publicCustomer(customer),
+            business_store: businessStore
         });
     } catch (error) {
         console.error("Customer registration error:", error);
@@ -3896,13 +4057,15 @@ async function handleCustomerLogin(req, res) {
 
         const rows = isEmail
             ? await sql`
-                SELECT id, name, email, phone, address, created_at, password_hash, token_version, is_archived
+                SELECT id, name, email, phone, account_type, business_name,
+                       address, created_at, password_hash, token_version, is_archived
                 FROM customers
                 WHERE LOWER(TRIM(email)) = ${cleanEmail}
                 LIMIT 1
               `
             : await sql`
-                SELECT id, name, email, phone, address, created_at, password_hash, token_version, is_archived
+                SELECT id, name, email, phone, account_type, business_name,
+                       address, created_at, password_hash, token_version, is_archived
                 FROM customers
                 WHERE (
                     phone = ${cleanPhone}
@@ -3925,7 +4088,8 @@ async function handleCustomerLogin(req, res) {
             UPDATE customers
             SET last_login_at = NOW()
             WHERE id = ${candidate.id}
-            RETURNING id, name, email, phone, address, created_at, token_version
+            RETURNING id, name, email, phone, account_type, business_name,
+                      address, created_at, token_version
         `;
 
         const customer = updated[0] || candidate;
@@ -4034,7 +4198,8 @@ app.put("/api/customer/profile", requireCustomer, async (req, res) => {
             UPDATE customers
             SET name = ${cleanName}, phone = ${cleanPhone}, address = ${cleanAddress}
             WHERE id = ${req.customer.id}
-            RETURNING id, name, email, phone, address, created_at, token_version
+            RETURNING id, name, email, phone, account_type, business_name,
+                      address, created_at, token_version
         `;
 
         res.setHeader("Cache-Control", "no-store");
@@ -7582,7 +7747,12 @@ app.get("/api/admin/dashboard-stats", requireAdmin, async (req, res) => {
                     FROM customers
                     WHERE COALESCE(is_archived, FALSE) = FALSE
                 ) AS total_customers,
-                (SELECT COUNT(*)::int FROM messages) AS total_messages
+                (SELECT COUNT(*)::int FROM messages) AS total_messages,
+                (SELECT COUNT(*)::int
+                    FROM customers
+                    WHERE COALESCE(is_archived, FALSE) = FALSE
+                      AND account_type = 'business'
+                ) AS total_business_accounts
         `;
 
         const stats = rows[0];
@@ -7593,6 +7763,7 @@ app.get("/api/admin/dashboard-stats", requireAdmin, async (req, res) => {
                 totalProducts: stats.total_products,
                 totalOrders: stats.total_orders,
                 totalCustomers: stats.total_customers,
+                totalBusinessAccounts: stats.total_business_accounts,
                 totalMessages: stats.total_messages
             }
         });
@@ -7615,10 +7786,18 @@ app.get("/api/admin/customers", requireAdmin, async (req, res) => {
             String(req.query.archived || "false").toLowerCase() === "true";
 
         const customers = await sql`
-            SELECT id, name, email, phone, created_at, is_archived
-            FROM customers
-            WHERE is_archived = ${archived}
-            ORDER BY created_at DESC, id DESC
+            SELECT
+                c.id, c.name, c.email, c.phone, c.created_at, c.is_archived,
+                c.account_type, c.business_name,
+                m.shop_name, m.slug AS store_slug, m.status AS store_status,
+                m.admin_note AS store_admin_note,
+                m.adult_manager_name, m.adult_manager_phone
+            FROM customers c
+            LEFT JOIN marketplace_seller_profiles m ON m.customer_id = c.id
+            WHERE c.is_archived = ${archived}
+            ORDER BY
+                CASE WHEN c.account_type = 'business' THEN 0 ELSE 1 END,
+                c.created_at DESC, c.id DESC
         `;
 
         res.setHeader("Cache-Control", "no-store");
@@ -7642,10 +7821,13 @@ app.get("/api/admin/customers/export.csv", requireAdmin, async (req, res) => {
             String(req.query.archived || "false").toLowerCase() === "true";
 
         const customers = await sql`
-            SELECT id, name, email, phone, created_at
-            FROM customers
-            WHERE is_archived = ${archived}
-            ORDER BY created_at DESC, id DESC
+            SELECT
+                c.id, c.name, c.email, c.phone, c.created_at,
+                c.account_type, c.business_name, m.status AS store_status
+            FROM customers c
+            LEFT JOIN marketplace_seller_profiles m ON m.customer_id = c.id
+            WHERE c.is_archived = ${archived}
+            ORDER BY c.created_at DESC, c.id DESC
         `;
 
         const csvCell = value =>
@@ -7656,6 +7838,9 @@ app.get("/api/admin/customers/export.csv", requireAdmin, async (req, res) => {
             "Customer Name",
             "Email",
             "Phone",
+            "Account Type",
+            "Business Name",
+            "Store Status",
             "Created At"
         ];
 
@@ -7664,6 +7849,9 @@ app.get("/api/admin/customers/export.csv", requireAdmin, async (req, res) => {
             customer.name,
             customer.email,
             customer.phone,
+            customer.account_type || "customer",
+            customer.business_name || "",
+            customer.store_status || "",
             customer.created_at
         ]);
 
@@ -7698,10 +7886,16 @@ app.get("/api/admin/customers/:id", requireAdmin, async (req, res) => {
 
         const customers = await sql`
             SELECT
-                id, name, email, phone, address,
-                created_at, is_archived
-            FROM customers
-            WHERE id = ${id}
+                c.id, c.name, c.email, c.phone, c.address,
+                c.created_at, c.is_archived, c.account_type, c.business_name,
+                m.shop_name, m.slug AS store_slug, m.category AS business_category,
+                m.district AS business_district, m.address AS business_address,
+                m.description AS business_description, m.status AS store_status,
+                m.admin_note AS store_admin_note,
+                m.adult_manager_name, m.adult_manager_phone
+            FROM customers c
+            LEFT JOIN marketplace_seller_profiles m ON m.customer_id = c.id
+            WHERE c.id = ${id}
             LIMIT 1
         `;
 
@@ -7879,22 +8073,46 @@ app.patch("/api/admin/customers/:id/archive", requireAdmin, async (req, res) => 
             return bad(res, "Invalid customer ID.");
         }
 
+        const reason = str(req.body?.reason).slice(0, 500) || "Admin moderation review";
+        const disabledNote = "ACCOUNT_DISABLED_BY_ADMIN: " + reason;
         const updated = await sql`
-            UPDATE customers
-            SET
-                is_archived = TRUE,
-                token_version = token_version + 1
-            WHERE id = ${id}
-            RETURNING id
+            WITH archived AS (
+                UPDATE customers
+                SET is_archived = TRUE,
+                    token_version = token_version + 1
+                WHERE id = ${id}
+                RETURNING id
+            ),
+            suspended_profiles AS (
+                UPDATE marketplace_seller_profiles m
+                SET status = CASE WHEN m.status = 'approved' THEN 'suspended' ELSE m.status END,
+                    admin_note = CASE
+                        WHEN m.status = 'approved' THEN ${disabledNote}
+                        ELSE m.admin_note
+                    END,
+                    updated_at = NOW()
+                FROM archived a
+                WHERE m.customer_id = a.id
+                RETURNING m.supplier_id
+            ),
+            disabled_suppliers AS (
+                UPDATE suppliers s
+                SET status = 'inactive', updated_at = NOW()
+                FROM suspended_profiles p
+                WHERE s.id = p.supplier_id
+                RETURNING s.id
+            )
+            SELECT id FROM archived
         `;
 
         if (!updated.length) {
-            return bad(res, "Customer not found.", 404);
+            return bad(res, "Customer or Business Account not found.", 404);
         }
+        clearPublicCache("products");
 
         return res.json({
             success: true,
-            message: "Customer archived successfully."
+            message: "Account disabled and any Business Store hidden. Existing orders and account history were preserved."
         });
 
     } catch (error) {
@@ -7914,19 +8132,41 @@ app.patch("/api/admin/customers/:id/restore", requireAdmin, async (req, res) => 
         }
 
         const updated = await sql`
-            UPDATE customers
-            SET is_archived = FALSE
-            WHERE id = ${id}
-            RETURNING id
+            WITH restored AS (
+                UPDATE customers
+                SET is_archived = FALSE
+                WHERE id = ${id}
+                RETURNING id
+            ),
+            restored_profiles AS (
+                UPDATE marketplace_seller_profiles m
+                SET status = 'approved',
+                    admin_note = NULL,
+                    updated_at = NOW()
+                FROM restored r
+                WHERE m.customer_id = r.id
+                  AND m.status = 'suspended'
+                  AND m.admin_note LIKE 'ACCOUNT_DISABLED_BY_ADMIN:%'
+                RETURNING m.supplier_id
+            ),
+            restored_suppliers AS (
+                UPDATE suppliers s
+                SET status = 'active', updated_at = NOW()
+                FROM restored_profiles p
+                WHERE s.id = p.supplier_id
+                RETURNING s.id
+            )
+            SELECT id FROM restored
         `;
 
         if (!updated.length) {
-            return bad(res, "Customer not found.", 404);
+            return bad(res, "Customer or Business Account not found.", 404);
         }
+        clearPublicCache("products");
 
         return res.json({
             success: true,
-            message: "Customer restored successfully."
+            message: "Account restored. Business Store reactivated only if it was disabled by this Admin account action."
         });
 
     } catch (error) {
@@ -7947,7 +8187,7 @@ app.delete("/api/admin/customers/:id", requireAdmin, async (req, res) => {
         }
 
         const customer = await sql`
-            SELECT id, is_archived
+            SELECT id, is_archived, account_type
             FROM customers
             WHERE id = ${id}
             LIMIT 1
@@ -7955,6 +8195,13 @@ app.delete("/api/admin/customers/:id", requireAdmin, async (req, res) => {
 
         if (!customer.length) {
             return bad(res, "Customer not found.", 404);
+        }
+        if (customer[0].account_type === "business") {
+            return bad(
+                res,
+                "Business Accounts are disabled by archiving, not permanently deleted, so Seller Store, product and order history remain protected.",
+                409
+            );
         }
 
         const orders = await sql`

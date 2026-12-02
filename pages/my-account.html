@@ -1587,7 +1587,9 @@ async function loadSellerProfile() {
             seller.status === "pending_review"
                 ? "আপনার আবেদন Admin-এর কাছে জমা হয়েছে। অনুমোদনের আগে পণ্য যোগ, Store পরিচালনা বা Seller Center ব্যবহার করা যাবে না।"
                 : seller.status === "approved"
-                    ? "Admin আপনার Seller Account অনুমোদন করেছেন। এখন Seller Center থেকে পণ্য, দাম, স্টক ও অর্ডার পরিচালনা করতে পারবেন।"
+                    ? (seller.account_type === "business"
+                        ? "আপনার Business Account ও Store স্বয়ংক্রিয়ভাবে চালু হয়েছে। পণ্য যোগ করতে পারবেন; প্রতিটি পণ্য প্রকাশের আগে Admin যাচাই করবেন।"
+                        : "Admin আপনার Seller Account অনুমোদন করেছেন। এখন Seller Center থেকে পণ্য, দাম, স্টক ও অর্ডার পরিচালনা করতে পারবেন।")
                     : seller.status === "suspended"
                         ? "Seller সুবিধা সাময়িকভাবে বন্ধ। BAZAR GHOR Support-এ যোগাযোগ করুন।"
                         : "Admin-এর নোট অনুযায়ী তথ্য সংশোধন করে আবার জমা দিতে পারবেন।"

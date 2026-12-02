@@ -55,8 +55,29 @@
       border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:14px;
       outline:none;transition:border-color .18s,box-shadow .18s;
     }
-    input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,170,.12)}
-    input::placeholder{color:#9aa8b8}
+    input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,105,170,.12)}
+    input::placeholder,textarea::placeholder{color:#9aa8b8}
+    select,textarea{
+      width:100%;min-height:47px;padding:11px 13px;border:1px solid #d4dfeb;
+      border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none
+    }
+    textarea{min-height:82px;resize:vertical}
+    .account-type-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 9px}
+    .account-type-card{
+      display:flex;align-items:flex-start;gap:9px;padding:13px 11px;margin:0!important;
+      border:1px solid #d9e5f1;border-radius:14px;background:rgba(255,255,255,.72);
+      cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s
+    }
+    .account-type-card:has(input:checked){border-color:#38bdf8;background:#eaf8ff;box-shadow:0 0 0 3px rgba(56,189,248,.10)}
+    .account-type-card input{width:17px;min-height:17px;margin-top:2px;accent-color:#1689bd}
+    .account-type-card strong{display:block;color:var(--navy);font-size:12px}
+    .account-type-card small{display:block;margin-top:3px;color:var(--muted);font-size:10px;font-weight:500;line-height:1.45}
+    .business-fields{display:grid;gap:8px;padding:15px;margin:5px 0 12px;border:1px solid #cde5f5;border-radius:15px;background:rgba(237,248,255,.72)}
+    .business-fields h2{margin:0;color:var(--navy);font-size:16px}
+    .business-fields p{margin:0;color:var(--muted);font-size:11px}
+    .guardian-confirm{display:flex;align-items:flex-start;gap:8px;margin-top:4px;color:#38526d;font-size:11px;font-weight:700}
+    .guardian-confirm input{width:17px;min-height:17px;flex:0 0 auto;margin-top:2px;accent-color:#1689bd}
+    [hidden]{display:none!important}
     .field-note{margin:-3px 0 3px;color:var(--muted);font-size:10px}
     button{
       width:100%;min-height:49px;margin-top:8px;border:0;border-radius:12px;
@@ -103,6 +124,57 @@
       <p class="intro">একবার অ্যাকাউন্ট খুললেই আপনার অর্ডার ও প্রোফাইল এক জায়গায় থাকবে।</p>
 
       <form id="registerForm" novalidate>
+        <label>কোন ধরনের অ্যাকাউন্ট খুলতে চান?</label>
+        <div class="account-type-options" role="radiogroup" aria-label="Account type">
+          <label class="account-type-card">
+            <input type="radio" name="account_type" value="customer" checked>
+            <span><strong>Customer Account</strong><small>পণ্য কিনুন, অর্ডার দেখুন ও নিজের প্রোফাইল পরিচালনা করুন।</small></span>
+          </label>
+          <label class="account-type-card">
+            <input type="radio" name="account_type" value="business">
+            <span><strong>Business Account</strong><small>নিজের Business Store খুলে পণ্য জমা দিন ও বিক্রি পরিচালনা করুন।</small></span>
+          </label>
+        </div>
+
+        <div id="businessFields" class="business-fields" hidden>
+          <h2>Business Account Details</h2>
+          <p>Business Store স্বয়ংক্রিয়ভাবে চালু হবে। তবে প্রতিটি পণ্য প্রকাশের আগে Admin যাচাই করবেন।</p>
+          <label for="businessName">Business / Store Name</label>
+          <input type="text" id="businessName" maxlength="180" placeholder="আপনার ব্যবসা বা দোকানের নাম">
+
+          <label for="businessCategory">Business Category</label>
+          <select id="businessCategory">
+            <option value="">ক্যাটাগরি নির্বাচন করুন</option>
+            <option value="Grocery & Food">Grocery &amp; Food</option>
+            <option value="Clothing & Fashion">Clothing &amp; Fashion</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Home & Kitchen">Home &amp; Kitchen</option>
+            <option value="Beauty & Personal Care">Beauty &amp; Personal Care</option>
+            <option value="Books & Stationery">Books &amp; Stationery</option>
+            <option value="Other">Other</option>
+          </select>
+
+          <label for="businessDistrict">Business District</label>
+          <input type="text" id="businessDistrict" maxlength="100" placeholder="যেমন: Bagerhat">
+
+          <label for="businessAddress">Business Address</label>
+          <textarea id="businessAddress" maxlength="500" placeholder="ব্যবসার সম্পূর্ণ ঠিকানা"></textarea>
+
+          <label for="businessDescription">Business Description (Optional)</label>
+          <textarea id="businessDescription" maxlength="1500" placeholder="আপনার ব্যবসা সম্পর্কে সংক্ষেপে লিখুন"></textarea>
+
+          <label for="adultManagerName">প্রাপ্তবয়স্ক দায়িত্বশীল ব্যক্তি / অভিভাবকের নাম</label>
+          <input type="text" id="adultManagerName" maxlength="160" placeholder="দায়িত্বশীল ব্যক্তির সম্পূর্ণ নাম">
+
+          <label for="adultManagerPhone">অভিভাবক / দায়িত্বশীল ব্যক্তির মোবাইল নম্বর</label>
+          <input type="tel" id="adultManagerPhone" maxlength="30" placeholder="01XXXXXXXXX" inputmode="tel">
+
+          <label class="guardian-confirm">
+            <input type="checkbox" id="adultManagerConfirmed">
+            <span>আমি নিশ্চিত করছি যে এই Business Account ও ব্যবসার কার্যক্রম একজন প্রাপ্তবয়স্ক ব্যক্তি / অভিভাবকের তত্ত্বাবধানে পরিচালিত হবে।</span>
+          </label>
+        </div>
+
         <label for="name">আপনার সম্পূর্ণ নাম</label>
         <input type="text" id="name" name="name" placeholder="যেমন: Mursalin Ahmed" maxlength="150" autocomplete="name" required>
 
@@ -142,6 +214,25 @@
     const form = document.getElementById("registerForm");
     const button = document.getElementById("registerButton");
     const message = document.getElementById("message");
+    const businessFields = document.getElementById("businessFields");
+    const accountTypeRadios = document.querySelectorAll('input[name="account_type"]');
+
+    function selectedAccountType() {
+      return document.querySelector('input[name="account_type"]:checked')?.value || "customer";
+    }
+
+    function syncBusinessFields() {
+      const isBusiness = selectedAccountType() === "business";
+      businessFields.hidden = !isBusiness;
+      ["businessName","businessCategory","businessDistrict","businessAddress",
+       "adultManagerName","adultManagerPhone"].forEach(id => {
+        document.getElementById(id).required = isBusiness;
+      });
+      document.getElementById("adultManagerConfirmed").required = isBusiness;
+    }
+
+    accountTypeRadios.forEach(radio => radio.addEventListener("change", syncBusinessFields));
+    syncBusinessFields();
 
     function showMessage(text, kind) {
       message.textContent = text;
@@ -166,12 +257,37 @@
       }
 
       const phone = document.getElementById("phone").value.trim();
+      const accountType = selectedAccountType();
       const payload = {
         name: document.getElementById("name").value.trim(),
         email: document.getElementById("email").value.trim(),
         phone,
-        password
+        password,
+        account_type: accountType
       };
+
+      if (accountType === "business") {
+        payload.business_name = document.getElementById("businessName").value.trim();
+        payload.business_category = document.getElementById("businessCategory").value;
+        payload.business_district = document.getElementById("businessDistrict").value.trim();
+        payload.business_address = document.getElementById("businessAddress").value.trim();
+        payload.business_description = document.getElementById("businessDescription").value.trim();
+        payload.adult_manager_name = document.getElementById("adultManagerName").value.trim();
+        payload.adult_manager_phone = document.getElementById("adultManagerPhone").value.trim();
+        payload.adult_manager_confirmed = document.getElementById("adultManagerConfirmed").checked;
+
+        if (!payload.business_name || !payload.business_category ||
+            !payload.business_district || !payload.business_address ||
+            !payload.adult_manager_name || !payload.adult_manager_phone ||
+            !payload.adult_manager_confirmed) {
+          showMessage("Business Account-এর প্রয়োজনীয় তথ্য ও অভিভাবকের সম্মতি পূরণ করুন।", "error");
+          return;
+        }
+        if (payload.adult_manager_phone.replace(/\D/g, "") === phone.replace(/\D/g, "")) {
+          showMessage("অভিভাবকের জন্য আলাদা যোগাযোগ নম্বর দিন।", "error");
+          return;
+        }
+      }
 
       button.disabled = true;
       button.textContent = "অ্যাকাউন্ট তৈরি হচ্ছে…";
@@ -202,7 +318,12 @@
           console.warn("Could not persist customer login on this device:", storageError);
         }
 
-        showMessage("অ্যাকাউন্ট তৈরি হয়েছে! আপনাকে বাজার ঘরে নিয়ে যাওয়া হচ্ছে…", "success");
+        showMessage(
+          accountType === "business"
+            ? "Business Account ও Business Store তৈরি হয়েছে! পণ্য প্রকাশের আগে Admin যাচাই করবেন।"
+            : "Customer Account তৈরি হয়েছে! আপনাকে বাজার ঘরে নিয়ে যাওয়া হচ্ছে…",
+          "success"
+        );
         button.textContent = "সফল হয়েছে ✓";
         window.setTimeout(function() {
           window.location.replace("/");

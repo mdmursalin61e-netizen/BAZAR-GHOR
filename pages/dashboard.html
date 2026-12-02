@@ -237,7 +237,7 @@
 <a href="/pages/delivery-management.html">🚚 Courier & Delivery</a>
             <a href="/pages/payments.html">৳ Payment Management</a>
 <a href="/pages/order-management.html">▤ Order Management Pro</a>
-            <a href="/pages/customers.html">♙ Customers</a>
+            <a href="/pages/customers.html">♙ Customer &amp; Business Accounts</a>
             <a href="/pages/review-management.html">★ Review Management</a>
             <a href="/pages/services.html">◇ Services</a>
             <a href="/pages/messages.html">✉ Messages</a>
@@ -292,6 +292,14 @@
                 <div class="card">
                     <p>Total Messages</p>
                     <h2 id="totalMessages">—</h2>
+                </div>
+
+                <div class="card">
+                    <p>Business Accounts</p>
+                    <h2 id="totalBusinessAccounts">—</h2>
+                    <div class="quick-links">
+                        <a class="quick-btn" href="/pages/customers.html">Manage Customer &amp; Business Accounts</a>
+                    </div>
                 </div>
 
             </div>
@@ -400,6 +408,9 @@
 
             document.getElementById("totalMessages").textContent =
                 stats.totalMessages ?? 0;
+
+            document.getElementById("totalBusinessAccounts").textContent =
+                stats.totalBusinessAccounts ?? 0;
 
             status.textContent =
                 "Admin authenticated. Dashboard statistics loaded successfully.";

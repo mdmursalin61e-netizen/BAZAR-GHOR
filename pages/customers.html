@@ -299,8 +299,8 @@
 
   <div class="top">
     <div>
-      <h1>Customers Management</h1>
-      <p>View and manage registered customers.</p>
+      <h1>Customer &amp; Business Accounts</h1>
+      <p>Customer ও Business account, Store status এবং policy moderation পরিচালনা করুন।
     </div>
 
     <div>
@@ -318,15 +318,20 @@
       </button>
 
       <button type="button" id="archivedTab" class="tab" onclick="changeTab(true)">
-        Archived Customers
+        Disabled / Archived Accounts
       </button>
     </div>
 
+    <select id="accountTypeFilter" class="search" aria-label="Filter account type" onchange="filterCustomers()">
+      <option value="all">All account types</option>
+      <option value="customer">Customer Accounts</option>
+      <option value="business">Business Accounts</option>
+    </select>
     <input
       type="search"
       id="search"
       class="search"
-      placeholder="Search by name, email, phone or ID..."
+      placeholder="Search by name, business, email, phone or ID..."
       oninput="filterCustomers()"
     >
   </div>
@@ -336,9 +341,12 @@
       <thead>
         <tr>
           <th>ID</th>
-          <th>Customer Name</th>
+          <th>Name</th>
+          <th>Account Type</th>
+          <th>Business / Store</th>
           <th>Email</th>
           <th>Phone</th>
+          <th>Store Status</th>
           <th>Created At</th>
           <th>Actions</th>
         </tr>
@@ -346,7 +354,7 @@
 
       <tbody id="customersTable">
         <tr>
-          <td colspan="6" class="empty">Loading customers...</td>
+          <td colspan="9" class="empty">Loading customers...</td>
         </tr>
       </tbody>
     </table>
@@ -420,7 +428,7 @@
     const table = document.getElementById("customersTable");
 
     table.innerHTML = `
-      <tr><td colspan="6" class="empty">Loading customers...</td></tr>
+      <tr><td colspan="9" class="empty">Loading customers...</td></tr>
     `;
 
     try {
@@ -436,7 +444,7 @@
 
     } catch (error) {
       table.innerHTML = `
-        <tr><td colspan="6" class="empty">${escapeHTML(error.message)}</td></tr>
+        <tr><td colspan="9" class="empty">${escapeHTML(error.message)}</td></tr>
       `;
       showMessage(error.message);
     }
@@ -452,6 +460,7 @@
       .classList.toggle("active", archived);
 
     document.getElementById("search").value = "";
+    document.getElementById("accountTypeFilter").value = "all";
 
     loadCustomers();
   }
@@ -460,13 +469,21 @@
     const query = document.getElementById("search")
       .value.trim().toLowerCase();
 
+    const accountType = document.getElementById("accountTypeFilter").value;
     const filtered = allCustomers.filter(customer => {
-      return [
+      const matchesSearch = [
         customer.id,
         customer.name,
         customer.email,
-        customer.phone
+        customer.phone,
+        customer.account_type,
+        customer.business_name,
+        customer.shop_name,
+        customer.store_status
       ].some(value => String(value ?? "").toLowerCase().includes(query));
+      const matchesType = accountType === "all" ||
+        (customer.account_type || "customer") === accountType;
+      return matchesSearch && matchesType;
     });
 
     renderCustomers(filtered);
@@ -477,7 +494,7 @@
 
     if (!customers.length) {
       table.innerHTML = `
-        <tr><td colspan="6" class="empty">No customers found.</td></tr>
+        <tr><td colspan="9" class="empty">No customers found.</td></tr>
       `;
       return;
     }
@@ -489,8 +506,11 @@
         <tr>
           <td>${escapeHTML(customer.id)}</td>
           <td>${escapeHTML(customer.name || "-")}</td>
+          <td><strong>${customer.account_type === "business" ? "Business" : "Customer"}</strong></td>
+          <td>${escapeHTML(customer.business_name || customer.shop_name || "-")}</td>
           <td>${escapeHTML(customer.email || "-")}</td>
           <td>${escapeHTML(customer.phone || "-")}</td>
+          <td>${escapeHTML(customer.store_status || (customer.account_type === "business" ? "Store not found" : "—"))}</td>
           <td>${escapeHTML(
             customer.created_at
               ? new Date(customer.created_at).toLocaleString()
@@ -502,9 +522,9 @@
             ${
               showArchived
                 ? `<button type="button" class="green" onclick="restoreCustomer(${id})">Restore</button>
-                   <button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`
-                : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Archive</button>
-                   <button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`
+                   ${customer.account_type === "business" ? "" : `<button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`}`
+                : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Disable</button>
+                   ${customer.account_type === "business" ? "" : `<button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>`}`
             }
           </td>
         </tr>
@@ -530,7 +550,7 @@
     const body = document.getElementById("modalBody");
 
     body.innerHTML = `
-      <h2>Customer Details</h2>
+      <h2>Account Details</h2>
 
       <div class="details-grid">
         <div class="detail-item">
@@ -551,6 +571,46 @@
         <div class="detail-item">
           <small>Phone</small>
           <strong>${escapeHTML(customer.phone || "-")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Account Type</small>
+          <strong>${customer.account_type === "business" ? "Business Account" : "Customer Account"}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Business / Store Name</small>
+          <strong>${escapeHTML(customer.business_name || customer.shop_name || "—")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Business Category</small>
+          <strong>${escapeHTML(customer.business_category || "—")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Business Store Status</small>
+          <strong>${escapeHTML(customer.store_status || "—")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Adult Manager / Guardian</small>
+          <strong>${escapeHTML(customer.adult_manager_name || "—")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Guardian Contact</small>
+          <strong>${escapeHTML(customer.adult_manager_phone || "—")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Business District</small>
+          <strong>${escapeHTML(customer.business_district || "—")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Business Address</small>
+          <strong>${escapeHTML(customer.business_address || "—")}</strong>
         </div>
 
         <div class="detail-item">
@@ -740,15 +800,21 @@
   }
 
   async function archiveCustomer(id) {
-    if (!confirm("Are you sure you want to archive this customer?")) return;
+    const reason = prompt("Reason for disabling this account (e.g. policy violation):", "Policy review");
+    if (reason === null) return;
+    if (!confirm("Disable this account? Login will be stopped and any Business Store will be hidden. Order/history records will be preserved.")) return;
 
     try {
       const data = await apiRequest(
         `/api/admin/customers/${id}/archive`,
-        { method: "PATCH" }
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reason: reason.trim().slice(0, 500) })
+        }
       );
 
-      showMessage(data.message || "Customer archived successfully.", true);
+      showMessage(data.message || "Account disabled successfully.", true);
       await loadCustomers();
 
     } catch (error) {
@@ -774,6 +840,11 @@
   }
 
   async function deleteCustomer(id) {
+    const selectedAccount = allCustomers.find(customer => Number(customer.id) === Number(id));
+    if (selectedAccount?.account_type === "business") {
+      showMessage("Business Accounts are disabled instead of permanently deleted so Store, product and order history remain protected.");
+      return;
+    }
     if (!confirm(
       "Check this customer's order history before permanent deletion. Continue?"
     )) return;

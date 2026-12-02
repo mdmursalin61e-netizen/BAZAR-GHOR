@@ -24,9 +24,11 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     m.district, m.address, m.status, m.admin_note, m.plan_code,
                     m.created_at, m.updated_at, m.supplier_id,
                     m.public_phone, m.show_public_phone, m.website_url,
-                    s.status AS supplier_status
+                    s.status AS supplier_status,
+                    c.account_type, c.business_name
                 FROM marketplace_seller_profiles m
                 LEFT JOIN suppliers s ON s.id = m.supplier_id
+                LEFT JOIN customers c ON c.id = m.customer_id
                 WHERE m.customer_id = ${req.customer.id}
                 LIMIT 1
             `;
