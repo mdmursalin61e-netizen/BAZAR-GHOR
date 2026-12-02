@@ -30,7 +30,7 @@
   }
   #marketHeroCarousel .hero-slide-visual,
   #marketHeroCarousel .hero-model-image {
-    filter: drop-shadow(0 7px 10px rgba(2,12,34,.2)) !important;
+    filter: none !important;
   }
   .product,
   .service-card,
@@ -59,7 +59,7 @@
 @media (max-width: 420px) {
   #marketHeroCarousel .hero-slide-visual,
   #marketHeroCarousel .hero-model-image {
-    filter: drop-shadow(0 5px 7px rgba(2,12,34,.18)) !important;
+    filter: none !important;
   }
   .market-bottom-nav { box-shadow: 0 -4px 14px rgba(15,35,69,.09) !important; }
 }
@@ -77,5 +77,26 @@
   #marketHeroCarousel .hero-slide *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+
+@media (max-width: 650px) {
+  /* Keep modal scrolling native and avoid another composited blur layer. */
+  .modal,
+  .modal .modal-box,
+  .modal-box,
+  .sidebar,
+  .admin-sidebar,
+  .side-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  #marketHeroCarousel .hero-slide-visual,
+  #marketHeroCarousel .hero-model-image,
+  .product-img-wrap img,
+  .product-image img {
+    filter: none !important;
   }
 }
