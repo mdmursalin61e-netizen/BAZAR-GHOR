@@ -554,11 +554,12 @@
 .seller-public-phone-toggle input{width:auto;margin-top:4px}
 #storefrontSettingsMessage{margin:10px 0}
 @media(max-width:650px){.seller-public-store-panel{padding:16px}.seller-public-store-copy>strong{font-size:17px}.seller-public-store-actions>*{flex:1 1 130px}}
+.business-internal-field{display:none!important}
 </style>
 <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-crystal-glass-2">
 </head>
 
-<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>MY BAZAR GHOR STORE</small></span></a><nav class="supplier-dashboard-nav" aria-label="Seller dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#storefrontSettingsSection">Store Link / Contact</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">অ্যাকাউন্টে ফিরে যান</button></header>
+<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>MY BUSINESS STORE</small></span></a><nav class="supplier-dashboard-nav" aria-label="Business dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#storefrontSettingsSection">Store Link / Contact</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">অ্যাকাউন্টে ফিরে যান</button></header>
 
 <main class="container">
 
@@ -616,7 +617,7 @@
             <strong id="waitingAdminOrders">0</strong>
         </div>
     </section>
-    <p class="seller-sales-note">দেখানো টাকার অঙ্ক অর্ডারের বিক্রয়মূল্য; এটি Seller-এর হাতে পাওয়া টাকা বা payout নয়। BAZAR GHOR-এ এখনো automatic payout চালু নেই।</p>
+    <p class="seller-sales-note">দেখানো টাকার অঙ্ক অর্ডারের বিক্রয়মূল্য; এটি Business Account-এর হাতে পাওয়া টাকা বা payout নয়। BAZAR GHOR-এ এখনো automatic payout চালু নেই।</p>
 
     <!-- SUPPLIER ORDERS -->
     <section class="section" id="myOrdersSection">
@@ -646,12 +647,12 @@
 
         <div class="info-grid">
             <div class="info-item">
-                <span>Supplier Name</span>
+                <span>Store Name</span>
                 <strong id="infoName">Loading...</strong>
             </div>
 
             <div class="info-item">
-                <span>Business Name</span>
+                <span>Business Account</span>
                 <strong id="infoBusiness">Loading...</strong>
             </div>
 
@@ -775,12 +776,13 @@
                     </div>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group business-internal-field">
                     <label for="purchasePrice">Purchase Price (৳) *</label>
                     <input id="purchasePrice"
                            type="number"
                            min="0"
                            step="0.01"
+                           value="0"
                            required>
                 </div>
 
@@ -793,7 +795,7 @@
                            required>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group business-internal-field">
                     <label for="deliveryCost">Delivery Cost (৳) *</label>
                     <input id="deliveryCost"
                            type="number"
@@ -803,7 +805,7 @@
                            required>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group business-internal-field">
                     <label for="otherCost">Other Cost (৳) *</label>
                     <input id="otherCost"
                            type="number"
@@ -823,14 +825,14 @@
                            required>
                 </div>
 
-                <div class="form-group">
-                    <label for="sku">Supplier SKU</label>
+                <div class="form-group business-internal-field">
+                    <label for="sku">Business Product Code</label>
                     <input id="sku"
                            type="text"
                            maxlength="100">
                 </div>
 
-                <div class="form-group full">
+                <div class="form-group full business-internal-field">
                     <label for="notes">Additional Notes</label>
                     <textarea id="notes"
                               maxlength="5000"></textarea>
@@ -865,7 +867,7 @@
                     <tr>
                         <th>Product Name</th>
                         <th>Gallery &amp; Links</th>
-                        <th>Purchase Price</th>
+                        
                         <th>Proposed Price</th>
                         <th>Stock</th>
                         <th>Approval Status</th>
@@ -888,7 +890,7 @@
 </main>
 
 <footer>
-    © BAZAR GHOR | Supplier Management System
+    © BAZAR GHOR | Business Store Management
 </footer>
 
 <script>
@@ -1577,7 +1579,7 @@
         tbody.replaceChildren();
         const tr = document.createElement("tr");
         const td = createElement("td", "empty", "Loading products...");
-        td.colSpan = 8;
+        td.colSpan = 7
         tr.appendChild(td);
         tbody.appendChild(tr);
 
@@ -1619,7 +1621,6 @@
 
             tr.appendChild(createElement("td", "", prod.product_name || prod.name || "Product"));
             tr.appendChild(createElement("td", "", `${imgs.length}/${MAX_GALLERY_IMAGES} imgs · ${links.length}/${MAX_PRODUCT_LINKS} links`));
-            tr.appendChild(createElement("td", "", money(prod.purchase_price ?? prod.supplier_cost)));
             tr.appendChild(createElement("td", "", money(prod.proposed_selling_price ?? prod.selling_price)));
             tr.appendChild(createElement("td", "", String(prod.supplier_stock_quantity ?? prod.stock_available ?? 0)));
 
