@@ -322,11 +322,11 @@
       </button>
     </div>
 
-    <select id="accountTypeFilter" class="search" aria-label="Filter account type" onchange="filterCustomers()">
-      <option value="all">All account types</option>
-      <option value="customer">Customer Accounts</option>
-      <option value="business">Business Accounts</option>
-    </select>
+    <div class="tabs account-type-tabs" aria-label="Account type">
+      <button type="button" class="tab active" id="allAccountsTab" onclick="setAccountTypeFilter('all')">All Accounts</button>
+      <button type="button" class="tab" id="customerAccountsTab" onclick="setAccountTypeFilter('customer')">Customer Accounts</button>
+      <button type="button" class="tab" id="businessAccountsTab" onclick="setAccountTypeFilter('business')">Business Accounts</button>
+    </div>
     <input
       type="search"
       id="search"
@@ -374,6 +374,7 @@
   let allCustomers = [];
   let showArchived = false;
   let currentCustomer = null;
+  let selectedAccountType = "all";
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -460,16 +461,23 @@
       .classList.toggle("active", archived);
 
     document.getElementById("search").value = "";
-    document.getElementById("accountTypeFilter").value = "all";
 
     loadCustomers();
+  }
+
+  function setAccountTypeFilter(type) {
+    selectedAccountType = ["all", "customer", "business"].includes(type) ? type : "all";
+    [["allAccountsTab", "all"], ["customerAccountsTab", "customer"], ["businessAccountsTab", "business"]].forEach(([id, value]) => {
+      document.getElementById(id).classList.toggle("active", selectedAccountType === value);
+    });
+    filterCustomers();
   }
 
   function filterCustomers() {
     const query = document.getElementById("search")
       .value.trim().toLowerCase();
 
-    const accountType = document.getElementById("accountTypeFilter").value;
+    const accountType = selectedAccountType;
     const filtered = allCustomers.filter(customer => {
       const matchesSearch = [
         customer.id,
