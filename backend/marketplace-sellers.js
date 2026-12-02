@@ -130,6 +130,8 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     m.created_at, m.updated_at, m.supplier_id,
                     m.public_phone, m.show_public_phone, m.website_url,
                     m.adult_manager_name, m.adult_manager_phone,
+                    m.moderation_action, m.moderation_reason, m.moderated_at,
+                    m.reactivation_request_reason, m.reactivation_requested_at,
                     s.status AS supplier_status,
                     c.account_type, c.business_name
                 FROM marketplace_seller_profiles m
@@ -357,6 +359,51 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
         }
     });
 
+
+    // Business owner can request a review without creating a second account.
+    router.post("/marketplace/business/reactivation-request", requireCustomer, async (req, res) => {
+        try {
+            const reason = text(req.body?.reason);
+            if (reason.length < 10 || reason.length > 1000) {
+                return res.status(400).json({ success: false, message: "আবার চালুর কারণ ১০-১০০০ অক্ষরের মধ্যে লিখুন।" });
+            }
+            const profiles = await sql`
+                SELECT id, status, moderation_action, moderation_reason, reactivation_requested_at
+                FROM marketplace_seller_profiles
+                WHERE customer_id = ${req.customer.id}
+                LIMIT 1
+            `;
+            if (!profiles.length) {
+                return res.status(404).json({ success: false, message: "আপনার পুরোনো Business Store পাওয়া যায়নি।" });
+            }
+            const profile = profiles[0];
+            if (!["banned", "deactivated"].includes(text(profile.moderation_action))) {
+                return res.status(400).json({ success: false, message: "এই Business Account-এর জন্য পুনরায় চালুর অনুরোধ প্রয়োজন নেই।" });
+            }
+            if (profile.status !== "suspended") {
+                return res.status(400).json({ success: false, message: "Business Store বর্তমানে পুনরায় চালুর অনুরোধ গ্রহণের অবস্থায় নেই।" });
+            }
+            if (profile.reactivation_requested_at) {
+                return res.status(409).json({ success: false, message: "আপনার পুনরায় চালুর অনুরোধ ইতিমধ্যে Admin-এর কাছে পাঠানো হয়েছে।" });
+            }
+            await sql`
+                UPDATE marketplace_seller_profiles
+                SET reactivation_request_reason = ${reason},
+                    reactivation_requested_at = NOW(),
+                    updated_at = NOW()
+                WHERE id = ${profile.id}
+            `;
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({
+                success: true,
+                message: "পুনরায় চালুর অনুরোধ Admin-এর কাছে পাঠানো হয়েছে। সিদ্ধান্ত না আসা পর্যন্ত আপনার Store বন্ধ থাকবে।"
+            });
+        } catch (error) {
+            console.error("Business reactivation request error:", error);
+            return res.status(500).json({ success: false, message: "পুনরায় চালুর অনুরোধ পাঠানো যায়নি।" });
+        }
+    });
+
     // Convert an existing Customer Account into an immediately active Business Account.
     router.post("/marketplace/seller/apply", requireCustomer, async (req, res) => {
         try {
@@ -398,13 +445,20 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
             }
 
             const existing = await sql`
-                SELECT status, admin_note
+                SELECT status, admin_note, moderation_action, moderation_reason
                 FROM marketplace_seller_profiles
                 WHERE customer_id = ${req.customer.id}
                 LIMIT 1
             `;
             if (existing.length) {
                 const note = text(existing[0].admin_note);
+                if (["banned", "deactivated"].includes(text(existing[0].moderation_action))) {
+                    return res.status(403).json({
+                        success: false,
+                        message: "আপনার Business Store Admin বন্ধ রেখেছেন। নিচে পুনরায় চালুর অনুরোধ পাঠাতে পারেন।",
+                        moderation_reason: existing[0].moderation_reason || ""
+                    });
+                }
                 if (note.startsWith("ACCOUNT_DISABLED_BY_ADMIN:") || note === ADMIN_BUSINESS_BLOCK_NOTE) {
                     return res.status(403).json({ success: false, message: "এই Business সুবিধা Admin বন্ধ করেছেন। Support-এর সঙ্গে যোগাযোগ করুন।" });
                 }
@@ -682,44 +736,118 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
         }
     });
 
-    // "Delete Business Account" removes Business mode, not the underlying customer login.
-    router.delete("/admin/business-accounts/:customerId", requireAdmin, async (req, res) => {
+
+    // Business Account moderation is reversible. Never delete the customer or its history.
+    router.patch("/admin/business-accounts/:customerId/status", requireAdmin, async (req, res) => {
         try {
-            if (!validId(req.params.customerId)) return res.status(400).json({ success: false, message: "Invalid Business Account ID." });
-            const [accounts, profiles] = await sql.transaction([
-                sql`
-                    UPDATE customers
-                    SET account_type = 'customer',
-                        business_name = NULL
-                    WHERE id = ${req.params.customerId}
-                      AND account_type = 'business'
-                    RETURNING id
-                `,
+            const customerId = req.params.customerId;
+            if (!validId(customerId)) return res.status(400).json({ success: false, message: "Invalid Business Account ID." });
+
+            const action = text(req.body?.action).toLowerCase();
+            const reason = text(req.body?.reason);
+            if (!["deactivate", "ban", "restore"].includes(action)) {
+                return res.status(400).json({ success: false, message: "Deactivate, ban অথবা restore নির্বাচন করুন।" });
+            }
+            if (action !== "restore" && (reason.length < 5 || reason.length > 1000)) {
+                return res.status(400).json({ success: false, message: "কারণ ৫-১০০০ অক্ষরের মধ্যে লিখুন।" });
+            }
+
+            const rows = await sql`
+                SELECT m.id, m.supplier_id, m.shop_name, m.status,
+                       c.account_type, c.is_archived
+                FROM marketplace_seller_profiles m
+                INNER JOIN customers c ON c.id = m.customer_id
+                WHERE m.customer_id = ${customerId}
+                LIMIT 1
+            `;
+            if (!rows.length) return res.status(404).json({ success: false, message: "Business Account পাওয়া যায়নি।" });
+            const profile = rows[0];
+            if (profile.is_archived) {
+                return res.status(409).json({ success: false, message: "Customer login আলাদাভাবে archived আছে। আগে Customer Account restore করুন।" });
+            }
+            if (!profile.supplier_id) {
+                return res.status(409).json({ success: false, message: "Business Store record অসম্পূর্ণ। Support-এর মাধ্যমে পরীক্ষা করুন।" });
+            }
+
+            if (action === "restore") {
+                const [accounts, profiles, suppliers] = await sql.transaction([
+                    sql`
+                        UPDATE customers
+                        SET account_type = 'business',
+                            business_name = ${profile.shop_name}
+                        WHERE id = ${customerId}
+                          AND COALESCE(is_archived, FALSE) = FALSE
+                        RETURNING id, account_type
+                    `,
+                    sql`
+                        UPDATE marketplace_seller_profiles
+                        SET status = 'approved',
+                            moderation_action = 'active',
+                            moderation_reason = '',
+                            moderated_at = NOW(),
+                            reactivation_request_reason = '',
+                            reactivation_requested_at = NULL,
+                            admin_note = NULL,
+                            updated_at = NOW()
+                        WHERE customer_id = ${customerId}
+                        RETURNING id
+                    `,
+                    sql`
+                        UPDATE suppliers
+                        SET status = 'active',
+                            updated_at = NOW()
+                        WHERE id = ${profile.supplier_id}
+                        RETURNING id
+                    `,
+                    sql`
+                        UPDATE products p
+                        SET is_active = TRUE,
+                            updated_at = NOW()
+                        FROM marketplace_seller_profiles m
+                        INNER JOIN supplier_products sp ON sp.supplier_id = m.supplier_id
+                        WHERE m.customer_id = ${customerId}
+                          AND m.status = 'approved'
+                          AND sp.product_id = p.id
+                          AND sp.approval_status = 'approved'
+                          AND COALESCE(sp.admin_approval_note, '') NOT IN (
+                              'Deleted by Admin', 'Deleted by Supplier', 'Deactivated by Admin'
+                          )
+                          AND COALESCE(p.is_archived, FALSE) = FALSE
+                    `
+                ]);
+                if (!accounts.length || !profiles.length || !suppliers.length) {
+                    throw new Error("Business Store restore was incomplete.");
+                }
+                clearPublicCache("products");
+                res.setHeader("Cache-Control", "no-store");
+                return res.json({ success: true, message: "Business Account ও Store পুনরায় চালু হয়েছে। পুরোনো পণ্য ও অর্ডার ইতিহাস অক্ষত আছে।", moderation_action: "active" });
+            }
+
+            const actionLabel = action === "ban" ? "banned" : "deactivated";
+            await sql.transaction([
                 sql`
                     UPDATE marketplace_seller_profiles
                     SET status = 'suspended',
-                        admin_note = ${ADMIN_BUSINESS_BLOCK_NOTE},
+                        moderation_action = ${actionLabel},
+                        moderation_reason = ${reason},
+                        moderated_at = NOW(),
+                        reactivation_request_reason = '',
+                        reactivation_requested_at = NULL,
+                        admin_note = ${"BUSINESS_ADMIN_" + actionLabel.toUpperCase() + ": " + reason},
                         updated_at = NOW()
-                    WHERE customer_id = ${req.params.customerId}
-                    RETURNING id, supplier_id
+                    WHERE customer_id = ${customerId}
                 `,
                 sql`
                     UPDATE suppliers
                     SET status = 'inactive', updated_at = NOW()
-                    WHERE id IN (
-                        SELECT supplier_id
-                        FROM marketplace_seller_profiles
-                        WHERE customer_id = ${req.params.customerId}
-                          AND supplier_id IS NOT NULL
-                    )
-                    RETURNING id
+                    WHERE id = ${profile.supplier_id}
                 `,
                 sql`
                     UPDATE products p
                     SET is_active = FALSE, updated_at = NOW()
                     FROM marketplace_seller_profiles m
                     INNER JOIN supplier_products sp ON sp.supplier_id = m.supplier_id
-                    WHERE m.customer_id = ${req.params.customerId}
+                    WHERE m.customer_id = ${customerId}
                       AND sp.product_id = p.id
                       AND NOT EXISTS (
                           SELECT 1
@@ -735,13 +863,27 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                       )
                 `
             ]);
-            if (!accounts.length) return res.status(404).json({ success: false, message: "সক্রিয় Business Account পাওয়া যায়নি।" });
             clearPublicCache("products");
-            return res.json({ success: true, message: "Business Account সুবিধা সরানো হয়েছে। Customer login, পণ্য, পুরোনো অর্ডার ও ইতিহাস সংরক্ষিত আছে।" });
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({
+                success: true,
+                message: action === "ban"
+                    ? "Business Account ব্যান করা হয়েছে। Login, পণ্য ও অর্ডার মুছে যায়নি; পরে Restore করা যাবে।"
+                    : "Business Store Deactivate করা হয়েছে। Login, পণ্য ও অর্ডার অক্ষত আছে; পরে Restore করা যাবে।",
+                moderation_action: actionLabel
+            });
         } catch (error) {
-            console.error("Admin remove Business Account error:", error);
-            return res.status(500).json({ success: false, message: "Business Account সরানো যায়নি।" });
+            console.error("Admin Business Account moderation error:", error);
+            return res.status(500).json({ success: false, message: "Business Account status পরিবর্তন করা যায়নি।" });
         }
+    });
+
+    // Keep old integrations safe: permanent Business deletion is disabled.
+    router.delete("/admin/business-accounts/:customerId", requireAdmin, async (req, res) => {
+        return res.status(405).json({
+            success: false,
+            message: "Business Account স্থায়ীভাবে Delete করা বন্ধ। Status থেকে Deactivate বা Ban করুন; পরে Restore করা যাবে।"
+        });
     });
 
     router.get("/marketplace/sellers/:slug", async (req, res) => {
