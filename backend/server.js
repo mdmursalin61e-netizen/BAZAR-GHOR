@@ -3799,8 +3799,11 @@ async function provisionBusinessMarketplaceStore(customerId, business) {
     const slug = (slugBase || "bazar-ghor-shop") + "-" + String(customerId);
     const notes = "BAZAR GHOR business account auto-provisioned for customer #" + String(customerId);
 
-    const rows = await sql`
-        WITH profile AS (
+    // Keep profile creation, supplier creation and their relationship atomic.
+    // Each statement runs in the same Neon HTTP transaction; the profile row is
+    // inserted once and linked in a later statement (not updated twice in one CTE).
+    const [profiles, suppliers, linked] = await sql.transaction([
+        sql`
             INSERT INTO marketplace_seller_profiles (
                 customer_id, shop_name, slug, category, description,
                 district, address, contact_phone, adult_manager_confirmed,
@@ -3812,37 +3815,38 @@ async function provisionBusinessMarketplaceStore(customerId, business) {
                 ${business.contactPhone}, TRUE, ${business.managerName},
                 ${business.managerPhone}, 'approved', NULL, 'free'
             )
-            RETURNING id, shop_name, district, address, contact_phone
-        ),
-        supplier AS (
+            RETURNING id
+        `,
+        sql`
             INSERT INTO suppliers (
                 supplier_name, business_name, phone, whatsapp,
                 district, address, status, notes, marketplace_seller_profile_id
             )
             SELECT
-                p.shop_name, p.shop_name, p.contact_phone, p.contact_phone,
-                p.district, p.address, 'active', ${notes}, p.id
-            FROM profile p
+                m.shop_name, m.shop_name, m.contact_phone, m.contact_phone,
+                m.district, m.address, 'active', ${notes}, m.id
+            FROM marketplace_seller_profiles m
+            WHERE m.customer_id = ${customerId}
             RETURNING id, marketplace_seller_profile_id
-        ),
-        linked AS (
+        `,
+        sql`
             UPDATE marketplace_seller_profiles m
             SET supplier_id = s.id,
                 status = 'approved',
                 admin_note = NULL,
                 updated_at = NOW()
-            FROM supplier s
-            WHERE m.id = s.marketplace_seller_profile_id
+            FROM suppliers s
+            WHERE m.customer_id = ${customerId}
+              AND s.marketplace_seller_profile_id = m.id
             RETURNING m.id, m.shop_name, m.slug, m.status, m.supplier_id
-        )
-        SELECT * FROM linked
-    `;
+        `
+    ]);
 
-    if (!rows.length) {
+    if (!profiles.length || !suppliers.length || !linked.length) {
         throw new Error("Business Store could not be provisioned.");
     }
     clearPublicCache("products");
-    return rows[0];
+    return linked[0];
 }
 
 // =====================================
