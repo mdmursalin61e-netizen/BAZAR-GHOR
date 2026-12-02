@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v41-admin-approved-seller-and-compact-cards";
+const CACHE_VERSION = "bazar-ghor-pwa-v42-animated-css-3d-hero-banners";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
