@@ -1,0 +1,297 @@
+/* =========================================================
+   BAZAR GHOR — CODE-BUILT 3D HUMAN FASHION MODELS
+   Pure HTML + CSS geometry. No photos, AI images, GLB files,
+   external model hosts, or JavaScript animation libraries.
+========================================================= */
+
+.bgh-person-rig{
+  position:relative;z-index:3;width:250px;height:310px;flex:0 0 250px;
+  display:grid;place-items:center;perspective:1000px;transform-style:preserve-3d;
+  pointer-events:none;
+}
+.bgh-person-spotlight{
+  position:absolute;z-index:0;width:78%;height:82%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(255,255,255,.34),rgba(255,255,255,.07) 48%,transparent 72%);
+  filter:blur(7px);animation:bghPersonGlow 4.6s ease-in-out infinite;
+}
+.bgh-person-floor{
+  position:absolute;z-index:0;left:17%;right:17%;bottom:4%;height:13%;
+  border-radius:50%;background:radial-gradient(ellipse,rgba(4,12,25,.45),rgba(4,12,25,.13) 52%,transparent 74%);
+  transform:rotateX(68deg);filter:blur(5px);animation:bghPersonFloor 4.8s ease-in-out infinite;
+}
+.bgh-person-model{
+  position:relative;z-index:2;width:220px;height:294px;
+  transform-style:preserve-3d;transform-origin:50% 82%;
+  animation:bghPersonIdle 5.2s ease-in-out infinite;
+  filter:drop-shadow(13px 18px 13px rgba(4,12,25,.2));
+}
+.bgh-person-model *{box-sizing:border-box}
+.bgh-person-model--female{--skin:#d59a77;--skin-light:#efc0a0;--hair:#30201f;--hair-light:#5a3732;--cloth:#e3f2ef;--cloth-dark:#167c78;--cloth-edge:#f4d59a;--pants:#e9e5dc;--shoe:#203447}
+.bgh-person-model--male{--skin:#b97854;--skin-light:#d99b75;--hair:#201b1a;--hair-light:#4b332b;--cloth:#e8edf2;--cloth-dark:#243d58;--cloth-edge:#d8b678;--pants:#24364d;--shoe:#182739}
+
+/* Head, face and hair */
+.bgh-person-head{
+  position:absolute;z-index:15;left:77px;top:8px;width:66px;height:78px;
+  border-radius:47% 47% 43% 43%;
+  background:linear-gradient(105deg,var(--skin) 0%,var(--skin-light) 37%,#d69a78 76%,#966047 100%);
+  box-shadow:inset 7px 0 9px rgba(255,255,255,.2),inset -7px -3px 10px rgba(75,35,23,.2),0 7px 11px rgba(0,0,0,.14);
+  transform:translateZ(13px) rotateY(-5deg);
+}
+.bgh-person-ear{
+  position:absolute;top:33px;width:12px;height:20px;border-radius:50%;
+  background:linear-gradient(90deg,#a9684d,var(--skin-light));
+  box-shadow:inset 0 0 0 2px rgba(103,53,36,.12);
+}
+.bgh-person-ear--left{left:-7px}.bgh-person-ear--right{right:-7px}
+.bgh-person-face{
+  position:absolute;inset:0;border-radius:inherit;overflow:hidden;
+}
+.bgh-person-eye{
+  position:absolute;top:34px;width:5px;height:7px;border-radius:50%;
+  background:#29201e;box-shadow:0 1px 0 rgba(255,255,255,.55);
+}
+.bgh-person-eye--left{left:17px}.bgh-person-eye--right{right:17px}
+.bgh-person-brow{
+  position:absolute;top:27px;width:13px;height:4px;border-top:2px solid rgba(54,33,28,.75);
+  border-radius:50%;
+}
+.bgh-person-brow--left{left:13px;transform:rotate(-5deg)}
+.bgh-person-brow--right{right:13px;transform:rotate(5deg)}
+.bgh-person-nose{
+  position:absolute;left:30px;top:38px;width:7px;height:12px;
+  border-right:2px solid rgba(139,79,57,.43);border-bottom:2px solid rgba(139,79,57,.25);
+  border-radius:0 0 5px 0;transform:rotate(8deg);
+}
+.bgh-person-mouth{
+  position:absolute;left:26px;top:55px;width:14px;height:6px;
+  border-bottom:2px solid #8f514c;border-radius:0 0 50% 50%;
+}
+.bgh-person-hair-back{
+  position:absolute;z-index:12;left:69px;top:0;width:82px;height:102px;
+  border-radius:48% 48% 30% 30%;
+  background:linear-gradient(100deg,#211819,var(--hair) 40%,var(--hair-light) 72%,#241919);
+  box-shadow:inset 8px 0 10px rgba(255,255,255,.07),5px 6px 12px rgba(0,0,0,.17);
+  transform:translateZ(7px);
+}
+.bgh-person-hair-fringe{
+  position:absolute;z-index:17;left:74px;top:1px;width:72px;height:35px;
+  border-radius:52% 50% 38% 28%;
+  background:linear-gradient(110deg,#211819,#53352f 68%,#2c1e1d);
+  transform:translateZ(23px) rotate(-4deg);
+  clip-path:polygon(0 0,100% 0,95% 62%,79% 49%,69% 82%,53% 52%,38% 90%,22% 59%,8% 76%);
+}
+.bgh-person-hair-side{
+  position:absolute;z-index:16;top:19px;width:18px;height:76px;
+  background:linear-gradient(90deg,#211819,#54362f);
+  transform:translateZ(20px);border-radius:9px 7px 14px 12px;
+}
+.bgh-person-hair-side--left{left:68px;transform:translateZ(20px) rotate(5deg)}
+.bgh-person-hair-side--right{right:68px;transform:translateZ(20px) rotate(-5deg)}
+.bgh-person-neck{
+  position:absolute;z-index:8;left:98px;top:75px;width:25px;height:29px;
+  border-radius:7px 7px 9px 9px;
+  background:linear-gradient(90deg,#9f624b,var(--skin-light) 35%,var(--skin) 85%);
+  transform:translateZ(7px);
+}
+
+/* Clothing body */
+.bgh-person-torso{
+  position:absolute;z-index:9;left:67px;top:94px;width:88px;height:101px;
+  border-radius:25px 25px 13px 13px;
+  background:linear-gradient(100deg,var(--cloth-dark),var(--cloth) 29%,var(--cloth) 68%,var(--cloth-dark));
+  box-shadow:inset 8px 0 9px rgba(255,255,255,.23),inset -9px 0 10px rgba(0,0,0,.13),0 8px 12px rgba(0,0,0,.13);
+  transform:translateZ(9px) rotateY(-4deg);
+}
+.bgh-person-torso::before{
+  content:"";position:absolute;left:30px;top:0;width:28px;height:35px;
+  background:linear-gradient(120deg,#fff,#d4e2e4);clip-path:polygon(0 0,100% 0,67% 100%,50% 75%,33% 100%);
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.1));
+}
+.bgh-person-torso::after{
+  content:"";position:absolute;right:11px;top:43px;width:4px;height:34px;
+  border-radius:4px;background:rgba(255,255,255,.35);
+}
+.bgh-person-jacket{
+  position:absolute;z-index:11;left:69px;top:95px;width:84px;height:100px;
+  border-left:17px solid rgba(23,47,68,.92);border-right:17px solid rgba(23,47,68,.92);
+  border-top:9px solid rgba(23,47,68,.92);border-radius:22px 22px 10px 10px;
+  transform:translateZ(15px);pointer-events:none;
+}
+.bgh-person-lapel{
+  position:absolute;z-index:13;top:97px;width:21px;height:48px;
+  background:linear-gradient(120deg,#405b75,#172e47);
+  clip-path:polygon(0 0,100% 0,65% 100%,25% 44%);
+  transform:translateZ(20px);
+}
+.bgh-person-lapel--left{left:83px}.bgh-person-lapel--right{right:83px;transform:translateZ(20px) scaleX(-1)}
+.bgh-person-belt{
+  position:absolute;z-index:13;left:72px;top:185px;width:78px;height:9px;
+  border-radius:3px;background:linear-gradient(180deg,var(--cloth-edge),#9c7848);
+  transform:translateZ(13px);
+}
+.bgh-person-belt::after{
+  content:"";position:absolute;left:34px;top:1px;width:10px;height:7px;
+  border:1px solid rgba(91,61,25,.65);border-radius:2px;
+}
+
+/* Arms, elbows and hands */
+.bgh-person-arm{
+  position:absolute;z-index:7;width:22px;height:72px;border-radius:13px;
+  background:linear-gradient(90deg,var(--skin),var(--skin-light) 43%,var(--skin));
+  box-shadow:inset 4px 0 5px rgba(255,255,255,.18),inset -4px 0 5px rgba(62,29,18,.13);
+  transform-origin:50% 12%;
+}
+.bgh-person-arm::before{
+  content:"";position:absolute;left:-3px;top:-4px;width:28px;height:30px;
+  border-radius:12px 12px 7px 7px;background:linear-gradient(90deg,var(--cloth-dark),var(--cloth) 45%,var(--cloth-dark));
+  box-shadow:inset 0 3px 5px rgba(255,255,255,.19);
+}
+.bgh-person-arm--left{left:52px;top:104px;transform:translateZ(5px) rotate(22deg)}
+.bgh-person-arm--right{right:51px;top:105px;transform:translateZ(8px) rotate(-17deg)}
+.bgh-person-hand{
+  position:absolute;left:2px;bottom:-11px;width:18px;height:21px;border-radius:9px 9px 8px 8px;
+  background:linear-gradient(90deg,#a96d52,var(--skin-light) 45%,var(--skin));
+  box-shadow:inset 3px 0 3px rgba(255,255,255,.18);
+}
+.bgh-person-hand::after{
+  content:"";position:absolute;right:-3px;bottom:2px;width:7px;height:10px;
+  border-radius:5px;background:var(--skin);
+}
+.bgh-person-wrist{
+  position:absolute;left:1px;bottom:7px;width:20px;height:5px;border-radius:4px;
+  background:linear-gradient(90deg,#c5a06a,#fff0bd,#ac844b);
+}
+
+/* Waist, trousers and shoes */
+.bgh-person-hips{
+  position:absolute;z-index:8;left:72px;top:183px;width:78px;height:42px;
+  border-radius:10px 10px 14px 14px;
+  background:linear-gradient(100deg,var(--pants),#f5f1e9 48%,var(--pants));
+  box-shadow:inset 8px 0 7px rgba(255,255,255,.15),inset -6px 0 8px rgba(0,0,0,.13);
+  transform:translateZ(7px);
+}
+.bgh-person-leg{
+  position:absolute;z-index:6;top:212px;width:31px;height:67px;border-radius:8px 8px 11px 11px;
+  background:linear-gradient(100deg,var(--pants),#f6f2e9 45%,var(--pants));
+  box-shadow:inset 5px 0 6px rgba(255,255,255,.14),inset -5px 0 6px rgba(0,0,0,.14);
+  transform-origin:50% 8%;
+}
+.bgh-person-leg--left{left:78px;transform:translateZ(8px) rotate(2deg)}
+.bgh-person-leg--right{left:113px;transform:translateZ(4px) rotate(-2deg)}
+.bgh-person-leg::after{
+  content:"";position:absolute;left:8px;top:7px;width:2px;height:48px;
+  border-radius:2px;background:rgba(255,255,255,.23);
+}
+.bgh-person-shoe{
+  position:absolute;z-index:10;top:270px;width:41px;height:17px;border-radius:10px 15px 6px 7px;
+  background:linear-gradient(160deg,#fff,#cbd3dc 48%,var(--shoe));
+  box-shadow:0 6px 8px rgba(0,0,0,.2),inset 0 2px 2px rgba(255,255,255,.8);
+}
+.bgh-person-shoe--left{left:70px;transform:translateZ(11px) rotate(-5deg)}
+.bgh-person-shoe--right{left:110px;transform:translateZ(7px) rotate(4deg)}
+.bgh-person-shoe::after{
+  content:"";position:absolute;left:7px;right:5px;bottom:3px;height:2px;border-radius:3px;background:rgba(30,45,60,.4);
+}
+
+/* Female styling: long hair, modest teal tunic and light trousers */
+.bgh-person-model--female .bgh-person-hair-back{
+  height:139px;border-radius:47% 47% 24% 24%;
+}
+.bgh-person-model--female .bgh-person-hair-side{height:98px}
+.bgh-person-model--female .bgh-person-torso{
+  height:123px;left:64px;top:94px;width:94px;border-radius:23px 23px 18px 18px;
+  clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);
+  background:linear-gradient(100deg,#0d6667,#147f7a 24%,#2ca49a 51%,#167b78 78%,#0d5e63);
+}
+.bgh-person-model--female .bgh-person-torso::before{
+  left:34px;width:27px;height:30px;background:linear-gradient(120deg,#fff6e7,#d5cbb9);
+}
+.bgh-person-model--female .bgh-person-torso::after{
+  right:17px;top:50px;width:3px;height:43px;background:rgba(255,255,255,.25);
+}
+.bgh-person-model--female .bgh-person-arm--left{left:48px;top:104px;transform:translateZ(5px) rotate(33deg);animation:bghFemaleArm 4.4s ease-in-out infinite}
+.bgh-person-model--female .bgh-person-arm--right{right:44px;top:105px;transform:translateZ(8px) rotate(-24deg)}
+.bgh-person-model--female .bgh-person-arm::before{
+  background:linear-gradient(90deg,#0c6667,#2ca49a 50%,#0d6667);
+}
+.bgh-person-model--female .bgh-person-hips{
+  top:205px;left:76px;width:70px;height:26px;background:linear-gradient(90deg,#e1ddd4,#f6f1e7 50%,#d7d1c6);
+}
+.bgh-person-model--female .bgh-person-leg{
+  top:224px;height:55px;width:27px;background:linear-gradient(90deg,#d9d5cc,#f4efe6 48%,#c9c4bb);
+}
+.bgh-person-model--female .bgh-person-leg--left{left:81px}
+.bgh-person-model--female .bgh-person-leg--right{left:114px}
+.bgh-person-model--female .bgh-person-shoe{top:271px;background:linear-gradient(160deg,#fff,#d5ddd9 55%,#657c7b)}
+.bgh-person-model--female .bgh-person-jacket,
+.bgh-person-model--female .bgh-person-lapel,
+.bgh-person-model--female .bgh-person-belt{display:none}
+.bgh-person-model--female .bgh-person-hair-fringe{clip-path:polygon(0 0,100% 0,96% 62%,83% 54%,73% 85%,57% 54%,42% 89%,28% 56%,13% 77%)}
+
+/* Male styling: neat short hair, modern jacket, shirt and dark trousers */
+.bgh-person-model--male .bgh-person-hair-back{
+  left:74px;top:1px;width:72px;height:47px;border-radius:50% 50% 18% 18%;
+}
+.bgh-person-model--male .bgh-person-hair-fringe{
+  left:76px;top:3px;width:68px;height:25px;border-radius:50% 50% 32% 25%;
+  background:linear-gradient(110deg,#171414,#4a3028);
+  clip-path:polygon(0 10%,100% 0,94% 66%,78% 48%,64% 76%,49% 48%,35% 70%,18% 52%,6% 82%);
+}
+.bgh-person-model--male .bgh-person-hair-side{display:none}
+.bgh-person-model--male .bgh-person-head{border-radius:45% 45% 40% 40%}
+.bgh-person-model--male .bgh-person-mouth{width:12px;left:27px;border-radius:0 0 40% 40%}
+.bgh-person-model--male .bgh-person-torso{
+  left:65px;top:94px;width:92px;height:101px;
+  background:linear-gradient(90deg,#172f49,#f4f5f3 22%,#fff 50%,#e1e7ed 76%,#233b55);
+}
+.bgh-person-model--male .bgh-person-torso::before{
+  left:34px;top:0;width:25px;height:36px;
+  background:linear-gradient(120deg,#fff,#dce3e9);
+}
+.bgh-person-model--male .bgh-person-arm--left{left:49px;top:106px;transform:translateZ(5px) rotate(17deg)}
+.bgh-person-model--male .bgh-person-arm--right{right:48px;top:106px;transform:translateZ(9px) rotate(-21deg);animation:bghMaleArm 5.5s ease-in-out infinite}
+.bgh-person-model--male .bgh-person-arm::before{
+  background:linear-gradient(90deg,#1b324c,#304b68 50%,#172e46);
+}
+.bgh-person-model--male .bgh-person-hand{background:linear-gradient(90deg,#996044,var(--skin-light) 45%,var(--skin))}
+.bgh-person-model--male .bgh-person-hips{
+  top:186px;left:70px;width:83px;height:38px;
+  background:linear-gradient(90deg,#152a40,#2e4560 48%,#172c43);
+}
+.bgh-person-model--male .bgh-person-leg{
+  top:213px;width:34px;height:67px;
+  background:linear-gradient(90deg,#172c42,#304760 48%,#172a40);
+}
+.bgh-person-model--male .bgh-person-leg--left{left:75px}
+.bgh-person-model--male .bgh-person-leg--right{left:114px}
+.bgh-person-model--male .bgh-person-shoe{background:linear-gradient(160deg,#526274,#182a3d 60%,#0d1825)}
+
+/* Gentle model movement: breathing, a greeting gesture, and a natural stance */
+@keyframes bghPersonIdle{
+  0%,100%{transform:translateY(3px) rotateY(-8deg) rotateZ(-.5deg)}
+  50%{transform:translateY(-7px) rotateY(7deg) rotateZ(.7deg)}
+}
+@keyframes bghFemaleArm{
+  0%,100%{transform:translateZ(5px) rotate(33deg)}
+  50%{transform:translateZ(5px) rotate(24deg)}
+}
+@keyframes bghMaleArm{
+  0%,100%{transform:translateZ(9px) rotate(-21deg)}
+  50%{transform:translateZ(9px) rotate(-13deg)}
+}
+@keyframes bghPersonGlow{0%,100%{opacity:.48;transform:scale(.9)}50%{opacity:.9;transform:scale(1.08)}}
+@keyframes bghPersonFloor{0%,100%{opacity:.5;transform:rotateX(68deg) scale(.9)}50%{opacity:.85;transform:rotateX(68deg) scale(1.06)}}
+
+@media(max-width:760px){
+  .bgh-person-rig{transform:scale(.8);transform-origin:center center}
+}
+@media(max-width:420px){
+  .bgh-person-rig{transform:scale(.66);transform-origin:center center}
+  .bgh-person-spotlight{width:88%;height:78%}
+}
+@media(prefers-reduced-motion:reduce){
+  .bgh-person-rig *, .bgh-person-rig *::before, .bgh-person-rig *::after{
+    animation:none!important;transition:none!important;
+  }
+  .bgh-person-model{transform:rotateY(-7deg)}
+}
