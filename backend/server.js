@@ -2890,13 +2890,34 @@ await step("product_stock_thresholds default records", () => sql`
             ON marketplace_seller_profiles(slug)`;
     });
 
-    await step("backfill existing marketplace business accounts", () => sql`
-        UPDATE customers c
-        SET account_type = 'business',
-            business_name = COALESCE(NULLIF(BTRIM(c.business_name), ''), m.shop_name)
-        FROM marketplace_seller_profiles m
-        WHERE m.customer_id = c.id
-    `);
+    await step("backfill existing marketplace business accounts", async () => {
+        // Convert legacy Admin "remove" flags into reversible deactivation records.
+        await sql`
+            UPDATE marketplace_seller_profiles
+            SET moderation_action = CASE
+                    WHEN admin_note LIKE 'ACCOUNT_DISABLED_BY_ADMIN:%' THEN 'banned'
+                    ELSE 'deactivated'
+                END,
+                moderation_reason = CASE
+                    WHEN admin_note LIKE 'ACCOUNT_DISABLED_BY_ADMIN:%'
+                        THEN BTRIM(SUBSTRING(admin_note FROM LENGTH('ACCOUNT_DISABLED_BY_ADMIN:') + 1))
+                    ELSE 'পুরোনো Remove Business action-কে reversible Deactivate হিসেবে সংরক্ষণ করা হয়েছে।'
+                END,
+                status = 'suspended',
+                moderated_at = COALESCE(moderated_at, updated_at, NOW())
+            WHERE admin_note = 'BUSINESS_ACCOUNT_REMOVED_BY_ADMIN'
+               OR admin_note LIKE 'ACCOUNT_DISABLED_BY_ADMIN:%'
+        `;
+        // Keep owner-selected Customer mode intact; restore old Admin-removed Business accounts.
+        await sql`
+            UPDATE customers c
+            SET account_type = 'business',
+                business_name = COALESCE(NULLIF(BTRIM(c.business_name), ''), m.shop_name)
+            FROM marketplace_seller_profiles m
+            WHERE m.customer_id = c.id
+              AND COALESCE(m.admin_note, '') <> 'ACCOUNT_TYPE_CHANGED_TO_CUSTOMER_BY_OWNER'
+        `;
+    });
 
     console.log("Database migrations finished.");
 }
