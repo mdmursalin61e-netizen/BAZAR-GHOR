@@ -1,0 +1,81 @@
+/* BAZAR GHOR — MOBILE PERFORMANCE & TOUCH POLISH
+   Keeps the existing banner artwork and layout; optimizes rendering on phones. */
+@media (max-width: 768px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { -webkit-tap-highlight-color: transparent; }
+  button, a, input, select, textarea, [role="button"] { touch-action: manipulation; }
+  .market-main, .market-section, .market-products { min-width: 0; }
+  .market-primary-nav,
+  .market-bottom-nav,
+  #marketHeroCarousel .hero-carousel-counter {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .market-primary-nav { background: rgba(248,250,255,.97) !important; }
+  .market-bottom-nav { background: #fbfcff !important; }
+  #marketHeroCarousel .hero-carousel-counter { background: rgba(5,19,43,.82) !important; }
+  #marketHeroCarousel .hero-slide {
+    transition: opacity .26s ease, transform .26s ease !important;
+    backface-visibility: hidden;
+  }
+  #marketHeroCarousel .hero-slide:not(.is-active) *,
+  #marketHeroCarousel .hero-slide:not(.is-active) *::before,
+  #marketHeroCarousel .hero-slide:not(.is-active) *::after {
+    animation-play-state: paused !important;
+  }
+  #marketHeroCarousel .hero-slide.is-active *,
+  #marketHeroCarousel .hero-slide.is-active *::before,
+  #marketHeroCarousel .hero-slide.is-active *::after {
+    animation-play-state: running;
+  }
+  #marketHeroCarousel .hero-slide-visual,
+  #marketHeroCarousel .hero-model-image {
+    filter: drop-shadow(0 7px 10px rgba(2,12,34,.2)) !important;
+  }
+  .product,
+  .service-card,
+  .market-related-card {
+    transition: box-shadow .18s ease, border-color .18s ease !important;
+  }
+  .product:hover,
+  .service-card:hover,
+  .market-primary-nav-inner a:hover {
+    transform: none !important;
+  }
+  .product-img-wrap img,
+  .product:hover .product-img-wrap img {
+    transition: none !important;
+    transform: none !important;
+  }
+  .market-products img,
+  #productList img {
+    backface-visibility: hidden;
+  }
+  .modal-box {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 420px) {
+  #marketHeroCarousel .hero-slide-visual,
+  #marketHeroCarousel .hero-model-image {
+    filter: drop-shadow(0 5px 7px rgba(2,12,34,.18)) !important;
+  }
+  .market-bottom-nav { box-shadow: 0 -4px 14px rgba(15,35,69,.09) !important; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .product:hover,
+  .service-card:hover,
+  .market-primary-nav-inner a:hover {
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #marketHeroCarousel .hero-slide,
+  #marketHeroCarousel .hero-slide *,
+  #marketHeroCarousel .hero-slide *::before,
+  #marketHeroCarousel .hero-slide *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
