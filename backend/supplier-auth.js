@@ -120,7 +120,6 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
                             ON s.id = m.supplier_id
                         WHERE c.id = ${customerSession.sub}
                           AND c.password_hash IS NOT NULL
-                          AND c.account_status = 'active'
                           AND COALESCE(c.is_archived, FALSE) = FALSE
                           AND COALESCE(c.token_version, 0) = COALESCE(${customerSession.tv}, 0)
                         LIMIT 1
