@@ -1576,7 +1576,9 @@ async function loadSellerProfile() {
             const accountTypeStatus = $("accountTypeStatus");
             if (accountTypeStatus) {
                 accountTypeStatus.textContent = currentAccountType === "business"
-                    ? "● Business Account Active"
+                    ? (["banned", "deactivated"].includes(String(seller.moderation_action || ""))
+                        ? "● Business Account Suspended"
+                        : "● Business Account Active")
                     : "● Customer Account Active";
             }
         }
