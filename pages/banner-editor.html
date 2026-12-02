@@ -276,7 +276,7 @@ $("bannerForm").addEventListener("submit",async function(event){
     if(!file)throw new Error("একটি ছবি নির্বাচন করুন।");
     const prepared=state.preparedFile===file&&state.preparedImages
       ?state.preparedImages
-      :(await createResponsiveImages(file));
+      :(state.preparePromise?await state.preparePromise:await createResponsiveImages(file));
     if(!prepared)throw new Error("ছবির প্রিভিউ তৈরি হয়নি। আবার ছবি নির্বাচন করুন।");
     const form=new FormData();
     form.append("title","Slide "+(state.banners.length+1));
