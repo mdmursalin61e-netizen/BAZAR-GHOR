@@ -18,12 +18,6 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
 
     const ADMIN_BUSINESS_BLOCK_NOTE = "BUSINESS_ACCOUNT_REMOVED_BY_ADMIN";
     const OWNER_ACCOUNT_SWITCH_NOTE = "ACCOUNT_TYPE_CHANGED_TO_CUSTOMER_BY_OWNER";
-    const DELETED_PRODUCT_NOTES = [
-        "Deleted by Admin",
-        "Deleted by Supplier",
-        "Deactivated by Admin"
-    ];
-
     async function activateBusinessStore(customerId, business) {
         const shopName = text(business.name);
         const slug = createSlug(shopName, customerId);
