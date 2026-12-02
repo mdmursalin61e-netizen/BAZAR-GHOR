@@ -7786,7 +7786,15 @@ app.get("/api/admin/customers", requireAdmin, async (req, res) => {
                 c.account_type, c.business_name,
                 m.shop_name, m.slug AS store_slug, m.status AS store_status,
                 m.admin_note AS store_admin_note,
-                m.adult_manager_name, m.adult_manager_phone
+                m.adult_manager_name, m.adult_manager_phone,
+                COALESCE((
+                    SELECT COUNT(*)::INTEGER
+                    FROM supplier_products sp
+                    WHERE sp.supplier_id = m.supplier_id
+                      AND COALESCE(sp.admin_approval_note, '') NOT IN (
+                          'Deleted by Admin', 'Deleted by Supplier', 'Deactivated by Admin'
+                      )
+                ), 0) AS business_product_count
             FROM customers c
             LEFT JOIN marketplace_seller_profiles m ON m.customer_id = c.id
             WHERE c.is_archived = ${archived}
