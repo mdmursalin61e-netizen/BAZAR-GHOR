@@ -460,7 +460,20 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                         category = ${category || null},
                         price = ${sellingPrice},
                         stock_quantity = ${stock},
-                        is_active = CASE WHEN ${approvalStatus} = 'approved' THEN TRUE ELSE FALSE END,
+                        is_active = CASE
+                            WHEN ${approvalStatus} = 'approved' THEN TRUE
+                            WHEN EXISTS (
+                                SELECT 1
+                                FROM supplier_products other_sp
+                                WHERE other_sp.product_id = products.id
+                                  AND other_sp.id <> ${target.id}
+                                  AND other_sp.approval_status = 'approved'
+                                  AND COALESCE(other_sp.admin_approval_note, '') NOT IN (
+                                      'Deleted by Admin', 'Deleted by Supplier', 'Deactivated by Admin'
+                                  )
+                            ) THEN is_active
+                            ELSE FALSE
+                        END,
                         updated_at = NOW()
                     WHERE id = ${target.product_id}
                 `
