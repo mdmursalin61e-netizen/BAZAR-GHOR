@@ -1051,7 +1051,7 @@ function createSupplierProductsRouter({
             const d = validation.data;
 
             if (req.supplier.is_marketplace_seller) {
-                const restrictedPattern = /\\b(firearms?|guns?|ammunition|weapons?|switchblades?|tasers?|pepper\\s*spray|narcotics?|recreational\\s*drugs?|marijuana|cannabis|alcohol|liquor|tobacco|cigarettes?|vapes?|nicotine|gambling|betting|pornography|adult\\s*products?)\\b/i;
+                const restrictedPattern = /\b(firearms?|guns?|ammunition|weapons?|switchblades?|tasers?|pepper\s*spray|narcotics?|recreational\s*drugs?|marijuana|cannabis|alcohol|liquor|tobacco|cigarettes?|vapes?|nicotine|gambling|betting|pornography|adult\s*products?)\b/i;
                 if (restrictedPattern.test([d.name, d.category, d.description].join(" "))) {
                     return res.status(400).json({
                         success: false,
@@ -1175,7 +1175,7 @@ function createSupplierProductsRouter({
             const d = validation.data;
 
             if (req.supplier.is_marketplace_seller) {
-                const restrictedPattern = /\\b(firearms?|guns?|ammunition|weapons?|switchblades?|tasers?|pepper\\s*spray|narcotics?|recreational\\s*drugs?|marijuana|cannabis|alcohol|liquor|tobacco|cigarettes?|vapes?|nicotine|gambling|betting|pornography|adult\\s*products?)\\b/i;
+                const restrictedPattern = /\b(firearms?|guns?|ammunition|weapons?|switchblades?|tasers?|pepper\s*spray|narcotics?|recreational\s*drugs?|marijuana|cannabis|alcohol|liquor|tobacco|cigarettes?|vapes?|nicotine|gambling|betting|pornography|adult\s*products?)\b/i;
                 if (restrictedPattern.test([d.name, d.category, d.description].join(" "))) {
                     return res.status(400).json({
                         success: false,

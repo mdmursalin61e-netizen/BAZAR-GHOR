@@ -4680,6 +4680,9 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                 INNER JOIN suppliers seller_supplier
                     ON seller_supplier.id = p.supplier_id
                    AND seller_supplier.status = 'active'
+                INNER JOIN marketplace_seller_profiles seller_profile
+                    ON seller_profile.supplier_id = p.supplier_id
+                   AND seller_profile.status = 'approved'
                 INNER JOIN supplier_products sp
                     ON sp.product_id = p.id
                    AND sp.supplier_id = p.supplier_id

@@ -5,7 +5,7 @@ const express = require("express");
 function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, clearPublicCache = () => {} }) {
     const router = express.Router();
     const text = value => String(value == null ? "" : value).trim();
-    const validId = value => /^\\d+$/.test(String(value)) && Number(value) > 0;
+    const validId = value => /^\d+$/.test(String(value)) && Number(value) > 0;
 
     function createSlug(name, customerId) {
         const base = String(name || "")
@@ -46,7 +46,7 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
             const address = text(body.address);
             const description = text(body.description);
             const phone = text(req.customer.phone);
-            const digits = phone.replace(/\\D/g, "");
+            const digits = phone.replace(/\D/g, "");
 
             if (!shopName || shopName.length > 160) {
                 return res.status(400).json({ success: false, message: "দোকানের সঠিক নাম লিখুন (সর্বোচ্চ ১৬০ অক্ষর)।" });
