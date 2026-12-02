@@ -38,7 +38,10 @@ h1{font-size:clamp(25px,5vw,42px);line-height:1.2;margin:8px 0}
 .stock{font-size:11px;color:#238255;margin:4px 0 10px}
 .buy{display:flex;align-items:center;justify-content:center;width:100%;padding:10px;border-radius:9px;background:linear-gradient(135deg,#f8df9b,#d7a84f);color:#25364c;text-decoration:none;font-size:12px;font-weight:900}
 .empty,.message{background:white;border:1px dashed #cad5e2;border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}.store-contact{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px;position:relative;z-index:1}
+.store-contact a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border:1px solid #ffffff55;border-radius:11px;background:#ffffff;color:#173d67;text-decoration:none;font-size:12px;font-weight:900;box-shadow:0 6px 16px #071c2918}
+.store-contact a.secondary{background:#ffffff12;color:#fff;border-color:#ffffff55}
+
 @media(max-width:850px){.products{grid-template-columns:repeat(3,minmax(0,1fr))}.product img{height:160px}}
 @media(max-width:600px){header{padding:12px}.brand img{width:36px;height:36px}main{margin:15px auto;padding:0 10px 50px}.store-hero{border-radius:17px;padding:20px}.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product img{height:145px}.product-info{padding:10px}.product h3{font-size:12px}.price{font-size:17px}.section-head h2{font-size:18px}}
 </style>
@@ -53,7 +56,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
     <div class="eyebrow">BAZAR GHOR COMMUNITY STORE</div>
     <h1 id="shopName">দোকান লোড হচ্ছে...</h1>
     <p class="store-description" id="shopDescription">দোকানের তথ্য আনা হচ্ছে।</p>
-    <div class="meta" id="shopMeta"></div><button id="followStoreBtn" type="button" style="margin-top:16px;border:1px solid #ffffff77;border-radius:10px;padding:10px 15px;background:#fff;color:#173d67;font-weight:900;cursor:pointer">♡ এই Store Follow করুন</button>
+    <div class="meta" id="shopMeta"></div>
+    <div class="store-contact" id="shopContact" hidden></div>
+    <button id="followStoreBtn" type="button" style="margin-top:16px;border:1px solid #ffffff77;border-radius:10px;padding:10px 15px;background:#fff;color:#173d67;font-weight:900;cursor:pointer">♡ এই Store Follow করুন</button>
   </section>
   <div class="section-head">
     <div><h2>এই দোকানের পণ্য</h2><p id="productCount">অনুমোদিত ও বর্তমানে পাওয়া পণ্য</p></div>
@@ -68,6 +73,25 @@ function escapeHTML(value) {
   return String(value == null ? "" : value).replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   }[ch]));
+}
+function safeWebsite(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    const parsed = new URL(raw);
+    return ["https:", "http:"].includes(parsed.protocol) && !parsed.username && !parsed.password
+      ? parsed.href
+      : "";
+  } catch {
+    return "";
+  }
+}
+function normalizeWhatsAppNumber(value) {
+  let digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  if (digits.startsWith("0")) digits = "88" + digits;
+  else if (!digits.startsWith("880") && digits.length >= 10) digits = "880" + digits;
+  return digits;
 }
 function safeImage(value) {
   const url = String(value || "");
@@ -112,6 +136,39 @@ async function loadStore() {
       seller.district ? '<span>📍 ' + escapeHTML(seller.district) + '</span>' : "",
       '<span>✓ BAZAR GHOR Store</span>'
     ].join("");
+
+    const contactBox = $("shopContact");
+    contactBox.replaceChildren();
+    const publicPhone = String(seller.public_phone || "").trim();
+    const phoneDigits = publicPhone.replace(/\D/g, "");
+    const whatsappNumber = normalizeWhatsAppNumber(publicPhone);
+    if (publicPhone && phoneDigits.length >= 7 && phoneDigits.length <= 15) {
+      const callLink = document.createElement("a");
+      callLink.href = "tel:" + (publicPhone.startsWith("+") ? "+" : "") + phoneDigits;
+      callLink.textContent = "☎ ফোনে যোগাযোগ";
+      contactBox.appendChild(callLink);
+
+      if (whatsappNumber.length >= 10 && whatsappNumber.length <= 15) {
+        const whatsappLink = document.createElement("a");
+        whatsappLink.href = "https://wa.me/" + whatsappNumber;
+        whatsappLink.target = "_blank";
+        whatsappLink.rel = "noopener noreferrer";
+        whatsappLink.textContent = "WhatsApp";
+        contactBox.appendChild(whatsappLink);
+      }
+    }
+
+    const websiteUrl = safeWebsite(seller.website_url);
+    if (websiteUrl) {
+      const websiteLink = document.createElement("a");
+      websiteLink.href = websiteUrl;
+      websiteLink.target = "_blank";
+      websiteLink.rel = "noopener noreferrer";
+      websiteLink.className = "secondary";
+      websiteLink.textContent = "🌐 বিক্রেতার ওয়েবসাইট";
+      contactBox.appendChild(websiteLink);
+    }
+    contactBox.hidden = contactBox.childElementCount === 0;
     $("productCount").textContent = products.length + "টি অনুমোদিত পণ্য";
     if (!products.length) {
       target.innerHTML = '<div class="empty">এই দোকানে এখনো কোনো অনুমোদিত পণ্য নেই।</div>';

@@ -538,9 +538,26 @@
         }
     </style>
 <link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+<style id="BAZAR_GHOR_SELLER_PUBLIC_STORE_V1">
+.stats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.seller-public-store-panel{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px;padding:23px;border:1px solid #efcfad;border-radius:17px;background:linear-gradient(118deg,#fff8ee,#fff);box-shadow:0 10px 28px #142c460c}
+.seller-public-store-copy{min-width:0;width:100%}
+.seller-public-store-copy>span{font-size:11px;font-weight:900;color:#b45b26;letter-spacing:.08em}
+.seller-public-store-copy>strong{display:block;margin:6px 0;color:#153754;font-size:20px}
+.seller-public-store-copy p{margin:0 0 12px;color:#65768a;font-size:13px;line-height:1.6}
+#sellerPublicStoreUrl{width:100%;min-width:0;padding:12px;border:1px solid #e5d7c9;border-radius:9px;background:#fff;color:#2457d6;font-size:13px;font-weight:700}
+.seller-public-store-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.seller-public-store-actions button,.seller-public-store-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:9px 14px;border:0;border-radius:9px;background:#f36f21;color:#fff;text-decoration:none;font-size:12px;font-weight:900;cursor:pointer}
+.seller-public-store-actions .share-secondary{background:#eaf0f8;color:#24415e}
+.seller-sales-note{margin:-10px 0 24px;color:#6b7788;font-size:12px;line-height:1.6}
+.seller-public-phone-toggle{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.55}
+.seller-public-phone-toggle input{width:auto;margin-top:4px}
+#storefrontSettingsMessage{margin:10px 0}
+@media(max-width:650px){.seller-public-store-panel{padding:16px}.seller-public-store-copy>strong{font-size:17px}.seller-public-store-actions>*{flex:1 1 130px}}
+</style>
 </head>
 
-<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>MY BAZAR GHOR STORE</small></span></a><nav class="supplier-dashboard-nav" aria-label="Seller dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">অ্যাকাউন্টে ফিরে যান</button></header>
+<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>MY BAZAR GHOR STORE</small></span></a><nav class="supplier-dashboard-nav" aria-label="Seller dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#storefrontSettingsSection">Store Link / Contact</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">অ্যাকাউন্টে ফিরে যান</button></header>
 
 <main class="container">
 
@@ -551,8 +568,22 @@
         <h1>স্বাগতম, <span id="supplierName">Store Owner</span>!</h1>
         <p>
             Welcome to your BAZAR GHOR My Store.
-            Free Plan: সর্বোচ্চ ১০টি পণ্য যোগ করুন, অর্ডার ও বিক্রির অবস্থা দেখুন। পণ্য Admin approval ছাড়াই প্রকাশ হবে; নিয়মভঙ্গ হলে Admin সরাতে পারবেন।
+            Free Plan: সর্বোচ্চ ১০টি পণ্য যোগ করুন, অর্ডার ও বিক্রির অবস্থা দেখুন। প্রতিটি নতুন পণ্য Admin অনুমোদনের পর Public Store-এ প্রকাশ হবে।
         </p>
+    </section>
+
+    <section class="seller-public-store-panel" id="sellerPublicStorePanel" hidden>
+        <div class="seller-public-store-copy">
+            <span>আপনার কাস্টমার-শেয়ার লিংক</span>
+            <strong>আপনার Public Store এখন শেয়ার করতে পারবেন</strong>
+            <p>এই লিংক Facebook, WhatsApp বা অন্য জায়গায় দিলে ক্রেতারা সরাসরি আপনার অনুমোদিত পণ্যগুলো দেখতে পারবে।</p>
+            <input id="sellerPublicStoreUrl" type="url" readonly aria-label="Public Store Link">
+            <div class="seller-public-store-actions">
+                <button type="button" id="copySellerPublicStoreBtn">লিংক কপি করুন</button>
+                <button type="button" id="shareSellerPublicStoreBtn" class="share-secondary">শেয়ার করুন</button>
+                <a id="openSellerPublicStore" href="/" target="_blank" rel="noopener noreferrer">আমার Store খুলুন ↗</a>
+            </div>
+        </div>
     </section>
 
     <section class="stats">
@@ -562,15 +593,29 @@
         </div>
 
         <div class="stat-card">
-            <h3>My Orders</h3>
+            <h3>আমার অর্ডার</h3>
             <strong id="totalOrders">0</strong>
         </div>
 
         <div class="stat-card">
-            <h3>My Sales (Admin Approved)</h3>
+            <h3>অনুমোদিত বিক্রি (পিস)</h3>
+            <strong id="soldUnits">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>মোট বিক্রয়মূল্য (Admin অনুমোদিত)</h3>
             <strong id="totalSales">৳ 0.00</strong>
         </div>
+        <div class="stat-card">
+            <h3>ডেলিভারি সম্পন্ন বিক্রয়মূল্য</h3>
+            <strong id="deliveredSalesValue">৳ 0.00</strong>
+        </div>
+        <div class="stat-card">
+            <h3>Admin Review অপেক্ষায়</h3>
+            <strong id="waitingAdminOrders">0</strong>
+        </div>
     </section>
+    <p class="seller-sales-note">দেখানো টাকার অঙ্ক অর্ডারের বিক্রয়মূল্য; এটি Seller-এর হাতে পাওয়া টাকা বা payout নয়। BAZAR GHOR-এ এখনো automatic payout চালু নেই।</p>
 
     <!-- SUPPLIER ORDERS -->
     <section class="section" id="myOrdersSection">
@@ -624,6 +669,31 @@
                 <strong id="infoStatus">Loading...</strong>
             </div>
         </div>
+    </section>
+
+    <section class="section" id="storefrontSettingsSection">
+        <h2>Public Store যোগাযোগ ও ওয়েবসাইট</h2>
+        <p class="note">কাস্টমারদের সঙ্গে কোন যোগাযোগের তথ্য শেয়ার করবেন, তা আপনি নিয়ন্ত্রণ করবেন। ফোন নম্বর প্রকাশের checkbox চালু না করলে Public Store-এ নম্বর দেখা যাবে না।</p>
+        <form id="storefrontSettingsForm">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="publicStorePhone">Public Contact Phone</label>
+                    <input id="publicStorePhone" type="tel" maxlength="30" placeholder="01XXXXXXXXX">
+                </div>
+                <div class="form-group">
+                    <label for="publicStoreWebsite">আপনার ওয়েবসাইট</label>
+                    <input id="publicStoreWebsite" type="url" maxlength="500" placeholder="https://example.com">
+                </div>
+                <div class="form-group full">
+                    <label class="seller-public-phone-toggle">
+                        <input id="showPublicStorePhone" type="checkbox">
+                        <span>আমি চাই এই ফোন নম্বরটি আমার Public Store-এ কাস্টমাররা দেখতে পারুক।</span>
+                    </label>
+                </div>
+            </div>
+            <p id="storefrontSettingsMessage" class="message" role="status" aria-live="polite"></p>
+            <button type="submit" class="primary-btn" id="saveStorefrontSettingsBtn">তথ্য সেভ করুন</button>
+        </form>
     </section>
 
     <!-- ADD / EDIT PRODUCT -->
@@ -903,6 +973,43 @@
         return element;
     }
 
+
+    async function loadStorefrontSettings() {
+        const message = document.getElementById("storefrontSettingsMessage");
+        try {
+            const result = await apiRequest("/api/marketplace/seller/me");
+            const seller = result.seller;
+            if (!seller || seller.status !== "approved") {
+                if (message) message.textContent = "Admin অনুমোদনের পর Public Store settings চালু হবে।";
+                return;
+            }
+            document.getElementById("publicStorePhone").value = seller.public_phone || "";
+            document.getElementById("showPublicStorePhone").checked = seller.show_public_phone === true;
+            document.getElementById("publicStoreWebsite").value = seller.website_url || "";
+            if (message) message.textContent = "";
+        } catch (error) {
+            if (message) message.textContent = "Store যোগাযোগের তথ্য লোড হয়নি: " + error.message;
+        }
+    }
+
+    async function copySellerStoreUrl() {
+        const input = document.getElementById("sellerPublicStoreUrl");
+        const value = input ? input.value.trim() : "";
+        if (!value) return;
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(value);
+            } else {
+                input.focus();
+                input.select();
+                if (!document.execCommand("copy")) throw new Error("Copy failed");
+            }
+            document.getElementById("copySellerPublicStoreBtn").textContent = "✓ কপি হয়েছে";
+        } catch {
+            showError("লিংক কপি করা যায়নি। লিংকটি সিলেক্ট করে কপি করুন।");
+        }
+    }
+
     async function apiRequest(url, options = {}) {
         const headers = {
             ...(options.headers || {})
@@ -1143,13 +1250,28 @@
             setText("infoStatus", supplier.status);
             const publicStoreLink = document.getElementById("publicStoreLink");
             if (publicStoreLink && supplier.is_marketplace_seller && supplier.store_slug) {
-                publicStoreLink.href = "/pages/seller-store.html?slug=" + encodeURIComponent(supplier.store_slug);
+                const publicUrl = new URL(
+                    "/pages/seller-store.html?slug=" + encodeURIComponent(supplier.store_slug),
+                    window.location.origin
+                ).href;
+                publicStoreLink.href = publicUrl;
+                publicStoreLink.textContent = "Public Store ↗";
                 publicStoreLink.hidden = false;
+
+                const sharePanel = document.getElementById("sellerPublicStorePanel");
+                const shareInput = document.getElementById("sellerPublicStoreUrl");
+                const openStore = document.getElementById("openSellerPublicStore");
+                if (sharePanel && shareInput && openStore) {
+                    shareInput.value = publicUrl;
+                    openStore.href = publicUrl;
+                    sharePanel.hidden = false;
+                }
             }
 
             await Promise.all([
                 loadProducts(),
-                loadOrders()
+                loadOrders(),
+                loadStorefrontSettings()
             ]);
 
         } catch (error) {
@@ -1169,13 +1291,29 @@
         try {
             const result = await apiRequest("/api/supplier/handoffs");
             myOrders = Array.isArray(result.orders) ? result.orders : [];
-            setText("totalOrders", myOrders.length, "0");
+            const uniqueOrderCount = new Set(myOrders.map(order => order.order_id).filter(Boolean)).size;
+            setText("totalOrders", uniqueOrderCount || myOrders.length, "0");
 
-            const approvedSales = myOrders
-                .filter(order => order.handoff_status === "admin_approved")
+            const approvedOrders = myOrders.filter(order => order.handoff_status === "admin_approved");
+            const approvedSales = approvedOrders.reduce(
+                (total, order) => total + Number(order.subtotal || 0), 0
+            );
+            const soldUnits = approvedOrders.reduce(
+                (total, order) => total + Number(order.quantity || 0), 0
+            );
+            const deliveredSales = approvedOrders
+                .filter(order => order.delivery_status === "delivered")
                 .reduce((total, order) => total + Number(order.subtotal || 0), 0);
+            const waitingForAdmin = new Set(myOrders
+                .filter(order => order.handoff_status === "accepted")
+                .map(order => order.order_id)
+                .filter(Boolean)
+            ).size;
 
             setText("totalSales", money(approvedSales));
+            setText("soldUnits", soldUnits, "0");
+            setText("deliveredSalesValue", money(deliveredSales));
+            setText("waitingAdminOrders", waitingForAdmin, "0");
             renderOrders();
         } catch (error) {
             console.error("Order loading error:", error);
@@ -1623,6 +1761,49 @@
             showError(error.message || "Could not save product.");
         } finally {
             submitBtn.disabled = false;
+        }
+    });
+
+
+    document.getElementById("copySellerPublicStoreBtn").addEventListener("click", copySellerStoreUrl);
+    document.getElementById("shareSellerPublicStoreBtn").addEventListener("click", async () => {
+        const url = document.getElementById("sellerPublicStoreUrl").value.trim();
+        if (!url) return;
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: document.getElementById("supplierName").textContent + " - BAZAR GHOR",
+                    text: "আমার BAZAR GHOR Store দেখুন",
+                    url
+                });
+            } catch (error) {
+                if (error.name !== "AbortError") await copySellerStoreUrl();
+            }
+        } else {
+            await copySellerStoreUrl();
+        }
+    });
+
+    document.getElementById("storefrontSettingsForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = document.getElementById("saveStorefrontSettingsBtn");
+        const message = document.getElementById("storefrontSettingsMessage");
+        button.disabled = true;
+        message.textContent = "সেভ হচ্ছে...";
+        try {
+            await apiRequest("/api/marketplace/seller/storefront", {
+                method: "PUT",
+                body: JSON.stringify({
+                    public_phone: document.getElementById("publicStorePhone").value.trim(),
+                    show_public_phone: document.getElementById("showPublicStorePhone").checked,
+                    website_url: document.getElementById("publicStoreWebsite").value.trim()
+                })
+            });
+            message.textContent = "Public Store-এর যোগাযোগের তথ্য সেভ হয়েছে।";
+        } catch (error) {
+            message.textContent = error.message || "তথ্য সেভ করা যায়নি।";
+        } finally {
+            button.disabled = false;
         }
     });
 

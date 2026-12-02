@@ -23,6 +23,7 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     m.id, m.shop_name, m.slug, m.category, m.description,
                     m.district, m.address, m.status, m.admin_note, m.plan_code,
                     m.created_at, m.updated_at, m.supplier_id,
+                    m.public_phone, m.show_public_phone, m.website_url,
                     s.status AS supplier_status
                 FROM marketplace_seller_profiles m
                 LEFT JOIN suppliers s ON s.id = m.supplier_id
@@ -34,6 +35,69 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
         } catch (error) {
             console.error("Marketplace seller profile error:", error);
             return res.status(500).json({ success: false, message: "Seller profile could not be loaded." });
+        }
+    });
+
+
+    router.put("/marketplace/seller/storefront", requireCustomer, async (req, res) => {
+        try {
+            const body = req.body || {};
+            const publicPhone = text(body.public_phone).slice(0, 30);
+            const showPublicPhone = body.show_public_phone === true;
+            const websiteInput = text(body.website_url);
+
+            if (publicPhone && !/^\+?[0-9\s()\-]{7,20}$/.test(publicPhone)) {
+                return res.status(400).json({ success: false, message: "সঠিক Public Store ফোন নম্বর দিন।" });
+            }
+            if (showPublicPhone && !publicPhone) {
+                return res.status(400).json({ success: false, message: "ফোন নম্বর প্রকাশ করতে চাইলে আগে নম্বর লিখুন।" });
+            }
+            if (websiteInput.length > 500) {
+                return res.status(400).json({ success: false, message: "ওয়েবসাইট লিংক ৫০০ অক্ষরের মধ্যে রাখুন।" });
+            }
+
+            let websiteUrl = "";
+            if (websiteInput) {
+                try {
+                    const parsed = new URL(websiteInput);
+                    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) {
+                        throw new Error("Invalid website URL.");
+                    }
+                    websiteUrl = parsed.toString();
+                } catch {
+                    return res.status(400).json({ success: false, message: "সঠিক https:// বা http:// ওয়েবসাইট লিংক দিন।" });
+                }
+            }
+
+            const sellerRows = await sql`
+                SELECT m.id, m.status, s.status AS supplier_status
+                FROM marketplace_seller_profiles m
+                LEFT JOIN suppliers s ON s.id = m.supplier_id
+                WHERE m.customer_id = ${req.customer.id}
+                LIMIT 1
+            `;
+            if (!sellerRows.length || sellerRows[0].status !== "approved" || sellerRows[0].supplier_status !== "active") {
+                return res.status(403).json({ success: false, message: "Admin অনুমোদিত সক্রিয় Seller Account প্রয়োজন।" });
+            }
+
+            const updated = await sql`
+                UPDATE marketplace_seller_profiles
+                SET public_phone = ${publicPhone},
+                    show_public_phone = ${showPublicPhone},
+                    website_url = ${websiteUrl},
+                    updated_at = NOW()
+                WHERE id = ${sellerRows[0].id}
+                RETURNING public_phone, show_public_phone, website_url
+            `;
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({
+                success: true,
+                message: "Public Store-এর যোগাযোগের তথ্য সেভ হয়েছে।",
+                storefront: updated[0]
+            });
+        } catch (error) {
+            console.error("Marketplace seller storefront settings error:", error);
+            return res.status(500).json({ success: false, message: "Public Store-এর তথ্য সেভ করা যায়নি।" });
         }
     });
 
@@ -142,7 +206,9 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
             const rows = await sql`
                 SELECT
                     m.id, m.shop_name, m.slug, m.category, m.description,
-                    m.district, m.created_at, s.id AS supplier_id
+                    m.district, m.created_at, s.id AS supplier_id,
+                    CASE WHEN m.show_public_phone THEN m.public_phone ELSE NULL END AS public_phone,
+                    m.website_url
                 FROM marketplace_seller_profiles m
                 INNER JOIN suppliers s ON s.id = m.supplier_id
                 WHERE m.slug = ${slug}
@@ -171,7 +237,7 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                   )
                 ORDER BY sp.id DESC
             `;
-            res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+            res.setHeader("Cache-Control", "no-store");
             return res.json({ success: true, seller, products });
         } catch (error) {
             console.error("Public marketplace store error:", error);

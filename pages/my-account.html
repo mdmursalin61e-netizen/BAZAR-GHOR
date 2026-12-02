@@ -367,6 +367,13 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
 #sellerProfileCard{padding:18px;border-radius:14px;background:#f5f9ff;border:1px solid #dfe9f5;color:#29425f}
 #sellerProfileCard strong{display:block;color:#183a5e;font-size:16px}
 #sellerProfileCard .seller-status-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+.seller-public-link{width:100%;margin-top:14px;padding:14px;border:1px solid #f0d9c8;border-radius:12px;background:linear-gradient(135deg,#fff9f3,#fff);color:#25405d}
+.seller-public-link strong{font-size:13px!important;color:#9b4d20!important}
+.seller-public-link a{display:block;margin-top:7px;color:#2457d6;font-size:12px;font-weight:800;overflow-wrap:anywhere}
+.seller-public-link-input{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid #e4d8ce;border-radius:8px;background:#fff;color:#2457d6;font-size:12px;font-weight:700}
+.seller-public-link-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.seller-public-link-actions button{min-height:39px;padding:9px 12px;border:0;border-radius:9px;background:#f36f21;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.seller-public-link-actions button.secondary{background:#eaf0f8;color:#25405d}
 #sellerApplicationForm{padding:18px;border:1px solid #e7edf5;border-radius:14px;background:#fbfcfe}
 @media(max-width:650px){
  .heading{align-items:flex-start}
@@ -1587,17 +1594,97 @@ async function loadSellerProfile() {
         card.append(heading, details);
 
         if (seller.status === "approved") {
+            const storeUrl = new URL(
+                "/pages/seller-store.html?slug=" + encodeURIComponent(seller.slug),
+                window.location.origin
+            ).href;
+
             const actions = document.createElement("div");
             actions.className = "seller-status-actions";
+
             const storeLink = document.createElement("a");
             storeLink.className = "primary";
-            storeLink.href = "/pages/seller-store.html?slug=" + encodeURIComponent(seller.slug);
-            storeLink.textContent = "আমার Public Store দেখুন";
+            storeLink.href = storeUrl;
+            storeLink.target = "_blank";
+            storeLink.rel = "noopener noreferrer";
+            storeLink.textContent = "আমার Public Store খুলুন";
+
             const dashboardLink = document.createElement("a");
             dashboardLink.className = "secondary";
             dashboardLink.href = "/pages/my-store.html";
             dashboardLink.textContent = "আমার Store পরিচালনা করুন";
-            actions.append(storeLink, dashboardLink);
+
+            const sharePanel = document.createElement("div");
+            sharePanel.className = "seller-public-link";
+            const shareTitle = document.createElement("strong");
+            shareTitle.textContent = "কাস্টমারদের সঙ্গে শেয়ার করার Store Link";
+            const shareUrlInput = document.createElement("input");
+            shareUrlInput.type = "text";
+            shareUrlInput.readOnly = true;
+            shareUrlInput.value = storeUrl;
+            shareUrlInput.setAttribute("aria-label", "আপনার Public Store Link");
+            shareUrlInput.addEventListener("click", () => shareUrlInput.select());
+
+            const shareUrl = document.createElement("a");
+            shareUrl.href = storeUrl;
+            shareUrl.target = "_blank";
+            shareUrl.rel = "noopener noreferrer";
+            shareUrl.textContent = "নতুন ট্যাবে Store খুলুন ↗";
+
+            const shareActions = document.createElement("div");
+            shareActions.className = "seller-public-link-actions";
+
+            async function copyStoreLink() {
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(storeUrl);
+                    } else {
+                        const temporary = document.createElement("textarea");
+                        temporary.value = storeUrl;
+                        temporary.style.position = "fixed";
+                        temporary.style.opacity = "0";
+                        document.body.appendChild(temporary);
+                        temporary.select();
+                        const copied = document.execCommand("copy");
+                        temporary.remove();
+                        if (!copied) throw new Error("Copy not available");
+                    }
+                    copyButton.textContent = "✓ Link কপি হয়েছে";
+                } catch {
+                    copyButton.textContent = "লিংক সিলেক্ট করুন";
+                    shareUrlInput.focus();
+                    shareUrlInput.select();
+                }
+            }
+
+            const copyButton = document.createElement("button");
+            copyButton.type = "button";
+            copyButton.textContent = "লিংক কপি করুন";
+            copyButton.addEventListener("click", copyStoreLink);
+
+            const shareButton = document.createElement("button");
+            shareButton.type = "button";
+            shareButton.className = "secondary";
+            shareButton.textContent = "শেয়ার করুন";
+            shareButton.addEventListener("click", async () => {
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: seller.shop_name || "BAZAR GHOR Store",
+                            text: "আমার BAZAR GHOR Store দেখুন",
+                            url: storeUrl
+                        });
+                    } catch (error) {
+                        if (error.name !== "AbortError") await copyStoreLink();
+                    }
+                } else {
+                    await copyStoreLink();
+                }
+            });
+
+            shareActions.append(copyButton, shareButton);
+            sharePanel.append(shareTitle, shareUrlInput, shareUrl, shareActions);
+            actions.append(storeLink, dashboardLink, sharePanel);
             card.appendChild(actions);
         }
 
