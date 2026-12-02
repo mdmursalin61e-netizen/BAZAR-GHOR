@@ -355,6 +355,34 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
 @media(max-width:380px){.container{padding:0 10px}.panel{padding:11px!important}.account-hero{align-items:flex-start}.quick-card{padding:10px;min-height:94px}.sidebar button,.sidebar a.sidebar-link{font-size:11px!important;padding:9px 7px!important}}
 </style></style>
 <link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+<style id="BAZAR_GHOR_SELLER_ACCOUNT_V2">
+.heading{align-items:center}
+.heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.seller-corner-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 17px;border:0;border-radius:12px;background:linear-gradient(120deg,#f36f21,#e85a15);color:#fff;font-size:13px;font-weight:900;box-shadow:0 8px 18px #ee671d2b;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.seller-corner-cta:hover{transform:translateY(-1px);box-shadow:0 11px 23px #ee671d36}
+.seller-corner-cta:focus-visible{outline:3px solid #ffd0ad;outline-offset:3px}
+.seller-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.seller-section-heading h2{margin:5px 0 7px!important}
+.seller-eyebrow{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#b45a27}
+.seller-free-pill{display:inline-flex;align-items:center;white-space:nowrap;padding:7px 11px;border:1px solid #f4d4bf;border-radius:999px;background:#fff5ed;color:#b9551e;font-size:11px;font-weight:900}
+#sellerProfileCard{padding:18px;border-radius:14px;background:#f5f9ff;border:1px solid #dfe9f5;color:#29425f}
+#sellerProfileCard strong{display:block;color:#183a5e;font-size:16px}
+#sellerProfileCard .seller-status-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}
+#sellerApplicationForm{padding:18px;border:1px solid #e7edf5;border-radius:14px;background:#fbfcfe}
+@media(max-width:650px){
+ .heading{align-items:flex-start}
+ .heading-copy{width:100%}
+ .heading-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .seller-corner-cta{width:100%;font-size:12px;padding:10px 11px;min-height:46px}
+ .heading-actions #refreshButton{min-height:46px}
+ .seller-section-heading{align-items:center}
+ #sellerApplicationForm{padding:13px}
+}
+@media(max-width:380px){
+ .heading-actions{grid-template-columns:1fr}
+ .heading-actions #refreshButton{width:100%}
+}
+</style>
 </head>
 
 <body>
@@ -367,8 +395,11 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
 <main class="container">
 
     <div class="heading">
-        <div><h1>আমার অ্যাকাউন্ট</h1><p class="muted" id="welcomeText">আপনার কেনাকাটা, প্রোফাইল ও Store এক জায়গা থেকে পরিচালনা করুন।</p></div>
-        <button class="secondary" id="refreshButton">↻ রিফ্রেশ</button>
+        <div class="heading-copy"><h1>আমার অ্যাকাউন্ট</h1><p class="muted" id="welcomeText">আপনার কেনাকাটা, প্রোফাইল ও অর্ডার এক জায়গা থেকে পরিচালনা করুন।</p></div>
+        <div class="heading-actions">
+            <button type="button" class="seller-corner-cta" id="sellerCornerButton">🏪 Seller Account তৈরি করুন</button>
+            <button class="secondary" id="refreshButton">↻ রিফ্রেশ</button>
+        </div>
     </div>
 
     <div id="globalStatus" class="status" role="status" aria-live="polite"></div>
@@ -381,7 +412,7 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
             <button data-section="addresses">⌖　ঠিকানা</button>
             <button data-section="orders">▤　আমার অর্ডার</button>
             <button data-section="saved">♡　Wishlist ও Follow</button>
-            <button data-section="seller">▣　আমার Store</button>
+            <button data-section="seller" id="sellerMenuButton">🏪　Seller Account</button>
             <button type="button" data-section="messages">✉　মেসেজ ও সহায়তা</button>
             <a class="sidebar-link" href="/pages/returns.html">↶　রিটার্ন ও রিফান্ড</a>
             <button data-section="security">⚿　লগইন ও নিরাপত্তা</button>
@@ -596,8 +627,11 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
 
             <!-- BAZAR GHOR MARKETPLACE SELLER PROFILE -->
             <div class="section" id="sellerSection">
-                <h2>Sell on BAZAR GHOR</h2>
-                <p class="muted">একই অ্যাকাউন্টে কেনাকাটা করুন, নিজের Store খুলুন এবং সঙ্গে সঙ্গে পণ্য প্রকাশ করুন।</p>
+                <div class="seller-section-heading">
+                    <div><span class="seller-eyebrow">BAZAR GHOR MARKETPLACE</span><h2>Seller Account</h2>
+                    <p class="muted">আপনার Customer Account একই থাকবে। Seller আবেদন Admin অনুমোদন করলে এখান থেকেই Store পরিচালনার সুবিধা চালু হবে।</p></div>
+                    <span class="seller-free-pill">ফ্রি আবেদন</span>
+                </div>
                 <div id="sellerProfileStatus" class="status" role="status" aria-live="polite"></div>
                 <div id="sellerProfileCard" class="notice" hidden></div>
                 <form id="sellerApplicationForm">
@@ -665,6 +699,42 @@ const $ = id => document.getElementById(id);
 
 let customerAddresses = [];
 let customerReturnRequests = [];
+let marketplaceSellerProfile = null;
+
+function updateSellerEntry(seller) {
+    marketplaceSellerProfile = seller || null;
+    const status = seller?.status || "none";
+    const corner = $("sellerCornerButton");
+    const menu = $("sellerMenuButton");
+    const labels = {
+        none: "🏪 Seller Account তৈরি করুন",
+        pending_review: "⏳ আবেদনের অবস্থা দেখুন",
+        rejected: "↻ Seller আবেদন আবার জমা দিন",
+        approved: "🏪 Seller Center খুলুন",
+        suspended: "⚠ Seller Support দেখুন"
+    };
+    const menuLabels = {
+        none: "🏪 Seller Account তৈরি করুন",
+        pending_review: "⏳ Seller আবেদন Pending",
+        rejected: "↻ Seller আবেদন সংশোধন",
+        approved: "▣　আমার Store",
+        suspended: "⚠　Seller Support"
+    };
+    if (corner) corner.textContent = labels[status] || labels.none;
+    if (menu) menu.textContent = menuLabels[status] || menuLabels.none;
+}
+
+$("sellerCornerButton").addEventListener("click", () => {
+    if (marketplaceSellerProfile?.status === "approved" && marketplaceSellerProfile?.supplier_id) {
+        window.location.assign("/pages/my-store.html");
+        return;
+    }
+    if (marketplaceSellerProfile?.status === "suspended") {
+        showAccountSection("messages");
+        return;
+    }
+    showAccountSection("seller");
+});
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -1475,11 +1545,13 @@ async function loadSellerProfile() {
         const seller = data.seller || null;
 
         if (!seller) {
+            updateSellerEntry(null);
             card.hidden = true;
             form.hidden = false;
             return;
         }
 
+        updateSellerEntry(seller);
         $("sellerShopName").value = seller.shop_name || "";
         $("sellerCategory").value = seller.category || "";
         $("sellerDistrict").value = seller.district || "";
@@ -1489,35 +1561,35 @@ async function loadSellerProfile() {
         $("sellerAdultManagerPhone").value = seller.adult_manager_phone || "";
 
         card.hidden = false;
-        form.hidden = seller.status === "approved" || seller.status === "suspended";
+        // Only rejected applications may be edited and resubmitted.
+        // Pending, approved and suspended accounts cannot open seller tools.
+        form.hidden = seller.status !== "rejected";
         card.replaceChildren();
 
         const heading = document.createElement("strong");
         const labels = {
-            pending_review: "Store প্রস্তুত হচ্ছে",
-            approved: "দোকান অনুমোদিত",
+            pending_review: "আবেদন Admin যাচাইয়ের অপেক্ষায়",
+            approved: "Seller Account অনুমোদিত",
             rejected: "আবেদন সংশোধন করে আবার জমা দিন",
-            suspended: "দোকান সাময়িকভাবে বন্ধ"
+            suspended: "Seller Account সাময়িকভাবে স্থগিত"
         };
         heading.textContent = (labels[seller.status] || "Seller profile") + " · " + (seller.shop_name || "");
         const details = document.createElement("p");
         details.style.margin = "8px 0";
         details.textContent = seller.admin_note || (
             seller.status === "pending_review"
-                ? "দোকানের তথ্য সংরক্ষণ হয়েছে।"
+                ? "আপনার আবেদন Admin-এর কাছে জমা হয়েছে। অনুমোদনের আগে পণ্য যোগ, Store পরিচালনা বা Seller Center ব্যবহার করা যাবে না।"
                 : seller.status === "approved"
-                    ? "আপনার দোকান চালু। এখন Seller Center থেকে পণ্য, দাম, স্টক ও অর্ডার পরিচালনা করুন।"
+                    ? "Admin আপনার Seller Account অনুমোদন করেছেন। এখন Seller Center থেকে পণ্য, দাম, স্টক ও অর্ডার পরিচালনা করতে পারবেন।"
                     : seller.status === "suspended"
-                        ? "সহায়তার জন্য BAZAR GHOR Support-এর সঙ্গে যোগাযোগ করুন।"
+                        ? "Seller সুবিধা সাময়িকভাবে বন্ধ। BAZAR GHOR Support-এ যোগাযোগ করুন।"
                         : "Admin-এর নোট অনুযায়ী তথ্য সংশোধন করে আবার জমা দিতে পারবেন।"
         );
         card.append(heading, details);
 
         if (seller.status === "approved") {
             const actions = document.createElement("div");
-            actions.style.display = "flex";
-            actions.style.flexWrap = "wrap";
-            actions.style.gap = "10px";
+            actions.className = "seller-status-actions";
             const storeLink = document.createElement("a");
             storeLink.className = "primary";
             storeLink.href = "/pages/seller-store.html?slug=" + encodeURIComponent(seller.slug);
@@ -1544,7 +1616,7 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
     button.disabled = true;
     button.textContent = "আবেদন জমা হচ্ছে...";
     try {
-        await api("/api/marketplace/seller/apply", {
+        const applicationResult = await api("/api/marketplace/seller/apply", {
             method: "POST",
             body: {
                 shop_name: $("sellerShopName").value.trim(),
@@ -1557,7 +1629,7 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
                 adult_manager_confirmed: $("sellerAdultConfirm").checked
             }
         });
-        $("sellerProfileStatus").textContent = "তোমার Store চালু হয়েছে। এখনই পণ্য যোগ করতে পারবে।";
+        $("sellerProfileStatus").textContent = applicationResult.message || "আবেদন জমা হয়েছে। Admin অনুমোদন দিলে Seller Center চালু হবে।";
         $("sellerProfileStatus").style.display = "block";
         $("sellerProfileStatus").style.color = "#137448";
         await loadSellerProfile();
@@ -1567,7 +1639,9 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
         $("sellerProfileStatus").style.color = "#b42332";
     } finally {
         button.disabled = false;
-        button.textContent = "ফ্রি Seller Account-এর আবেদন করুন";
+        button.textContent = marketplaceSellerProfile?.status === "rejected"
+            ? "সংশোধিত আবেদন জমা করুন"
+            : "ফ্রি Seller Account-এর আবেদন করুন";
     }
 });
 

@@ -99,7 +99,7 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     ${req.customer.id}, ${shopName}, ${slug}, ${category},
                     ${description}, ${district}, ${address}, ${phone},
                     TRUE, ${adultManagerName}, ${adultManagerPhone},
-                    'approved', NULL, 'free'
+                    'pending_review', NULL, 'free'
                 )
                 ON CONFLICT (customer_id)
                 DO UPDATE SET
@@ -113,46 +113,18 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     adult_manager_confirmed = TRUE,
                     adult_manager_name = EXCLUDED.adult_manager_name,
                     adult_manager_phone = EXCLUDED.adult_manager_phone,
-                    status = 'approved',
+                    status = 'pending_review',
                     admin_note = NULL,
                     updated_at = NOW()
                 RETURNING id, shop_name, slug, status, plan_code
             `;
 
-            const supplierRows = await sql`
-                INSERT INTO suppliers (
-                    supplier_name, business_name, phone, whatsapp,
-                    district, address, status, notes, marketplace_seller_profile_id
-                )
-                VALUES (
-                    ${shopName}, ${shopName}, ${phone}, ${phone},
-                    ${district}, ${address}, 'active',
-                    ${"BAZAR GHOR customer-owned store #" + saved[0].id},
-                    ${saved[0].id}
-                )
-                ON CONFLICT (marketplace_seller_profile_id)
-                WHERE marketplace_seller_profile_id IS NOT NULL
-                DO UPDATE SET
-                    supplier_name = EXCLUDED.supplier_name,
-                    business_name = EXCLUDED.business_name,
-                    phone = EXCLUDED.phone,
-                    whatsapp = EXCLUDED.whatsapp,
-                    district = EXCLUDED.district,
-                    address = EXCLUDED.address,
-                    status = 'active',
-                    updated_at = NOW()
-                RETURNING id
-            `;
-            await sql`
-                UPDATE marketplace_seller_profiles
-                SET supplier_id = ${supplierRows[0].id}, status = 'approved', updated_at = NOW()
-                WHERE id = ${saved[0].id}
-            `;
-            saved[0].supplier_id = supplierRows[0].id;
+            // Never create or activate a supplier on customer submission.
+            // The Admin approval route provisions the supplier and unlocks Seller Center.
             res.setHeader("Cache-Control", "no-store");
             return res.status(201).json({
                 success: true,
-                message: "আপনার Store চালু হয়েছে। এখনই পণ্য যোগ করতে পারবেন।",
+                message: "আপনার Seller আবেদন জমা হয়েছে। Admin যাচাই ও অনুমোদন করলে Seller Center চালু হবে।",
                 seller: saved[0]
             });
         } catch (error) {
