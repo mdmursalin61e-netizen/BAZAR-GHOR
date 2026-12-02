@@ -374,3 +374,37 @@
   .bgh-phone{transform:rotateY(-14deg) rotateX(4deg)}
   .bgh-gift{transform:rotateY(-15deg) rotateX(4deg)}
 }
+
+
+/* Mobile 3D scene: retain the main product motion, pause decorative micro-animations. */
+@media (max-width: 650px) {
+  .bgh-art-glow,
+  .bgh-platform {
+    filter: none !important;
+    animation: none !important;
+  }
+  .bgh-orbit,
+  .bgh-orbit-dot,
+  .bgh-star,
+  .bgh-float-label {
+    animation: none !important;
+  }
+  .bgh-float-label {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  .bgh-bag-rig,
+  .bgh-gadget-rig,
+  .bgh-lifestyle-rig {
+    animation-duration: 7.5s !important;
+  }
+  .bgh-bag-object,
+  .bgh-phone,
+  .bgh-laptop,
+  .bgh-gift,
+  .bgh-boutique,
+  .bgh-perfume {
+    animation-duration: 11s !important;
+  }
+}
