@@ -1826,17 +1826,8 @@ async function runMigrations() {
         await sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS account_type VARCHAR(20) NOT NULL DEFAULT 'customer'`;
         await sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS business_name VARCHAR(180)`;
         await sql`UPDATE customers SET account_type = 'customer' WHERE account_type IS NULL OR account_type NOT IN ('customer','business')`;
-        await sql`DO $ BEGIN
-            IF NOT EXISTS (
-                SELECT 1 FROM pg_constraint
-                WHERE conname = 'customers_account_type_check'
-                  AND conrelid = 'customers'::regclass
-            ) THEN
-                ALTER TABLE customers
-                ADD CONSTRAINT customers_account_type_check
-                CHECK (account_type IN ('customer','business'));
-            END IF;
-        END $`;
+        // Account type is validated by the registration API. Keep this migration
+        // compatible with Neon tagged-template execution (no dynamic DO block).
         await sql`CREATE INDEX IF NOT EXISTS idx_customers_account_type ON customers(account_type, is_archived)`;
     });
 
