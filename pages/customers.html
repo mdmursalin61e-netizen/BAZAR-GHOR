@@ -884,6 +884,77 @@
     }
   }
 
+  async function manageBusinessProducts(customerId) {
+    const body = document.getElementById("modalBody");
+    document.getElementById("customerModal").style.display = "block";
+    body.innerHTML = "<h2>Business Products</h2><p>পণ্য লোড হচ্ছে...</p>";
+    try {
+      const data = await apiRequest("/api/admin/business-accounts/" + customerId + "/products");
+      const products = Array.isArray(data.products) ? data.products : [];
+      if (!products.length) {
+        body.innerHTML = '<h2>Business Products</h2><p class="empty">এই Business Account-এ কোনো পণ্য নেই।</p><button class="gray" onclick="viewCustomer(' + customerId + ')">Back</button>';
+        return;
+      }
+      let html = '<h2>Business Products</h2><p>এই ব্যবসার পণ্য সম্পাদনা ও প্রকাশের অবস্থা নিয়ন্ত্রণ করুন।</p>';
+      products.forEach(product => {
+        const id = Number(product.seller_product_id);
+        html += '<form class="detail-item" onsubmit="event.preventDefault();saveBusinessProduct(' + customerId + ',' + id + ')" style="display:grid;gap:8px;margin:12px 0">' +
+          '<strong>' + escapeHTML(product.name || "Product") + ' · #' + id + '</strong>' +
+          '<label>পণ্যের নাম</label><input id="bizName-' + id + '" maxlength="200" required value="' + escapeHTML(product.name || "") + '">' +
+          '<label>বিবরণ</label><textarea id="bizDescription-' + id + '" maxlength="8000" rows="3">' + escapeHTML(product.description || "") + '</textarea>' +
+          '<label>ক্যাটাগরি</label><input id="bizCategory-' + id + '" maxlength="100" value="' + escapeHTML(product.category || "") + '">' +
+          '<label>বিক্রয়মূল্য (৳)</label><input id="bizPrice-' + id + '" type="number" min="0" step="0.01" required value="' + escapeHTML(product.selling_price ?? product.price ?? 0) + '">' +
+          '<label>স্টক</label><input id="bizStock-' + id + '" type="number" min="0" step="1" required value="' + escapeHTML(product.stock_available ?? 0) + '">' +
+          '<label>প্রকাশের অনুমতি</label><select id="bizApproval-' + id + '">' +
+          '<option value="pending" ' + (product.approval_status === "pending" ? "selected" : "") + '>Pending Review</option>' +
+          '<option value="approved" ' + (product.approval_status === "approved" ? "selected" : "") + '>Approved / Public</option>' +
+          '<option value="rejected" ' + (product.approval_status === "rejected" ? "selected" : "") + '>Rejected / Hidden</option></select>' +
+          '<div class="modal-actions"><button type="submit" class="blue">Save Product</button><button type="button" class="red" onclick="deleteBusinessProduct(' + customerId + ',' + id + ')">Remove from Store</button></div></form>';
+      });
+      html += '<div class="modal-actions"><button type="button" class="gray" onclick="viewCustomer(' + customerId + ')">Back to Account</button><button type="button" class="gray" onclick="closeModal()">Close</button></div>';
+      body.innerHTML = html;
+    } catch (error) {
+      body.textContent = "পণ্য লোড করা যায়নি: " + error.message;
+    }
+  }
+
+  async function saveBusinessProduct(customerId, productId) {
+    const payload = {
+      name: document.getElementById("bizName-" + productId).value.trim(),
+      description: document.getElementById("bizDescription-" + productId).value.trim(),
+      category: document.getElementById("bizCategory-" + productId).value.trim(),
+      selling_price: Number(document.getElementById("bizPrice-" + productId).value),
+      stock_available: Number(document.getElementById("bizStock-" + productId).value),
+      approval_status: document.getElementById("bizApproval-" + productId).value
+    };
+    try {
+      const data = await apiRequest("/api/admin/business-accounts/" + customerId + "/products/" + productId, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      showMessage(data.message || "Business product updated.", true);
+      await manageBusinessProducts(customerId);
+    } catch (error) { showMessage(error.message); }
+  }
+
+  async function deleteBusinessProduct(customerId, productId) {
+    if (!confirm("এই পণ্যটি Business Store থেকে সরাবেন? পুরোনো অর্ডার ইতিহাস সংরক্ষিত থাকবে।")) return;
+    try {
+      const data = await apiRequest("/api/admin/business-accounts/" + customerId + "/products/" + productId, { method: "DELETE" });
+      showMessage(data.message || "Product removed from Store.", true);
+      await manageBusinessProducts(customerId);
+    } catch (error) { showMessage(error.message); }
+  }
+
+  async function deleteBusinessAccount(id) {
+    if (!confirm("Business Account সরাতে চান? Customer login বন্ধ হবে না; অ্যাকাউন্টটি Customer Account-এ ফিরবে। Store লুকানো হবে, কিন্তু পণ্য ও অর্ডার ইতিহাস মুছে যাবে না।")) return;
+    try {
+      const data = await apiRequest("/api/admin/business-accounts/" + id, { method: "DELETE" });
+      showMessage(data.message || "Business Account removed.", true);
+      closeModal();
+      await loadCustomers();
+    } catch (error) { showMessage(error.message); }
+  }
+
   async function exportCustomers() {
     try {
       const response = await fetch(
