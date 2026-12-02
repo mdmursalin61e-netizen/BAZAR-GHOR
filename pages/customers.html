@@ -519,7 +519,11 @@
           <td>${escapeHTML(customer.business_name || customer.shop_name || "-")}</td>
           <td>${escapeHTML(customer.email || "-")}</td>
           <td>${escapeHTML(customer.phone || "-")}</td>
-          <td>${escapeHTML(customer.store_status || (customer.account_type === "business" ? "Store not found" : "—"))}</td>
+          <td>
+            ${escapeHTML(customer.store_status || (customer.account_type === "business" ? "Store not found" : "—"))}
+            ${["banned", "deactivated"].includes(customer.moderation_action) ? '<br><span class="status">Admin ' + (customer.moderation_action === "banned" ? "Banned" : "Deactivated") + '</span>' : ""}
+            ${customer.reactivation_requested_at ? '<br><span class="status">Restore request pending</span>' : ""}
+          </td>
           <td>${customer.account_type === "business" ? escapeHTML(customer.business_product_count || 0) : "—"}</td>
           <td>${escapeHTML(
             customer.created_at
@@ -529,8 +533,12 @@
           <td class="actions">
             <button type="button" class="blue" onclick="viewCustomer(${id})">View</button>
             ${customer.account_type === "business" ? `<button type="button" class="green" onclick="manageBusinessProducts(${id})">Products</button>` : ""}
-            ${showArchived ? `<button type="button" class="green" onclick="restoreCustomer(${id})">Restore</button>` : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Disable</button>`}
-            ${customer.account_type === "business" ? `<button type="button" class="red" onclick="deleteBusinessAccount(${id})">Remove Business</button>` : (!showArchived ? `<button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>` : "")}
+            ${customer.account_type === "business"
+                ? ([ "banned", "deactivated" ].includes(customer.moderation_action)
+                    ? `<button type="button" class="green" onclick="restoreBusinessAccount(${id})">Restore Business</button>`
+                    : `<button type="button" class="orange" onclick="manageBusinessStatus(${id})">Suspend / Ban</button>`)
+                : (showArchived ? `<button type="button" class="green" onclick="restoreCustomer(${id})">Restore</button>` : `<button type="button" class="orange" onclick="archiveCustomer(${id})">Disable</button>`)}
+            ${customer.account_type !== "business" && !showArchived ? `<button type="button" class="red" onclick="deleteCustomer(${id})">Delete</button>` : ""}
           </td>
         </tr>
       `;
@@ -596,6 +604,20 @@
         <div class="detail-item">
           <small>Business Store Status</small>
           <strong>${escapeHTML(customer.store_status || "—")}</strong>
+        </div>
+
+        <div class="detail-item">
+          <small>Admin Moderation</small>
+          <strong>${escapeHTML(customer.moderation_action || "active")}</strong>
+        </div>
+        <div class="detail-item">
+          <small>Admin-এর দেওয়া কারণ</small>
+          <strong>${escapeHTML(customer.moderation_reason || "—")}</strong>
+        </div>
+        <div class="detail-item">
+          <small>পুনরায় চালুর আবেদন</small>
+          <strong>${escapeHTML(customer.reactivation_requested_at ? "Pending Admin Review" : "No pending request")}</strong>
+          <p>${escapeHTML(customer.reactivation_request_reason || "")}</p>
         </div>
 
         <div class="detail-item">
