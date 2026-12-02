@@ -84,7 +84,9 @@ function render() {
       '<div class="details">' +
         '<div class="detail"><b>CUSTOMER</b><span>' + escapeHTML(seller.customer_name) + '</span></div>' +
         '<div class="detail"><b>EMAIL</b><span>' + escapeHTML(seller.customer_email) + '</span></div>' +
-        '<div class="detail"><b>PHONE</b><span>' + escapeHTML(seller.contact_phone) + '</span></div>' +
+        '<div class="detail"><b>APPLICANT PHONE</b><span>' + escapeHTML(seller.contact_phone) + '</span></div>' +
+        '<div class="detail"><b>RESPONSIBLE ADULT</b><span>' + escapeHTML(seller.adult_manager_name || "Not provided") + '</span></div>' +
+        '<div class="detail"><b>ADULT PHONE</b><span>' + escapeHTML(seller.adult_manager_phone || "Not provided") + '</span></div>' +
         '<div class="detail"><b>CATEGORY</b><span>' + escapeHTML(seller.category) + '</span></div>' +
         '<div class="detail"><b>DISTRICT</b><span>' + escapeHTML(seller.district) + '</span></div>' +
         '<div class="detail"><b>PRODUCTS</b><span>' + escapeHTML(seller.product_count) + '</span></div>' +

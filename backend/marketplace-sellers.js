@@ -45,8 +45,11 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
             const district = text(body.district);
             const address = text(body.address);
             const description = text(body.description);
+            const adultManagerName = text(body.adult_manager_name);
+            const adultManagerPhone = text(body.adult_manager_phone);
             const phone = text(req.customer.phone);
             const digits = phone.replace(/\D/g, "");
+            const managerDigits = adultManagerPhone.replace(/\D/g, "");
 
             if (!shopName || shopName.length > 160) {
                 return res.status(400).json({ success: false, message: "দোকানের সঠিক নাম লিখুন (সর্বোচ্চ ১৬০ অক্ষর)।" });
@@ -63,8 +66,11 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
             if (digits.length < 10 || digits.length > 15) {
                 return res.status(400).json({ success: false, message: "আপনার Customer Profile-এ সঠিক ফোন নম্বর যোগ করুন।" });
             }
+            if (!adultManagerName || adultManagerName.length > 160 || managerDigits.length < 10 || managerDigits.length > 15) {
+                return res.status(400).json({ success: false, message: "দায়িত্বশীল প্রাপ্তবয়স্ক/অভিভাবকের নাম ও সঠিক ফোন নম্বর দিন।" });
+            }
             if (body.adult_manager_confirmed !== true) {
-                return res.status(400).json({ success: false, message: "প্রাপ্তবয়স্ক বা অভিভাবক-পরিচালিত দোকানের নিশ্চয়তা দিতে হবে।" });
+                return res.status(400).json({ success: false, message: "দোকানটি প্রাপ্তবয়স্ক ব্যক্তি বা অভিভাবক পরিচালনা করবেন—এটি নিশ্চিত করুন।" });
             }
 
             const existing = await sql`
@@ -87,12 +93,13 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                 INSERT INTO marketplace_seller_profiles (
                     customer_id, shop_name, slug, category, description,
                     district, address, contact_phone, adult_manager_confirmed,
-                    status, admin_note, plan_code
+                    adult_manager_name, adult_manager_phone, status, admin_note, plan_code
                 )
                 VALUES (
                     ${req.customer.id}, ${shopName}, ${slug}, ${category},
                     ${description}, ${district}, ${address}, ${phone},
-                    TRUE, 'pending_review', NULL, 'free'
+                    TRUE, ${adultManagerName}, ${adultManagerPhone},
+                    'pending_review', NULL, 'free'
                 )
                 ON CONFLICT (customer_id)
                 DO UPDATE SET
@@ -104,6 +111,8 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     address = EXCLUDED.address,
                     contact_phone = EXCLUDED.contact_phone,
                     adult_manager_confirmed = TRUE,
+                    adult_manager_name = EXCLUDED.adult_manager_name,
+                    adult_manager_phone = EXCLUDED.adult_manager_phone,
                     status = 'pending_review',
                     admin_note = NULL,
                     updated_at = NOW()
@@ -175,6 +184,7 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
                     m.id, m.customer_id, m.shop_name, m.slug, m.category,
                     m.description, m.district, m.address, m.contact_phone,
                     m.status, m.admin_note, m.plan_code, m.created_at,
+                    m.adult_manager_name, m.adult_manager_phone,
                     c.name AS customer_name, c.email AS customer_email,
                     s.id AS supplier_id, s.status AS supplier_status,
                     COALESCE((

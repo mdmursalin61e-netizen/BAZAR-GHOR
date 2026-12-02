@@ -459,10 +459,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
                             <label for="sellerDescription">দোকান সম্পর্কে</label>
                             <textarea id="sellerDescription" maxlength="1500" rows="4" placeholder="আপনার দোকান ও পণ্য সম্পর্কে সংক্ষেপে লিখুন"></textarea>
                         </div>
+                        <div class="field">
+                            <label for="sellerAdultManagerName">দায়িত্বশীল প্রাপ্তবয়স্ক / অভিভাবকের নাম</label>
+                            <input id="sellerAdultManagerName" maxlength="160" required placeholder="প্রাপ্তবয়স্ক ব্যক্তির পূর্ণ নাম">
+                        </div>
+                        <div class="field">
+                            <label for="sellerAdultManagerPhone">দায়িত্বশীল ব্যক্তির ফোন নম্বর</label>
+                            <input id="sellerAdultManagerPhone" type="tel" maxlength="30" required placeholder="যোগাযোগের ফোন নম্বর">
+                        </div>
                     </div>
                     <label style="display:flex;align-items:flex-start;gap:9px;margin:16px 0;font-size:13px">
                         <input type="checkbox" id="sellerAdultConfirm" required style="width:auto;margin-top:4px">
-                        <span>আমি নিশ্চিত করছি যে দোকানটি একজন প্রাপ্তবয়স্ক ব্যক্তি পরিচালনা করবেন; আবেদনকারী ১৮ বছরের কম হলে parent/guardian দোকানটি পরিচালনা ও তত্ত্বাবধান করবেন।</span>
+                        <span>আমি নিশ্চিত করছি যে উপরে দেওয়া প্রাপ্তবয়স্ক দায়িত্বশীল ব্যক্তি দোকানটি পরিচালনা ও তত্ত্বাবধান করবেন। আবেদনকারী ১৮ বছরের কম হলে তিনি parent/guardian হবেন।</span>
                     </label>
                     <button type="submit" class="primary" id="sellerApplyButton">ফ্রি Seller Account-এর আবেদন করুন</button>
                 </form>
@@ -1179,6 +1187,8 @@ async function loadSellerProfile() {
         $("sellerDistrict").value = seller.district || "";
         $("sellerAddress").value = seller.address || "";
         $("sellerDescription").value = seller.description || "";
+        $("sellerAdultManagerName").value = seller.adult_manager_name || "";
+        $("sellerAdultManagerPhone").value = seller.adult_manager_phone || "";
 
         card.hidden = false;
         form.hidden = seller.status !== "rejected";
@@ -1244,6 +1254,8 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
                 district: $("sellerDistrict").value.trim(),
                 address: $("sellerAddress").value.trim(),
                 description: $("sellerDescription").value.trim(),
+                adult_manager_name: $("sellerAdultManagerName").value.trim(),
+                adult_manager_phone: $("sellerAdultManagerPhone").value.trim(),
                 adult_manager_confirmed: $("sellerAdultConfirm").checked
             }
         });

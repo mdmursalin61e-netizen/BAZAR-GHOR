@@ -2832,6 +2832,8 @@ await step("product_stock_thresholds default records", () => sql`
             address TEXT NOT NULL,
             contact_phone VARCHAR(30) NOT NULL,
             adult_manager_confirmed BOOLEAN NOT NULL DEFAULT FALSE,
+            adult_manager_name VARCHAR(160) NOT NULL DEFAULT '',
+            adult_manager_phone VARCHAR(30) NOT NULL DEFAULT '',
             status VARCHAR(24) NOT NULL DEFAULT 'pending_review'
                 CHECK (status IN ('pending_review','approved','rejected','suspended')),
             admin_note TEXT,
@@ -2839,6 +2841,8 @@ await step("product_stock_thresholds default records", () => sql`
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS adult_manager_name VARCHAR(160) NOT NULL DEFAULT ''`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS adult_manager_phone VARCHAR(30) NOT NULL DEFAULT ''`;
         await sql`ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS marketplace_seller_profile_id BIGINT`;
         await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_suppliers_marketplace_profile
             ON suppliers(marketplace_seller_profile_id)
