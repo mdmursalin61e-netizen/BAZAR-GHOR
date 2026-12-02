@@ -6123,8 +6123,8 @@ function relatedProductsHTML(currentProduct){
   }).join("");
 
   return '<section class="bazar-related-products" id="productRelatedProducts">'+
-    '<div class="bazar-related-heading"><h3>🛍️ এই পণ্যের সঙ্গে সম্পর্কিত আরও পণ্য</h3>'+
-    '<p>একই ক্যাটাগরি ও মিল আছে—এমন পণ্যগুলো দেখুন</p></div>'+
+    '<div class="bazar-related-heading"><h3>🛍️ আরও পণ্য দেখুন</h3>'+
+    '<p>আপনার পছন্দের সঙ্গে মিল আছে—এমন আরও পণ্য দেখুন</p></div>'+
     '<div class="bazar-related-grid">'+cards+'</div></section>';
 }
 
@@ -6305,7 +6305,6 @@ ${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} স
           <button type="button" class="view-btn" data-view="${p.id}">বিস্তারিত</button>
           <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ"}</button>
         </div>
-        <button type="button" class="wishlist-add-btn" data-wishlist-add="${p.id}" aria-label="Wishlist-এ সংরক্ষণ করুন">♡ Wishlist</button>
       </div>
     </article>
   `;
@@ -6663,6 +6662,9 @@ function openProductModal(id){
           <button type="button" class="detail-add-btn" data-detail-add="${p.id}" ${out ? "disabled":""}>Add to Cart</button>
           <button type="button" class="buy-now-btn" data-buy-now="${p.id}" ${out ? "disabled":""}>Order Now</button>
         </div>
+        <button type="button" class="product-detail-wishlist-btn" data-wishlist-add="${p.id}" aria-label="Wishlist-এ সংরক্ষণ করুন">
+          <span aria-hidden="true">♡</span> Wishlist-এ সংরক্ষণ করুন
+        </button>
       </div>
     </div>
     <section class="product-reviews" id="productReviews">
