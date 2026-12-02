@@ -5979,7 +5979,8 @@ let accountRedirectTarget = allowedAccountReturn ? requestedAuthReturn : "/pages
 function continueToAccountAfterAuth(){
   if(!accountRedirectAfterAuth) return false;
   accountRedirectAfterAuth = false;
-  window.location.assign(accountRedirectTarget);
+  if(window.BazarPageTransition) window.BazarPageTransition.navigate(accountRedirectTarget);
+  else window.location.assign(accountRedirectTarget);
   return true;
 }
 const MAX_GALLERY = 4;
@@ -7683,14 +7684,22 @@ function openAccount(){
     openModal("authModal");
     return;
   }
-  window.location.assign("/pages/my-account.html");
+  if(window.BazarPageTransition) window.BazarPageTransition.navigate("/pages/my-account.html");
+  else window.location.assign("/pages/my-account.html");
 }
 
 function switchAccTab(tab){
+  const panels={profile:$("accProfile"),orders:$("accOrders"),support:$("accSupport")};
+  const current=Object.values(panels).find(panel=>panel&&!panel.classList.contains("hidden"));
+  const next=panels[tab];
   document.querySelectorAll("#accountModal .tab").forEach(t=>t.classList.toggle("active",t.dataset.acc===tab));
-  $("accProfile").classList.toggle("hidden",tab!=="profile");
-  $("accOrders").classList.toggle("hidden",tab!=="orders");
-  $("accSupport").classList.toggle("hidden",tab!=="support");
+  Object.entries(panels).forEach(([key,panel])=>{if(panel)panel.classList.toggle("hidden",key!==tab);});
+  if(next){
+    next.classList.remove("bgh-panel-slide-in");
+    void next.offsetWidth;
+    next.classList.add("bgh-panel-slide-in");
+    next.addEventListener("animationend",()=>next.classList.remove("bgh-panel-slide-in"),{once:true});
+  }
   if(tab==="orders") loadOrders();
   if(tab==="support") loadSupport();
 }
@@ -7912,8 +7921,13 @@ document.addEventListener("click",e=>{
   const authTab=e.target.closest("[data-auth]")?.dataset.auth;
   if(authTab){
     document.querySelectorAll("#authModal .tab").forEach(t=>t.classList.toggle("active",t.dataset.auth===authTab));
+    const nextForm=authTab==="login"?$("loginForm"):$("registerForm");
     $("loginForm").classList.toggle("hidden",authTab!=="login");
     $("registerForm").classList.toggle("hidden",authTab!=="register");
+    nextForm.classList.remove("bgh-panel-slide-in");
+    void nextForm.offsetWidth;
+    nextForm.classList.add("bgh-panel-slide-in");
+    nextForm.addEventListener("animationend",()=>nextForm.classList.remove("bgh-panel-slide-in"),{once:true});
     setMsg($("authMessage"),"");
   }
 
