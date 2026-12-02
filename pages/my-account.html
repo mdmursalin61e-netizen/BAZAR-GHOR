@@ -717,7 +717,9 @@ function updateSellerEntry(seller) {
     const menu = $("sellerMenuButton");
     const isBusiness = currentAccountType === "business";
     const activeStore = isBusiness && status === "approved" && Boolean(seller?.supplier_id);
-    const adminBlocked = String(seller?.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+    const adminBlocked = ["banned", "deactivated"].includes(String(seller?.moderation_action || "")) ||
+        String(seller?.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+        String(seller?.admin_note || "").startsWith("BUSINESS_ADMIN_") ||
         seller?.admin_note === "BUSINESS_ACCOUNT_REMOVED_BY_ADMIN";
 
     if (corner) {
@@ -1596,7 +1598,9 @@ async function loadSellerProfile() {
         $("sellerAdultManagerPhone").value = seller.adult_manager_phone || "";
         $("sellerAdultConfirm").checked = Boolean(seller.adult_manager_name && seller.adult_manager_phone);
 
-        const adminBlocked = String(seller.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+        const adminBlocked = ["banned", "deactivated"].includes(String(seller.moderation_action || "")) ||
+            String(seller.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+            String(seller.admin_note || "").startsWith("BUSINESS_ADMIN_") ||
             seller.admin_note === "BUSINESS_ACCOUNT_REMOVED_BY_ADMIN";
         const ownerSwitched = seller.admin_note === "ACCOUNT_TYPE_CHANGED_TO_CUSTOMER_BY_OWNER";
         const isBusiness = currentAccountType === "business";
@@ -1615,7 +1619,11 @@ async function loadSellerProfile() {
         const details = document.createElement("p");
         details.style.margin = "8px 0";
         details.textContent = adminBlocked
-            ? "এই Business Account Admin বন্ধ করেছেন। প্রয়োজনে Support-এ যোগাযোগ করুন।"
+            ? (seller.moderation_action === "banned"
+                ? "Admin এই Business Account ব্যান করেছেন। আপনার Customer Login, পণ্য ও অর্ডার ইতিহাস মুছে যায়নি। কারণ নিচে দেখুন; পুনরায় চালুর অনুরোধ পাঠাতে পারবেন।"
+                : seller.moderation_action === "deactivated"
+                    ? "Admin আপনার Business Store সাময়িকভাবে Deactivate করেছেন। আপনার Login, পণ্য ও অর্ডার ইতিহাস অক্ষত আছে। নিচে কারণ দেখুন এবং পুনরায় চালুর অনুরোধ পাঠাতে পারবেন।"
+                    : "এই Business Account Admin বন্ধ করেছেন। আপনার তথ্য মুছে যায়নি; Support বা পুনরায় চালুর অনুরোধ ব্যবহার করুন।")
             : ownerSwitched
                 ? "আপনার Customer Account চালু আছে। একই অ্যাকাউন্ট আবার Business Account-এ পরিবর্তন করতে নিচের তথ্য আপডেট করুন। পুরোনো পণ্য ও অর্ডার ইতিহাস সংরক্ষিত আছে।"
                 : seller.status === "pending_review"
@@ -1626,6 +1634,72 @@ async function loadSellerProfile() {
                             ? "এই Store বর্তমানে বন্ধ। BAZAR GHOR Support-এ যোগাযোগ করুন।"
                             : "Business Account চালু করতে তথ্য সংশোধন করুন।";
         card.append(heading, details);
+
+        if (adminBlocked) {
+            const reason = document.createElement("p");
+            reason.className = "muted";
+            reason.style.margin = "8px 0";
+            reason.textContent = "Admin-এর দেওয়া কারণ: " +
+                (seller.moderation_reason || String(seller.admin_note || "").replace(/^BUSINESS_ADMIN_[A-Z]+:\\s*/, "") || "Support-এর সঙ্গে যোগাযোগ করুন।");
+            card.appendChild(reason);
+
+            if (seller.reactivation_requested_at) {
+                const pending = document.createElement("p");
+                pending.className = "notice";
+                pending.textContent = "আপনার পুনরায় চালুর অনুরোধ পাঠানো হয়েছে। Admin পর্যালোচনা করছেন। নতুন করে অনুরোধ পাঠানোর প্রয়োজন নেই।";
+                card.appendChild(pending);
+                if (seller.reactivation_request_reason) {
+                    const requestReason = document.createElement("p");
+                    requestReason.className = "muted";
+                    requestReason.textContent = "আপনার পাঠানো কারণ: " + seller.reactivation_request_reason;
+                    card.appendChild(requestReason);
+                }
+            } else {
+                const requestForm = document.createElement("form");
+                requestForm.className = "seller-reactivation-form";
+                requestForm.style.cssText = "display:grid;gap:10px;margin-top:14px;padding:14px;border:1px solid #dce5ef;border-radius:14px;background:#f8fafc";
+                const requestTitle = document.createElement("strong");
+                requestTitle.textContent = "Business Account আবার চালুর অনুরোধ";
+                const requestHint = document.createElement("p");
+                requestHint.className = "muted";
+                requestHint.textContent = "সমস্যাটি কীভাবে সমাধান করেছেন এবং কেন Store আবার চালু করা উচিত, সংক্ষেপে লিখুন।";
+                const requestInput = document.createElement("textarea");
+                requestInput.required = true;
+                requestInput.minLength = 10;
+                requestInput.maxLength = 1000;
+                requestInput.rows = 4;
+                requestInput.placeholder = "আপনার ব্যাখ্যা লিখুন (কমপক্ষে ১০ অক্ষর)";
+                const requestButton = document.createElement("button");
+                requestButton.type = "submit";
+                requestButton.className = "primary";
+                requestButton.textContent = "পুনরায় চালুর অনুরোধ পাঠান";
+                const requestStatus = document.createElement("p");
+                requestStatus.className = "muted";
+                requestStatus.setAttribute("role", "status");
+                requestForm.append(requestTitle, requestHint, requestInput, requestButton, requestStatus);
+                requestForm.addEventListener("submit", async event => {
+                    event.preventDefault();
+                    if (requestInput.value.trim().length < 10) {
+                        requestStatus.textContent = "কমপক্ষে ১০ অক্ষরের কারণ লিখুন।";
+                        return;
+                    }
+                    requestButton.disabled = true;
+                    requestStatus.textContent = "অনুরোধ পাঠানো হচ্ছে...";
+                    try {
+                        const result = await api("/api/marketplace/business/reactivation-request", {
+                            method: "POST",
+                            body: { reason: requestInput.value.trim() }
+                        });
+                        requestStatus.textContent = result.message || "অনুরোধ পাঠানো হয়েছে।";
+                        await loadSellerProfile();
+                    } catch (error) {
+                        requestStatus.textContent = error.message || "অনুরোধ পাঠানো যায়নি।";
+                        requestButton.disabled = false;
+                    }
+                });
+                card.appendChild(requestForm);
+            }
+        }
 
         if (seller.status === "approved") {
             const storeUrl = new URL(
