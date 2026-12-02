@@ -1,0 +1,139 @@
+/* BAZAR GHOR — Screen-to-screen slide transitions
+   Native cross-document View Transitions where supported, lightweight fallback elsewhere. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(root) {
+  animation-duration: 390ms;
+  animation-timing-function: cubic-bezier(.22,.72,.18,1);
+}
+::view-transition-old(root) {
+  animation: bgh-native-screen-out 300ms cubic-bezier(.4,0,.7,.3) both;
+}
+::view-transition-new(root) {
+  animation: bgh-native-screen-in 390ms cubic-bezier(.18,.72,.2,1) both;
+}
+@keyframes bgh-native-screen-out {
+  to { opacity:.86; transform:translateX(-3.5vw) scale(.994); }
+}
+@keyframes bgh-native-screen-in {
+  from { opacity:.82; transform:translateX(4.5vw) scale(.992); }
+  to { opacity:1; transform:translateX(0) scale(1); }
+}
+
+/* Fallback used only on browsers without cross-document View Transitions. */
+html.bgh-nav-leaving-forward body {
+  animation:bgh-fallback-out-forward 210ms cubic-bezier(.45,0,.75,.4) both;
+  pointer-events:none;
+}
+html.bgh-nav-leaving-backward body {
+  animation:bgh-fallback-out-backward 210ms cubic-bezier(.45,0,.75,.4) both;
+  pointer-events:none;
+}
+html.bgh-nav-entering-forward body {
+  animation:bgh-fallback-in-forward 380ms cubic-bezier(.18,.72,.2,1) both;
+}
+html.bgh-nav-entering-backward body {
+  animation:bgh-fallback-in-backward 380ms cubic-bezier(.18,.72,.2,1) both;
+}
+@keyframes bgh-fallback-out-forward {
+  to { opacity:.84; transform:translateX(-5vw) scale(.994); }
+}
+@keyframes bgh-fallback-out-backward {
+  to { opacity:.84; transform:translateX(5vw) scale(.994); }
+}
+@keyframes bgh-fallback-in-forward {
+  from { opacity:.82; transform:translateX(6vw) scale(.994); }
+  to { opacity:1; transform:translateX(0) scale(1); }
+}
+@keyframes bgh-fallback-in-backward {
+  from { opacity:.82; transform:translateX(-6vw) scale(.994); }
+  to { opacity:1; transform:translateX(0) scale(1); }
+}
+
+/* Reusable screen/card entrances for category, notification and account panels. */
+.category-card,
+.notification,
+.quick-card {
+  animation:bgh-card-slide-in 360ms cubic-bezier(.18,.72,.2,1) both;
+}
+.category-card:nth-child(2),.notification:nth-child(2),.quick-card:nth-child(2){animation-delay:25ms}
+.category-card:nth-child(3),.notification:nth-child(3),.quick-card:nth-child(3){animation-delay:45ms}
+.category-card:nth-child(4),.notification:nth-child(4),.quick-card:nth-child(4){animation-delay:65ms}
+.category-card:nth-child(5),.notification:nth-child(5){animation-delay:85ms}
+.category-card:nth-child(6),.notification:nth-child(6){animation-delay:105ms}
+@keyframes bgh-card-slide-in {
+  from { opacity:0; transform:translateX(17px) scale(.985); }
+  to { opacity:1; transform:translateX(0) scale(1); }
+}
+@keyframes bgh-account-section-forward {
+  from { opacity:0; transform:translateX(23px); }
+  to { opacity:1; transform:translateX(0); }
+}
+@keyframes bgh-account-section-backward {
+  from { opacity:0; transform:translateX(-23px); }
+  to { opacity:1; transform:translateX(0); }
+}
+.section.active.bgh-account-section-forward {
+  animation:bgh-account-section-forward 330ms cubic-bezier(.18,.72,.2,1) both;
+}
+.section.active.bgh-account-section-backward {
+  animation:bgh-account-section-backward 330ms cubic-bezier(.18,.72,.2,1) both;
+}
+.bgh-panel-slide-in {
+  animation:bgh-card-slide-in 300ms cubic-bezier(.18,.72,.2,1) both;
+}
+#accountModal .tabs .tab,
+#authModal .tabs .tab,
+.sidebar [data-section] {
+  transition:background-color 180ms ease,color 180ms ease,transform 180ms ease,box-shadow 180ms ease;
+}
+#accountModal .tabs .tab:active,
+#authModal .tabs .tab:active,
+.sidebar [data-section]:active {
+  transform:scale(.975);
+}
+.products.market-products .product,
+#productList .product,
+.bazar-related-card {
+  transition:transform 180ms cubic-bezier(.18,.72,.2,1),box-shadow 180ms ease;
+}
+@media(hover:none) and (pointer:coarse) {
+  .category-card:active,
+  .quick-card:active,
+  .bazar-related-card:active {
+    transform:scale(.985);
+  }
+}
+@media(max-width:650px) {
+  ::view-transition-group(root){animation-duration:330ms}
+  ::view-transition-old(root){animation-duration:250ms}
+  ::view-transition-new(root){animation-duration:330ms}
+}
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation:none!important;
+  }
+  html.bgh-nav-leaving-forward body,
+  html.bgh-nav-leaving-backward body,
+  html.bgh-nav-entering-forward body,
+  html.bgh-nav-entering-backward body,
+  .category-card,.notification,.quick-card,
+  .section.active.bgh-account-section-forward,
+  .section.active.bgh-account-section-backward,
+  .bgh-panel-slide-in {
+    animation:none!important;
+    transform:none!important;
+  }
+  #accountModal .tabs .tab,
+  #authModal .tabs .tab,
+  .sidebar [data-section],
+  .products.market-products .product,
+  #productList .product,
+  .bazar-related-card {
+    transition:none!important;
+  }
+}
