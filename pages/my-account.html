@@ -1568,6 +1568,15 @@ async function loadSellerProfile() {
     try {
         const data = await api("/api/marketplace/seller/me");
         const seller = data.seller || null;
+        if (seller?.account_type) {
+            currentAccountType = seller.account_type === "business" ? "business" : "customer";
+            const accountTypeStatus = $("accountTypeStatus");
+            if (accountTypeStatus) {
+                accountTypeStatus.textContent = currentAccountType === "business"
+                    ? "● Business Account Active"
+                    : "● Customer Account Active";
+            }
+        }
 
         if (!seller) {
             updateSellerEntry(null);
@@ -1760,9 +1769,10 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
         $("sellerProfileStatus").textContent = applicationResult.message || "Business Account ও Store চালু হয়েছে।";
         $("sellerProfileStatus").style.display = "block";
         $("sellerProfileStatus").style.color = "#137448";
+        await loadProfile();
         await loadSellerProfile();
     } catch (error) {
-        $("sellerProfileStatus").textContent = error.message || "আবেদন জমা দেওয়া যায়নি।";
+        $("sellerProfileStatus").textContent = error.message || "Business Account চালু করা যায়নি।";
         $("sellerProfileStatus").style.display = "block";
         $("sellerProfileStatus").style.color = "#b42332";
     } finally {
