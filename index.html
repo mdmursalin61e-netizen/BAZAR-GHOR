@@ -5174,6 +5174,111 @@ body.bazar-cart-open #bazarCartBackdrop{
 }
 </style>
 
+
+<style id="BAZAR_GHOR_GOLDEN_THREE_SLIDE_HERO_V1">
+#marketHeroCarousel{
+  position:relative;
+  isolation:isolate;
+  border:1px solid rgba(239,202,125,.78)!important;
+  box-shadow:0 22px 48px rgba(12,31,67,.2),0 0 0 1px rgba(176,132,54,.2),inset 0 1px 0 rgba(255,255,255,.34)!important;
+}
+#marketHeroCarousel::before{
+  content:"";
+  position:absolute;
+  z-index:8;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    linear-gradient(180deg,#f8dfa2,#b9853d) left 13px top 15px/2px 42px no-repeat,
+    linear-gradient(180deg,#f8dfa2,#b9853d) right 13px top 15px/2px 42px no-repeat,
+    linear-gradient(0deg,#f8dfa2,#b9853d) left 13px bottom 15px/2px 42px no-repeat,
+    linear-gradient(0deg,#f8dfa2,#b9853d) right 13px bottom 15px/2px 42px no-repeat;
+  opacity:.9;
+}
+#marketHeroCarousel::after{
+  content:"";
+  position:absolute;
+  z-index:8;
+  inset:6px;
+  border:1px solid rgba(246,219,158,.64);
+  border-radius:19px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);
+  pointer-events:none;
+}
+#marketHeroCarousel .hero-arrow-controls,
+#marketHeroCarousel .hero-carousel-dots{z-index:10}
+#marketHeroCarousel .hero-slide--lifestyle{
+  color:#fff;
+  background:
+    radial-gradient(ellipse at 78% 46%,rgba(229,194,120,.32),transparent 37%),
+    radial-gradient(ellipse at 90% 88%,rgba(92,194,173,.19),transparent 33%),
+    linear-gradient(118deg,#102b3c 0%,#164b5a 52%,#286c69 100%);
+}
+#marketHeroCarousel .hero-slide--lifestyle::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  right:5%;
+  top:50%;
+  width:clamp(220px,31vw,405px);
+  aspect-ratio:1;
+  transform:translateY(-50%);
+  border:1px solid rgba(255,226,166,.48);
+  border-radius:50%;
+  box-shadow:0 0 0 14px rgba(255,226,166,.075),0 0 0 34px rgba(255,226,166,.045),inset 0 0 42px rgba(255,226,166,.1);
+}
+#marketHeroCarousel .hero-slide--lifestyle .hero-brand-pill{
+  color:#fff4d8;
+  background:rgba(7,30,43,.48);
+  border-color:rgba(255,222,155,.62);
+  box-shadow:0 8px 24px rgba(0,0,0,.2);
+  backdrop-filter:blur(8px);
+}
+#marketHeroCarousel .hero-slide--lifestyle .hero-slide-kicker{color:#f7d997}
+#marketHeroCarousel .hero-slide--lifestyle .hero-slide-copy h2{
+  color:#fff!important;
+  text-shadow:0 4px 22px rgba(2,18,29,.32);
+}
+#marketHeroCarousel .hero-slide--lifestyle .hero-slide-copy h2 strong{color:#f8d994!important}
+#marketHeroCarousel .hero-slide--lifestyle .hero-slide-copy p{color:rgba(247,252,250,.9)!important}
+#marketHeroCarousel .hero-slide--lifestyle .hero-slide-cta{
+  color:#173344;
+  background:linear-gradient(135deg,#fff0c5,#e5bd70);
+  box-shadow:0 10px 26px rgba(2,13,28,.3),inset 0 1px 0 rgba(255,255,255,.65);
+}
+#marketHeroCarousel .hero-slide--lifestyle .hero-model-visual{
+  right:2%;
+  width:49%;
+  opacity:1;
+}
+#marketHeroCarousel .hero-slide--lifestyle .hero-model-image{
+  object-fit:contain;
+  object-position:center bottom;
+  filter:drop-shadow(0 18px 24px rgba(0,0,0,.34));
+}
+@media(max-width:760px){
+  #marketHeroCarousel::after{inset:5px;border-radius:15px}
+  #marketHeroCarousel::before{
+    background:
+      linear-gradient(180deg,#f8dfa2,#b9853d) left 9px top 12px/2px 30px no-repeat,
+      linear-gradient(180deg,#f8dfa2,#b9853d) right 9px top 12px/2px 30px no-repeat,
+      linear-gradient(0deg,#f8dfa2,#b9853d) left 9px bottom 12px/2px 30px no-repeat,
+      linear-gradient(0deg,#f8dfa2,#b9853d) right 9px bottom 12px/2px 30px no-repeat;
+  }
+  #marketHeroCarousel .hero-slide--lifestyle::before{right:-7%;width:56%;opacity:.8}
+  #marketHeroCarousel .hero-slide--lifestyle .hero-model-visual{right:-5%;width:56%;opacity:.9}
+}
+@media(max-width:420px){
+  #marketHeroCarousel::after{inset:4px;border-radius:13px}
+  #marketHeroCarousel .hero-slide--lifestyle .hero-model-visual{right:-8%;width:60%;opacity:.84}
+}
+@media(prefers-reduced-motion:reduce){
+  #marketHeroCarousel .hero-slide--lifestyle{transition:none!important}
+}
+</style>
+
 </head>
 
 <body>
@@ -5331,6 +5436,23 @@ body.bazar-cart-open #bazarCartBackdrop{
     </div>
   </div>
 
+
+  <div class="hero-slide hero-slide--lifestyle" data-hero-slide aria-hidden="true">
+    <div class="hero-slide-copy">
+      <div class="hero-brand-pill"><img class="hero-brand-logo" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4" alt=""><span>BAZAR GHOR</span></div>
+      <span class="hero-slide-kicker">প্রতিদিনের পছন্দ, স্মার্ট কেনাকাটা</span>
+      <h2>আপনার লাইফস্টাইল<br><strong>হোক আরও সহজ!</strong></h2>
+      <p>ফ্যাশন, প্রয়োজনীয় জিনিস ও পছন্দের পণ্য—সবকিছু খুঁজে নিন একই ঠিকানায়।</p>
+      <a class="hero-slide-cta hero-slide-cta--gold" href="#products">পছন্দের পণ্য দেখুন <span aria-hidden="true">›</span></a>
+      <div class="hero-trust-line"><span>✦</span> সহজ অর্ডার <i>•</i> যত্নশীল সেবা <i>•</i> নির্ভরযোগ্য কেনাকাটা</div>
+    </div>
+    <div class="hero-slide-visual hero-model-visual" aria-hidden="true">
+      <div class="hero-model-stage">
+        <img class="hero-model-image" src="/assets/brand/bazar-ghor-model-jacket.webp?v=20261202-mascot3" alt="" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </div>
+
   <div class="hero-arrow-controls" aria-label="ব্যানার বদলান">
     <button type="button" data-hero-prev aria-label="আগের ব্যানার">‹</button>
     <button type="button" data-hero-next aria-label="পরের ব্যানার">›</button>
@@ -5339,56 +5461,12 @@ body.bazar-cart-open #bazarCartBackdrop{
     <button type="button" data-hero-dot="0" class="is-active" aria-label="প্রথম ব্যানার" aria-pressed="true"></button>
     <button type="button" data-hero-dot="1" aria-label="দ্বিতীয় ব্যানার" aria-pressed="false"></button>
   </div>
-  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট দুটি</span>
+  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট তিনটি</span>
 </section>
 
 
 
-<!-- BAZAR_GHOR_NEO_FUTURISTIC_BENTO_V1 -->
-<section class="bgh-neo-bento" aria-label="বাজার ঘরের দ্রুত সেবা">
-  <a class="bgh-neo-card bgh-neo-card--discover" href="#products">
-    <span class="bgh-neo-index">01 <i>/</i> DISCOVER</span>
-    <div class="bgh-neo-discover-copy">
-      <span class="bgh-neo-eyebrow">YOUR EVERYDAY MARKET</span>
-      <h2>পছন্দের সবকিছু,<br><strong>এক জায়গায়।</strong></h2>
-      <p>দৈনন্দিন প্রয়োজন থেকে পছন্দের গ্যাজেট—খুঁজে নিন সহজেই।</p>
-      <span class="bgh-neo-link">পণ্য দেখুন <b aria-hidden="true">↗</b></span>
-    </div>
-    <div class="bgh-neo-orbit" aria-hidden="true">
-      <span class="bgh-neo-orbit-ring"></span>
-      <span class="bgh-neo-orbit-core">
-        <svg viewBox="0 0 64 64" fill="none">
-          <path d="M12 23h40l-4 32H16l-4-32Z" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
-          <path d="M22 25v-7a10 10 0 0 1 20 0v7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M25 37h14M25 44h9" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" opacity=".72"/>
-        </svg>
-      </span>
-      <span class="bgh-neo-orbit-dot bgh-neo-orbit-dot--one"></span>
-      <span class="bgh-neo-orbit-dot bgh-neo-orbit-dot--two"></span>
-    </div>
-    <span class="bgh-neo-card-glint" aria-hidden="true"></span>
-  </a>
 
-  <a class="bgh-neo-card bgh-neo-card--track" href="/pages/track-order.html">
-    <span class="bgh-neo-index">02 <i>/</i> TRACK</span>
-    <span class="bgh-neo-icon" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" stroke="currentColor" stroke-width="1.8"/><path d="M16 9v7l5 3M23.5 5.5l2.8 2.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </span>
-    <span class="bgh-neo-card-title">অর্ডার ট্র্যাক</span>
-    <span class="bgh-neo-card-copy">আপনার অর্ডারের অগ্রগতি দেখুন</span>
-    <span class="bgh-neo-card-arrow" aria-hidden="true">↗</span>
-  </a>
-
-  <a class="bgh-neo-card bgh-neo-card--care" href="/pages/customer-support.html">
-    <span class="bgh-neo-index">03 <i>/</i> SUPPORT</span>
-    <span class="bgh-neo-icon" aria-hidden="true">
-      <svg viewBox="0 0 32 32" fill="none"><path d="M5 17v-2a11 11 0 0 1 22 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="4" y="16" width="6" height="9" rx="3" stroke="currentColor" stroke-width="1.8"/><rect x="22" y="16" width="6" height="9" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M24 25c-1 3-4 4-8 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    </span>
-    <span class="bgh-neo-card-title">কাস্টমার কেয়ার</span>
-    <span class="bgh-neo-card-copy">প্রয়োজনে যোগাযোগ করুন</span>
-    <span class="bgh-neo-card-arrow" aria-hidden="true">↗</span>
-  </a>
-</section>
 
 <section class="market-section" id="products">
     <div class="market-section-heading">
