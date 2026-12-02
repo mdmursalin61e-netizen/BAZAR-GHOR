@@ -227,12 +227,7 @@
         <nav class="menu">
             <a href="/pages/dashboard.html" class="active">▦ Dashboard</a>
             <a href="/pages/products.html">▣ Products</a>
-<a href="/pages/supplier-center.html">▣ Supplier Operations</a>
-            <a href="/pages/inventory.html">▥ Inventory Management</a>
-            <a href="/pages/suppliers.html">♧ Supplier Management</a>
-            <a href="/pages/supplier-products.html" class="approval-link">
-                ✓ Supplier Product Approval
-            </a>
+<a href="/pages/inventory.html">▥ Inventory Management</a>
             <a href="/pages/orders.html">▤ Orders</a>
 <a href="/pages/delivery-management.html">🚚 Courier & Delivery</a>
             <a href="/pages/payments.html">৳ Payment Management</a>
@@ -316,12 +311,12 @@
                 </div>
 
                 <div class="card">
-                    <p>Supplier &amp; Tracking Operations</p>
-                    <h2 id="supplierProductsCount">—</h2>
-                    <div class="card-sub">Supplier progress, GPS/Courier sync &amp; customer tracking</div>
+                    <p>Business Account Management</p>
+                    <h2 id="businessManagementLabel">Business Stores</h2>
+                    <div class="card-sub">Business Accounts, Store products and account controls</div>
                     <div class="quick-links">
-                        <a class="quick-btn" href="/pages/supplier-products.html">Supplier Approvals</a>
-                        <a class="quick-btn" href="/pages/settings.html">Courier &amp; Store Settings</a>
+                        <a class="quick-btn" href="/pages/customers.html">Customer Accounts</a>
+                        <a class="quick-btn" href="/pages/customers.html">Business Accounts &amp; Products</a>
                     </div>
                 </div>
             </div>
@@ -339,10 +334,10 @@
 <script>
     async function loadOperationalSummary() {
         try {
-            const [ordersRes, spRes] = await Promise.all([
-                fetch("/api/admin/orders", { credentials: "include", cache: "no-store" }),
-                fetch("/api/admin/supplier-products", { credentials: "include", cache: "no-store" })
-            ]);
+            const ordersRes = await fetch("/api/admin/orders", {
+                credentials: "include",
+                cache: "no-store"
+            });
 
             if (ordersRes.ok) {
                 const ordersData = await ordersRes.json();
@@ -355,11 +350,6 @@
                     `Active deliveries: ${activeDelivery} of ${orders.length} total orders`;
             }
 
-            if (spRes.ok) {
-                const spData = await spRes.json();
-                const spList = Array.isArray(spData.supplier_products) ? spData.supplier_products : [];
-                document.getElementById("supplierProductsCount").textContent = spList.length;
-            }
         } catch {
             // Keep secondary counters clean if optional endpoints are unavailable
         }
