@@ -93,7 +93,7 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
   <div class="layout">
     <section class="panel">
       <h2 id="formHeading">শুধু ব্যানারের ছবি আপলোড করুন</h2>
-      <p class="muted">একটি ছবি বেছে নিন। আপলোড হলেই হোমপেজের স্লাইডে যোগ হবে।</p>
+      <p class="muted">একটি ছবি বেছে নিন। সিস্টেম নিজে থেকেই কম্পিউটার ও ফোনের জন্য আলাদা অপটিমাইজড ছবি বানিয়ে সেভ করবে।</p>
       <form id="bannerForm">
         <input type="hidden" id="bannerId">
         <input type="hidden" id="bannerTitle">
@@ -107,7 +107,7 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
         <div class="field">
           <label for="bannerImage">ছবি নির্বাচন করুন</label>
           <input id="bannerImage" type="file" accept="image/jpeg,image/png,image/webp" required>
-          <span class="muted">JPG / PNG / WEBP · ছবি স্বয়ংক্রিয়ভাবে ব্যানারের মাপে তৈরি হবে।</span>
+          <span class="muted">JPG / PNG / WEBP · Desktop 1920×600 এবং Mobile 960×300 — দুটোই নিজে থেকে তৈরি হবে।</span>
         </div>
         <div class="preview-grid">
           <div class="preview-wrap"><b>ব্যানার প্রিভিউ</b><div class="preview" id="desktopPreview"><span class="preview-empty">ছবি নির্বাচন করুন</span></div></div>
@@ -119,7 +119,7 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
         </div>
         <div id="formMessage" class="message" aria-live="polite"></div>
       </form>
-      <div class="note">ছবি পুরোটা দেখাতে <b>Contain</b> বেছে নিন। ছবি ফ্রেম পূরণ করতে <b>Cover</b> বেছে নিলে কিছু অংশ কেটে যেতে পারে। ফোনে কীভাবে দেখাবে তা Mobile Preview-তে আগে দেখে নিন।</div>
+      <div class="note">ছবির কোনো অংশ না কেটে পুরো ছবিটি দুই মাপে ফিট করা হবে। Desktop ও Mobile—দুটো আলাদা WebP ফাইল তৈরি করে কম সাইজে সেভ করা হবে।</div>
     </section>
 
     <section class="panel">
@@ -139,7 +139,7 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const state={banners:[],customEnabled:false,editing:null,previewUrl:null};
+const state={banners:[],customEnabled:false,editing:null,previewUrl:null,mobilePreviewUrl:null,preparedFile:null,preparedImages:null,preparePromise:null};
 const jsonHeaders={"Accept":"application/json"};
 async function api(url,options){
   const response=await fetch(url,Object.assign({credentials:"same-origin",headers:jsonHeaders},options||{}));
@@ -153,19 +153,22 @@ function message(id,text,type){
 }
 function revokePreview(){
   if(state.previewUrl){URL.revokeObjectURL(state.previewUrl);state.previewUrl=null;}
+  if(state.mobilePreviewUrl){URL.revokeObjectURL(state.mobilePreviewUrl);state.mobilePreviewUrl=null;}
 }
-function setPreview(url){
-  ["desktopPreview","mobilePreview"].forEach(function(id){
-    const box=$(id);box.replaceChildren();
-    if(!url){const span=document.createElement("span");span.className="preview-empty";span.textContent="ছবি নির্বাচন করুন";box.append(span);return;}
-    const img=document.createElement("img");img.src=url;img.alt="Banner preview";
-    img.style.objectFit=$("fitMode").value;img.style.objectPosition=$("positionMode").value;
-    img.style.backgroundColor=$("backgroundColor").value;box.append(img);
+function setPreview(desktopUrl,mobileUrl){
+  [["desktopPreview",desktopUrl],["mobilePreview",mobileUrl||desktopUrl]].forEach(function(item){
+    const box=$(item[0]);box.replaceChildren();
+    if(!item[1]){const span=document.createElement("span");span.className="preview-empty";span.textContent="ছবি নির্বাচন করুন";box.append(span);return;}
+    const img=document.createElement("img");img.src=item[1];img.alt="Optimized banner preview";
+    img.style.objectFit="contain";img.style.objectPosition="center";
+    box.append(img);
   });
 }
 function updatePreview(){
-  const url=state.previewUrl||(state.editing?"/api/public/banners/"+state.editing.id+"/image?v="+encodeURIComponent(state.editing.updated_at||""):"");
-  setPreview(url);
+  const version=encodeURIComponent(state.editing?.updated_at||"");
+  const desktopUrl=state.previewUrl||(state.editing?"/api/public/banners/"+state.editing.id+"/image?v="+version:"");
+  const mobileUrl=state.mobilePreviewUrl||(state.editing?"/api/public/banners/"+state.editing.id+"/image?variant=mobile&v="+version:"");
+  setPreview(desktopUrl,mobileUrl);
 }
 function applyMode(){
   const badge=$("modeBadge");
@@ -216,31 +219,52 @@ async function loadBanners(){
   state.banners=data.banners||[];state.customEnabled=Boolean(data.custom_enabled);applyMode();renderList();
   if(!state.editing)$("sortOrder").value=String((state.banners.length+1)*10);
 }
-async function createCompressedImage(file){
+async function createCompressedImage(file,targetWidth,targetHeight,fileName){
   if(!file)throw new Error("একটি ছবি নির্বাচন করুন।");
   if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("JPG, PNG অথবা WEBP ছবি নির্বাচন করুন।");
   let bitmap;
   try{bitmap=await createImageBitmap(file);}catch(_){throw new Error("ছবিটি পড়া যাচ্ছে না। অন্য ছবি চেষ্টা করুন।");}
-  const targetWidth=1920,targetHeight=600;
   const scale=Math.min(targetWidth/bitmap.width,targetHeight/bitmap.height);
   const width=Math.max(1,Math.round(bitmap.width*scale));
   const height=Math.max(1,Math.round(bitmap.height*scale));
   const canvas=document.createElement("canvas");canvas.width=targetWidth;canvas.height=targetHeight;
   const context=canvas.getContext("2d");
+  if(!context){bitmap.close();throw new Error("ছবি অপটিমাইজ করা যাচ্ছে না।");}
   context.clearRect(0,0,targetWidth,targetHeight);
   context.drawImage(bitmap,Math.round((targetWidth-width)/2),Math.round((targetHeight-height)/2),width,height);
   bitmap.close();
   let blob=null;
-  for(const quality of [0.88,0.82,0.76,0.70,0.64]){
+  for(const quality of [0.9,0.85,0.8,0.75,0.7,0.64]){
     blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
     if(blob&&blob.size<=2.2*1024*1024)break;
   }
-  if(!blob||blob.size>2.2*1024*1024)throw new Error("ছবিটি ২.২ MB-এর মধ্যে ছোট করা যাচ্ছে না।");
-  return new File([blob],"bazar-ghor-banner.webp",{type:"image/webp",lastModified:Date.now()});
+  if(!blob||blob.size>2.2*1024*1024)throw new Error("অপটিমাইজ করা ছবিটি ২.২ MB-এর মধ্যে রাখা যায়নি।");
+  return new File([blob],fileName,{type:"image/webp",lastModified:Date.now()});
+}
+async function createResponsiveImages(file){
+  const desktop=await createCompressedImage(file,1920,600,"bazar-ghor-desktop.webp");
+  const mobile=await createCompressedImage(file,960,300,"bazar-ghor-mobile.webp");
+  return {desktop,mobile};
 }
 $("bannerImage").addEventListener("change",function(){
-  revokePreview();const file=this.files&&this.files[0];
-  if(file){state.previewUrl=URL.createObjectURL(file);updatePreview();}
+  revokePreview();state.preparedFile=null;state.preparedImages=null;state.preparePromise=null;
+  const file=this.files&&this.files[0];
+  if(!file){setPreview("","");return;}
+  const selectedFile=file;
+  message("formMessage","কম্পিউটার ও ফোনের জন্য ছবি অপটিমাইজ হচ্ছে...");
+  state.preparePromise=(async function(){
+    const prepared=await createResponsiveImages(selectedFile);
+    if($("bannerImage").files?.[0]!==selectedFile)return null;
+    state.preparedFile=selectedFile;state.preparedImages=prepared;
+    state.previewUrl=URL.createObjectURL(prepared.desktop);
+    state.mobilePreviewUrl=URL.createObjectURL(prepared.mobile);
+    updatePreview();
+    message("formMessage","দুটি ডিভাইসের প্রিভিউ তৈরি হয়েছে। এখন আপলোড করতে পারেন।","ok");
+    return prepared;
+  })().catch(function(error){
+    message("formMessage",error.message,"err");
+    return null;
+  });
 });
 ["fitMode","positionMode","backgroundColor"].forEach(id=>$(id).addEventListener("change",updatePreview));
 $("cancelEditBtn").addEventListener("click",clearForm);
@@ -250,7 +274,10 @@ $("bannerForm").addEventListener("submit",async function(event){
   try{
     const file=$("bannerImage").files&&$("bannerImage").files[0];
     if(!file)throw new Error("একটি ছবি নির্বাচন করুন।");
-    const compressed=await createCompressedImage(file);
+    const prepared=state.preparedFile===file&&state.preparedImages
+      ?state.preparedImages
+      :(await createResponsiveImages(file));
+    if(!prepared)throw new Error("ছবির প্রিভিউ তৈরি হয়নি। আবার ছবি নির্বাচন করুন।");
     const form=new FormData();
     form.append("title","Slide "+(state.banners.length+1));
     form.append("alt_text","BAZAR GHOR banner");
@@ -260,11 +287,13 @@ $("bannerForm").addEventListener("submit",async function(event){
     form.append("background_color","#102b2c");
     form.append("sort_order",String((state.banners.length+1)*10));
     form.append("is_active","true");
-    form.append("image",compressed,compressed.name);
+    form.append("image",prepared.desktop,prepared.desktop.name);
+    form.append("mobile_image",prepared.mobile,prepared.mobile.name);
     message("formMessage","ছবি সেভ হচ্ছে...");
     const saved=await api("/api/admin/banners",{method:"POST",body:form,headers:{Accept:"application/json"}});
     $("bannerImage").value="";
-    revokePreview();setPreview("");
+    state.preparedFile=null;state.preparedImages=null;state.preparePromise=null;
+    revokePreview();setPreview("","");
     await loadBanners();
     message("formMessage",saved.message||"স্লাইডে ছবি যোগ হয়েছে।","ok");
   }catch(error){message("formMessage",error.message,"err");}

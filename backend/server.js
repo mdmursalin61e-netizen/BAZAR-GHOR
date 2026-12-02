@@ -634,14 +634,17 @@ app.get("/api/public/banners/:id/image", async (req, res) => {
     try {
         if (!isValidId(String(req.params.id))) return bad(res, "Invalid banner ID.", 400);
         const rows = await sql`
-            SELECT image_data, mime_type
+            SELECT image_data, mime_type, mobile_image_data, mobile_mime_type
             FROM hero_banners
             WHERE id = ${req.params.id}
             LIMIT 1
         `;
         if (!rows.length) return bad(res, "Banner image not found.", 404);
-        const image = Buffer.from(rows[0].image_data, "base64");
-        res.setHeader("Content-Type", rows[0].mime_type);
+        const useMobile = req.query.variant === "mobile" && Boolean(rows[0].mobile_image_data);
+        const selectedData = useMobile ? rows[0].mobile_image_data : rows[0].image_data;
+        const selectedMime = useMobile ? rows[0].mobile_mime_type : rows[0].mime_type;
+        const image = Buffer.from(selectedData, "base64");
+        res.setHeader("Content-Type", selectedMime);
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
         return res.send(image);
@@ -677,15 +680,22 @@ app.get("/api/admin/banners", requireAdmin, async (req, res) => {
 });
 
 app.post("/api/admin/banners", requireAdmin, imageUploadLimiter, (req, res) => {
-    imageUpload.single("image")(req, res, async (uploadError) => {
+    imageUpload.fields([
+        { name: "image", maxCount: 1 },
+        { name: "mobile_image", maxCount: 1 }
+    ])(req, res, async (uploadError) => {
         if (uploadError) return bad(res, uploadError.message || "Banner upload failed.", uploadError.code === "LIMIT_FILE_SIZE" ? 413 : 400);
         try {
             const fields = bannerFieldsFromRequest(req);
             if (fields.error) return bad(res, fields.error, 400);
-            if (!req.file) return bad(res, "ব্যানারের ছবি নির্বাচন করুন।", 400);
+            const uploadedFiles = req.files || {};
+            const desktopFile = uploadedFiles.image?.[0];
+            const mobileFile = uploadedFiles.mobile_image?.[0] || desktopFile;
+            if (!desktopFile) return bad(res, "ব্যানারের ছবি নির্বাচন করুন।", 400);
             const countRows = await sql`SELECT COUNT(*)::INTEGER AS total FROM hero_banners`;
             if (Number(countRows[0]?.total || 0) >= 12) return bad(res, "সর্বোচ্চ ১২টি স্লাইড রাখা যাবে। আগে একটি স্লাইড ডিলিট করুন।", 409);
-            const image = await inspectBannerImage(req.file);
+            const image = await inspectBannerImage(desktopFile);
+            const mobileImage = mobileFile === desktopFile ? image : await inspectBannerImage(mobileFile);
             let sortOrder = fields.value.sortOrder;
             if (sortOrder === null) {
                 const maxRows = await sql`SELECT COALESCE(MAX(sort_order), 0)::INTEGER AS max_order FROM hero_banners`;
@@ -694,11 +704,13 @@ app.post("/api/admin/banners", requireAdmin, imageUploadLimiter, (req, res) => {
             const inserted = await sql`
                 INSERT INTO hero_banners (
                     title, alt_text, link_url, image_data, mime_type, image_name,
+                    mobile_image_data, mobile_mime_type, mobile_image_name,
                     fit_mode, position_mode, background_color, is_active, sort_order
                 )
                 VALUES (
                     ${fields.value.title}, ${fields.value.altText}, ${fields.value.linkUrl},
                     ${image.imageData}, ${image.mimeType}, ${image.imageName},
+                    ${mobileImage.imageData}, ${mobileImage.mimeType}, ${mobileImage.imageName},
                     ${fields.value.fitMode}, ${fields.value.positionMode},
                     ${fields.value.backgroundColor}, ${fields.value.isActive}, ${sortOrder}
                 )
@@ -1644,6 +1656,12 @@ async function runMigrations() {
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
     `);
+
+    await step("hero_banners responsive image columns", async () => {
+        await sql`ALTER TABLE hero_banners ADD COLUMN IF NOT EXISTS mobile_image_data TEXT`;
+        await sql`ALTER TABLE hero_banners ADD COLUMN IF NOT EXISTS mobile_mime_type VARCHAR(40)`;
+        await sql`ALTER TABLE hero_banners ADD COLUMN IF NOT EXISTS mobile_image_name VARCHAR(255)`;
+    });
 
     await step("hero_banners sort index", () => sql`
         CREATE INDEX IF NOT EXISTS idx_hero_banners_active_order
