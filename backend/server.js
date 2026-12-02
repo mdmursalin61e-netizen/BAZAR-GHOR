@@ -7791,6 +7791,8 @@ app.get("/api/admin/customers", requireAdmin, async (req, res) => {
                 c.account_type, c.business_name,
                 m.shop_name, m.slug AS store_slug, m.status AS store_status,
                 m.admin_note AS store_admin_note,
+                m.moderation_action, m.moderation_reason, m.moderated_at,
+                m.reactivation_request_reason, m.reactivation_requested_at,
                 m.adult_manager_name, m.adult_manager_phone,
                 COALESCE((
                     SELECT COUNT(*)::INTEGER
@@ -7900,6 +7902,8 @@ app.get("/api/admin/customers/:id", requireAdmin, async (req, res) => {
                 m.district AS business_district, m.address AS business_address,
                 m.description AS business_description, m.status AS store_status,
                 m.admin_note AS store_admin_note,
+                m.moderation_action, m.moderation_reason, m.moderated_at,
+                m.reactivation_request_reason, m.reactivation_requested_at,
                 m.adult_manager_name, m.adult_manager_phone
             FROM customers c
             LEFT JOIN marketplace_seller_profiles m ON m.customer_id = c.id
