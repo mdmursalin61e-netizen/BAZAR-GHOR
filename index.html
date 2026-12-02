@@ -5071,6 +5071,109 @@ body.bazar-cart-open #bazarCartBackdrop{
   }
 }
 </style>
+<style id="BAZAR_GHOR_TWO_SLIDE_HERO_REFRESH_V1">
+/* Two refined homepage banners: cool royal blue and warm sunset orange. */
+#marketHeroCarousel .hero-slide{
+  isolation:isolate;
+  border:1px solid rgba(255,255,255,.12);
+}
+#marketHeroCarousel .hero-slide--gold{
+  color:#fff;
+  background:
+    radial-gradient(ellipse at 82% 48%,rgba(98,205,255,.34),transparent 34%),
+    radial-gradient(ellipse at 88% 92%,rgba(255,207,113,.2),transparent 30%),
+    linear-gradient(118deg,#101a45 0%,#17447f 52%,#246e9f 100%);
+}
+#marketHeroCarousel .hero-slide--gold::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  right:5%;
+  top:50%;
+  width:clamp(220px,31vw,405px);
+  aspect-ratio:1;
+  transform:translateY(-50%);
+  border:1px solid rgba(220,243,255,.36);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 14px rgba(220,243,255,.055),
+    0 0 0 34px rgba(220,243,255,.045),
+    inset 0 0 38px rgba(220,243,255,.08);
+}
+#marketHeroCarousel .hero-slide--gold .hero-brand-pill{
+  background:rgba(8,24,62,.48);
+  border-color:rgba(255,224,157,.58);
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+  backdrop-filter:blur(8px);
+}
+#marketHeroCarousel .hero-slide--gold .hero-slide-copy h2{
+  text-shadow:0 4px 22px rgba(3,13,42,.3);
+}
+#marketHeroCarousel .hero-slide--gold .hero-slide-cta{
+  box-shadow:0 10px 26px rgba(2,13,40,.28),inset 0 1px 0 rgba(255,255,255,.5);
+}
+#marketHeroCarousel .hero-slide--orange{
+  color:#fff9ef;
+  background:
+    radial-gradient(ellipse at 80% 43%,rgba(255,224,162,.44),transparent 35%),
+    radial-gradient(ellipse at 18% 100%,rgba(255,190,92,.2),transparent 39%),
+    linear-gradient(118deg,#76230f 0%,#bd3e12 48%,#ed7418 100%);
+}
+#marketHeroCarousel .hero-slide--orange::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  right:5%;
+  top:50%;
+  width:clamp(220px,31vw,405px);
+  aspect-ratio:1;
+  transform:translateY(-50%);
+  border:1px solid rgba(255,239,209,.5);
+  border-radius:50%;
+  box-shadow:
+    0 0 0 14px rgba(255,239,209,.09),
+    0 0 0 34px rgba(255,239,209,.055),
+    inset 0 0 42px rgba(255,224,177,.12);
+}
+#marketHeroCarousel .hero-slide--orange .hero-brand-pill{
+  color:#fff5e7;
+  background:rgba(82,25,10,.42);
+  border-color:rgba(255,236,202,.58);
+  box-shadow:0 8px 24px rgba(73,21,5,.22);
+  backdrop-filter:blur(8px);
+}
+#marketHeroCarousel .hero-slide--orange .hero-slide-kicker{
+  color:#ffe3a7;
+}
+#marketHeroCarousel .hero-slide--orange .hero-slide-copy h2{
+  color:#fffaf2!important;
+  text-shadow:0 4px 22px rgba(70,18,3,.25);
+}
+#marketHeroCarousel .hero-slide--orange .hero-slide-copy h2 strong{
+  color:#ffe19a!important;
+}
+#marketHeroCarousel .hero-slide--orange .hero-slide-copy p{
+  color:rgba(255,248,237,.9)!important;
+}
+#marketHeroCarousel .hero-slide--orange .hero-slide-cta{
+  box-shadow:0 10px 26px rgba(64,19,5,.28),inset 0 1px 0 rgba(255,255,255,.16);
+}
+#marketHeroCarousel .hero-slide--gold .hero-slide-visual,
+#marketHeroCarousel .hero-slide--orange .hero-slide-visual{
+  filter:drop-shadow(0 15px 19px rgba(0,0,0,.2));
+}
+@media(max-width:650px){
+  #marketHeroCarousel .hero-slide--gold::before,
+  #marketHeroCarousel .hero-slide--orange::before{
+    right:-7%;
+    width:56%;
+    opacity:.8;
+  }
+}
+</style>
+
 </head>
 
 <body>
@@ -5131,27 +5234,9 @@ body.bazar-cart-open #bazarCartBackdrop{
   <div id="categoryButtons" aria-hidden="true" style="display:none!important"></div>
 
   <section class="market-hero market-hero-carousel" id="marketHeroCarousel" aria-label="বাজার ঘরের প্রচারমূলক ব্যানার" tabindex="0">
-  <div class="hero-slide hero-slide--emerald is-active" data-hero-slide aria-hidden="false">
-    <div class="hero-slide-glow" aria-hidden="true"></div>
-    <div class="hero-slide-copy">
-      <div class="hero-brand-pill"><img class="hero-brand-logo" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4" alt=""><span>BAZAR GHOR</span></div>
-      <span class="hero-slide-kicker">আপনার প্রতিদিনের বাজার</span>
-      <h2>প্রতিদিনের কেনাকাটা<br><strong>এখন আরও সহজ!</strong></h2>
-      <p>পছন্দের পণ্য খুঁজুন, অর্ডার করুন এবং সুবিধামতো ঘরে গ্রহণ করুন।</p>
-      <a class="hero-slide-cta hero-slide-cta--gold" href="#products">এখনই কেনাকাটা <span aria-hidden="true">›</span></a>
-      <div class="hero-trust-line"><span>✦</span> ফ্যাশন <i>•</i> গ্যাজেট <i>•</i> দৈনন্দিন পণ্য</div>
-    </div>
-    <div class="hero-slide-visual hero-model-visual" aria-hidden="false">
-      <div class="hero-model-stage">
-        <img class="hero-model-image" src="/assets/brand/bazar-ghor-model-jacket.webp?v=20261202-mascot3" alt="সম্পূর্ণ ঘন চুলসহ কালো জ্যাকেট পরা BAZAR GHOR-এর 3D শপিং মডেল" width="320" height="384" loading="eager" fetchpriority="high" decoding="async">
-        <img class="hero-model-logo hero-model-logo--phone" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-appmark3" alt="BAZAR GHOR অ্যাপের আসল লোগো" aria-hidden="true">
-        <img class="hero-model-logo hero-model-logo--shirt" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-appmark3" alt="" aria-hidden="true">
-        <img class="hero-model-logo hero-model-logo--bag" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-appmark3" alt="" aria-hidden="true">
-      </div>
-    </div>
-  </div>
+  
 
-  <div class="hero-slide hero-slide--gold" data-hero-slide aria-hidden="true">
+  <div class="hero-slide hero-slide--gold is-active" data-hero-slide aria-hidden="false">
   <div class="hero-slide-glow" aria-hidden="true"></div>
   <div class="hero-slide-copy">
     <div class="hero-brand-pill"><img class="hero-brand-logo" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4" alt=""><span>BAZAR GHOR</span></div>
@@ -5253,9 +5338,8 @@ body.bazar-cart-open #bazarCartBackdrop{
   <div class="hero-carousel-dots" role="group" aria-label="ব্যানার নির্বাচন">
     <button type="button" data-hero-dot="0" class="is-active" aria-label="প্রথম ব্যানার" aria-pressed="true"></button>
     <button type="button" data-hero-dot="1" aria-label="দ্বিতীয় ব্যানার" aria-pressed="false"></button>
-    <button type="button" data-hero-dot="2" aria-label="তৃতীয় ব্যানার" aria-pressed="false"></button>
   </div>
-  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট তিনটি</span>
+  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট দুটি</span>
 </section>
 
 
