@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orders Management | BAZAR GHOR</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f5fa;
+    color: #202b3c;
+}
+
+.header {
+    background: #101c35;
+    color: white;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.header h2 { font-size: 21px; }
+
+.header p {
+    color: #b9c5d9;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.nav-btn {
+    background: #243b6b;
+    color: white;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.container {
+    padding: 30px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.top h1 { font-size: 26px; }
+
+button {
+    border: none;
+    padding: 10px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.refresh, .details-btn {
+    background: #2457d6;
+    color: white;
+}
+
+.logout, .delete-btn, .reject-handoff {
+    background: #e34b4b;
+    color: white;
+}
+
+.save, .restore-btn, .send-handoff, .approve-handoff {
+    background: #168653;
+    color: white;
+}
+
+.archive-btn {
+    background: #e5a126;
+    color: #202b3c;
+}
+
+.search {
+    width: 100%;
+    max-width: 380px;
+    padding: 12px;
+    border: 1px solid #d5dbe6;
+    border-radius: 7px;
+    outline: none;
+    background: white;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+}
+
+.tab {
+    background: #e3e8f1;
+    color: #26364e;
+}
+
+.tab.active {
+    background: #2457d6;
+    color: white;
+}
+
+.table-box {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.05);
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1250px;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #edf0f5;
+    text-align: left;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+th {
+    background: #f7f8fc;
+    color: #526078;
+    white-space: nowrap;
+}
+
+select, .admin-note-input, .delivery-input {
+    padding: 8px;
+    border: 1px solid #d5dbe6;
+    border-radius: 6px;
+    background: white;
+    font-size: 13px;
+}
+
+select, .admin-note-input {
+    max-width: 180px;
+}
+
+.message {
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 7px;
+    display: none;
+    font-weight: bold;
+}
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #778196;
+}
+
+.customer-info {
+    line-height: 1.7;
+    min-width: 150px;
+}
+
+.muted {
+    color: #778196;
+    font-size: 12px;
+}
+
+.action-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 110px;
+}
+
+.action-buttons button { width: 100%; }
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 20, 40, .65);
+    z-index: 9999;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.modal-content {
+    background: white;
+    width: 100%;
+    max-width: 1050px;
+    margin: 30px auto;
+    border-radius: 13px;
+    padding: 25px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.modal-header h2 { font-size: 21px; }
+
+.close-btn {
+    background: #ffe5e5;
+    color: #c62828;
+    font-size: 18px;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.detail-card {
+    background: #f5f7fb;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.detail-card p {
+    color: #78819a;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.detail-card strong { font-size: 14px; }
+
+.address-card { grid-column: 1 / -1; }
+
+.section-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.section-card h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #101c35;
+}
+
+.approval-row, .delivery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.timeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.timeline-item {
+    background: white;
+    border-left: 4px solid #2457d6;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.items-table {
+    width: 100%;
+    min-width: 850px;
+    margin-top: 12px;
+}
+
+.items-wrapper { overflow-x: auto; }
+
+.total-line {
+    text-align: right;
+    margin-top: 18px;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.handoff-box {
+    min-width: 230px;
+    padding: 10px;
+    background: #f5f7fb;
+    border-radius: 7px;
+    line-height: 1.5;
+}
+
+.handoff-box select {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 8px 0;
+}
+
+.handoff-box button {
+    margin: 4px 3px 0 0;
+}
+
+.handoff-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+    background: #e3e8f1;
+    color: #26364e;
+}
+
+.handoff-status.sent {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.handoff-status.accepted,
+.handoff-status.admin_approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.handoff-status.rejected,
+.handoff-status.admin_rejected {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.delivery-panel {
+    margin-top: 12px;
+    padding: 12px;
+    background: #eef5ff;
+    border: 1px solid #cbdcf8;
+    border-radius: 8px;
+}
+
+.delivery-panel h4 {
+    font-size: 13px;
+    margin-bottom: 10px;
+    color: #173d78;
+}
+
+.delivery-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.delivery-note {
+    margin-top: 9px;
+    padding: 9px;
+    background: white;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #334155;
+    overflow-wrap: anywhere;
+}
+
+.delivery-time {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.handoff-note {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #475569;
+    overflow-wrap: anywhere;
+}
+
+@media(max-width: 650px) {
+    .container { padding: 15px; }
+    .header { padding: 18px; }
+    .top h1 { font-size: 22px; }
+    .modal-content { padding: 16px; }
+    .detail-grid, .approval-row, .delivery-grid { grid-template-columns: 1fr; }
+    .address-card { grid-column: auto; }
+}
+.order-product-cell{display:flex;align-items:center;gap:9px;min-width:160px}
+.order-product-cell img,.order-product-placeholder{width:46px;height:46px;object-fit:contain;border-radius:8px;background:#f4f6fb;flex-shrink:0}
+.order-product-cell span{overflow-wrap:anywhere}
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header class="header">
+    <div>
+        <h2>BAZAR GHOR</h2>
+        <p>Bangladesh | Admin Orders, Approvals, Delivery &amp; Tracking</p>
+    </div>
+    <div class="header-actions">
+        <a class="nav-btn" href="/pages/dashboard.html">Dashboard</a>
+        <a class="nav-btn" href="/pages/products.html">Products</a>
+        <a class="nav-btn" href="/pages/returns.html">Returns &amp; Refunds</a>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="top">
+        <div>
+            <h1>Orders Management</h1>
+            <p>Approve orders, manage delivery, archive orders, or move them to Hidden Orders. Hidden orders can be restored; order and payment history are kept.</p>
+        </div>
+
+        <button class="refresh" onclick="loadOrders()">
+            Refresh Orders
+        </button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <input
+        type="search"
+        id="search"
+        class="search"
+        placeholder="Search order, customer name, phone..."
+        oninput="filterOrders()"
+    >
+
+    <div class="tabs">
+        <button id="activeTab" class="tab active" onclick="switchTab(false)">
+            Active Orders
+        </button>
+
+        <button id="archivedTab" class="tab" onclick="switchTab('archived')">
+            Archived Orders
+        </button>
+        <button id="hiddenTab" class="tab" onclick="switchTab('deleted')">
+            Hidden Orders
+        </button>
+    </div>
+
+    <section class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Order Number</th>
+                    <th>Customer</th>
+                    <th>Phone</th>
+                    <th>Total</th>
+                    <th>Approval</th>
+                    <th>Order Status</th>
+                    <th>Payment Status</th>
+                    <th>Delivery / Courier</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="ordersTable">
+                <tr>
+                    <td colspan="11" class="empty">Loading orders...</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<div class="modal" id="detailsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Order Details, Approval, Delivery &amp; Supplier Handover</h2>
+            <button class="close-btn" onclick="closeDetails()">âœ•</button>
+        </div>
+
+        <div id="detailsContent">Loading details...</div>
+    </div>
+</div>
+
+<script>
+let allOrders = [];
+let showingArchived = false;
+let showingDeleted = false;
+let supplierHandoffs = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function showMessage(message, success = false) {
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.style.display = "block";
+    box.style.background = success ? "#d9f7e7" : "#ffe0e0";
+    box.style.color = success ? "#126b3e" : "#a52222";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function formatDate(value) {
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? "-"
+        : date.toLocaleString();
+}
+
+function makeOptions(current, choices) {
+    return choices.map(value => `
+        <option value="${escapeHTML(value)}"
+            ${value === current ? "selected" : ""}>
+            ${escapeHTML(value)}
+        </option>
+    `).join("");
+}
+
+async function requestJSON(url, options = {}) {
+    const headers = {
+        ...(options.headers || {})
+    };
+
+    if (!(options.body instanceof FormData) && !headers["Content-Type"]) {
+        headers["Content-Type"] = "application/json";
+    }
+
+    const response = await fetch(url, {
+        credentials: "include",
+        cache: "no-store",
+        ...options,
+        headers
+    });
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid server response.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+async function logout() {
+    try {
+        await requestJSON("/api/admin/logout", { method: "POST" });
+    } finally {
+        window.location.replace("/pages/admin.html");
+    }
+}
+
+function switchTab(view) {
+    showingArchived = view === true || view === "archived";
+    showingDeleted = view === "deleted";
+
+    document.getElementById("activeTab").classList.toggle("active", !showingArchived && !showingDeleted);
+    document.getElementById("archivedTab").classList.toggle("active", showingArchived);
+    document.getElementById("hiddenTab").classList.toggle("active", showingDeleted);
+
+    loadOrders();
+}
+
+async function loadOrders() {
+    const table = document.getElementById("ordersTable");
+
+    table.innerHTML = `
+        <tr><td colspan="11" class="empty">Loading orders...</td></tr>
+    `;
+
+    try {
+        const query = showingDeleted
+            ? "deleted=true"
+            : "archived=" + showingArchived;
+        const data = await requestJSON(
+            `/api/admin/orders?${query}`
+        );
+
+        allOrders = Array.isArray(data.orders) ? data.orders : [];
+
+        filterOrders();
+
+    } catch (error) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="11" class="empty">
+                    ${escapeHTML(error.message)}
+                </td>
+            </tr>
+        `;
+    }
+}
+
+function renderOrders(orders) {
+    const table = document.getElementById("ordersTable");
+
+    if (!orders.length) {
+        table.innerHTML = `
+            <tr>
+                <td colspan="11" class="empty">
+                    ${showingDeleted
+                        ? "No hidden orders found."
+                        : (showingArchived ? "No archived orders found." : "No active orders found.")}
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    table.innerHTML = orders.map(order => {
+        const id = Number(order.id);
+        const approvalVal = order.approval_status || "pending";
+        const deliveryVal = order.delivery_status || order.supplier_progress || "pending";
+        const courierInfo = order.tracking_number
+            ? `${order.courier_name || "Courier"} (${order.tracking_number})`
+            : (order.courier_name || "-");
+
+        const activeActions = `
+            <button class="details-btn"
+                onclick="viewDetails(${id})">
+                Details / Approve / Track
+            </button>
+
+            <button class="save"
+                onclick="updateOrder(${id})">
+                Save
+            </button>
+
+            <button class="archive-btn"
+                onclick="archiveOrder(${id})">
+                Archive
+            </button>
+
+            <button class="delete-btn"
+                onclick="deleteOrder(${id})">
+                Move to Hidden
+            </button>
+        `;
+
+        const archivedActions = `
+            <button class="details-btn"
+                onclick="viewDetails(${id})">
+                View Details
+            </button>
+
+            <button class="restore-btn"
+                onclick="restoreOrder(${id})">
+                Restore
+            </button>
+
+            <button class="delete-btn"
+                onclick="deleteOrder(${id})">
+                Move to Hidden
+            </button>
+        `;
+
+        const hiddenActions = `
+            <button class="details-btn"
+                onclick="viewDetails(${id})">
+                View Details
+            </button>
+            <button class="restore-btn"
+                onclick="restoreOrder(${id})">
+                Restore to Active
+            </button>
+        `;
+
+        return `
+            <tr>
+                <td>${escapeHTML(order.id)}</td>
+
+                <td>
+                    <strong>${escapeHTML(order.order_number || "-")}</strong>
+                </td>
+
+                <td>
+                    <div class="customer-info">
+                        ${escapeHTML(order.customer_name || "Unknown")}
+                        <div class="muted">
+                            ${escapeHTML(order.customer_email || "")}
+                        </div>
+                    </div>
+                </td>
+
+                <td>${escapeHTML(order.customer_phone || "-")}</td>
+
+                <td>à§³${escapeHTML(order.total_amount ?? "0")}</td>
+
+                <td>
+                    ${
+                        showingArchived
+                        ? escapeHTML(approvalVal)
+                        : `<select id="approval-${id}">
+                            ${makeOptions(approvalVal, [
+                                "pending", "approved", "rejected"
+                            ])}
+                           </select>`
+                    }
+                </td>
+
+                <td>
+                    ${
+                        showingArchived
+                        ? escapeHTML(order.status || "-")
+                        : `<select id="status-${id}">
+                            ${makeOptions(order.status, [
+                                "pending", "confirmed", "processing",
+                                "shipped", "delivered", "cancelled"
+                            ])}
+                           </select>`
+                    }
+                </td>
+
+                <td>
+                    ${
+                        showingArchived
+                        ? escapeHTML(order.payment_status || "-")
+                        : `<span class="payment-status-text">${escapeHTML(order.payment_status || "-")}</span>`
+                    }
+                </td>
+
+                <td>
+                    <div><strong>${escapeHTML(deliveryVal)}</strong></div>
+                    <div class="muted">${escapeHTML(courierInfo)}</div>
+                </td>
+
+                <td>${escapeHTML(formatDate(order.created_at))}</td>
+
+                <td>
+                    <div class="action-buttons">
+                        ${showingDeleted ? hiddenActions : (showingArchived ? archivedActions : activeActions)}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+async function loadSupplierHandoffs() {
+    const data = await requestJSON(
+        "/api/admin/supplier-order-handoffs"
+    );
+
+    supplierHandoffs = Array.isArray(data.handoffs)
+        ? data.handoffs
+        : [];
+
+    return supplierHandoffs;
+}
+
+async function loadOrderTrackingTimeline(orderId) {
+    try {
+        const data = await requestJSON(
+            `/api/admin/orders/${encodeURIComponent(orderId)}/tracking`
+        );
+
+        return Array.isArray(data.events) ? data.events : [];
+
+    } catch (error) {
+        console.error("Admin tracking timeline error:", error);
+        return [];
+    }
+}
+
+async function viewDetails(id) {
+    const modal = document.getElementById("detailsModal");
+    const content = document.getElementById("detailsContent");
+
+    const order = allOrders.find(
+        item => Number(item.id) === Number(id)
+    );
+
+    if (!order) {
+        showMessage("Order not found.");
+        return;
+    }
+
+    modal.style.display = "block";
+    content.innerHTML = "Loading order details...";
+
+    try {
+        const [itemsData, , events] = await Promise.all([
+            requestJSON(`/api/admin/orders/${id}/items`),
+            loadSupplierHandoffs(),
+            loadOrderTrackingTimeline(id)
+        ]);
+
+        const items = Array.isArray(itemsData.items)
+            ? itemsData.items
+            : [];
+
+        const itemRows = items.length
+            ? items.map(item => `
+                <tr>
+                    <td><div class="order-product-cell">${item.product_image_url?`<img src="${escapeHTML(item.product_image_url)}" alt="${escapeHTML(item.product_name)}" loading="lazy">`:`<span class="order-product-placeholder">🛍️</span>`}<span>${escapeHTML(item.product_name)}</span></div></td>
+                    <td>à§³${escapeHTML(item.unit_price)}</td>
+                    <td>${escapeHTML(item.quantity)}</td>
+                    <td>à§³${escapeHTML(item.subtotal)}</td>
+                    <td>
+                        <div class="handoff-box"
+                             id="supplier-box-${Number(item.id)}">
+                            Loading supplier options...
+                        </div>
+                    </td>
+                </tr>
+            `).join("")
+            : `
+                <tr>
+                    <td colspan="5" class="empty">
+                        No product items found.
+                    </td>
+                </tr>
+            `;
+
+        const timelineHtml = events.length
+            ? events.map(ev => `
+                <div class="timeline-item">
+                    <strong>${escapeHTML(ev.event_type || "update")}</strong>:
+                    ${escapeHTML(ev.new_value || ev.status || "")}
+                    ${ev.note ? `â€” ${escapeHTML(ev.note)}` : ""}
+                    <div class="muted">${escapeHTML(formatDate(ev.created_at))}</div>
+                </div>
+            `).join("")
+            : `<p class="muted">Order created (${escapeHTML(formatDate(order.created_at))}) Â· Status: ${escapeHTML(order.status || "pending")}</p>`;
+
+        content.innerHTML = `
+            <div class="detail-grid">
+                <div class="detail-card">
+                    <p>Order Number</p>
+                    <strong>${escapeHTML(order.order_number)}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Order ID</p>
+                    <strong>${escapeHTML(order.id)}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Customer Name</p>
+                    <strong>${escapeHTML(order.customer_name || "-")}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Phone Number</p>
+                    <strong>${escapeHTML(order.customer_phone || "-")}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Email</p>
+                    <strong>${escapeHTML(order.customer_email || "-")}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Payment Method</p>
+                    <strong>${escapeHTML(
+                        (order.payment_method || "-").toUpperCase()
+                    )}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Payment Status</p>
+                    <strong>${escapeHTML(order.payment_status || "-")}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Transaction ID</p>
+                    <strong>${escapeHTML(
+                        order.payment_reference || "Not provided"
+                    )}</strong>
+                </div>
+
+                <div class="detail-card address-card">
+                    <p>Delivery Address</p>
+                    <strong>${escapeHTML(order.delivery_address || "-")}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Approval / Order Status</p>
+                    <strong>${escapeHTML((order.approval_status || "pending") + " / " + (order.status || "-"))}</strong>
+                </div>
+
+                <div class="detail-card">
+                    <p>Order Date</p>
+                    <strong>${escapeHTML(formatDate(order.created_at))}</strong>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Admin Order Approval</h3>
+                <div class="approval-row">
+                    <select id="modal-approval-status" style="max-width:none;">
+                        ${makeOptions(order.approval_status || "pending", ["pending", "approved", "rejected"])}
+                    </select>
+                    <input type="text" id="modal-approval-note" class="delivery-input"
+                        placeholder="Approval / rejection note"
+                        value="${escapeHTML(order.approval_note || "")}">
+                </div>
+                <div style="margin-top:10px;">
+                    <button type="button" class="save" onclick="saveOrderApproval(${order.id})">
+                        Save Approval Decision
+                    </button>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Delivery Management, GPS &amp; Courier Sync</h3>
+                <div class="delivery-grid">
+                    <select id="modal-delivery-status" style="max-width:none;">
+                        ${makeOptions(order.delivery_status || "pending", [
+                            "pending", "processing", "preparing",
+                            "ready_for_dispatch", "shipped", "in_transit",
+                            "delivered", "cancelled"
+                        ])}
+                    </select>
+                    <input type="text" id="modal-courier-name" class="delivery-input"
+                        placeholder="Courier name (e.g. Steadfast, Pathao, RedX)"
+                        value="${escapeHTML(order.courier_name || "")}">
+                    <input type="text" id="modal-tracking-code" class="delivery-input"
+                        placeholder="Courier tracking code"
+                        value="${escapeHTML(order.tracking_number || "")}">
+                    <input type="text" id="modal-gps-location" class="delivery-input"
+                        placeholder="GPS / Current location (e.g. Dhaka Hub or 22.89, 89.90)"
+                        value="${escapeHTML(order.delivery_location || order.current_location || "")}">
+                </div>
+                <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="details-btn" onclick="saveDeliveryAndCourier(${order.id})">
+                        Save Delivery &amp; GPS
+                    </button>
+                    <button type="button" class="save" onclick="syncCourierTracking(${order.id})">
+                        Sync Courier API
+                    </button>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <h3>Customer Order Tracking Timeline</h3>
+                <div class="timeline-list">${timelineHtml}</div>
+            </div>
+
+            <h3>Ordered Products &amp; Supplier Assignment</h3>
+
+            <p class="muted" style="margin-top:8px;">
+                à¦ªà§à¦°à¦¤à¦¿à¦Ÿà¦¿ à¦ªà¦£à§à¦¯à§‡à¦° à¦œà¦¨à§à¦¯ Admin à¦à¦•à¦œà¦¨ Supplier à¦¨à¦¿à¦°à§à¦¬à¦¾à¦šà¦¨ à¦•à¦°à§‡ à¦ªà¦¾à¦ à¦¾à¦¤à§‡ à¦ªà¦¾à¦°à¦¬à§‡à¦¨à¥¤
+            </p>
+
+            <div class="items-wrapper">
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                            <th>Supplier Handover</th>
+                        </tr>
+                    </thead>
+                    <tbody>${itemRows}</tbody>
+                </table>
+            </div>
+
+            <div class="total-line">
+                Total: à§³${escapeHTML(order.total_amount ?? "0")}
+            </div>
+        `;
+
+        for (const item of items) {
+            loadSupplierOptions(order.id, item);
+        }
+
+    } catch (error) {
+        content.innerHTML = `
+            <p class="empty">${escapeHTML(error.message)}</p>
+        `;
+    }
+}
+
+async function saveOrderApproval(orderId) {
+    const approvalStatus = document.getElementById("modal-approval-status")?.value;
+    const approvalNote = document.getElementById("modal-approval-note")?.value || "";
+    try {
+        const data = await requestJSON(`/api/admin/orders/${orderId}/approval`, {
+            method: "PATCH",
+            body: JSON.stringify({
+                approval_status: approvalStatus,
+                approval_note: approvalNote.trim()
+            })
+        });
+        showMessage(data.message || "Order approval updated.", true);
+        await loadOrders();
+        await viewDetails(orderId);
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+async function saveDeliveryAndCourier(orderId) {
+    const deliveryStatus = document.getElementById("modal-delivery-status")?.value;
+    const courierName = document.getElementById("modal-courier-name")?.value || "";
+    const trackingCode = document.getElementById("modal-tracking-code")?.value || "";
+    const gpsLocation = document.getElementById("modal-gps-location")?.value || "";
+
+    try {
+        const data = await requestJSON(`/api/admin/orders/${orderId}/delivery`, {
+            method: "PATCH",
+            body: JSON.stringify({
+                delivery_status: deliveryStatus,
+                courier_name: courierName.trim(),
+                tracking_number: trackingCode.trim(),
+                delivery_location: gpsLocation.trim()
+            })
+        });
+        showMessage(data.message || "Delivery & GPS updated.", true);
+        await loadOrders();
+        await viewDetails(orderId);
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+async function syncCourierTracking(orderId) {
+    try {
+        const data = await requestJSON(`/api/admin/orders/${orderId}/courier-sync`, {
+            method: "POST"
+        });
+        showMessage(data.message || "Courier tracking synced.", true);
+        await loadOrders();
+        await viewDetails(orderId);
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+async function loadSupplierOptions(orderId, item) {
+    const box = document.getElementById(
+        `supplier-box-${Number(item.id)}`
+    );
+
+    if (!box) return;
+
+    try {
+        const data = await requestJSON(
+            `/api/admin/orders/${encodeURIComponent(orderId)}` +
+            `/items/${encodeURIComponent(item.id)}/supplier-options`
+        );
+
+        const options = Array.isArray(data.suppliers)
+            ? data.suppliers
+            : Array.isArray(data.options)
+                ? data.options
+                : Array.isArray(data.supplier_options)
+                    ? data.supplier_options
+                    : [];
+
+        const existing = supplierHandoffs.find(
+            handoff =>
+                Number(handoff.order_item_id) === Number(item.id)
+        );
+
+        const reassigning = Boolean(
+            existing && existing.status === "admin_rejected"
+        );
+
+        if (existing && !reassigning) {
+            renderExistingHandoff(box, existing);
+            return;
+        }
+
+        if (showingArchived) {
+            if (existing) {
+                renderExistingHandoff(box, existing);
+                const archivedNote = document.createElement("p");
+                archivedNote.className = "handoff-note";
+                archivedNote.textContent =
+                    "Archived order: no new supplier assignment.";
+                box.appendChild(archivedNote);
+            } else {
+                box.textContent =
+                    "Archived order: no new supplier assignment.";
+            }
+            return;
+        }
+
+        if (!options.length) {
+            if (reassigning) {
+                renderExistingHandoff(box, existing);
+                const unavailable = document.createElement("p");
+                unavailable.className = "handoff-note";
+                unavailable.textContent =
+                    "No other approved and available supplier found.";
+                box.appendChild(unavailable);
+            } else {
+                box.textContent =
+                    "No approved and available supplier found.";
+            }
+            return;
+        }
+
+        if (reassigning) {
+            renderExistingHandoff(box, existing);
+            const reassignNote = document.createElement("p");
+            reassignNote.className = "handoff-note";
+            reassignNote.textContent =
+                "Previous supplier rejection is saved. Select another approved supplier below.";
+            box.appendChild(reassignNote);
+        } else {
+            box.replaceChildren();
+        }
+        const select = document.createElement("select");
+        select.id = `supplier-select-${Number(item.id)}`;
+
+        const first = document.createElement("option");
+        first.value = "";
+        first.textContent = "Select Supplier";
+        select.appendChild(first);
+
+        options.forEach(supplier => {
+            const option = document.createElement("option");
+
+            option.value = supplier.supplier_product_id;
+
+            option.textContent =
+                (supplier.supplier_name || "Supplier") +
+                (supplier.business_name
+                    ? " - " + supplier.business_name
+                    : "") +
+                " | Stock: " +
+                (supplier.stock_available ?? "N/A");
+
+            select.appendChild(option);
+        });
+
+        const sendButton = document.createElement("button");
+        sendButton.type = "button";
+        sendButton.className = "send-handoff";
+        sendButton.textContent = "Send to Supplier";
+
+        sendButton.addEventListener("click", () => {
+            sendToSupplier(
+                orderId,
+                item.id,
+                select.value,
+                sendButton
+            );
+        });
+
+        box.append(select, sendButton);
+
+    } catch (error) {
+        box.textContent =
+            "Supplier options error: " + error.message;
+    }
+}
+
+function renderDeliveryProgress(box, handoff) {
+    const panel = document.createElement("div");
+    panel.className = "delivery-panel";
+
+    const heading = document.createElement("h4");
+    heading.textContent = "Supplier Delivery Progress";
+
+    const status = document.createElement("div");
+    status.className = "delivery-status";
+
+    const currentStatus = String(
+        handoff.delivery_status || "not_started"
+    ).replaceAll("_", " ");
+
+    status.textContent = "Status: " + currentStatus;
+
+    panel.append(heading, status);
+
+    const note = document.createElement("div");
+    note.className = "delivery-note";
+
+    if (handoff.delivery_note) {
+        note.textContent =
+            "Supplier Update: " + handoff.delivery_note;
+    } else {
+        note.textContent = "No delivery update note provided.";
+    }
+
+    panel.appendChild(note);
+
+    const updated = document.createElement("p");
+    updated.className = "delivery-time";
+
+    updated.textContent = handoff.delivery_updated_at
+        ? "Last Updated: " + formatDate(handoff.delivery_updated_at)
+        : "No delivery update time available.";
+
+    panel.appendChild(updated);
+
+    box.appendChild(panel);
+}
+
+function renderExistingHandoff(box, handoff) {
+    box.replaceChildren();
+
+    const supplierName = document.createElement("strong");
+    supplierName.textContent =
+        handoff.supplier_name || "Assigned Supplier";
+
+    const status = document.createElement("div");
+    status.style.marginTop = "7px";
+
+    const badge = document.createElement("span");
+    badge.className =
+        "handoff-status " + (handoff.status || "sent");
+
+    badge.textContent =
+        String(handoff.status || "sent").replaceAll("_", " ");
+
+    status.appendChild(badge);
+
+    box.append(supplierName, status);
+
+    if (handoff.supplier_response_note) {
+        const response = document.createElement("p");
+        response.className = "handoff-note";
+        response.textContent =
+            "Supplier response: " + handoff.supplier_response_note;
+
+        box.appendChild(response);
+    }
+
+    if (handoff.admin_note) {
+        const note = document.createElement("p");
+        note.className = "handoff-note";
+        note.textContent = "Admin note: " + handoff.admin_note;
+
+        box.appendChild(note);
+    }
+
+    if (handoff.status === "admin_approved") {
+        renderDeliveryProgress(box, handoff);
+    }
+
+    if (
+        handoff.status === "accepted" ||
+        handoff.status === "rejected"
+    ) {
+        const noteInput = document.createElement("input");
+        noteInput.type = "text";
+        noteInput.className = "admin-note-input";
+        noteInput.id = `review-note-${Number(handoff.id)}`;
+        noteInput.placeholder = "Admin review note (optional)";
+        noteInput.style.width = "100%";
+        noteInput.style.marginTop = "9px";
+
+        const reviewButton = document.createElement("button");
+        reviewButton.type = "button";
+
+        if (handoff.status === "accepted") {
+            reviewButton.className = "approve-handoff";
+            reviewButton.textContent = "Final Approve";
+        } else {
+            reviewButton.className = "reject-handoff";
+            reviewButton.textContent = "Final Reject";
+        }
+
+        reviewButton.addEventListener("click", () => {
+            const decision =
+                handoff.status === "accepted"
+                    ? "approved"
+                    : "rejected";
+
+            reviewHandoff(
+                handoff.id,
+                decision,
+                noteInput.value,
+                reviewButton
+            );
+        });
+
+        box.append(noteInput, reviewButton);
+
+    } else if (handoff.status === "sent") {
+        const waiting = document.createElement("p");
+        waiting.className = "handoff-note";
+        waiting.textContent =
+            "Waiting for Supplier response.";
+
+        box.appendChild(waiting);
+
+    } else {
+        const completed = document.createElement("p");
+        completed.className = "handoff-note";
+        completed.textContent =
+            "Admin review completed.";
+
+        box.appendChild(completed);
+    }
+}
+
+async function sendToSupplier(orderId, itemId, supplierProductId, button) {
+    if (!supplierProductId) {
+        showMessage("Please select a Supplier first.");
+        return;
+    }
+
+    const confirmed = confirm(
+        "Send this order item to the selected Supplier?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+        const data = await requestJSON(
+            `/api/admin/orders/${encodeURIComponent(orderId)}` +
+            `/items/${encodeURIComponent(itemId)}/handoff`,
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    supplier_product_id: Number(supplierProductId)
+                })
+            }
+        );
+
+        showMessage(
+            data.message || "Order sent to Supplier successfully.",
+            true
+        );
+
+        await viewDetails(orderId);
+
+    } catch (error) {
+        showMessage(error.message);
+        button.disabled = false;
+        button.textContent = "Send to Supplier";
+    }
+}
+
+async function reviewHandoff(handoffId, decision, note, button) {
+    const actionText = decision === "approved"
+        ? "approve"
+        : "reject";
+
+    const confirmed = confirm(
+        `Are you sure you want to ${actionText} this Supplier response?`
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+        const data = await requestJSON(
+            `/api/admin/supplier-order-handoffs/` +
+            `${encodeURIComponent(handoffId)}/review`,
+            {
+                method: "PATCH",
+                body: JSON.stringify({
+                    decision,
+                    note: String(note || "").trim()
+                })
+            }
+        );
+
+        showMessage(
+            data.message || "Supplier response reviewed successfully.",
+            true
+        );
+
+        await loadSupplierHandoffs();
+
+        const currentOrder = getCurrentModalOrder();
+
+        if (currentOrder) {
+            await viewDetails(currentOrder.id);
+        }
+
+    } catch (error) {
+        showMessage(error.message);
+        button.disabled = false;
+        button.textContent =
+            decision === "approved" ? "Final Approve" : "Final Reject";
+    }
+}
+
+function getCurrentModalOrder() {
+    const content = document.getElementById("detailsContent");
+    const heading = content.querySelector(".detail-card strong");
+
+    if (!heading) return null;
+
+    const orderNumber = heading.textContent;
+
+    return allOrders.find(
+        order => String(order.order_number) === String(orderNumber)
+    ) || null;
+}
+
+function closeDetails() {
+    document.getElementById("detailsModal").style.display = "none";
+}
+
+document.getElementById("detailsModal").addEventListener("click", event => {
+    if (event.target.id === "detailsModal") {
+        closeDetails();
+    }
+});
+
+async function updateOrder(id) {
+    const statusElement = document.getElementById(`status-${id}`);
+    const approvalElement = document.getElementById(`approval-${id}`);
+
+    if (!statusElement) return;
+
+    try {
+        const data = await requestJSON(`/api/admin/orders/${id}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({
+                status: statusElement.value
+            })
+        });
+
+        showMessage(data.message || "Order updated successfully!", true);
+        await loadOrders();
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+async function archiveOrder(id) {
+    const order = allOrders.find(item => Number(item.id) === Number(id));
+
+    if (!order) return;
+
+    const confirmed = confirm(
+        `Archive order ${order.order_number}?\n\nIt will disappear from Active Orders. You can restore it later.`
+    );
+
+    if (!confirmed) return;
+
+    await performOrderAction(
+        `/api/admin/orders/${id}/archive`,
+        "PATCH",
+        "Order archived successfully.",
+        "archived"
+    );
+}
+
+async function restoreOrder(id) {
+    const order = allOrders.find(item => Number(item.id) === Number(id));
+
+    if (!order) return;
+
+    const confirmed = confirm(
+        `Restore order ${order.order_number} to Active Orders?`
+    );
+
+    if (!confirmed) return;
+
+    await performOrderAction(
+        `/api/admin/orders/${id}/restore`,
+        "PATCH",
+        "Order restored successfully.",
+        "active"
+    );
+}
+
+async function deleteOrder(id) {
+    const order = allOrders.find(item => Number(item.id) === Number(id));
+
+    if (!order) return;
+
+    const confirmed = confirm(
+        `Move order ${order.order_number} to Hidden Orders?\n\nIt will disappear from operational lists, but payment, delivery, item and audit history will remain saved. You can restore it later.`
+    );
+
+    if (!confirmed) return;
+
+    await performOrderAction(
+        `/api/admin/orders/${id}`,
+        "DELETE",
+        "Order moved to Hidden Orders. History was preserved.",
+        "deleted"
+    );
+}
+
+async function performOrderAction(url, method, successMessage, nextView) {
+    try {
+        const data = await requestJSON(url, { method });
+
+        if (nextView) {
+            showingArchived = nextView === "archived";
+            showingDeleted = nextView === "deleted";
+            document.getElementById("activeTab").classList.toggle("active", nextView === "active");
+            document.getElementById("archivedTab").classList.toggle("active", showingArchived);
+            document.getElementById("hiddenTab").classList.toggle("active", showingDeleted);
+        }
+
+        await loadOrders();
+        showMessage(data.message || successMessage, true);
+
+    } catch (error) {
+        showMessage(error.message);
+    }
+}
+
+function filterOrders() {
+    const query = document.getElementById("search")
+        .value.trim().toLowerCase();
+
+    const filtered = allOrders.filter(order => {
+        if (!query) return true;
+        const hay = [
+            order.id,
+            order.order_number,
+            order.customer_name,
+            order.customer_phone,
+            order.customer_email,
+            order.tracking_number,
+            order.courier_name
+        ].map(v => String(v ?? "").toLowerCase()).join(" ");
+        return hay.includes(query);
+    });
+
+    renderOrders(filtered);
+}
+
+loadOrders();
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

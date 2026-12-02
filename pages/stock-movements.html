@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Stock Movement History | BAZAR GHOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5fa;color:#202b3c}
+header{background:#101c35;color:white;padding:18px 25px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;background:#243b6b;padding:10px 14px;border-radius:7px}
+main{max-width:1400px;margin:28px auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card{background:white;border:1px solid #e4e9f1;border-radius:12px;padding:20px;margin:15px 0}
+.muted{color:#718096;font-size:13px;line-height:1.6}
+button{border:0;border-radius:7px;padding:11px 16px;background:#2457d6;color:#fff;font-weight:bold;cursor:pointer}
+.table-wrap{overflow-x:auto}
+table{width:100%;min-width:850px;border-collapse:collapse}
+th,td{padding:13px 11px;border-bottom:1px solid #edf0f5;text-align:left;font-size:13px}
+th{background:#f7f8fc;color:#526078;white-space:nowrap}
+.movement{display:inline-block;padding:6px 9px;border-radius:18px;font-size:12px;font-weight:bold}
+.deducted{background:#fee2e2;color:#991b1b}
+.restocked{background:#dcfce7;color:#166534}
+.empty{text-align:center;padding:35px;color:#778196}
+.message{padding:12px;background:#fff0f0;color:#a52222;border-radius:7px;display:none}
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+<body>
+<header>
+    <strong>BAZAR GHOR | Stock Movement History</strong>
+    <a href="/pages/dashboard.html">Admin Dashboard</a>
+</header>
+
+<main>
+    <div class="top">
+        <div>
+            <h1>Stock Movement History</h1>
+            <p class="muted">
+                Order stock deductions and automatic restorations.
+                The latest 500 records are shown.
+            </p>
+        </div>
+        <button id="refreshButton" type="button">Refresh History</button>
+    </div>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Product ID</th>
+                        <th>Movement</th>
+                        <th>Quantity</th>
+                    </tr>
+                </thead>
+                <tbody id="movementRows">
+                    <tr><td colspan="7" class="empty">Loading history...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
+async function loadMovements() {
+    $("movementRows").innerHTML =
+        '<tr><td colspan="7" class="empty">Loading history...</td></tr>';
+
+    $("message").style.display = "none";
+
+    try {
+        const response = await fetch(
+            "/api/admin/inventory/order-stock-ledger",
+            {
+                credentials: "include",
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+            window.location.replace("/pages/admin.html");
+            return;
+        }
+
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "Could not load stock history.");
+        }
+
+        const movements = Array.isArray(data.movements)
+            ? data.movements
+            : [];
+
+        if (!movements.length) {
+            $("movementRows").innerHTML =
+                '<tr><td colspan="7" class="empty">No stock movement records found.</td></tr>';
+            return;
+        }
+
+        $("movementRows").innerHTML = movements.map(item => {
+            const restored = item.movement_type === "restocked";
+
+            return `
+                <tr>
+                    <td>${escapeHTML(formatDate(item.created_at))}</td>
+                    <td>${escapeHTML(item.order_number || item.order_id)}</td>
+                    <td>${escapeHTML(item.customer_name || "—")}</td>
+                    <td>${escapeHTML(item.product_name)}</td>
+                    <td>${escapeHTML(item.product_id)}</td>
+                    <td>
+                        <span class="movement ${restored ? "restocked" : "deducted"}">
+                            ${restored ? "Stock Restored" : "Stock Deducted"}
+                        </span>
+                    </td>
+                    <td>
+                        <strong>${restored ? "+" : "-"}${escapeHTML(item.quantity)}</strong>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+    } catch (error) {
+        $("movementRows").innerHTML =
+            '<tr><td colspan="7" class="empty">Unable to load history.</td></tr>';
+
+        $("message").textContent = error.message;
+        $("message").style.display = "block";
+    }
+}
+
+$("refreshButton").addEventListener("click", loadMovements);
+
+loadMovements();
+</script>
+</body>
+</html>

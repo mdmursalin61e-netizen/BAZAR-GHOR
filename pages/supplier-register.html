@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<meta name="description" content="বাজার ঘরে বিক্রেতা হিসেবে যুক্ত হওয়ার তথ্য।">
+<title>Supplier Onboarding | BAZAR GHOR</title>
+<link rel="stylesheet" href="/assets/supplier-portal.css?v=2">
+<link rel="icon" href="/assets/brand/bazar-ghor-favicon-32.png">
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--bg:#f4f7fb;--text:#1d2d43;--muted:#68798e;--line:#e4eaf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 Inter,"Hind Siliguri",Arial,sans-serif}
+header{background:linear-gradient(115deg,#10243a,#174b78);color:white;padding:17px max(16px,calc((100vw - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:900}
+.brand img{width:42px;height:42px;object-fit:contain}
+.brand small{display:block;color:#dce8f5;font-size:11px;font-weight:600}
+header a.action{color:#fff;text-decoration:none;background:#ffffff1b;border:1px solid #ffffff38;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:800}
+main{max-width:880px;margin:35px auto;padding:0 16px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,38px);box-shadow:0 10px 34px #10243a0b}
+.eyebrow{color:var(--blue);font-weight:900;font-size:12px;letter-spacing:.04em}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.25;margin:8px 0 10px;color:var(--navy)}
+p{color:var(--muted);margin:0 0 14px}
+.steps{display:grid;gap:12px;margin:23px 0}
+.step{display:flex;gap:13px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe}
+.number{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#eaf3fb;color:var(--blue);font-weight:900}
+.step strong{display:block;color:var(--navy);margin-bottom:2px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 17px;border-radius:10px;text-decoration:none;font-weight:900;font-size:13px}
+.primary{background:var(--blue);color:#fff}.secondary{background:#edf2f8;color:#24364d}
+.note{margin-top:19px;background:#fff8e8;border:1px solid #f0dfba;color:#79591e;border-radius:11px;padding:14px;font-size:13px}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}
+@media(max-width:520px){main{margin:18px auto}.step{padding:11px}}
+</style>
+<link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+</head>
+<body class="supplier-info-page">
+<header>
+  <a class="brand" href="/">
+    <img src="/assets/brand/bazar-ghor-icon-192.webp" alt="">
+    <span>বাজার ঘর<small>BAZAR GHOR</small></span>
+  </a>
+  <a class="action" href="/">শপে ফিরে যান</a>
+</header>
+<main>
+  <section class="card">
+    <span class="eyebrow">SELLER / SUPPLIER PROGRAM</span>
+    <h1>বাজার ঘরে বিক্রেতা হিসেবে যুক্ত হোন</h1>
+    <p>আপনার ব্যবসা ও পণ্য বাজার ঘরের ক্রেতাদের সামনে তুলে ধরতে আমাদের Supplier Program সম্পর্কে জানুন।</p>
+    <div class="steps">
+      <div class="step"><span class="number">১</span><div><strong>ব্যবসার তথ্য প্রস্তুত করুন</strong><p>ব্যবসার নাম, যোগাযোগের তথ্য, ঠিকানা এবং পণ্যের বিবরণ প্রস্তুত রাখুন।</p></div></div>
+      <div class="step"><span class="number">২</span><div><strong>অনবোর্ডিং যাচাই</strong><p>Supplier account কেবল অনুমোদিত প্রশাসনিক যাচাইয়ের পর সক্রিয় করা হয়।</p></div></div>
+      <div class="step"><span class="number">৩</span><div><strong>Supplier Portal ব্যবহার করুন</strong><p>অনুমোদিত অ্যাকাউন্ট থাকলে লগইন করে পণ্য, স্টক ও অর্ডার পরিচালনা করুন।</p></div></div>
+    </div>
+    <div class="actions">
+      <a class="primary" href="/pages/supplier-login.html">Supplier Login</a>
+      <a class="secondary" href="/pages/supplier-center.html">Supplier Operations</a>
+    </div>
+    <div class="note"><strong>গুরুত্বপূর্ণ:</strong> এই repository-তে public self-registration API নেই। তাই এখানে কোনো ভুয়া registration form দেখানো হচ্ছে না। নতুন supplier onboarding-এর জন্য বাজার ঘরের প্রশাসনিক দলের অনুমোদন প্রয়োজন।</div>
+  </section>
+</main>
+<footer>© 2026 বাজার ঘর · Bazar Ghor</footer>
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

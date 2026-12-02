@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Analytics | BAZAR GHOR</title>
+
+<style>
+:root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --text: #172033;
+    --muted: #778196;
+    --primary: #2457d6;
+    --border: #e7eaf1;
+    --green: #159b68;
+    --red: #d94b54;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+header {
+    background: #101c3a;
+    color: white;
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    font-size: 21px;
+    margin: 0;
+}
+
+header span {
+    font-size: 12px;
+    color: #c4d2f4;
+}
+
+.container {
+    width: min(1200px, 92%);
+    margin: 28px auto;
+}
+
+.notice {
+    background: #fff5db;
+    color: #785300;
+    border: 1px solid #f0dfa9;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin-bottom: 22px;
+    line-height: 1.6;
+    font-size: 13px;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.toolbar h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+input, button {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: white;
+    font-size: 13px;
+}
+
+button {
+    background: var(--primary);
+    color: white;
+    border: 0;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: .9;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.card, .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 3px 12px rgba(20,35,70,.035);
+}
+
+.card small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.card h2 {
+    font-size: 25px;
+    margin: 12px 0 5px;
+}
+
+.card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.green {
+    color: var(--green);
+}
+
+.red {
+    color: var(--red);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.panel h3 {
+    font-size: 16px;
+    margin: 0 0 20px;
+}
+
+.chart {
+    height: 220px;
+    display: flex;
+    align-items: end;
+    gap: 9px;
+    border-bottom: 1px solid var(--border);
+    padding-top: 15px;
+}
+
+.bar-wrap {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.bar {
+    width: min(35px, 80%);
+    min-height: 3px;
+    background: var(--primary);
+    border-radius: 5px 5px 0 0;
+}
+
+.bar-label {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.status-row:last-child {
+    border-bottom: 0;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th, td {
+    padding: 13px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 25px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width:750px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .toolbar {
+        align-items: flex-start;
+    }
+}
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR <span>ADMIN ANALYTICS 2.0</span></h1>
+    <span>Dashboard Preview</span>
+</header>
+
+<main class="container">
+
+    <div class="notice">
+        <strong>Demo Dashboard:</strong>
+        সব সংখ্যা নমুনা ডেটা থেকে তৈরি। এটি এখনো তোমার আসল
+        BAZAR GHOR orders, products বা database-এর সঙ্গে যুক্ত নয়।
+        বাস্তব ব্যবহারের জন্য authenticated backend API integration প্রয়োজন।
+    </div>
+
+    <div class="toolbar">
+        <h2>Business Overview</h2>
+
+        <div class="filters">
+            <input type="date" id="dateFrom" aria-label="Start date">
+            <input type="date" id="dateTo" aria-label="End date">
+            <button id="filterButton">Apply Filter</button>
+            <button id="resetButton">Reset</button>
+        </div>
+    </div>
+
+    <section class="cards">
+
+        <article class="card">
+            <small>Total Orders</small>
+            <h2 id="totalOrders">0</h2>
+            <p>Selected date range</p>
+        </article>
+
+        <article class="card">
+            <small>Total Revenue</small>
+            <h2 id="totalRevenue">৳0</h2>
+            <p>Excluding cancelled/refunded orders</p>
+        </article>
+
+        <article class="card">
+            <small>Average Order Value</small>
+            <h2 id="averageOrder">৳0</h2>
+            <p>Average per order</p>
+        </article>
+
+        <article class="card">
+            <small>Low Stock Products</small>
+            <h2 id="lowStock" class="red">0</h2>
+            <p>Stock at or below 5</p>
+        </article>
+
+    </section>
+
+    <section class="grid">
+
+        <div class="panel">
+            <h3>Monthly Revenue — 2026</h3>
+            <div class="chart" id="salesChart"></div>
+        </div>
+
+        <div class="panel">
+            <h3>Order Status</h3>
+            <div id="statusSummary"></div>
+        </div>
+
+    </section>
+
+    <section class="panel" style="margin-bottom:20px">
+        <h3>Top Selling Products</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Units Sold</th>
+                    </tr>
+                </thead>
+                <tbody id="topProducts"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>Low Stock Products</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Current Stock</th>
+                    </tr>
+                </thead>
+                <tbody id="lowStockProducts"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    BAZAR GHOR — Admin Analytics System 2.0 — Demo Preview
+</footer>
+
+<script src="../assets/admin-analytics.js"></script>
+
+<script>
+"use strict";
+
+const demoOrders = [
+    {id:1,date:"2026-01-12",total:2500,status:"delivered",items:[{name:"Smart Watch",quantity:2}]},
+    {id:2,date:"2026-02-15",total:1800,status:"delivered",items:[{name:"Wireless Earbuds",quantity:3}]},
+    {id:3,date:"2026-03-10",total:3200,status:"processing",items:[{name:"Smart Watch",quantity:2}]},
+    {id:4,date:"2026-04-20",total:1500,status:"pending",items:[{name:"Phone Case",quantity:5}]},
+    {id:5,date:"2026-05-05",total:4500,status:"delivered",items:[{name:"Bluetooth Speaker",quantity:2}]},
+    {id:6,date:"2026-06-17",total:2100,status:"cancelled",items:[{name:"Wireless Earbuds",quantity:2}]},
+    {id:7,date:"2026-07-11",total:3700,status:"delivered",items:[{name:"Smart Watch",quantity:3}]},
+    {id:8,date:"2026-08-08",total:2900,status:"processing",items:[{name:"Phone Case",quantity:8}]},
+    {id:9,date:"2026-09-13",total:5100,status:"delivered",items:[{name:"Bluetooth Speaker",quantity:4}]},
+    {id:10,date:"2026-10-19",total:1200,status:"pending",items:[{name:"Phone Case",quantity:4}]},
+    {id:11,date:"2026-11-02",total:2800,status:"delivered",items:[{name:"Wireless Earbuds",quantity:4}]},
+    {id:12,date:"2026-11-18",total:1900,status:"refunded",items:[{name:"Smart Watch",quantity:1}]}
+];
+
+const demoProducts = [
+    {name:"Smart Watch",stock:3},
+    {name:"Wireless Earbuds",stock:12},
+    {name:"Phone Case",stock:0},
+    {name:"Bluetooth Speaker",stock:5},
+    {name:"USB Cable",stock:2}
+];
+
+const analytics = window.BazarGhorAnalytics;
+
+function renderDashboard(orders) {
+
+    const orderSummary = analytics.summarizeOrders(orders);
+    const productSummary = analytics.summarizeProducts(demoProducts);
+
+    document.getElementById("totalOrders").textContent =
+        orderSummary.totalOrders;
+
+    document.getElementById("totalRevenue").textContent =
+        analytics.formatCurrency(orderSummary.revenue);
+
+    document.getElementById("averageOrder").textContent =
+        analytics.formatCurrency(orderSummary.averageOrderValue);
+
+    document.getElementById("lowStock").textContent =
+        productSummary.lowStockCount;
+
+    const statusBox = document.getElementById("statusSummary");
+    statusBox.replaceChildren();
+
+    Object.entries(orderSummary.statusCounts).forEach(([status,count]) => {
+        const row = document.createElement("div");
+        row.className = "status-row";
+
+        const name = document.createElement("span");
+        name.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+
+        const value = document.createElement("strong");
+        value.textContent = count;
+
+        row.append(name, value);
+        statusBox.appendChild(row);
+    });
+
+    const best = analytics.topProducts(orders);
+    const topBox = document.getElementById("topProducts");
+    topBox.replaceChildren();
+
+    if (!best.length) {
+        topBox.innerHTML = '<tr><td colspan="2" class="empty">No data found</td></tr>';
+    } else {
+        best.forEach(product => {
+            const tr = document.createElement("tr");
+            const name = document.createElement("td");
+            const quantity = document.createElement("td");
+
+            name.textContent = product.name;
+            quantity.textContent = product.quantity;
+
+            tr.append(name, quantity);
+            topBox.appendChild(tr);
+        });
+    }
+
+    const lowBox = document.getElementById("lowStockProducts");
+    lowBox.replaceChildren();
+
+    productSummary.lowStockProducts.forEach(product => {
+        const tr = document.createElement("tr");
+        const name = document.createElement("td");
+        const stock = document.createElement("td");
+
+        name.textContent = product.name;
+        stock.textContent = product.stock;
+
+        tr.append(name, stock);
+        lowBox.appendChild(tr);
+    });
+}
+
+function renderChart() {
+
+    const months = analytics.monthlySales(demoOrders);
+    const max = Math.max(...months.map(item => item.revenue), 1);
+    const chart = document.getElementById("salesChart");
+
+    chart.replaceChildren();
+
+    months.forEach(item => {
+
+        const wrap = document.createElement("div");
+        wrap.className = "bar-wrap";
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        bar.style.height = Math.max(2, (item.revenue / max) * 100) + "%";
+        bar.title = analytics.formatCurrency(item.revenue);
+
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = item.month;
+
+        wrap.append(bar, label);
+        chart.appendChild(wrap);
+    });
+}
+
+function applyFilter() {
+
+    const from = document.getElementById("dateFrom").value;
+    const to = document.getElementById("dateTo").value;
+
+    if (from && to && from > to) {
+        alert("Start date cannot be after end date.");
+        return;
+    }
+
+    const filtered = analytics.filterOrders(demoOrders, from, to);
+
+    renderDashboard(filtered);
+}
+
+document.getElementById("filterButton")
+    .addEventListener("click", applyFilter);
+
+document.getElementById("resetButton")
+    .addEventListener("click", () => {
+        document.getElementById("dateFrom").value = "";
+        document.getElementById("dateTo").value = "";
+        renderDashboard(demoOrders);
+    });
+
+renderDashboard(demoOrders);
+renderChart();
+</script>
+
+</body>
+</html>

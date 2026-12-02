@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Support Messages | BAZAR GHOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#172033;font-family:Arial,sans-serif}
+header{background:#101c3a;color:white;padding:18px 5%;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+header a{color:white;text-decoration:none}
+main{max-width:900px;margin:30px auto;padding:0 16px}
+.intro,.panel,.message-card{background:white;border:1px solid #e5eaf2;border-radius:12px;padding:20px;margin-bottom:16px}
+.intro{background:linear-gradient(120deg,#101c3a,#2457d6);color:white}
+.intro p{line-height:1.6;color:#e5edff}
+button{border:0;border-radius:8px;padding:11px 16px;background:#2457d6;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.notice{padding:12px;border-radius:8px;background:#edf3ff;color:#244b91;margin:14px 0;line-height:1.5;white-space:pre-wrap}
+.error{background:#fff0f0;color:#a52332}
+.subject{font-size:17px;font-weight:bold}
+.meta{color:#64748b;font-size:13px;line-height:1.7;margin:8px 0}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fc;padding:13px;border-radius:8px;line-height:1.6}
+.reply{background:#eaf3ff;padding:14px;border-radius:8px;margin-top:12px;white-space:pre-wrap;line-height:1.6}
+.empty{text-align:center;padding:28px;color:#64748b}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(max-width:600px){main{margin:18px auto}.intro,.panel,.message-card{padding:15px}}
+</style>
+<link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+</head>
+<body>
+<header>
+<strong>BAZAR GHOR</strong>
+<a href="/pages/my-account.html">← My Account</a>
+</header>
+<main>
+<section class="intro">
+<h1>My Support Messages</h1>
+<p>View the support messages you submitted while signed in and read replies from our support team.</p>
+</section>
+
+<section class="panel">
+<div class="actions">
+<strong>Your Support History</strong>
+<button id="refreshButton" type="button">Refresh</button>
+</div>
+<div id="notice" class="notice" role="status" aria-live="polite">Loading your messages...</div>
+<div id="messageList"></div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const TOKEN_KEY = "bazarGhorCustomerToken";
+const notice = document.getElementById("notice");
+const messageList = document.getElementById("messageList");
+const refreshButton = document.getElementById("refreshButton");
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[char]));
+}
+
+function showNotice(message, isError = false) {
+    notice.textContent = message;
+    notice.className = isError ? "notice error" : "notice";
+}
+
+function formatDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString();
+}
+
+async function loadMessages() {
+    const token = localStorage.getItem(TOKEN_KEY);
+
+    if (!token) {
+        showNotice("Please sign in to view your support messages.", true);
+        messageList.innerHTML = "";
+        return;
+    }
+
+    refreshButton.disabled = true;
+    showNotice("Loading your support messages...");
+
+    try {
+        const response = await fetch("/api/customer/messages", {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            },
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401 || response.status === 403) {
+            localStorage.removeItem(TOKEN_KEY);
+            showNotice("Your login session has expired. Please sign in again.", true);
+            messageList.innerHTML = "";
+            return;
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Could not load your messages.");
+        }
+
+        const messages = Array.isArray(data.messages) ? data.messages : [];
+
+        if (!messages.length) {
+            showNotice("No support messages were found for this account.");
+            messageList.innerHTML = '<div class="empty">Your support history will appear here when you submit a message while signed in.</div>';
+            return;
+        }
+
+        showNotice("Your support messages loaded successfully.");
+
+        messageList.innerHTML = messages.map(item => {
+            const reply = item.admin_reply
+                ? `<div class="reply"><strong>Support team reply</strong>\n\n${escapeHTML(item.admin_reply)}\n\n<span class="meta">Replied: ${escapeHTML(formatDate(item.replied_at))}</span></div>`
+                : `<div class="notice">No reply has been posted yet.</div>`;
+
+            return `
+                <article class="message-card">
+                    <div class="subject">${escapeHTML(item.subject || "Support message")}</div>
+                    <div class="meta">
+                        Message ID: ${escapeHTML(item.id)}
+                        · Status: ${escapeHTML(item.status || "unread")}
+                        <br>Submitted: ${escapeHTML(formatDate(item.created_at))}
+                        ${item.order_id ? `<br>Order ID: ${escapeHTML(item.order_id)}` : ""}
+                    </div>
+                    <div class="body">${escapeHTML(item.message)}</div>
+                    ${reply}
+                </article>
+            `;
+        }).join("");
+
+    } catch (error) {
+        showNotice(error.message || "A network error occurred.", true);
+        messageList.innerHTML = "";
+    } finally {
+        refreshButton.disabled = false;
+    }
+}
+
+refreshButton.addEventListener("click", loadMessages);
+loadMessages();
+</script>
+</body>
+</html>

@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Business Analytics | BAZAR GHOR</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#17243a;
+}
+
+header{
+    background:#10243a;
+    color:white;
+    padding:18px 4%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+header a{
+    color:white;
+    text-decoration:none;
+    background:#2457d6;
+    padding:10px 14px;
+    border-radius:7px;
+}
+
+main{
+    width:94%;
+    max-width:1450px;
+    margin:30px auto;
+}
+
+.heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+    margin-bottom:22px;
+}
+
+h1{font-size:28px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 15px}
+
+.muted{
+    font-size:13px;
+    color:#718096;
+    line-height:1.7;
+}
+
+.toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    background:white;
+    padding:16px;
+    border:1px solid #e5eaf2;
+    border-radius:12px;
+    margin-bottom:20px;
+}
+
+select,button{
+    padding:11px 13px;
+    border:1px solid #d5deea;
+    border-radius:7px;
+    font:inherit;
+}
+
+button{
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.primary{
+    background:#2457d6;
+    color:white;
+    border:0;
+}
+
+.secondary{
+    background:#edf2f8;
+    color:#26364a;
+}
+
+button:disabled{opacity:.5;cursor:not-allowed}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;
+}
+
+.card{
+    background:white;
+    border:1px solid #e5eaf2;
+    border-radius:12px;
+    padding:19px;
+    min-width:0;
+}
+
+.card-label{
+    color:#718096;
+    font-size:12px;
+}
+
+.card-value{
+    font-size:27px;
+    font-weight:900;
+    margin-top:12px;
+    overflow-wrap:anywhere;
+}
+
+.card-note{
+    color:#8792a4;
+    font-size:11px;
+    margin-top:9px;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1.5fr 1fr;
+    gap:18px;
+    margin-bottom:20px;
+}
+
+.panel{
+    background:white;
+    border:1px solid #e5eaf2;
+    border-radius:12px;
+    padding:21px;
+    min-width:0;
+}
+
+.panel-subtitle{
+    font-size:12px;
+    color:#8190a4;
+    margin-bottom:17px;
+}
+
+.chart{
+    width:100%;
+    height:260px;
+    display:block;
+}
+
+.chart text{
+    fill:#8290a2;
+    font-size:10px;
+}
+
+.chart .gridline{
+    stroke:#edf0f5;
+    stroke-width:1;
+}
+
+.chart .line{
+    fill:none;
+    stroke:#2457d6;
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+}
+
+.chart .area{
+    fill:#2457d6;
+    opacity:.09;
+}
+
+.chart .point{
+    fill:#2457d6;
+    stroke:white;
+    stroke-width:2;
+}
+
+.chart-empty{
+    display:grid;
+    place-items:center;
+    min-height:230px;
+    color:#8290a2;
+    font-size:13px;
+    text-align:center;
+}
+
+.table-wrap{overflow-x:auto}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:550px;
+}
+
+th,td{
+    text-align:left;
+    padding:13px 10px;
+    border-bottom:1px solid #edf0f5;
+    font-size:12px;
+}
+
+th{
+    color:#718096;
+    background:#f7f9fc;
+}
+
+.pill{
+    display:inline-block;
+    padding:5px 9px;
+    border-radius:20px;
+    background:#e8f1ff;
+    color:#2457a8;
+    font-size:10px;
+    font-weight:bold;
+}
+
+.error{
+    display:none;
+    padding:13px;
+    border-radius:8px;
+    background:#fff0f0;
+    color:#ad2636;
+    font-size:13px;
+    margin-bottom:15px;
+    line-height:1.6;
+}
+
+.success{
+    background:#e2f7eb;
+    color:#147342;
+}
+
+.loading{
+    color:#8290a2;
+    font-size:12px;
+    padding:20px;
+    text-align:center;
+}
+
+.empty{
+    text-align:center;
+    color:#8290a2;
+    padding:25px;
+}
+
+.footer{
+    padding:25px;
+    text-align:center;
+    color:#8792a4;
+    font-size:12px;
+}
+
+@media(max-width:1000px){
+    .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid{grid-template-columns:1fr}
+}
+
+@media(max-width:550px){
+    main{width:94%;margin:20px auto}
+    h1{font-size:24px}
+    .cards{gap:9px}
+    .card{padding:14px}
+    .card-value{font-size:22px}
+    .panel{padding:15px}
+    .toolbar{align-items:stretch}
+    .toolbar select,.toolbar button{width:100%}
+    .chart{height:220px}
+}
+
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+    <strong>BAZAR GHOR | BUSINESS ANALYTICS</strong>
+    <a href="/pages/dashboard.html">← Dashboard</a>
+</header>
+
+<main>
+
+<section class="heading">
+
+    <div>
+        <h1>Business Analytics</h1>
+        <div class="muted">
+            Monitor your sales, revenue, products and customer growth.
+        </div>
+    </div>
+
+    <button class="primary" id="refreshButton">
+        ↻ Refresh Analytics
+    </button>
+
+</section>
+
+<div id="notice" class="error"></div>
+
+<section class="toolbar">
+
+    <strong>Report Period</strong>
+
+    <select id="period">
+        <option value="7">Last 7 Days</option>
+        <option value="30" selected>Last 30 Days</option>
+        <option value="90">Last 90 Days</option>
+        <option value="365">Last 12 Months</option>
+        <option value="all">All Available Data</option>
+    </select>
+
+    <button class="secondary" id="exportButton">
+        Export Analytics CSV
+    </button>
+
+</section>
+
+
+<!-- BUSINESS KPI CARDS -->
+
+<section class="cards">
+
+    <article class="card">
+        <div class="card-label">Total Orders</div>
+        <div class="card-value" id="totalOrders">—</div>
+        <div class="card-note">Orders in selected period</div>
+    </article>
+
+    <article class="card">
+        <div class="card-label">Verified Revenue</div>
+        <div class="card-value" id="revenue">—</div>
+        <div class="card-note">Only confirmed payments</div>
+    </article>
+
+    <article class="card">
+        <div class="card-label">Pending Orders</div>
+        <div class="card-value" id="pendingOrders">—</div>
+        <div class="card-note">Awaiting processing</div>
+    </article>
+
+    <article class="card">
+        <div class="card-label">Completed Orders</div>
+        <div class="card-value" id="completedOrders">—</div>
+        <div class="card-note">Delivered orders</div>
+    </article>
+
+    <article class="card">
+        <div class="card-label">Registered Customers</div>
+        <div class="card-value" id="customers">—</div>
+        <div class="card-note">Available customer records</div>
+    </article>
+
+    <article class="card">
+        <div class="card-label">Products</div>
+        <div class="card-value" id="products">—</div>
+        <div class="card-note">Available product records</div>
+    </article>
+
+    <article class="card">
+        <div class="card-label">Low Stock</div>
+        <div class="card-value" id="lowStock">—</div>
+        <div class="card-note">Products needing attention</div>
+    </article>
+
+    <article class="card">
+        <div class="card-label">Cancelled Orders</div>
+        <div class="card-value" id="cancelledOrders">—</div>
+        <div class="card-note">Cancelled in selected period</div>
+    </article>
+
+</section>
+
+
+<!-- SALES TREND -->
+
+<section class="grid">
+
+    <article class="panel">
+
+        <h2>Verified Revenue Trend</h2>
+
+        <div class="panel-subtitle">
+            Revenue grouped by order date.
+        </div>
+
+        <div id="revenueChart" class="chart-empty">
+            Waiting for order data...
+        </div>
+
+    </article>
+
+    <article class="panel">
+
+        <h2>Order Performance</h2>
+
+        <div class="panel-subtitle">
+            Distribution of order statuses.
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Orders</th>
+                        <th>Share</th>
+                    </tr>
+                </thead>
+
+                <tbody id="statusRows">
+                    <tr>
+                        <td colspan="3" class="empty">
+                            Loading...
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </article>
+
+</section>
+
+
+<!-- PRODUCT PERFORMANCE -->
+
+<section class="panel" style="margin-bottom:20px">
+
+    <h2>Product Performance</h2>
+
+    <div class="panel-subtitle">
+        Product sales based on returned order-item data.
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Units Sold</th>
+                    <th>Revenue</th>
+                    <th>Current Stock</th>
+                </tr>
+            </thead>
+
+            <tbody id="productRows">
+                <tr>
+                    <td colspan="4" class="empty">Loading...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<!-- RECENT ORDERS -->
+
+<section class="panel">
+
+    <h2>Recent Orders</h2>
+
+    <div class="panel-subtitle">
+        Latest orders available in the Admin system.
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="recentRows">
+                <tr>
+                    <td colspan="6" class="empty">Loading...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<div class="footer">
+    BAZAR GHOR Professional Business Analytics
+</div>
+
+</main>
+
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let rawOrders = [];
+let rawProducts = [];
+let rawCustomers = [];
+
+let reportData = [];
+
+let apiErrors = [];
+
+
+function escapeHTML(value){
+
+    return String(value ?? "").replace(/[&<>"']/g,c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+
+}
+
+
+function number(value){
+
+    const result = Number(value || 0);
+
+    return Number.isFinite(result) ? result : 0;
+
+}
+
+
+function money(value){
+
+    return number(value).toLocaleString("en-BD",{
+        maximumFractionDigits:2
+    });
+
+}
+
+
+function readField(object,keys,fallback=""){
+
+    for(const key of keys){
+
+        if(
+            object &&
+            object[key] !== undefined &&
+            object[key] !== null
+        ){
+            return object[key];
+        }
+
+    }
+
+    return fallback;
+
+}
+
+
+function unwrapArray(data,keys){
+
+    if(Array.isArray(data)) return data;
+
+    for(const key of keys){
+
+        if(Array.isArray(data?.[key])){
+            return data[key];
+        }
+
+        if(Array.isArray(data?.data?.[key])){
+            return data.data[key];
+        }
+
+    }
+
+    return null;
+
+}
+
+
+function showNotice(message,success=false){
+
+    const box=$("notice");
+
+    box.textContent=message;
+
+    box.style.display="block";
+
+    box.classList.toggle("success",success);
+
+}
+
+
+function hideNotice(){
+
+    $("notice").style.display="none";
+
+}
+
+
+async function fetchAdminData(url,name){
+
+    const response=await fetch(url,{
+        method:"GET",
+        credentials:"include",
+        cache:"no-store",
+        headers:{
+            "Accept":"application/json"
+        }
+    });
+
+    if(response.status===401||response.status===403){
+
+        window.location.href="/pages/admin.html";
+
+        throw new Error("Admin session expired.");
+
+    }
+
+    if(!response.ok){
+
+        throw new Error(
+            name+" API returned HTTP "+response.status
+        );
+
+    }
+
+    const data=await response.json();
+
+    if(data.success===false){
+
+        throw new Error(
+            data.message||name+" data unavailable."
+        );
+
+    }
+
+    return data;
+
+}
+
+
+function paymentStatus(order){
+
+    return String(readField(
+        order,
+        ["payment_status","paymentStatus"],
+        ""
+    )).toLowerCase();
+
+}
+
+
+function orderStatus(order){
+
+    return String(readField(
+        order,
+        ["status","order_status","orderStatus"],
+        "unknown"
+    )).toLowerCase();
+
+}
+
+
+function orderAmount(order){
+
+    return number(readField(
+        order,
+        [
+            "total_amount",
+            "totalAmount",
+            "grand_total",
+            "order_total",
+            "total"
+        ],
+        0
+    ));
+
+}
+
+
+function orderDate(order){
+
+    const value=readField(
+        order,
+        ["created_at","createdAt","order_date","date"],
+        null
+    );
+
+    if(!value) return null;
+
+    const result=new Date(value);
+
+    return Number.isNaN(result.getTime())
+        ? null
+        : result;
+
+}
+
+
+function paidOrder(order){
+
+    return paymentStatus(order)==="paid";
+
+}
+
+
+function inPeriod(order){
+
+    const period=$("period").value;
+
+    if(period==="all") return true;
+
+    const date=orderDate(order);
+
+    if(!date) return false;
+
+    const days=Number(period);
+
+    const cutoff=new Date();
+
+    cutoff.setDate(cutoff.getDate()-days);
+
+    cutoff.setHours(0,0,0,0);
+
+    return date>=cutoff;
+
+}
+
+
+function updateCards(orders,products,customers){
+
+    const pending=orders.filter(o=>
+        ["pending","processing","approved"].includes(orderStatus(o))
+    ).length;
+
+    const delivered=orders.filter(o=>
+        ["delivered","completed"].includes(orderStatus(o))
+    ).length;
+
+    const cancelled=orders.filter(o=>
+        ["cancelled","canceled","rejected"].includes(orderStatus(o))
+    ).length;
+
+    const revenue=orders
+        .filter(paidOrder)
+        .reduce((total,o)=>total+orderAmount(o),0);
+
+    const low=products.filter(p=>{
+
+        const active=p.is_active!==false;
+
+        const stock=number(
+            readField(p,["stock_quantity","stock"],0)
+        );
+
+        return active && stock>0 && stock<=5;
+
+    }).length;
+
+    $("totalOrders").textContent=orders.length;
+
+    $("revenue").textContent="৳"+money(revenue);
+
+    $("pendingOrders").textContent=pending;
+
+    $("completedOrders").textContent=delivered;
+
+    $("customers").textContent=customers.length;
+
+    $("products").textContent=products.length;
+
+    $("lowStock").textContent=low;
+
+    $("cancelledOrders").textContent=cancelled;
+
+}
+
+
+function makeRevenueGroups(orders){
+
+    const period=$("period").value;
+
+    const days=period==="7"
+        ? 7
+        : period==="90"
+            ? 30
+            : period==="365"
+                ? 12
+                : 30;
+
+    const groups=new Map();
+
+    if(period==="365" || period==="all"){
+
+        for(let i=11;i>=0;i--){
+
+            const date=new Date();
+
+            date.setMonth(date.getMonth()-i);
+
+            const key=
+                date.getFullYear()+"-"+
+                String(date.getMonth()+1).padStart(2,"0");
+
+            groups.set(key,0);
+
+        }
+
+        orders.filter(paidOrder).forEach(order=>{
+
+            const date=orderDate(order);
+
+            if(!date) return;
+
+            const key=
+                date.getFullYear()+"-"+
+                String(date.getMonth()+1).padStart(2,"0");
+
+            if(groups.has(key)){
+                groups.set(
+                    key,
+                    groups.get(key)+orderAmount(order)
+                );
+            }
+
+        });
+
+    }else{
+
+        for(let i=days-1;i>=0;i--){
+
+            const date=new Date();
+
+            date.setDate(date.getDate()-i);
+
+            const key=date.toISOString().slice(0,10);
+
+            groups.set(key,0);
+
+        }
+
+        orders.filter(paidOrder).forEach(order=>{
+
+            const date=orderDate(order);
+
+            if(!date) return;
+
+            const key=date.toISOString().slice(0,10);
+
+            if(groups.has(key)){
+
+                groups.set(
+                    key,
+                    groups.get(key)+orderAmount(order)
+                );
+
+            }
+
+        });
+
+    }
+
+    return [...groups.entries()].map(([label,value])=>({
+        label,
+        value
+    }));
+
+}
+
+
+function renderRevenueChart(orders){
+
+    const data=makeRevenueGroups(orders);
+
+    const width=720;
+    const height=250;
+
+    const left=55;
+    const right=12;
+    const top=15;
+    const bottom=35;
+
+    const plotWidth=width-left-right;
+    const plotHeight=height-top-bottom;
+
+    const max=Math.max(
+        1,
+        ...data.map(item=>item.value)
+    );
+
+    const points=data.map((item,index)=>{
+
+        const x=left+
+            (data.length===1?plotWidth/2:
+                index*plotWidth/(data.length-1));
+
+        const y=top+
+            plotHeight-
+            (item.value/max)*plotHeight;
+
+        return {x,y,...item};
+
+    });
+
+    const polyline=points.map(p=>
+        `${p.x},${p.y}`
+    ).join(" ");
+
+    const area=
+        `${left},${top+plotHeight} `+
+        polyline+
+        ` ${left+plotWidth},${top+plotHeight}`;
+
+    const grid=[0,.25,.5,.75,1].map(ratio=>{
+
+        const y=top+plotHeight-ratio*plotHeight;
+
+        return `
+            <line
+                x1="${left}"
+                y1="${y}"
+                x2="${width-right}"
+                y2="${y}"
+                class="gridline"
+            />
+        `;
+
+    }).join("");
+
+    const markers=points
+        .filter((p,index)=>
+            index===0 ||
+            index===points.length-1 ||
+            index%Math.max(1,Math.floor(points.length/6))===0
+        )
+        .map(p=>`
+            <text x="${p.x}" y="${height-8}" text-anchor="middle">
+                ${escapeHTML(p.label.slice(-5))}
+            </text>
+        `).join("");
+
+    const circles=points.map(p=>`
+        <circle
+            cx="${p.x}"
+            cy="${p.y}"
+            r="4"
+            class="point"
+        >
+            <title>${escapeHTML(p.label)}: ৳${money(p.value)}</title>
+        </circle>
+    `).join("");
+
+    $("revenueChart").className="";
+
+    $("revenueChart").innerHTML=`
+
+        <svg
+            class="chart"
+            viewBox="0 0 ${width} ${height}"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Verified revenue trend chart"
+        >
+
+            ${grid}
+
+            <polygon
+                points="${area}"
+                class="area"
+            />
+
+            <polyline
+                points="${polyline}"
+                class="line"
+            />
+
+            ${circles}
+
+            ${markers}
+
+        </svg>
+
+        <div class="muted">
+            Values include orders with verified paid status only.
+        </div>
+
+    `;
+
+}
+
+
+function renderStatuses(orders){
+
+    const counts=new Map();
+
+    orders.forEach(order=>{
+
+        const status=orderStatus(order);
+
+        counts.set(
+            status,
+            (counts.get(status)||0)+1
+        );
+
+    });
+
+    if(!counts.size){
+
+        $("statusRows").innerHTML=
+            '<tr><td colspan="3" class="empty">No order data.</td></tr>';
+
+        return;
+
+    }
+
+    $("statusRows").innerHTML=[
+        ...counts.entries()
+    ].map(([status,count])=>{
+
+        const percentage=
+            orders.length
+                ? (count/orders.length*100).toFixed(1)
+                : "0.0";
+
+        return `
+            <tr>
+                <td>${escapeHTML(status.toUpperCase())}</td>
+                <td><strong>${count}</strong></td>
+                <td><span class="pill">${percentage}%</span></td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+function renderProductPerformance(orders,products){
+
+    const map=new Map();
+
+    orders.forEach(order=>{
+
+        if(!paidOrder(order)) return;
+
+        const items=Array.isArray(order.items)
+            ? order.items
+            : Array.isArray(order.order_items)
+                ? order.order_items
+                : [];
+
+        items.forEach(item=>{
+
+            const id=String(readField(
+                item,
+                ["product_id","productId","id"],
+                readField(item,["product_name","name"],"unknown")
+            ));
+
+            const name=readField(
+                item,
+                ["product_name","productName","name"],
+                "Product"
+            );
+
+            const quantity=number(readField(
+                item,
+                ["quantity","qty"],
+                0
+            ));
+
+            const price=number(readField(
+                item,
+                ["price","unit_price","unitPrice"],
+                0
+            ));
+
+            const existing=map.get(id)||{
+                id,
+                name,
+                units:0,
+                revenue:0
+            };
+
+            existing.units+=quantity;
+            existing.revenue+=quantity*price;
+
+            map.set(id,existing);
+
+        });
+
+    });
+
+    const items=[...map.values()]
+        .sort((a,b)=>b.units-a.units)
+        .slice(0,15);
+
+    if(!items.length){
+
+        $("productRows").innerHTML=`
+            <tr>
+                <td colspan="4" class="empty">
+                    Product sales details are not available from
+                    the returned order-item data.
+                </td>
+            </tr>
+        `;
+
+        return;
+
+    }
+
+    $("productRows").innerHTML=items.map(item=>{
+
+        const product=products.find(p=>
+            String(p.id)===String(item.id)
+        );
+
+        const stock=product
+            ? number(readField(product,["stock_quantity","stock"],0))
+            : null;
+
+        return `
+            <tr>
+                <td>${escapeHTML(item.name)}</td>
+                <td><strong>${item.units}</strong></td>
+                <td>৳${money(item.revenue)}</td>
+                <td>${stock===null?"—":money(stock)}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+function renderRecentOrders(orders){
+
+    const recent=[...orders]
+        .sort((a,b)=>{
+            const da=orderDate(a);
+            const db=orderDate(b);
+
+            return (db?.getTime()||0)-(da?.getTime()||0);
+        })
+        .slice(0,15);
+
+    if(!recent.length){
+
+        $("recentRows").innerHTML=
+            '<tr><td colspan="6" class="empty">No orders available.</td></tr>';
+
+        return;
+
+    }
+
+    $("recentRows").innerHTML=recent.map(order=>{
+
+        const id=readField(
+            order,
+            ["order_number","orderNumber","id"],
+            "—"
+        );
+
+        const customer=readField(
+            order,
+            ["customer_name","customerName","name"],
+            "Customer"
+        );
+
+        const phone=readField(
+            order,
+            ["customer_phone","customerPhone","phone"],
+            ""
+        );
+
+        return `
+            <tr>
+                <td>#${escapeHTML(id)}</td>
+                <td>
+                    ${escapeHTML(customer)}
+                    <div class="muted">${escapeHTML(phone)}</div>
+                </td>
+                <td>৳${money(orderAmount(order))}</td>
+                <td>${escapeHTML(paymentStatus(order)||"—")}</td>
+                <td>${escapeHTML(orderStatus(order))}</td>
+                <td>${escapeHTML(orderDate(order)?.toLocaleDateString("en-BD")||"—")}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+
+function runReports(){
+
+    const filtered=rawOrders.filter(inPeriod);
+
+    reportData=filtered;
+
+    updateCards(filtered,rawProducts,rawCustomers);
+
+    renderRevenueChart(filtered);
+
+    renderStatuses(filtered);
+
+    renderProductPerformance(filtered,rawProducts);
+
+    renderRecentOrders(filtered);
+
+}
+
+
+async function loadAnalytics(){
+
+    const button=$("refreshButton");
+
+    button.disabled=true;
+    button.textContent="Loading...";
+
+    apiErrors=[];
+
+    try{
+
+        const sources=[
+            {
+                name:"Orders",
+                url:"/api/admin/orders",
+                keys:["orders","data","results"]
+            },
+            {
+                name:"Products",
+                url:"/api/admin/products",
+                keys:["products","data","results"]
+            },
+            {
+                name:"Customers",
+                url:"/api/admin/customers?archived=false",
+                keys:["customers","data","results"]
+            }
+        ];
+
+        const results=await Promise.all(
+            sources.map(async source=>{
+
+                try{
+
+                    const data=await fetchAdminData(
+                        source.url,
+                        source.name
+                    );
+
+                    return {
+                        name:source.name,
+                        rows:unwrapArray(data,source.keys),
+                        error:null
+                    };
+
+                }catch(error){
+
+                    return {
+                        name:source.name,
+                        rows:null,
+                        error:error.message
+                    };
+
+                }
+
+            })
+        );
+
+        const ordersResult=results[0];
+        const productsResult=results[1];
+        const customersResult=results[2];
+
+        rawOrders=ordersResult.rows||[];
+        rawProducts=productsResult.rows||[];
+        rawCustomers=customersResult.rows||[];
+
+        results.forEach(result=>{
+
+            if(result.error){
+                apiErrors.push(result.name+": "+result.error);
+            }
+
+        });
+
+        runReports();
+
+        if(apiErrors.length){
+
+            showNotice(
+                "Some report sections could not load: "+
+                apiErrors.join(" | ")
+            );
+
+        }else{
+
+            hideNotice();
+
+        }
+
+    }finally{
+
+        button.disabled=false;
+        button.textContent="↻ Refresh Analytics";
+
+    }
+
+}
+
+
+function csvCell(value){
+
+    let text=String(value??"");
+
+    if(/^[=+\-@\t\r]/.test(text)){
+        text="'"+text;
+    }
+
+    return '"'+text.replace(/"/g,'""')+'"';
+
+}
+
+
+function exportCSV(){
+
+    const rows=[];
+
+    rows.push([
+        "Report Type",
+        "Record",
+        "Amount / Count",
+        "Status",
+        "Date"
+    ]);
+
+    rows.push([
+        "Summary",
+        "Total Orders",
+        reportData.length,
+        "",
+        ""
+    ]);
+
+    const revenue=reportData
+        .filter(paidOrder)
+        .reduce((sum,o)=>sum+orderAmount(o),0);
+
+    rows.push([
+        "Summary",
+        "Verified Revenue",
+        revenue,
+        "PAID ONLY",
+        ""
+    ]);
+
+    reportData.forEach(order=>{
+
+        rows.push([
+            "Order",
+            readField(order,["order_number","orderNumber","id"],""),
+            orderAmount(order),
+            orderStatus(order),
+            orderDate(order)?.toISOString()||""
+        ]);
+
+    });
+
+    const csv=rows.map(row=>
+        row.map(csvCell).join(",")
+    ).join("\r\n");
+
+    const blob=new Blob(
+        ["\uFEFF"+csv],
+        {type:"text/csv;charset=utf-8"}
+    );
+
+    const url=URL.createObjectURL(blob);
+
+    const link=document.createElement("a");
+
+    link.href=url;
+    link.download="bazar-ghor-business-analytics.csv";
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+$("refreshButton").addEventListener("click",()=>{
+    loadAnalytics().catch(error=>showNotice(error.message));
+});
+
+$("period").addEventListener("change",runReports);
+
+$("exportButton").addEventListener("click",exportCSV);
+
+loadAnalytics().catch(error=>showNotice(error.message));
+
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

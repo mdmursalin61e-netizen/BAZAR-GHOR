@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product SEO Manager | BAZAR GHOR</title>
+<meta name="robots" content="noindex,nofollow">
+
+<style>
+:root {
+    --navy:#101c3a;
+    --blue:#2457d6;
+    --bg:#f4f6fb;
+    --border:#e5eaf2;
+    --muted:#64748b;
+    --green:#138a55;
+    --red:#dc3545;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:#172033;
+    font-family:Arial,sans-serif;
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    padding:22px 5%;
+}
+
+header h1 { margin:0; font-size:22px; }
+header p { color:#cbd5e1; font-size:13px; }
+
+main {
+    max-width:1100px;
+    margin:28px auto;
+    padding:0 18px;
+}
+
+.card {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:20px;
+}
+
+.card h2 { margin-top:0; font-size:19px; }
+
+label {
+    display:block;
+    margin:14px 0 7px;
+    font-weight:bold;
+    font-size:13px;
+}
+
+input, textarea, select {
+    width:100%;
+    padding:12px;
+    border:1px solid #ccd5e2;
+    border-radius:7px;
+    font:inherit;
+}
+
+textarea {
+    min-height:90px;
+    resize:vertical;
+}
+
+button {
+    padding:12px 17px;
+    border:0;
+    border-radius:8px;
+    background:var(--blue);
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.secondary {
+    background:#e9eefb;
+    color:var(--navy);
+}
+
+.notice {
+    background:#fff7df;
+    color:#765600;
+    padding:14px;
+    border-radius:8px;
+    line-height:1.7;
+    margin-bottom:18px;
+}
+
+.preview {
+    background:#f8faff;
+    padding:17px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    overflow-wrap:anywhere;
+}
+
+.preview h3 {
+    color:#1a5eae;
+    margin:0 0 7px;
+    font-size:19px;
+}
+
+.preview a {
+    color:var(--green);
+    font-size:13px;
+    text-decoration:none;
+}
+
+.preview p {
+    color:#475569;
+    font-size:14px;
+    line-height:1.5;
+}
+
+.actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:18px;
+}
+
+#result {
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+    background:#101c3a;
+    color:#d8e7ff;
+    padding:16px;
+    border-radius:8px;
+    max-height:400px;
+    overflow:auto;
+    font-size:12px;
+}
+
+@media(max-width:600px) {
+    .card { padding:16px; }
+}
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+    <h1>BAZAR GHOR</h1>
+    <p>Advanced Product SEO Manager</p>
+</header>
+
+<main>
+
+<div class="notice">
+    <strong>Prototype notice:</strong>
+    This page generates SEO metadata and Product Schema in the browser.
+    It does not save SEO settings to the database. Protect it with
+    backend admin authentication before production use.
+</div>
+
+<section class="card">
+    <h2>Product SEO Information</h2>
+
+    <label>Product Name</label>
+    <input id="name" placeholder="Example: Samsung Smartphone">
+
+    <label>SEO Title</label>
+    <input id="seoTitle" maxlength="70"
+           placeholder="Product Name | BAZAR GHOR">
+
+    <label>SEO Description</label>
+    <textarea id="seoDescription" maxlength="160"
+              placeholder="Write a clear product description for search engines."></textarea>
+
+    <label>Product Description</label>
+    <textarea id="description"
+              placeholder="Product details..."></textarea>
+
+    <label>Brand</label>
+    <input id="brand" placeholder="Brand name">
+
+    <label>Product Price (BDT)</label>
+    <input id="price" type="number" min="0" step="0.01">
+
+    <label>Available Stock</label>
+    <input id="stock" type="number" min="0" step="1">
+
+    <label>Product Image URL</label>
+    <input id="image" type="url"
+           placeholder="https://example.com/product.jpg">
+
+    <label>Product URL</label>
+    <input id="url" type="url"
+           placeholder="https://bazar-ghor.onrender.com/products/example">
+
+    <label>Indexing</label>
+    <select id="noIndex">
+        <option value="false">Allow search engine indexing</option>
+        <option value="true">No index this product</option>
+    </select>
+
+    <div class="actions">
+        <button id="generate">Generate SEO Preview</button>
+        <button id="download" class="secondary">Download JSON-LD</button>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Google Search Preview</h2>
+
+    <div class="preview">
+        <h3 id="previewTitle">Product Title</h3>
+        <a id="previewURL">https://bazar-ghor.onrender.com</a>
+        <p id="previewDescription">
+            Your product description will appear here.
+        </p>
+    </div>
+</section>
+
+<section class="card">
+    <h2>Generated Product Structured Data</h2>
+    <pre id="result">Generate SEO preview to see JSON-LD.</pre>
+</section>
+
+</main>
+
+<script src="../assets/product-seo.js"></script>
+
+<script>
+"use strict";
+
+let generatedSchema = null;
+
+function readProduct() {
+    return {
+        name: document.getElementById("name").value,
+        seoTitle: document.getElementById("seoTitle").value,
+        seoDescription: document.getElementById("seoDescription").value,
+        description: document.getElementById("description").value,
+        brand: document.getElementById("brand").value,
+        price: document.getElementById("price").value,
+        stock: document.getElementById("stock").value,
+        image: document.getElementById("image").value,
+        url: document.getElementById("url").value,
+        noIndex: document.getElementById("noIndex").value === "true"
+    };
+}
+
+document.getElementById("generate").addEventListener("click", function() {
+    try {
+        const product = readProduct();
+
+        const generated = window.BazarGhorProductSEO.generate(product);
+
+        generatedSchema = generated.schema;
+
+        document.getElementById("previewTitle").textContent =
+            generated.metadata.title;
+
+        document.getElementById("previewURL").textContent =
+            generated.metadata.canonical || "Product URL not set";
+
+        document.getElementById("previewDescription").textContent =
+            generated.metadata.description;
+
+        document.getElementById("result").textContent =
+            JSON.stringify(generated.schema, null, 2);
+
+    } catch (error) {
+        generatedSchema = null;
+        document.getElementById("result").textContent =
+            "Error: " + error.message;
+    }
+});
+
+document.getElementById("download").addEventListener("click", function() {
+
+    if (!generatedSchema) {
+        alert("Generate SEO preview first.");
+        return;
+    }
+
+    const blob = new Blob(
+        [JSON.stringify(generatedSchema, null, 2)],
+        { type:"application/ld+json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "bazar-ghor-product-schema.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+});
+</script>
+
+</body>
+</html>

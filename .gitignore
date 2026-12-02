@@ -1,0 +1,39 @@
+# BAZAR GHOR - Git Ignore Rules
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded product images
+uploads/
+
+# Logs
+npm-debug.log*
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
+# BAZAR GHOR Database Backups
+backups/database/
+*.dump
+*.backup
+*.bak
+# Local temporary and backup files
+*.backup*
+*.pre-publish-backup
+*.before-*
+*server-backup.js
+database-check-temp.js
+
+*-backup*
+
+erver.js*
+
+backups/
+.bazar-ghor-backups/
+tall.js

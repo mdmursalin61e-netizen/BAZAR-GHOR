@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Returns & Refunds | BAZAR GHOR</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fb;
+    color: #192b3d;
+}
+
+header {
+    padding: 18px 5%;
+    background: #10243a;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+header a {
+    color: white;
+    background: #2457d6;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.container {
+    width: 94%;
+    max-width: 1250px;
+    margin: 28px auto;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+h1 {
+    font-size: 26px;
+    margin: 0;
+}
+
+.muted {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.refresh {
+    color: white;
+    background: #2457d6;
+}
+
+.approve {
+    color: white;
+    background: #168653;
+}
+
+.reject {
+    color: white;
+    background: #c93646;
+}
+
+.action {
+    color: white;
+    background: #2457d6;
+}
+
+.message {
+    display: none;
+    padding: 13px;
+    margin: 14px 0;
+    border-radius: 8px;
+    line-height: 1.5;
+    font-size: 13px;
+}
+
+.request-list {
+    display: grid;
+    gap: 14px;
+}
+
+.request-card {
+    background: white;
+    border: 1px solid #e1e8f0;
+    border-radius: 11px;
+    padding: 19px;
+    box-shadow: 0 3px 12px #00000007;
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.card-top h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #e8efff;
+    color: #2457a8;
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.detail {
+    background: #f6f8fc;
+    border-radius: 8px;
+    padding: 12px;
+    overflow-wrap: anywhere;
+}
+
+.detail small {
+    display: block;
+    color: #758197;
+    margin-bottom: 6px;
+}
+
+.detail strong {
+    font-size: 13px;
+}
+
+.reason {
+    padding: 12px;
+    background: #fff9e9;
+    border: 1px solid #f5e6b8;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.empty {
+    text-align: center;
+    background: white;
+    border-radius: 10px;
+    padding: 35px;
+    color: #718096;
+}
+
+@media(max-width:650px) {
+    .details {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        width: 92%;
+    }
+}
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+    <div>
+        <strong>BAZAR GHOR</strong>
+        <div class="muted" style="color:#c5d4e7">
+            Admin Returns & Refund Management
+        </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="/pages/dashboard.html">Dashboard</a>
+        <a href="/pages/orders.html">Orders</a>
+        <a href="/pages/admin.html">Admin</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="top">
+        <div>
+            <h1>Returns & Refunds</h1>
+            <p class="muted">
+                Review customer requests and record refund completion only after the real transfer.
+            </p>
+        </div>
+
+        <button class="refresh" onclick="loadRequests()">
+            Refresh Requests
+        </button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <section id="requestList" class="request-list">
+        <div class="empty">Loading requests...</div>
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[character]));
+}
+
+function money(value) {
+    return Number(value || 0).toLocaleString("en-BD", {
+        maximumFractionDigits: 2
+    });
+}
+
+function formatDate(value) {
+    if (!value) return "-";
+
+    const date = new Date(value);
+
+    return Number.isNaN(date.getTime())
+        ? "-"
+        : date.toLocaleString("en-BD");
+}
+
+function showMessage(message, success = false) {
+    const box = document.getElementById("message");
+
+    box.textContent = message;
+    box.style.display = "block";
+    box.style.background = success ? "#e5f7ed" : "#fff0f0";
+    box.style.color = success ? "#126b42" : "#ad2636";
+}
+
+async function requestJSON(url, options = {}) {
+
+    const response = await fetch(url, {
+        method: options.method || "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: options.body
+            ? JSON.stringify(options.body)
+            : undefined
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function renderActions(request) {
+
+    const id = Number(request.id);
+
+    if (request.status === "requested") {
+        return `
+            <button class="approve"
+                onclick="updateRequest(${id}, 'approve')">
+                Approve
+            </button>
+
+            <button class="reject"
+                onclick="updateRequest(${id}, 'reject')">
+                Reject
+            </button>
+        `;
+    }
+
+    if (
+        request.status === "approved" &&
+        request.request_type === "return"
+    ) {
+        return `
+            <button class="action"
+                onclick="updateRequest(${id}, 'mark_return_received')">
+                Mark Product Received
+            </button>
+        `;
+    }
+
+    if (
+        request.status === "approved" &&
+        request.request_type === "refund"
+    ) {
+        return `
+            <button class="action"
+                onclick="updateRequest(${id}, 'start_refund')">
+                Start Refund
+            </button>
+        `;
+    }
+
+    if (request.status === "return_received") {
+        return `
+            <button class="action"
+                onclick="updateRequest(${id}, 'start_refund')">
+                Start Refund
+            </button>
+        `;
+    }
+
+    if (request.status === "refund_pending") {
+        return `
+            <button class="approve"
+                onclick="updateRequest(${id}, 'confirm_refund')">
+                Confirm Actual Refund Sent
+            </button>
+        `;
+    }
+
+    return `<span class="muted">No further action available.</span>`;
+}
+
+function renderRequests(requests) {
+
+    const list = document.getElementById("requestList");
+
+    if (!requests.length) {
+        list.innerHTML = `
+            <div class="empty">
+                No return or refund requests found.
+            </div>
+        `;
+        return;
+    }
+
+    list.innerHTML = requests.map(request => {
+
+        const requestType =
+            request.request_type === "return"
+                ? "Product Return + Refund"
+                : "Refund Only";
+
+        const refundInfo = request.refunded_at
+            ? `
+                <div class="detail">
+                    <small>Refund Completion</small>
+                    <strong>${escapeHTML(formatDate(request.refunded_at))}</strong>
+                    <div class="muted">
+                        Method: ${escapeHTML(request.refund_method || "-")}
+                    </div>
+                    <div class="muted">
+                        Reference: ${escapeHTML(request.refund_transaction_reference || "-")}
+                    </div>
+                </div>
+            `
+            : "";
+
+        return `
+            <article class="request-card">
+
+                <div class="card-top">
+                    <h3>
+                        Request #${escapeHTML(request.id)}
+                        · Order ${escapeHTML(request.order_number || request.order_id)}
+                    </h3>
+
+                    <span class="status">
+                        ${escapeHTML(request.status)}
+                    </span>
+                </div>
+
+                <div class="details">
+
+                    <div class="detail">
+                        <small>Customer</small>
+                        <strong>${escapeHTML(request.customer_name || "-")}</strong>
+                        <div class="muted">
+                            ${escapeHTML(request.customer_phone || "-")}
+                        </div>
+                    </div>
+
+                    <div class="detail">
+                        <small>Product</small>
+                        <strong>${escapeHTML(request.product_name || "-")}</strong>
+                        <div class="muted">
+                            Requested: ${escapeHTML(request.requested_quantity)}
+                            / Purchased: ${escapeHTML(request.purchased_quantity)}
+                        </div>
+                    </div>
+
+                    <div class="detail">
+                        <small>Request Type</small>
+                        <strong>${escapeHTML(requestType)}</strong>
+                    </div>
+
+                    <div class="detail">
+                        <small>Requested Amount</small>
+                        <strong>৳${money(request.request_amount)}</strong>
+                    </div>
+
+                    <div class="detail">
+                        <small>Original Payment</small>
+                        <strong>
+                            ${escapeHTML(request.payment_method || "-")}
+                            · ${escapeHTML(request.payment_status || "-")}
+                        </strong>
+                    </div>
+
+                    <div class="detail">
+                        <small>Request Date</small>
+                        <strong>${escapeHTML(formatDate(request.created_at))}</strong>
+                    </div>
+
+                    ${refundInfo}
+
+                </div>
+
+                <div class="reason">
+                    <strong>Customer Reason:</strong><br>
+                    ${escapeHTML(request.reason)}
+                </div>
+
+                ${
+                    request.admin_note
+                    ? `
+                        <p class="muted">
+                            Admin Note: ${escapeHTML(request.admin_note)}
+                        </p>
+                    `
+                    : ""
+                }
+
+                <div class="actions">
+                    ${renderActions(request)}
+                </div>
+
+            </article>
+        `;
+
+    }).join("");
+}
+
+async function loadRequests() {
+
+    const list = document.getElementById("requestList");
+
+    list.innerHTML = `
+        <div class="empty">Loading requests...</div>
+    `;
+
+    try {
+
+        const data = await requestJSON("/api/admin/returns");
+
+        const requests = Array.isArray(data.requests)
+            ? data.requests
+            : [];
+
+        renderRequests(requests);
+
+    } catch (error) {
+
+        list.innerHTML = `
+            <div class="empty">${escapeHTML(error.message)}</div>
+        `;
+    }
+}
+
+async function updateRequest(id, action) {
+
+    const adminNote = prompt(
+        "Admin note (optional):",
+        ""
+    );
+
+    if (adminNote === null) return;
+
+    const body = {
+        action,
+        admin_note: adminNote.trim()
+    };
+
+    if (action === "confirm_refund") {
+
+        const method = prompt(
+            "Refund method: bkash, nagad, bank_transfer, or cash",
+            "bkash"
+        );
+
+        if (method === null) return;
+
+        const reference = prompt(
+            "Enter the actual refund transaction/reference number:"
+        );
+
+        if (reference === null || reference.trim().length < 3) {
+            showMessage("A valid refund reference is required.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Confirm that the actual refund money has already been sent to the customer."
+        );
+
+        if (!confirmed) return;
+
+        body.refund_method = method.trim().toLowerCase();
+        body.refund_transaction_reference = reference.trim();
+        body.manual_confirmation = true;
+    }
+
+    try {
+
+        const data = await requestJSON(
+            `/api/admin/returns/${id}`,
+            {
+                method: "PATCH",
+                body
+            }
+        );
+
+        showMessage(data.message || "Request updated.", true);
+
+        await loadRequests();
+
+    } catch (error) {
+
+        showMessage(error.message);
+    }
+}
+
+loadRequests();
+</script>
+
+</body>
+</html>

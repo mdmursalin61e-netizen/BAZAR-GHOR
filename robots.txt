@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Private administration pages
+Disallow: /pages/admin.html
+Disallow: /pages/admin-security.html
+Disallow: /pages/dashboard.html
+Disallow: /pages/customers.html
+Disallow: /pages/messages.html
+Disallow: /pages/orders.html
+Disallow: /pages/supplier-login.html
+Disallow: /pages/supplier-dashboard.html
+
+# Private API routes
+Disallow: /api/
+
+# Sitemap location
+Sitemap: https://bazar-ghor.onrender.com/sitemap.xml

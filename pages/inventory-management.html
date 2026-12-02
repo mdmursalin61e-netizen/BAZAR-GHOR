@@ -1,0 +1,321 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c3a">
+<title>Real Inventory Management | BAZAR GHOR</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#17243a;font-family:Arial,sans-serif}
+header{background:#101c3a;color:white;padding:19px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header a{color:white;text-decoration:none;background:#2457d6;padding:10px 14px;border-radius:7px}
+main{width:94%;max-width:1250px;margin:28px auto}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:26px;margin:0 0 7px}
+h2{font-size:18px;margin:0 0 16px}
+.muted{color:#718096;font-size:13px;line-height:1.6}
+button{border:0;border-radius:7px;padding:11px 15px;background:#2457d6;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#edf2f8;color:#26364a}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}
+.stat,.panel{background:white;border:1px solid #e5eaf2;border-radius:12px;padding:19px}
+.stat-label{color:#718096;font-size:12px}
+.stat-value{font-size:27px;font-weight:800;margin-top:10px}
+.panel{margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d5deea;border-radius:7px;font:inherit;background:white}
+textarea{min-height:75px;resize:vertical}
+.full{grid-column:1/-1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select{flex:1;min-width:150px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf0f5;font-size:13px}
+th{background:#f7f9fc;color:#64748b}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:bold}
+.good{background:#e1f7e9;color:#147342}
+.low{background:#fff3df;color:#93610b}
+.out{background:#ffe8e8;color:#b42332}
+.notice{display:none;padding:13px;border-radius:8px;margin-bottom:15px;font-size:13px;line-height:1.6}
+.footer{text-align:center;padding:20px;color:#8792a4;font-size:12px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){main{margin:20px auto}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.stat{padding:14px}.stat-value{font-size:22px}}
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+<body>
+<header>
+<strong>BAZAR GHOR | INVENTORY MANAGEMENT</strong>
+<a href="/pages/dashboard.html">← Dashboard</a>
+</header>
+
+<main>
+<section class="heading">
+<div>
+<h1>Inventory Dashboard</h1>
+<div class="muted">Live product stock and stock movement history.</div>
+</div>
+<button id="refreshButton">↻ Refresh Inventory</button>
+</section>
+
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+<section class="cards">
+<div class="stat"><div class="stat-label">Total Products</div><div class="stat-value" id="totalProducts">—</div></div>
+<div class="stat"><div class="stat-label">In Stock</div><div class="stat-value" id="inStock">—</div></div>
+<div class="stat"><div class="stat-label">Low Stock</div><div class="stat-value" id="lowStock">—</div></div>
+<div class="stat"><div class="stat-label">Out of Stock</div><div class="stat-value" id="outStock">—</div></div>
+</section>
+
+<section class="panel">
+<h2>Adjust Product Stock</h2>
+<p class="muted">Stock changes are saved through the authenticated Admin API.</p>
+<form id="stockForm" class="form-grid">
+<div>
+<label for="product">Select Product</label>
+<select id="product" required>
+<option value="">Loading products...</option>
+</select>
+</div>
+<div>
+<label for="adjustment">Movement</label>
+<select id="adjustment" required>
+<option value="in">Stock In (+)</option>
+<option value="out">Stock Out (-)</option>
+</select>
+</div>
+<div>
+<label for="quantity">Quantity</label>
+<input id="quantity" type="number" min="1" max="1000000" step="1" required>
+</div>
+<div>
+<label for="reason">Reason</label>
+<input id="reason" maxlength="200" required placeholder="e.g. New stock received">
+</div>
+<div class="full">
+<button id="saveButton" type="submit">Save Stock Adjustment</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<h2>Product Stock</h2>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search product name or ID">
+<select id="stockFilter">
+<option value="all">All stock levels</option>
+<option value="in">In stock</option>
+<option value="low">Low stock (5 or less)</option>
+<option value="out">Out of stock</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead>
+<tbody id="productRows"><tr><td colspan="6">Loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>Stock Movement History</h2>
+<div class="muted">Latest recorded stock adjustments.</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Date</th><th>Product</th><th>Change</th><th>Before</th><th>After</th><th>Reason</th></tr></thead>
+<tbody id="movementRows"><tr><td colspan="6">Loading...</td></tr></tbody>
+</table>
+</div>
+</section>
+<div class="footer">BAZAR GHOR Inventory Management</div>
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+let products = [];
+let movements = [];
+
+function esc(value){
+    return String(value ?? "").replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    }[c]));
+}
+
+function num(value){
+    const n=Number(value);
+    return Number.isFinite(n)?n:0;
+}
+
+function showNotice(message,success=false){
+    const box=$("notice");
+    box.textContent=message;
+    box.style.display="block";
+    box.style.background=success?"#e1f7e9":"#ffe8e8";
+    box.style.color=success?"#147342":"#b42332";
+}
+
+async function api(url,options={}){
+    const response=await fetch(url,{
+        credentials:"include",
+        cache:"no-store",
+        ...options,
+        headers:{
+            "Accept":"application/json",
+            ...(options.headers||{})
+        }
+    });
+
+    if(response.status===401 || response.status===403){
+        window.location.href="/pages/admin.html";
+        throw new Error("Admin login required.");
+    }
+
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok || data.success===false){
+        throw new Error(data.message || "Request failed: HTTP "+response.status);
+    }
+    return data;
+}
+
+function stockStatus(stock){
+    if(stock<=0)return ["Out of Stock","out"];
+    if(stock<=5)return ["Low Stock","low"];
+    return ["In Stock","good"];
+}
+
+function renderProducts(){
+    const term=$("search").value.trim().toLowerCase();
+    const filter=$("stockFilter").value;
+
+    const filtered=products.filter(p=>{
+        const stock=num(p.stock_quantity);
+        const status=stockStatus(stock)[1];
+        const matches=String(p.name||"").toLowerCase().includes(term) ||
+            String(p.id).includes(term);
+        return matches && (filter==="all" || filter===status);
+    });
+
+    $("productRows").innerHTML=filtered.length?filtered.map(p=>{
+        const stock=num(p.stock_quantity);
+        const [label,kind]=stockStatus(stock);
+        return `<tr>
+            <td>${esc(p.id)}</td>
+            <td>${esc(p.name)}</td>
+            <td>${esc(p.category||"—")}</td>
+            <td>৳${num(p.price).toLocaleString("en-BD")}</td>
+            <td>${stock}</td>
+            <td><span class="pill ${kind}">${label}</span></td>
+        </tr>`;
+    }).join(""):`<tr><td colspan="6">No matching products.</td></tr>`;
+}
+
+function renderMovements(){
+    $("movementRows").innerHTML=movements.length?movements.map(m=>{
+        const change=num(m.adjustment);
+        return `<tr>
+            <td>${esc(m.created_at?new Date(m.created_at).toLocaleString("en-BD"):"—")}</td>
+            <td>${esc(m.product_name||("Product #"+(m.product_id||"")))}</td>
+            <td>${change>0?"+":""}${change}</td>
+            <td>${esc(m.before_quantity)}</td>
+            <td>${esc(m.after_quantity)}</td>
+            <td>${esc(m.reason||"—")}</td>
+        </tr>`;
+    }).join(""):`<tr><td colspan="6">No stock movements recorded yet.</td></tr>`;
+}
+
+function renderStats(){
+    const total=products.length;
+    const out=products.filter(p=>num(p.stock_quantity)<=0).length;
+    const low=products.filter(p=>num(p.stock_quantity)>0 && num(p.stock_quantity)<=5).length;
+    $("totalProducts").textContent=total;
+    $("outStock").textContent=out;
+    $("lowStock").textContent=low;
+    $("inStock").textContent=total-out-low;
+}
+
+function renderProductOptions(){
+    const select=$("product");
+    const old=select.value;
+    select.innerHTML='<option value="">Choose a product</option>'+products.map(p=>
+        `<option value="${esc(p.id)}">${esc(p.name)} — Stock: ${num(p.stock_quantity)}</option>`
+    ).join("");
+    if(products.some(p=>String(p.id)===old))select.value=old;
+}
+
+async function loadInventory(){
+    $("refreshButton").disabled=true;
+    $("refreshButton").textContent="Loading...";
+    try{
+        const [productData,movementData]=await Promise.all([
+            api("/api/admin/products"),
+            api("/api/admin/inventory/movements")
+        ]);
+
+        if(!Array.isArray(productData.products))throw new Error("Products API returned an unexpected response.");
+        products=productData.products;
+
+        movements=Array.isArray(movementData.movements)?movementData.movements:
+            Array.isArray(movementData.data?.movements)?movementData.data.movements:[];
+
+        renderStats();
+        renderProducts();
+        renderProductOptions();
+        renderMovements();
+        showNotice("Inventory data loaded successfully.",true);
+    }catch(error){
+        showNotice(error.message);
+    }finally{
+        $("refreshButton").disabled=false;
+        $("refreshButton").textContent="↻ Refresh Inventory";
+    }
+}
+
+$("stockForm").addEventListener("submit",async event=>{
+    event.preventDefault();
+
+    const id=$("product").value;
+    const quantity=Number($("quantity").value);
+    const direction=$("adjustment").value;
+    const reason=$("reason").value.trim();
+
+    if(!id || !Number.isSafeInteger(quantity) || quantity<1 || quantity>1000000 || reason.length<3){
+        showNotice("Please select a product and enter a valid quantity and reason.");
+        return;
+    }
+
+    const adjustment=direction==="out"?-quantity:quantity;
+    const button=$("saveButton");
+    button.disabled=true;
+    button.textContent="Saving...";
+
+    try{
+        const result=await api("/api/admin/products/"+encodeURIComponent(id)+"/stock-adjustments",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({adjustment,reason})
+        });
+
+        $("quantity").value="";
+        $("reason").value="";
+        showNotice(result.message||"Stock adjustment saved.",true);
+        await loadInventory();
+    }catch(error){
+        showNotice(error.message);
+    }finally{
+        button.disabled=false;
+        button.textContent="Save Stock Adjustment";
+    }
+});
+
+$("refreshButton").addEventListener("click",loadInventory);
+$("search").addEventListener("input",renderProducts);
+$("stockFilter").addEventListener("change",renderProducts);
+
+loadInventory();
+</script>
+</body>
+</html>

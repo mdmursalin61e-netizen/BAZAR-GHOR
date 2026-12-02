@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101c3a">
+<title>Track Your Order | BAZAR GHOR</title>
+<meta name="description" content="Securely track your BAZAR GHOR order and delivery progress.">
+
+<style>
+:root {
+    --navy:#101c3a;
+    --blue:#2457d6;
+    --bg:#f4f6fb;
+    --text:#172033;
+    --muted:#64748b;
+    --border:#e5eaf2;
+    --green:#168653;
+    --red:#b42332;
+}
+
+* { box-sizing:border-box; }
+
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,sans-serif;
+}
+
+header {
+    background:var(--navy);
+    color:white;
+    padding:18px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+header a {
+    color:white;
+    text-decoration:none;
+}
+
+header h1 {
+    margin:0;
+    font-size:23px;
+}
+
+nav {
+    display:flex;
+    gap:9px;
+    flex-wrap:wrap;
+}
+
+nav a {
+    background:#263d70;
+    color:white;
+    text-decoration:none;
+    padding:9px 12px;
+    border-radius:7px;
+    font-size:12px;
+}
+
+.container {
+    max-width:850px;
+    margin:30px auto;
+    padding:0 17px;
+}
+
+.hero {
+    background:linear-gradient(120deg,#101c3a,#2457d6);
+    padding:27px;
+    border-radius:14px;
+    color:white;
+    margin-bottom:20px;
+}
+
+.hero h2 {
+    margin:0 0 10px;
+    font-size:25px;
+}
+
+.hero p {
+    color:#dbe7ff;
+    line-height:1.7;
+    margin:0;
+}
+
+.card {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:22px;
+    margin-bottom:18px;
+}
+
+.field {
+    margin-bottom:15px;
+}
+
+label {
+    display:block;
+    font-weight:bold;
+    font-size:13px;
+    margin-bottom:7px;
+}
+
+input {
+    width:100%;
+    padding:13px;
+    border:1px solid #d5ddeb;
+    border-radius:8px;
+    font-size:14px;
+}
+
+input:focus {
+    outline:2px solid #dbe7ff;
+    border-color:var(--blue);
+}
+
+button {
+    border:0;
+    border-radius:8px;
+    background:var(--blue);
+    color:white;
+    padding:13px 19px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled {
+    opacity:.6;
+    cursor:not-allowed;
+}
+
+.form-button {
+    width:100%;
+}
+
+.status-message {
+    display:none;
+    padding:13px;
+    margin-top:14px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.status-message.error {
+    display:block;
+    background:#fff0f0;
+    color:#a52232;
+}
+
+.status-message.info {
+    display:block;
+    background:#eaf0ff;
+    color:#244b9d;
+}
+
+.status-message.success {
+    display:block;
+    background:#eaf8ef;
+    color:#176b3a;
+}
+
+.hidden { display:none !important; }
+
+.order-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    margin:18px 0;
+}
+
+.info-box {
+    background:#f5f7fb;
+    border-radius:9px;
+    padding:14px;
+    overflow-wrap:anywhere;
+}
+
+.info-box span {
+    display:block;
+    color:var(--muted);
+    font-size:11px;
+    margin-bottom:7px;
+}
+
+.info-box strong {
+    font-size:14px;
+    text-transform:capitalize;
+    overflow-wrap:anywhere;
+}
+
+.status-pill {
+    display:inline-block;
+    padding:6px 10px;
+    background:#e8f0ff;
+    color:#2457d6;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:bold;
+}
+
+.section-title {
+    margin:24px 0 15px;
+    font-size:18px;
+}
+
+.timeline {
+    position:relative;
+    padding-left:8px;
+}
+
+.event {
+    position:relative;
+    display:flex;
+    gap:13px;
+    padding-bottom:24px;
+}
+
+.event:not(:last-child)::before {
+    content:"";
+    position:absolute;
+    left:9px;
+    top:20px;
+    bottom:0;
+    width:2px;
+    background:#dbe3f1;
+}
+
+.dot {
+    width:20px;
+    height:20px;
+    flex-shrink:0;
+    border-radius:50%;
+    background:var(--green);
+    border:5px solid #dcf5e8;
+    position:relative;
+    z-index:1;
+}
+
+.event-content {
+    flex:1;
+    min-width:0;
+}
+
+.event-content h4 {
+    margin:1px 0 6px;
+    font-size:14px;
+    text-transform:capitalize;
+}
+
+.event-content p {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+    margin:0 0 6px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+}
+
+.event-date {
+    font-size:11px;
+    color:#8290a4;
+}
+
+.empty-timeline {
+    color:var(--muted);
+    background:#f7f9fc;
+    padding:15px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.privacy-note {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.6;
+    margin-top:13px;
+}
+
+@media(max-width:550px) {
+    .container { margin:20px auto; }
+    .card { padding:16px; }
+    .order-grid { grid-template-columns:1fr; }
+    .hero { padding:22px; }
+}
+</style>
+<link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+    <a href="/">
+        <h1>BAZAR GHOR</h1>
+    </a>
+
+    <nav>
+        <a href="/">Shopping</a>
+        <a href="/pages/my-account.html">My Account</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <h2>Track Your Order</h2>
+        <p>
+            Check your latest order and delivery progress
+            using your tracking number and order phone number.
+        </p>
+    </section>
+
+    <section class="card">
+        <h3>Secure Order Lookup</h3>
+
+        <form id="trackingForm">
+
+            <div class="field">
+                <label for="trackingNumber">Tracking Number *</label>
+                <input
+                    id="trackingNumber"
+                    name="tracking_number"
+                    type="text"
+                    maxlength="120"
+                    autocomplete="off"
+                    placeholder="Example: BG-A1B2C3D4"
+                    required>
+            </div>
+
+            <div class="field">
+                <label for="customerPhone">Customer Phone Number *</label>
+                <input
+                    id="customerPhone"
+                    name="phone"
+                    type="tel"
+                    maxlength="30"
+                    autocomplete="tel"
+                    placeholder="Enter the phone number used for your order"
+                    required>
+            </div>
+
+            <button id="trackButton" class="form-button" type="submit">
+                Track Order
+            </button>
+        </form>
+
+        <div id="trackingMessage" class="status-message" role="status" aria-live="polite"></div>
+
+        <p class="privacy-note">
+            Both details are required to protect your order information.
+            If the details do not match, tracking information will not be displayed.
+        </p>
+    </section>
+
+    <section id="result" class="card hidden" aria-live="polite">
+
+        <h3>Order Tracking Information</h3>
+
+        <div class="order-grid">
+            <div class="info-box">
+                <span>Order ID</span>
+                <strong id="orderId"></strong>
+            </div>
+
+            <div class="info-box">
+                <span>Tracking Number</span>
+                <strong id="resultTracking"></strong>
+            </div>
+
+            <div class="info-box">
+                <span>Order Status</span>
+                <strong id="resultStatus"></strong>
+            </div>
+
+            <div class="info-box">
+                <span>Delivery Status</span>
+                <strong id="resultDelivery"></strong>
+            </div>
+
+            <div class="info-box">
+                <span>Courier</span>
+                <strong id="resultCourier"></strong>
+            </div>
+
+            <div class="info-box">
+                <span>Current Location</span>
+                <strong id="resultLocation"></strong>
+            </div>
+
+            <div class="info-box">
+                <span>Order Created</span>
+                <strong id="resultCreated"></strong>
+            </div>
+
+            <div class="info-box">
+                <span>Last Delivery Update</span>
+                <strong id="resultUpdated"></strong>
+            </div>
+        </div>
+
+        <div id="deliveryNoteBox" class="info-box hidden">
+            <span>Delivery Note</span>
+            <strong id="resultNote"></strong>
+        </div>
+
+        <h3 class="section-title">Delivery Timeline</h3>
+
+        <div id="timeline" class="timeline"></div>
+
+    </section>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[character]));
+}
+
+function formatDate(value) {
+    if (!value) return "Not available";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "Not available";
+    }
+
+    return date.toLocaleString("en-BD", {
+        dateStyle:"medium",
+        timeStyle:"short"
+    });
+}
+
+function humanize(value) {
+    if (!value) return "Not available";
+
+    return String(value)
+        .replace(/[_-]+/g, " ")
+        .replace(/\b\w/g, character => character.toUpperCase());
+}
+
+function showMessage(message, type) {
+    const element = $("trackingMessage");
+
+    element.textContent = message;
+    element.className = "status-message " + type;
+}
+
+function clearMessage() {
+    $("trackingMessage").textContent = "";
+    $("trackingMessage").className = "status-message";
+}
+
+function setValue(id, value) {
+    $(id).textContent = value || "Not available";
+}
+
+function renderTimeline(events) {
+    const timeline = $("timeline");
+
+    if (!Array.isArray(events) || events.length === 0) {
+        timeline.innerHTML = `
+            <div class="empty-timeline">
+                No additional delivery events have been recorded yet.
+                The current order status above is the latest available information.
+            </div>
+        `;
+        return;
+    }
+
+    timeline.innerHTML = events.map(event => {
+        const title = humanize(
+            event.event_type || event.new_value || "Order update"
+        );
+
+        const details = [
+            event.note,
+            event.delivery_location
+                ? "Location: " + event.delivery_location
+                : "",
+            event.courier_name
+                ? "Courier: " + event.courier_name
+                : "",
+            event.tracking_number
+                ? "Tracking: " + event.tracking_number
+                : ""
+        ].filter(Boolean).join("\n");
+
+        return `
+            <article class="event">
+                <div class="dot"></div>
+                <div class="event-content">
+                    <h4>${escapeHTML(title)}</h4>
+                    <p>${escapeHTML(details || "Order status updated.")}</p>
+                    <div class="event-date">${escapeHTML(formatDate(event.created_at))}</div>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function renderOrder(data) {
+    const order = data.order || {};
+
+    setValue("orderId", order.id);
+    setValue("resultTracking", order.tracking_number);
+    setValue("resultStatus", humanize(order.status));
+    setValue("resultDelivery", humanize(order.delivery_status));
+    setValue("resultCourier", order.courier_name);
+    setValue("resultLocation", order.delivery_location);
+    setValue("resultCreated", formatDate(order.created_at));
+    setValue("resultUpdated", formatDate(order.delivery_updated_at));
+
+    $("deliveryNoteBox").classList.toggle(
+        "hidden",
+        !String(order.delivery_note || "").trim()
+    );
+
+    setValue("resultNote", order.delivery_note);
+
+    renderTimeline(data.timeline);
+
+    $("result").classList.remove("hidden");
+}
+
+$("trackingForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    clearMessage();
+    $("result").classList.add("hidden");
+
+    const trackingNumber = $("trackingNumber").value.trim();
+    const phone = $("customerPhone").value.trim();
+
+    if (!trackingNumber || !phone) {
+        showMessage(
+            "Please enter both your tracking number and phone number.",
+            "error"
+        );
+        return;
+    }
+
+    const button = $("trackButton");
+    const originalText = button.textContent;
+
+    button.disabled = true;
+    button.textContent = "Checking...";
+
+    try {
+        const params = new URLSearchParams({
+            tracking_number:trackingNumber,
+            phone:phone
+        });
+
+        const response = await fetch(
+            "/api/orders/track?" + params.toString(),
+            {
+                method:"GET",
+                headers:{
+                    "Accept":"application/json"
+                },
+                credentials:"same-origin",
+                cache:"no-store"
+            }
+        );
+
+        let data = {};
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            data = {};
+        }
+
+        if (!response.ok || data.success === false) {
+            throw new Error(
+                data.message || "Tracking information could not be found."
+            );
+        }
+
+        if (!data.order) {
+            throw new Error("The server did not return order information.");
+        }
+
+        renderOrder(data);
+
+        showMessage(
+            "Your order tracking information was loaded successfully.",
+            "success"
+        );
+
+    } catch (error) {
+        showMessage(error.message, "error");
+
+    } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+    }
+});
+</script>
+
+</body>
+</html>

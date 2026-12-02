@@ -1,0 +1,38 @@
+name: Validate BAZAR GHOR
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Full project validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run static validation
+        run: npm run check
+
+      - name: Verify production build command
+        run: npm run build
+
+      - name: Validate PWA manifest
+        run: node -e "JSON.parse(require('node:fs').readFileSync('manifest.webmanifest', 'utf8')); console.log('Manifest JSON is valid.')"

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<meta name="robots" content="noindex,nofollow">
+<title>Wishlist | BAZAR GHOR</title>
+<style>
+:root{--navy:#10243a;--blue:#1769aa;--orange:#f85606;--bg:#f5f7fb;--border:#e5eaf2;--muted:#718096;--red:#b42332;--green:#168653}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#192b3d;font-family:Arial,"Noto Sans Bengali",sans-serif}
+header{background:var(--navy);color:#fff;padding:13px 4%}
+.header-inner{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;color:#fff;text-decoration:none;font-weight:900}
+.brand img{width:42px;height:42px;object-fit:contain}
+.nav{display:flex;gap:8px}.nav a{color:#fff;text-decoration:none;border:1px solid #ffffff3d;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700}
+main{max-width:1200px;margin:28px auto;padding:0 16px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.heading h1{font-size:25px;margin:0 0 6px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6;margin:0}
+.count{font-size:13px;font-weight:800}
+.panel{background:#fff;border:1px solid var(--border);border-radius:13px;padding:18px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.product{border:1px solid var(--border);border-radius:11px;overflow:hidden;background:#fff;min-width:0}
+.product img,.placeholder{display:block;width:100%;height:175px;object-fit:contain;background:#f6f8fb}
+.placeholder{display:grid;place-items:center;font-size:32px;color:#8b99ad}
+.product-content{padding:13px}
+.product h2{font-size:14px;line-height:1.5;margin:0 0 8px;overflow-wrap:anywhere}
+.price{font-size:17px;font-weight:900;color:#d94c20}
+.stock{font-size:11px;color:var(--green);margin-top:7px}
+.stock.out{color:var(--red)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:8px;padding:10px 12px;font-weight:800;cursor:pointer;font-size:12px}
+.add{background:var(--blue);color:#fff}.remove{background:#fff0f0;color:var(--red);border:1px solid #f1d2d2}
+button:disabled{opacity:.5;cursor:not-allowed}
+.empty{padding:36px 14px;text-align:center;color:var(--muted);grid-column:1/-1}
+.message{display:none;padding:12px;border-radius:8px;background:#eef3ff;color:#25447a;font-size:13px;margin-top:14px;line-height:1.6}
+.message.error{background:#fff0f0;color:var(--red)}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:16px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){main{margin:19px auto}.panel{padding:11px}.grid{grid-template-columns:1fr}.product{display:grid;grid-template-columns:110px minmax(0,1fr)}.product img,.placeholder{height:100%;min-height:145px}.product-content{padding:10px}.heading h1{font-size:22px}}
+</style>
+<link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+</head>
+<body>
+<header><div class="header-inner">
+  <a href="/" class="brand"><img src="/assets/brand/bazar-ghor-icon-512.webp" alt="বাজার ঘর লোগো"><span>বাজার ঘর · BAZAR GHOR</span></a>
+  <nav class="nav"><a href="/">হোম</a><a href="/pages/advanced-product-search.html">পণ্য খুঁজুন</a></nav>
+</div></header>
+<main>
+  <div class="heading">
+    <div><h1>আমার Wishlist ♥</h1><p class="muted">পছন্দের পণ্য এখানে সংরক্ষণ করুন এবং পরে কার্টে যোগ করুন।</p></div>
+    <strong id="wishlistCount" class="count">0টি পণ্য</strong>
+  </div>
+  <section class="panel">
+    <div id="wishlistGrid" class="grid"></div>
+    <div id="status" class="message" role="status" aria-live="polite"></div>
+    <p class="note">Wishlist এই ব্রাউজারে সংরক্ষিত থাকে। এখানে দেখানো বর্তমান দাম ও স্টক স্টোরের পণ্য API থেকে নেওয়া হয়।</p>
+  </section>
+</main>
+<script>
+"use strict";
+(function(){
+  const WISHLIST_KEY="bazar_ghor_wishlist_v1";
+  const CART_KEY="bazarGhorCart";
+  const grid=document.getElementById("wishlistGrid");
+  const count=document.getElementById("wishlistCount");
+  const status=document.getElementById("status");
+  let liveProducts=new Map();
+  function readArray(key){
+    try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[];}
+    catch{return [];}
+  }
+  function writeArray(key,value){
+    try{localStorage.setItem(key,JSON.stringify(value));return true;}
+    catch{showStatus("ব্রাউজারের Storage ব্যবহার করা যাচ্ছে না।",true);return false;}
+  }
+  function showStatus(message,isError){
+    status.textContent=message;status.classList.toggle("error",Boolean(isError));status.style.display="block";
+  }
+  function safeImage(value){
+    try{const url=new URL(String(value||""),window.location.origin);return url.protocol==="http:"||url.protocol==="https:"?url.href:"";}
+    catch{return "";}
+  }
+  function removeFromWishlist(id){
+    const next=readArray(WISHLIST_KEY).filter(item=>Number(item.id)!==Number(id));
+    if(writeArray(WISHLIST_KEY,next)){render();showStatus("Wishlist থেকে পণ্যটি সরানো হয়েছে।");}
+  }
+  function addToCart(item,button){
+    const product=liveProducts.get(Number(item.id));
+    if(!product||product.is_active===false){showStatus("এই পণ্যটি বর্তমানে স্টোরে পাওয়া যাচ্ছে না।",true);return;}
+    const stock=Number(product.stock_quantity)||0;
+    if(stock<=0){showStatus("এই পণ্যটি বর্তমানে স্টকে নেই।",true);return;}
+    const cart=readArray(CART_KEY);
+    const existing=cart.find(row=>Number(row.id)===Number(product.id));
+    const current=existing?Number(existing.qty??existing.quantity)||0:0;
+    if(current+1>stock){showStatus("স্টকে থাকা সর্বোচ্চ পরিমাণ ইতিমধ্যে কার্টে আছে।",true);return;}
+    if(existing){existing.qty=current+1;existing.quantity=current+1;}
+    else{cart.push({id:Number(product.id),qty:1});}
+    if(writeArray(CART_KEY,cart)){showStatus("পণ্যটি আপনার কার্টে যোগ হয়েছে।");if(button){button.textContent="কার্টে যোগ হয়েছে";button.disabled=true;}}
+  }
+  function createCard(saved){
+    const current=liveProducts.get(Number(saved.id));
+    const card=document.createElement("article");card.className="product";
+    const imageUrl=safeImage(current&&(current.image_url||(Array.isArray(current.image_urls)?current.image_urls[0]:""))||saved.image);
+    if(imageUrl){
+      const image=document.createElement("img");image.src=imageUrl;image.alt=saved.name||"পণ্য";image.loading="lazy";image.decoding="async";
+      image.addEventListener("error",()=>image.remove(),{once:true});card.appendChild(image);
+    }else{const placeholder=document.createElement("div");placeholder.className="placeholder";placeholder.textContent="🛍️";card.appendChild(placeholder);}
+    const content=document.createElement("div");content.className="product-content";
+    const title=document.createElement("h2");title.textContent=current?current.name:(saved.name||"সংরক্ষিত পণ্য");
+    const price=document.createElement("div");price.className="price";
+    price.textContent="৳"+Number(current?current.price:saved.price||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+    const stock=document.createElement("div");stock.className="stock";
+    if(!current){stock.textContent="এই পণ্যটি বর্তমানে স্টোরে নেই";stock.classList.add("out");}
+    else if(Number(current.stock_quantity)>0){stock.textContent="স্টকে আছে: "+Number(current.stock_quantity);}
+    else{stock.textContent="স্টক শেষ";stock.classList.add("out");}
+    const actions=document.createElement("div");actions.className="actions";
+    const add=document.createElement("button");add.type="button";add.className="add";add.textContent="কার্টে যোগ";
+    add.disabled=!current||Number(current.stock_quantity)<=0;
+    add.addEventListener("click",()=>addToCart(saved,add));
+    const remove=document.createElement("button");remove.type="button";remove.className="remove";remove.textContent="Wishlist থেকে সরান";
+    remove.addEventListener("click",()=>removeFromWishlist(saved.id));
+    actions.append(add,remove);content.append(title,price,stock,actions);card.appendChild(content);return card;
+  }
+  function render(){
+    const items=readArray(WISHLIST_KEY);
+    count.textContent=items.length+"টি পণ্য";
+    grid.replaceChildren();
+    if(!items.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="Wishlist এখন খালি। পছন্দের পণ্য Search পেজ থেকে সংরক্ষণ করুন।";grid.appendChild(empty);return;}
+    items.forEach(item=>grid.appendChild(createCard(item)));
+  }
+  async function loadLiveProducts(){
+    try{
+      const response=await fetch("/api/products",{credentials:"include",cache:"no-store"});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||data.success===false)throw new Error(data.message||"পণ্য লোড করা যায়নি।");
+      liveProducts=new Map((Array.isArray(data.products)?data.products:[]).map(item=>[Number(item.id),item]));
+    }catch(error){showStatus("বর্তমান পণ্যের তথ্য লোড হয়নি। Wishlist দেখা যাবে, তবে স্টক যাচাই না হওয়া পর্যন্ত কার্টে যোগ বন্ধ থাকবে।",true);}
+    render();
+  }
+  render();
+  loadLiveProducts();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<title>Inventory Management | BAZAR GHOR</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#17243a;
+}
+
+header{
+    background:#101c3a;
+    color:white;
+    padding:18px 4%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+header a{
+    color:white;
+    background:#2457d6;
+    text-decoration:none;
+    padding:10px 14px;
+    border-radius:7px;
+}
+
+main{
+    max-width:1400px;
+    width:94%;
+    margin:30px auto;
+}
+
+.heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:24px;
+}
+
+h1{font-size:27px;margin:0 0 7px}
+h2{font-size:19px;margin:0 0 15px}
+
+.muted{color:#718096;font-size:13px;line-height:1.6}
+
+button{
+    border:0;
+    border-radius:7px;
+    padding:10px 14px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.primary{background:#2457d6;color:white}
+.secondary{background:#edf2f8;color:#26364a}
+.danger{background:#fff0f0;color:#b42332}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:22px;
+}
+
+.stat{
+    background:white;
+    padding:20px;
+    border:1px solid #e6ebf2;
+    border-radius:12px;
+}
+
+.stat-label{font-size:13px;color:#77849a}
+.stat-value{font-size:29px;font-weight:800;margin-top:10px}
+
+.panel{
+    background:white;
+    padding:22px;
+    border:1px solid #e6ebf2;
+    border-radius:12px;
+    margin-bottom:22px;
+    overflow:hidden;
+}
+
+.toolbar{
+    display:grid;
+    grid-template-columns:minmax(180px,2fr) repeat(2,minmax(130px,1fr)) auto;
+    gap:10px;
+    margin:18px 0;
+}
+
+input,select{
+    width:100%;
+    min-width:0;
+    padding:11px;
+    border:1px solid #ccd5e2;
+    border-radius:7px;
+    background:white;
+    font:inherit;
+}
+
+.table-wrap{overflow-x:auto}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:760px;
+}
+
+th,td{
+    text-align:left;
+    padding:13px 11px;
+    border-bottom:1px solid #edf0f5;
+    font-size:13px;
+}
+
+th{background:#f7f9fc;color:#65738a}
+
+.product{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:190px;
+}
+
+.product img{
+    width:44px;
+    height:44px;
+    object-fit:cover;
+    border-radius:7px;
+    background:#f0f2f6;
+}
+
+.product-name{font-weight:bold}
+.product-id{font-size:11px;color:#8792a4;margin-top:4px}
+
+.pill{
+    display:inline-block;
+    border-radius:20px;
+    padding:5px 9px;
+    font-size:11px;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+.healthy{background:#e2f7eb;color:#147342}
+.low{background:#fff2d9;color:#94600b}
+.out{background:#ffe7e7;color:#ad2535}
+.inactive{background:#edf0f4;color:#667085}
+
+
+.threshold-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 155px;
+}
+
+.threshold-control input {
+    width: 72px;
+    padding: 8px;
+}
+
+.threshold-control button {
+    padding: 8px 9px;
+    white-space: nowrap;
+}
+.small-btn{
+    background:#e9f0ff;
+    color:#2155bd;
+}
+
+.message{
+    display:none;
+    margin:15px 0;
+    padding:13px;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.5;
+}
+
+.empty{
+    padding:25px;
+    text-align:center;
+    color:#77849a;
+}
+
+.history-meta{color:#6e7a90;font-size:11px;margin-top:5px}
+
+dialog{
+    border:0;
+    border-radius:13px;
+    padding:0;
+    width:min(460px,92%);
+    box-shadow:0 15px 55px #0003;
+}
+
+dialog::backdrop{background:#101c3a88}
+
+.modal{
+    padding:23px;
+}
+
+.field{margin:15px 0}
+.field label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:7px;
+}
+
+.modal-actions{
+    display:flex;
+    justify-content:flex-end;
+    gap:9px;
+    margin-top:20px;
+}
+
+.footer{
+    text-align:center;
+    color:#8a95a5;
+    font-size:12px;
+    padding:20px;
+}
+
+@media(max-width:850px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .toolbar{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:520px){
+    main{width:94%;margin:20px auto}
+    .stats{gap:9px}
+    .stat{padding:14px}
+    .stat-value{font-size:23px}
+    .toolbar{grid-template-columns:1fr}
+    .panel{padding:15px}
+    h1{font-size:23px}
+}
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+    <strong>BAZAR GHOR | INVENTORY</strong>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="/pages/dashboard.html">Dashboard</a>
+        <a href="/pages/products.html">Products</a>
+    </div>
+</header>
+
+<main>
+
+    <section class="heading">
+        <div>
+            <h1>Inventory Management</h1>
+            <div class="muted">
+                Monitor product stock and record inventory adjustments.
+            </div>
+        </div>
+
+        <button class="primary" id="refreshButton">
+            ↻ Refresh Inventory
+        </button>
+    </section>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section class="stats">
+
+        <div class="stat">
+            <div class="stat-label">Total Products</div>
+            <div class="stat-value" id="totalProducts">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Total Stock Units</div>
+            <div class="stat-value" id="totalUnits">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Low Stock Products</div>
+            <div class="stat-value" id="lowCount">—</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Out of Stock</div>
+            <div class="stat-value" id="outCount">—</div>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Product Inventory</h2>
+
+        <div class="muted">
+            Search, filter and adjust stock quantities.
+        </div>
+
+        <div class="toolbar">
+
+            <input id="search"
+                type="search"
+                placeholder="Search product, ID or category">
+
+            <select id="filter">
+                <option value="all">All Products</option>
+                <option value="low">Low Stock</option>
+                <option value="out">Out of Stock</option>
+                <option value="healthy">Healthy Stock</option>
+                <option value="inactive">Inactive Products</option>
+            </select>
+
+            <div class="muted" style="padding:10px">
+                Each product has its own saved low-stock alert threshold.
+            </div>
+
+            <button class="secondary" id="exportButton">
+                Export CSV
+            </button>
+
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Low Stock Alert</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productRows">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Loading inventory...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h2>Recent Stock History</h2>
+
+        <div class="muted">
+            Every stock adjustment is recorded with its reason.
+        </div>
+
+        <div class="table-wrap" style="margin-top:15px">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Change</th>
+                        <th>Before</th>
+                        <th>After</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyRows">
+                    <tr>
+                        <td colspan="6" class="empty">Loading history...</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="footer">
+        BAZAR GHOR Inventory Management System
+    </div>
+
+</main>
+
+
+<dialog id="adjustDialog">
+
+    <form class="modal" id="adjustForm">
+
+        <h2>Adjust Product Stock</h2>
+
+        <div class="muted" id="selectedProduct"></div>
+
+        <input type="hidden" id="selectedProductId">
+
+        <div class="field">
+            <label>Current Stock</label>
+            <input id="currentStock" readonly>
+        </div>
+
+        <div class="field">
+            <label for="adjustment">Stock Adjustment</label>
+            <input id="adjustment"
+                type="number"
+                step="1"
+                required
+                placeholder="Example: 10 or -3">
+            <div class="muted">
+                Positive number increases stock. Negative number decreases stock.
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="reason">Adjustment Reason</label>
+            <input id="reason"
+                type="text"
+                maxlength="200"
+                required
+                placeholder="Example: New stock received">
+        </div>
+
+        <div id="modalMessage" class="message"></div>
+
+        <div class="modal-actions">
+
+            <button type="button" class="secondary"
+                id="cancelButton">
+                Cancel
+            </button>
+
+            <button type="submit" class="primary"
+                id="saveAdjustment">
+                Save Adjustment
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<script>
+"use strict";
+
+let products = [];
+let movements = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+}
+
+function money(value) {
+    return Number(value || 0).toLocaleString("en-BD");
+}
+
+function validImage(value) {
+    const url = String(value || "");
+
+    return (
+        url.startsWith("/uploads/") ||
+        url.startsWith("/assets/") ||
+        /^https?:\/\//i.test(url)
+    );
+}
+
+function showMessage(text, success = false) {
+    const el = $("message");
+
+    el.textContent = text;
+    el.style.display = "block";
+    el.style.background = success ? "#e2f7eb" : "#ffe7e7";
+    el.style.color = success ? "#147342" : "#ad2535";
+}
+
+async function adminApi(url, options = {}) {
+
+    const response = await fetch(url, {
+        method: options.method || "GET",
+        credentials: "include",
+        cache: "no-store",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: options.body
+            ? JSON.stringify(options.body)
+            : undefined
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401 || response.status === 403) {
+        window.location.href = "/pages/admin.html";
+        throw new Error("Admin session expired. Login again.");
+    }
+
+    if (!response.ok || data.success === false) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function getStock(product) {
+    const stock = Number(product.stock_quantity);
+
+    return Number.isFinite(stock) && stock >= 0
+        ? Math.floor(stock)
+        : 0;
+}
+
+function getProductThreshold(product) {
+    const value = Number(product.low_stock_threshold);
+
+    return Number.isSafeInteger(value) && value >= 0 && value <= 100000
+        ? value
+        : 5;
+}
+
+function stockStatus(product) {
+
+    const stock = getStock(product);
+    const threshold = getProductThreshold(product);
+
+    if (product.is_active === false) {
+        return { label:"Inactive", className:"inactive" };
+    }
+
+    if (stock === 0) {
+        return { label:"Out of Stock", className:"out" };
+    }
+
+    if (stock <= threshold) {
+        return { label:"Low Stock", className:"low" };
+    }
+
+    return { label:"In Stock", className:"healthy" };
+}
+
+function renderStats() {
+
+    const active = products.filter(p => p.is_active !== false);
+
+    $("totalProducts").textContent = products.length;
+
+    $("totalUnits").textContent = money(
+        products.reduce((sum,p) => sum + getStock(p), 0)
+    );
+
+    $("lowCount").textContent = active.filter(p =>
+        getStock(p) > 0 &&
+        getStock(p) <= getProductThreshold(p)
+    ).length;
+
+    $("outCount").textContent = active.filter(p =>
+        getStock(p) === 0
+    ).length;
+}
+
+function renderProducts() {
+
+    const search = $("search").value.trim().toLowerCase();
+    const filter = $("filter").value;
+
+    const filtered = products.filter(product => {
+
+        const status = stockStatus(product);
+
+        const matchesSearch = [
+            product.id,
+            product.name,
+            product.category
+        ].some(value =>
+            String(value || "").toLowerCase().includes(search)
+        );
+
+        let matchesFilter = true;
+
+        if (filter === "low") {
+            matchesFilter = status.className === "low";
+        } else if (filter === "out") {
+            matchesFilter = status.className === "out";
+        } else if (filter === "healthy") {
+            matchesFilter = status.className === "healthy";
+        } else if (filter === "inactive") {
+            matchesFilter = status.className === "inactive";
+        }
+
+        return matchesSearch && matchesFilter;
+    });
+
+    if (!filtered.length) {
+        $("productRows").innerHTML =
+            '<tr><td colspan="7" class="empty">No matching products found.</td></tr>';
+
+        return;
+    }
+
+    $("productRows").innerHTML = filtered.map(product => {
+
+        const status = stockStatus(product);
+        const stock = getStock(product);
+
+        const image = validImage(product.image_url)
+            ? escapeHTML(product.image_url)
+            : "";
+
+        return `
+            <tr>
+
+                <td>
+                    <div class="product">
+                        ${
+                            image
+                            ? `<img src="${image}" alt="" loading="lazy">`
+                            : '<div style="width:44px;height:44px;background:#edf0f5;border-radius:7px"></div>'
+                        }
+
+                        <div>
+                            <div class="product-name">
+                                ${escapeHTML(product.name)}
+                            </div>
+                            <div class="product-id">
+                                Product ID: ${escapeHTML(product.id)}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+
+                <td>${escapeHTML(product.category || "Uncategorized")}</td>
+
+                <td>৳${money(product.price)}</td>
+
+                <td><strong>${money(stock)}</strong></td>
+
+                <td>
+                    <div class="threshold-control">
+                        <input
+                            type="number"
+                            min="0"
+                            max="100000"
+                            step="1"
+                            id="threshold-${escapeHTML(product.id)}"
+                            value="${getProductThreshold(product)}"
+                            aria-label="Low stock threshold for ${escapeHTML(product.name)}"
+                        >
+                        <button
+                            type="button"
+                            class="small-btn"
+                            data-save-threshold="${escapeHTML(product.id)}"
+                        >Save</button>
+                    </div>
+                </td>
+
+                <td>
+                    <span class="pill ${status.className}">
+                        ${status.label}
+                    </span>
+                </td>
+
+                <td>
+                    <button class="small-btn"
+                        data-adjust="${escapeHTML(product.id)}"
+                        type="button">
+                        Adjust Stock
+                    </button>
+                </td>
+
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+function renderHistory() {
+
+    if (!movements.length) {
+
+        $("historyRows").innerHTML =
+            '<tr><td colspan="6" class="empty">No stock adjustments recorded yet.</td></tr>';
+
+        return;
+    }
+
+    $("historyRows").innerHTML = movements.map(m => {
+
+        const adjustment = Number(m.adjustment);
+
+        const change = adjustment > 0
+            ? "+" + adjustment
+            : String(adjustment);
+
+        return `
+            <tr>
+                <td>${escapeHTML(new Date(m.created_at).toLocaleString("en-BD"))}</td>
+                <td>${escapeHTML(m.product_name)}</td>
+                <td><strong>${escapeHTML(change)}</strong></td>
+                <td>${money(m.before_quantity)}</td>
+                <td>${money(m.after_quantity)}</td>
+                <td>${escapeHTML(m.reason)}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+}
+
+async function loadInventory() {
+
+    const button = $("refreshButton");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    try {
+
+        const [productData, historyData, thresholdData] = await Promise.all([
+
+            adminApi("/api/admin/products"),
+
+            adminApi("/api/admin/inventory/movements?limit=50"),
+
+            adminApi("/api/admin/inventory/thresholds")
+
+        ]);
+
+        const thresholdMap = new Map(
+            (Array.isArray(thresholdData.thresholds)
+                ? thresholdData.thresholds
+                : []
+            ).map(item => [
+                String(item.product_id),
+                Number(item.low_stock_threshold)
+            ])
+        );
+
+        products = (Array.isArray(productData.products)
+            ? productData.products
+            : []
+        ).map(product => ({
+            ...product,
+            low_stock_threshold: thresholdMap.has(String(product.id))
+                ? thresholdMap.get(String(product.id))
+                : 5
+        }));
+
+        movements = Array.isArray(historyData.movements)
+            ? historyData.movements
+            : [];
+
+        renderStats();
+        renderProducts();
+        renderHistory();
+
+        showMessage(
+            "Inventory information loaded successfully.",
+            true
+        );
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "↻ Refresh Inventory";
+
+    }
+
+}
+
+
+
+// SAVE INDIVIDUAL PRODUCT LOW-STOCK THRESHOLD
+
+async function saveThreshold(productId) {
+
+    const input = $("threshold-" + productId);
+    const button = document.querySelector(
+        `[data-save-threshold="${CSS.escape(String(productId))}"]`
+    );
+
+    if (!input || !button) return;
+
+    const threshold = Number(input.value);
+
+    if (
+        !Number.isSafeInteger(threshold) ||
+        threshold < 0 ||
+        threshold > 100000
+    ) {
+        showMessage("Threshold must be a whole number from 0 to 100000.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        const result = await adminApi(
+            "/api/admin/products/" +
+            encodeURIComponent(productId) +
+            "/stock-threshold",
+            {
+                method: "PUT",
+                body: {
+                    low_stock_threshold: threshold
+                }
+            }
+        );
+
+        const product = products.find(
+            p => String(p.id) === String(productId)
+        );
+
+        if (product) {
+            product.low_stock_threshold = threshold;
+        }
+
+        renderStats();
+        renderProducts();
+
+        showMessage(
+            result.message || "Stock alert threshold saved.",
+            true
+        );
+
+    } catch (error) {
+
+        showMessage(error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save";
+
+    }
+}
+
+// OPEN STOCK ADJUSTMENT
+
+$("productRows").addEventListener("click", event => {
+
+    const thresholdButton = event.target.closest("[data-save-threshold]");
+
+    if (thresholdButton) {
+        saveThreshold(thresholdButton.dataset.saveThreshold);
+        return;
+    }
+
+    const button = event.target.closest("[data-adjust]");
+
+    if (!button) return;
+
+    const product = products.find(
+        p => String(p.id) === button.dataset.adjust
+    );
+
+    if (!product) return;
+
+    $("selectedProductId").value = product.id;
+    $("selectedProduct").textContent = product.name;
+    $("currentStock").value = getStock(product);
+    $("adjustment").value = "";
+    $("reason").value = "";
+    $("modalMessage").style.display = "none";
+
+    $("adjustDialog").showModal();
+
+});
+
+
+// SAVE STOCK ADJUSTMENT
+
+$("adjustForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const button = $("saveAdjustment");
+
+    const id = $("selectedProductId").value;
+
+    const adjustment = Number($("adjustment").value);
+    const reason = $("reason").value.trim();
+
+    if (!Number.isSafeInteger(adjustment) || adjustment === 0) {
+        $("modalMessage").textContent =
+            "Enter a positive or negative whole number other than zero.";
+
+        $("modalMessage").style.display = "block";
+
+        return;
+    }
+
+    if (reason.length < 3) {
+        $("modalMessage").textContent =
+            "Please provide an adjustment reason.";
+
+        $("modalMessage").style.display = "block";
+
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        await adminApi(
+            "/api/admin/products/" +
+            encodeURIComponent(id) +
+            "/stock-adjustments",
+            {
+                method: "POST",
+                body: { adjustment, reason }
+            }
+        );
+
+        $("adjustDialog").close();
+
+        showMessage(
+            "Stock adjusted and history recorded successfully.",
+            true
+        );
+
+        await loadInventory();
+
+    } catch (error) {
+
+        $("modalMessage").textContent = error.message;
+        $("modalMessage").style.display = "block";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Adjustment";
+
+    }
+
+});
+
+$("cancelButton").addEventListener("click", () => {
+    $("adjustDialog").close();
+});
+
+
+// SEARCH / FILTER
+
+$("search").addEventListener("input", renderProducts);
+
+$("filter").addEventListener("change", renderProducts);
+
+
+
+
+// EXPORT CURRENT INVENTORY AS CSV
+
+$("exportButton").addEventListener("click", () => {
+
+    const headers = [
+        "Product ID",
+        "Product Name",
+        "Category",
+        "Price",
+        "Stock Quantity",
+        "Low Stock Threshold",
+        "Status"
+    ];
+
+    const escapeCSV = value =>
+        '"' + String(value ?? "").replace(/"/g, '""') + '"';
+
+    const rows = products.map(product => [
+        product.id,
+        product.name,
+        product.category,
+        product.price,
+        getStock(product),
+        getProductThreshold(product),
+        stockStatus(product).label
+    ]);
+
+    const csv = [
+        headers.map(escapeCSV).join(","),
+        ...rows.map(row => row.map(escapeCSV).join(","))
+    ].join("\r\n");
+
+    const blob = new Blob(
+        ["\uFEFF" + csv],
+        { type:"text/csv;charset=utf-8;" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "bazar-ghor-inventory.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+});
+
+$("refreshButton").addEventListener("click", loadInventory);
+
+loadInventory();
+
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

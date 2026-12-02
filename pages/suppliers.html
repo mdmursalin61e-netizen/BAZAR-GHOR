@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Management | BAZAR GHOR</title>
+<link rel="stylesheet" href="/assets/supplier-portal.css?v=2">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #222;
+        }
+
+        .container { max-width: 1250px; margin: auto; }
+
+        .top-brand {
+            background: #173b2b;
+            color: white;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+        }
+
+        .top-brand small {
+            color: #b7e4c7;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        h1, h2 { color: #173b2b; }
+        h1 { margin: 0; }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button, .back-btn {
+            border: 0;
+            border-radius: 6px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        button:disabled { opacity: .6; cursor: not-allowed; }
+
+        .back-btn { background: #173b2b; color: white; }
+        .logout-btn, .delete-btn { background: #c62828; color: white; }
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+        }
+
+        h2 { margin-top: 0; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .field { display: flex; flex-direction: column; gap: 7px; }
+        .field.full { grid-column: 1 / -1; }
+
+        label { font-weight: bold; font-size: 14px; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: 2px solid #16834b;
+            border-color: #16834b;
+        }
+
+        textarea { min-height: 85px; resize: vertical; }
+
+        .save-btn, .create-btn {
+            background: #16834b;
+            color: white;
+            margin-top: 16px;
+        }
+
+        .cancel-btn { background: #777; color: white; margin-top: 16px; }
+        .refresh-btn { background: #173b2b; color: white; margin-bottom: 15px; }
+        .edit-btn { background: #1769aa; color: white; margin: 3px; }
+        .reset-btn { background: #7b3fa1; color: white; margin: 3px; }
+        .toggle-btn { background: #e18b16; color: white; margin: 3px; }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th { background: #173b2b; color: white; }
+
+        .status-active { color: #16834b; font-weight: bold; }
+        .status-inactive { color: #c62828; font-weight: bold; }
+
+        #message, #accountMessage, #accountListMessage {
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        #loading, #accountLoading { color: #555; }
+
+        .help-text {
+            color: #666;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .account-status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .account-status.active {
+            color: #16834b;
+            background: #e5f5ec;
+        }
+
+        .account-status.inactive {
+            color: #c62828;
+            background: #fdeaea;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .card { padding: 15px; }
+            .header { align-items: flex-start; }
+        }
+    </style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body class="supplier-admin-page">
+<div class="container">
+
+    <div class="top-brand">
+        <strong>BAZAR GHOR</strong>
+        <small>Supplier Directory &amp; Login Account Management</small>
+    </div>
+
+    <div class="header">
+        <h1>Supplier Management</h1>
+
+        <div class="header-actions">
+            <a class="back-btn" href="/pages/dashboard.html">← Dashboard</a>
+            <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <!-- ADD / EDIT SUPPLIER -->
+    <div class="card">
+        <h2 id="formTitle">Add New Supplier</h2>
+
+        <form id="supplierForm">
+            <input type="hidden" id="supplierId">
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="supplierName">Supplier Name *</label>
+                    <input id="supplierName" maxlength="150" required>
+                </div>
+
+                <div class="field">
+                    <label for="businessName">Business Name</label>
+                    <input id="businessName" maxlength="180">
+                </div>
+
+                <div class="field">
+                    <label for="phone">Phone</label>
+                    <input id="phone" maxlength="30">
+                </div>
+
+                <div class="field">
+                    <label for="whatsapp">WhatsApp</label>
+                    <input id="whatsapp" maxlength="30">
+                </div>
+
+                <div class="field">
+                    <label for="district">District</label>
+                    <input id="district" maxlength="100">
+                </div>
+
+                <div class="field">
+                    <label for="status">Supplier Status</label>
+                    <select id="status">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label for="address">Address</label>
+                    <textarea id="address" maxlength="5000"></textarea>
+                </div>
+
+                <div class="field full">
+                    <label for="notes">Admin Notes</label>
+                    <textarea id="notes" maxlength="5000"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="save-btn" id="saveBtn">Save Supplier</button>
+            <button type="button" class="cancel-btn" id="cancelBtn" hidden>Cancel Edit</button>
+        </form>
+    </div>
+
+    <!-- CREATE SUPPLIER LOGIN ACCOUNT -->
+    <div class="card">
+        <h2>Create Supplier Login Account</h2>
+
+        <p class="help-text">
+            Create a separate login account for an active supplier.
+            Give the login details directly to the supplier securely.
+        </p>
+
+        <div id="accountMessage" role="status" aria-live="polite"></div>
+
+        <form id="accountForm">
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="accountSupplier">Select Supplier *</label>
+                    <select id="accountSupplier" required>
+                        <option value="">Loading suppliers...</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="accountUsername">Username *</label>
+                    <input id="accountUsername" type="text"
+                        minlength="3" maxlength="100"
+                        autocomplete="off" required>
+                </div>
+
+                <div class="field">
+                    <label for="accountPassword">Password *</label>
+                    <input id="accountPassword" type="password"
+                        minlength="10" maxlength="128"
+                        autocomplete="new-password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="create-btn" id="createAccountBtn">
+                Create Login Account
+            </button>
+        </form>
+    </div>
+
+    <!-- SUPPLIER LOGIN ACCOUNT MANAGEMENT -->
+    <div class="card">
+        <h2>All Supplier Login Accounts</h2>
+
+        <p class="help-text">
+            View usernames, supplier information and account status.
+            You can reset passwords and activate or deactivate login accounts.
+            Existing passwords are never displayed.
+        </p>
+
+        <div id="accountListMessage" role="status" aria-live="polite"></div>
+
+        <button type="button" class="refresh-btn" id="refreshAccountsBtn">
+            Refresh Login Accounts
+        </button>
+
+        <p id="accountLoading">Loading login accounts...</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Account ID</th>
+                        <th>Supplier ID</th>
+                        <th>Supplier Name</th>
+                        <th>Business</th>
+                        <th>Username</th>
+                        <th>Account Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="accountTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ALL SUPPLIERS -->
+    <div class="card">
+        <h2>All Suppliers</h2>
+
+        <button type="button" class="refresh-btn" id="refreshBtn">
+            Refresh Suppliers
+        </button>
+
+        <p id="loading">Loading suppliers...</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Supplier</th>
+                        <th>Business</th>
+                        <th>Phone</th>
+                        <th>District</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="supplierTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const form = document.getElementById("supplierForm");
+    const message = document.getElementById("message");
+    const table = document.getElementById("supplierTable");
+    const loading = document.getElementById("loading");
+    const saveButton = document.getElementById("saveBtn");
+
+    const accountForm = document.getElementById("accountForm");
+    const accountMessage = document.getElementById("accountMessage");
+    const accountSupplier = document.getElementById("accountSupplier");
+    const createAccountBtn = document.getElementById("createAccountBtn");
+
+    const accountTable = document.getElementById("accountTable");
+    const accountLoading = document.getElementById("accountLoading");
+    const accountListMessage = document.getElementById("accountListMessage");
+
+    let suppliers = [];
+    let supplierAccounts = [];
+
+    function showMessage(text, success = true) {
+        message.textContent = text;
+        message.style.color = success ? "green" : "red";
+    }
+
+    function showAccountMessage(text, success = true) {
+        accountMessage.textContent = text;
+        accountMessage.style.color = success ? "green" : "red";
+    }
+
+    function showAccountListMessage(text, success = true) {
+        accountListMessage.textContent = text;
+        accountListMessage.style.color = success ? "green" : "red";
+    }
+
+    async function apiRequest(url, options = {}) {
+        const response = await fetch(url, {
+            credentials: "include",
+            cache: "no-store",
+            ...options,
+            headers: {
+                ...(options.headers || {}),
+                ...(options.body ? {
+                    "Content-Type": "application/json"
+                } : {})
+            }
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.href = "/pages/admin.html";
+            throw new Error("Admin login required.");
+        }
+
+        if (!response.ok || data.success === false) {
+            throw new Error(data.message || "Request failed.");
+        }
+
+        return data;
+    }
+
+    function populateSupplierOptions() {
+        accountSupplier.replaceChildren();
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select an active supplier";
+        accountSupplier.appendChild(placeholder);
+
+        suppliers
+            .filter(supplier => supplier.status === "active")
+            .forEach(supplier => {
+                const option = document.createElement("option");
+                option.value = supplier.id;
+                option.textContent =
+                    supplier.supplier_name + " (ID: " + supplier.id + ")";
+                accountSupplier.appendChild(option);
+            });
+
+        if (accountSupplier.options.length === 1) {
+            placeholder.textContent = "No active suppliers available";
+        }
+    }
+
+    async function loadSuppliers() {
+        loading.hidden = false;
+        loading.textContent = "Loading suppliers...";
+        table.replaceChildren();
+
+        try {
+            const data = await apiRequest("/api/admin/suppliers");
+
+            suppliers = Array.isArray(data.suppliers) ? data.suppliers : [];
+
+            populateSupplierOptions();
+            loading.hidden = true;
+
+            if (suppliers.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 7;
+                cell.textContent = "No suppliers added yet.";
+                row.appendChild(cell);
+                table.appendChild(row);
+                return;
+            }
+
+            suppliers.forEach(supplier => {
+                const row = document.createElement("tr");
+
+                [
+                    supplier.id,
+                    supplier.supplier_name,
+                    supplier.business_name || "-",
+                    supplier.phone || "-",
+                    supplier.district || "-"
+                ].forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = String(value ?? "-");
+                    row.appendChild(cell);
+                });
+
+                const statusCell = document.createElement("td");
+                statusCell.textContent = supplier.status || "unknown";
+                statusCell.className =
+                    supplier.status === "active"
+                        ? "status-active"
+                        : "status-inactive";
+                row.appendChild(statusCell);
+
+                const actionCell = document.createElement("td");
+
+                const editButton = document.createElement("button");
+                editButton.type = "button";
+                editButton.textContent = "Edit";
+                editButton.className = "edit-btn";
+                editButton.addEventListener("click", () => editSupplier(supplier.id));
+
+                const deleteButton = document.createElement("button");
+                deleteButton.type = "button";
+                deleteButton.textContent = supplier.status === "active" ? "Deactivate" : "Inactive";
+                deleteButton.disabled = supplier.status !== "active";
+                deleteButton.className = "delete-btn";
+                deleteButton.addEventListener("click", () => deleteSupplier(supplier.id));
+
+                actionCell.append(editButton, deleteButton);
+                if (supplier.status === "inactive") {
+                    const permanentButton = document.createElement("button");
+                    permanentButton.type = "button";
+                    permanentButton.textContent = "Remove permanently";
+                    permanentButton.className = "delete-btn";
+                    permanentButton.addEventListener("click", () => permanentlyDeleteSupplier(supplier.id));
+                    actionCell.appendChild(permanentButton);
+                }
+                row.appendChild(actionCell);
+                table.appendChild(row);
+            });
+
+        } catch (error) {
+            loading.hidden = false;
+            loading.textContent = error.message;
+        }
+    }
+
+    async function loadSupplierAccounts() {
+        accountLoading.hidden = false;
+        accountLoading.textContent = "Loading login accounts...";
+        accountTable.replaceChildren();
+
+        try {
+            const data = await apiRequest("/api/admin/supplier-users");
+
+            supplierAccounts = Array.isArray(data.users)
+                ? data.users
+                : Array.isArray(data.accounts)
+                    ? data.accounts
+                    : Array.isArray(data.supplierUsers)
+                        ? data.supplierUsers
+                        : [];
+
+            accountLoading.hidden = true;
+
+            if (supplierAccounts.length === 0) {
+                const row = document.createElement("tr");
+                const cell = document.createElement("td");
+                cell.colSpan = 8;
+                cell.textContent = "No supplier login accounts found.";
+                row.appendChild(cell);
+                accountTable.appendChild(row);
+                return;
+            }
+
+            supplierAccounts.forEach(account => {
+                const row = document.createElement("tr");
+
+                const created = account.created_at
+                    ? new Date(account.created_at).toLocaleString()
+                    : "-";
+
+                const values = [
+                    account.id,
+                    account.supplier_id,
+                    account.supplier_name || account.name || "-",
+                    account.business_name || account.supplier_business_name || "-",
+                    account.username,
+                    created
+                ];
+
+                const statusCell = document.createElement("td");
+                const statusBadge = document.createElement("span");
+                const isActive = account.is_active === true ||
+                    account.is_active === "true";
+
+                statusBadge.className = "account-status " +
+                    (isActive ? "active" : "inactive");
+                statusBadge.textContent = isActive ? "ACTIVE" : "INACTIVE";
+                statusCell.appendChild(statusBadge);
+
+                values.slice(0, 5).forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = String(value ?? "-");
+                    row.appendChild(cell);
+                });
+
+                row.appendChild(statusCell);
+
+                const createdCell = document.createElement("td");
+                createdCell.textContent = created;
+                row.appendChild(createdCell);
+
+                const actionCell = document.createElement("td");
+
+                const resetButton = document.createElement("button");
+                resetButton.type = "button";
+                resetButton.textContent = "Reset Password";
+                resetButton.className = "reset-btn";
+                resetButton.addEventListener("click", () => resetAccountPassword(account));
+
+                const toggleButton = document.createElement("button");
+                toggleButton.type = "button";
+                toggleButton.textContent = isActive ? "Deactivate" : "Activate";
+                toggleButton.className = "toggle-btn";
+                toggleButton.addEventListener("click", () => toggleAccountStatus(account));
+
+                const deleteAccountButton = document.createElement("button");
+                deleteAccountButton.type = "button";
+                deleteAccountButton.textContent = "Delete Account";
+                deleteAccountButton.className = "delete-btn";
+                deleteAccountButton.addEventListener("click", () => deleteSupplierAccount(account));
+                actionCell.append(resetButton, toggleButton, deleteAccountButton);
+                row.appendChild(actionCell);
+
+                accountTable.appendChild(row);
+            });
+
+        } catch (error) {
+            accountLoading.hidden = false;
+            accountLoading.textContent = error.message;
+        }
+    }
+
+    async function resetAccountPassword(account) {
+        const newPassword = prompt(
+            "Enter a new password for username: " + account.username +
+            "\nMinimum 10 characters. Do not reuse an old password."
+        );
+
+        if (newPassword === null) return;
+
+        if (newPassword.length < 10 || newPassword.length > 128) {
+            showAccountListMessage(
+                "Password must be between 10 and 128 characters.",
+                false
+            );
+            return;
+        }
+
+        const confirmed = confirm(
+            "Reset password for " + account.username + "?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            await apiRequest(
+                "/api/admin/supplier-users/" +
+                encodeURIComponent(account.id) + "/password",
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({ new_password: newPassword })
+                }
+            );
+
+            showAccountListMessage(
+                "Password reset successfully for " + account.username + "."
+            );
+
+        } catch (error) {
+            showAccountListMessage(error.message, false);
+        }
+    }
+
+    async function toggleAccountStatus(account) {
+        const isActive = account.is_active === true ||
+            account.is_active === "true";
+
+        const nextStatus = !isActive;
+        const action = nextStatus ? "activate" : "deactivate";
+
+        if (!confirm(
+            "Are you sure you want to " + action +
+            " the login account " + account.username + "?"
+        )) {
+            return;
+        }
+
+        try {
+            await apiRequest(
+                "/api/admin/supplier-users/" +
+                encodeURIComponent(account.id) + "/status",
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({ is_active: nextStatus })
+                }
+            );
+
+            showAccountListMessage(
+                "Account " + account.username + " is now " +
+                (nextStatus ? "ACTIVE." : "INACTIVE.")
+            );
+
+            await loadSupplierAccounts();
+
+        } catch (error) {
+            showAccountListMessage(error.message, false);
+        }
+    }
+
+    accountForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const supplierId = accountSupplier.value;
+        const username = document.getElementById("accountUsername").value.trim();
+        const password = document.getElementById("accountPassword").value;
+
+        if (!supplierId) {
+            showAccountMessage("Please select an active supplier.", false);
+            return;
+        }
+
+        if (username.length < 3) {
+            showAccountMessage("Username must be at least 3 characters.", false);
+            return;
+        }
+
+        if (password.length < 10 || password.length > 128) {
+            showAccountMessage("Password must be 10 to 128 characters.", false);
+            return;
+        }
+
+        createAccountBtn.disabled = true;
+
+        try {
+            await apiRequest("/api/admin/supplier-users", {
+                method: "POST",
+                body: JSON.stringify({
+                    supplier_id: supplierId,
+                    username: username,
+                    password: password
+                })
+            });
+
+            showAccountMessage("Supplier login account created successfully.");
+            accountForm.reset();
+            await loadSupplierAccounts();
+
+        } catch (error) {
+            showAccountMessage(error.message, false);
+        } finally {
+            createAccountBtn.disabled = false;
+        }
+    });
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const id = document.getElementById("supplierId").value;
+
+        const supplierData = {
+            supplier_name: document.getElementById("supplierName").value.trim(),
+            business_name: document.getElementById("businessName").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            whatsapp: document.getElementById("whatsapp").value.trim(),
+            district: document.getElementById("district").value.trim(),
+            status: document.getElementById("status").value,
+            address: document.getElementById("address").value.trim(),
+            notes: document.getElementById("notes").value.trim()
+        };
+
+        if (!supplierData.supplier_name) {
+            showMessage("Supplier name is required.", false);
+            return;
+        }
+
+        saveButton.disabled = true;
+
+        try {
+            if (id) {
+                await apiRequest(
+                    "/api/admin/suppliers/" + encodeURIComponent(id),
+                    {
+                        method: "PUT",
+                        body: JSON.stringify(supplierData)
+                    }
+                );
+                showMessage("Supplier updated successfully.");
+            } else {
+                await apiRequest("/api/admin/suppliers", {
+                    method: "POST",
+                    body: JSON.stringify(supplierData)
+                });
+                showMessage("Supplier added successfully.");
+            }
+
+            resetForm();
+            await loadSuppliers();
+
+        } catch (error) {
+            showMessage(error.message, false);
+        } finally {
+            saveButton.disabled = false;
+        }
+    });
+
+    function editSupplier(id) {
+        const supplier = suppliers.find(
+            item => String(item.id) === String(id)
+        );
+
+        if (!supplier) return;
+
+        document.getElementById("supplierId").value = supplier.id;
+        document.getElementById("supplierName").value = supplier.supplier_name || "";
+        document.getElementById("businessName").value = supplier.business_name || "";
+        document.getElementById("phone").value = supplier.phone || "";
+        document.getElementById("whatsapp").value = supplier.whatsapp || "";
+        document.getElementById("district").value = supplier.district || "";
+        document.getElementById("status").value = supplier.status || "active";
+        document.getElementById("address").value = supplier.address || "";
+        document.getElementById("notes").value = supplier.notes || "";
+
+        document.getElementById("formTitle").textContent = "Edit Supplier";
+        saveButton.textContent = "Update Supplier";
+        document.getElementById("cancelBtn").hidden = false;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteSupplier(id) {
+        if (!confirm("Deactivate this supplier? Linked product and order history will be preserved.")) return;
+
+        try {
+            await apiRequest(
+                "/api/admin/suppliers/" + encodeURIComponent(id),
+                { method: "DELETE" }
+            );
+
+            showMessage("Supplier deactivated. Linked records were preserved.");
+            await loadSuppliers();
+            await loadSupplierAccounts();
+
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    }
+
+
+    async function permanentlyDeleteSupplier(id) {
+        if (!confirm("Permanently remove this inactive supplier? This is allowed only when it has no accounts, products, orders or messages.")) return;
+        try {
+            const result = await apiRequest("/api/admin/suppliers/" + encodeURIComponent(id) + "/permanent", { method: "DELETE" });
+            showMessage(result.message || "Supplier permanently deleted.");
+            await loadSuppliers();
+            await loadSupplierAccounts();
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    }
+
+    async function deleteSupplierAccount(account) {
+        if (!account || !account.id) return;
+        if (!confirm("Permanently delete the supplier login account for " + account.username + "? The supplier profile and business history will remain.")) return;
+        try {
+            const result = await apiRequest("/api/admin/supplier-users/" + encodeURIComponent(account.id), { method: "DELETE" });
+            showMessage(result.message || "Supplier login account deleted.");
+            await loadSupplierAccounts();
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    }
+
+    function resetForm() {
+        form.reset();
+        document.getElementById("supplierId").value = "";
+        document.getElementById("formTitle").textContent = "Add New Supplier";
+        saveButton.textContent = "Save Supplier";
+        document.getElementById("cancelBtn").hidden = true;
+    }
+
+    document.getElementById("cancelBtn").addEventListener("click", resetForm);
+    document.getElementById("refreshBtn").addEventListener("click", loadSuppliers);
+    document.getElementById("refreshAccountsBtn").addEventListener("click", loadSupplierAccounts);
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (!confirm("Are you sure you want to logout?")) return;
+
+        try {
+            await apiRequest("/api/admin/logout", { method: "POST" });
+            window.location.href = "/pages/admin.html";
+        } catch (error) {
+            showMessage(error.message, false);
+        }
+    });
+
+    loadSuppliers();
+    loadSupplierAccounts();
+</script>
+
+<script src="/assets/seo.js" defer></script>
+<script src="/assets/password-visibility.js?v=1" defer></script>
+</body>
+</html>

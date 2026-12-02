@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="robots" content="noindex, nofollow">
+
+<title>Coupon Management | BAZAR GHOR</title>
+
+<style>
+
+:root {
+    --navy: #101c3a;
+    --blue: #2457d6;
+    --background: #f4f6fb;
+    --surface: #ffffff;
+    --border: #e3e8f1;
+    --muted: #68758d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: #202b42;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 0 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 7px 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font: inherit;
+}
+
+label {
+    font-weight: bold;
+}
+
+button {
+    background: var(--blue);
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.secondary {
+    background: #edf1f8;
+    color: var(--navy);
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border-bottom: 1px solid var(--border);
+    padding: 13px;
+    text-align: left;
+}
+
+th {
+    background: #f3f6fc;
+}
+
+.muted {
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.notice {
+    background: #fff7e6;
+    padding: 13px;
+    border-radius: 8px;
+    color: #795500;
+    line-height: 1.5;
+}
+
+@media(max-width:650px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 15px;
+    }
+}
+
+</style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+    <a href="/pages/admin.html">
+        BAZAR GHOR | Coupon Management
+    </a>
+</header>
+
+<main class="container">
+
+    <h1>Coupon Management</h1>
+
+    <p class="muted">
+        Create and manage promotional discounts.
+    </p>
+
+    <section class="card">
+
+        <h2>Create New Coupon</h2>
+
+        <form id="couponForm">
+
+            <label for="code">Coupon Code</label>
+            <input
+                id="code"
+                maxlength="50"
+                required
+                placeholder="WELCOME10"
+            >
+
+            <label for="description">Description</label>
+            <textarea
+                id="description"
+                maxlength="255"
+                placeholder="Coupon description"
+            ></textarea>
+
+            <div class="grid">
+
+                <div>
+
+                    <label for="type">Discount Type</label>
+
+                    <select id="type">
+                        <option value="percentage">Percentage</option>
+                        <option value="fixed">Fixed Amount (BDT)</option>
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label for="value">Discount Value</label>
+
+                    <input
+                        id="value"
+                        type="number"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+
+                </div>
+
+                <div>
+
+                    <label for="minimum">Minimum Order (BDT)</label>
+
+                    <input
+                        id="minimum"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                    >
+
+                </div>
+
+                <div>
+
+                    <label for="maximum">Maximum Discount (BDT)</label>
+
+                    <input
+                        id="maximum"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="Optional"
+                    >
+
+                </div>
+
+                <div>
+
+                    <label for="limit">Usage Limit</label>
+
+                    <input
+                        id="limit"
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="Unlimited"
+                    >
+
+                </div>
+
+                <div>
+
+                    <label for="expiry">Expiry Date</label>
+
+                    <input
+                        id="expiry"
+                        type="datetime-local"
+                    >
+
+                </div>
+
+            </div>
+
+            <button type="submit">
+                Prepare Coupon
+            </button>
+
+        </form>
+
+        <p id="formStatus" class="notice" hidden></p>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Coupon Records</h2>
+
+        <p class="muted">
+            Database connection is required to load and manage actual coupons.
+        </p>
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Discount</th>
+                        <th>Minimum Order</th>
+                        <th>Usage Limit</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="couponRecords">
+
+                    <tr>
+                        <td colspan="5">
+                            No database records loaded.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Security Information</h2>
+
+        <p class="notice">
+            This page only prepares coupon information.
+            Actual coupon creation, validation, usage counting,
+            discount calculation and redemption must be performed
+            by authenticated server-side APIs.
+        </p>
+
+    </section>
+
+</main>
+
+<script>
+
+"use strict";
+
+document.getElementById("couponForm").addEventListener(
+    "submit",
+    event => {
+
+        event.preventDefault();
+
+        const code = document.getElementById("code").value
+            .trim()
+            .toUpperCase();
+
+        const type = document.getElementById("type").value;
+
+        const value = Number(
+            document.getElementById("value").value
+        );
+
+        const minimum = Number(
+            document.getElementById("minimum").value
+        );
+
+        const maximumInput =
+            document.getElementById("maximum").value;
+
+        const maximum = maximumInput === ""
+            ? null
+            : Number(maximumInput);
+
+        const limitInput =
+            document.getElementById("limit").value;
+
+        const limit = limitInput === ""
+            ? null
+            : Number(limitInput);
+
+        const expiry =
+            document.getElementById("expiry").value;
+
+        const status =
+            document.getElementById("formStatus");
+
+        if (!/^[A-Z0-9_-]{3,50}$/.test(code)) {
+            status.textContent = "Use 3-50 letters, numbers, underscores or hyphens.";
+            status.hidden = false;
+            return;
+        }
+
+        if (!Number.isFinite(value) || value <= 0) {
+            status.textContent = "Enter a valid discount value.";
+            status.hidden = false;
+            return;
+        }
+
+        if (type === "percentage" && value > 100) {
+            status.textContent = "Percentage discount cannot exceed 100.";
+            status.hidden = false;
+            return;
+        }
+
+        if (!Number.isFinite(minimum) || minimum < 0) {
+            status.textContent = "Enter a valid minimum order amount.";
+            status.hidden = false;
+            return;
+        }
+
+        if (maximum !== null &&
+            (!Number.isFinite(maximum) || maximum <= 0)) {
+            status.textContent = "Maximum discount must be positive.";
+            status.hidden = false;
+            return;
+        }
+
+        if (limit !== null &&
+            (!Number.isSafeInteger(limit) || limit < 1)) {
+            status.textContent = "Usage limit must be a positive whole number.";
+            status.hidden = false;
+            return;
+        }
+
+        if (expiry && !Number.isFinite(Date.parse(expiry))) {
+            status.textContent = "Invalid expiry date.";
+            status.hidden = false;
+            return;
+        }
+
+        const coupon = {
+
+            code,
+
+            description:
+                document.getElementById("description").value.trim(),
+
+            discount_type: type,
+
+            discount_value: value,
+
+            minimum_order_amount: minimum,
+
+            maximum_discount: maximum,
+
+            usage_limit: limit,
+
+            expires_at: expiry || null
+
+        };
+
+        status.textContent =
+            "Coupon information prepared. Server authentication and coupon API are required before saving.";
+
+        status.hidden = false;
+
+        window.BazarGhorCouponDraft = Object.freeze(coupon);
+
+    }
+);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+
+<title>Customer Support | BAZAR GHOR</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f3f6fb;
+    color:#17243a;
+}
+
+header{
+    background:#101c3a;
+    color:white;
+    padding:18px 4%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+header a{
+    background:#2457d6;
+    padding:10px 14px;
+    color:white;
+    text-decoration:none;
+    border-radius:7px;
+}
+
+main{
+    width:94%;
+    max-width:1250px;
+    margin:30px auto;
+}
+
+.heading{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+h1{
+    font-size:27px;
+    margin:0 0 7px;
+}
+
+h2{
+    font-size:18px;
+    margin:0 0 12px;
+}
+
+.muted{
+    color:#718096;
+    font-size:13px;
+    line-height:1.6;
+}
+
+button{
+    border:0;
+    border-radius:7px;
+    padding:10px 13px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed;
+}
+
+.primary{
+    background:#2457d6;
+    color:white;
+}
+
+.secondary{
+    background:#edf2f8;
+    color:#26364a;
+}
+
+.danger{
+    background:#fff0f0;
+    color:#b42332;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+    margin:23px 0;
+}
+
+.stat{
+    background:white;
+    border:1px solid #e6ebf2;
+    padding:19px;
+    border-radius:12px;
+}
+
+.stat-label{
+    font-size:13px;
+    color:#718096;
+}
+
+.stat-value{
+    font-size:27px;
+    font-weight:800;
+    margin-top:9px;
+}
+
+.panel{
+    background:white;
+    padding:22px;
+    border:1px solid #e6ebf2;
+    border-radius:12px;
+}
+
+.toolbar{
+    display:grid;
+    grid-template-columns:minmax(150px,2fr) minmax(140px,1fr) auto auto;
+    gap:10px;
+    margin:20px 0;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccd5e2;
+    border-radius:7px;
+    font:inherit;
+    background:white;
+}
+
+textarea{
+    min-height:110px;
+    resize:vertical;
+}
+
+.message{
+    display:none;
+    padding:13px;
+    margin:14px 0;
+    border-radius:8px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.message.success{
+    background:#e2f7eb;
+    color:#147342;
+}
+
+.message.error{
+    background:#ffe8e8;
+    color:#ad2535;
+}
+
+.list{
+    display:grid;
+    gap:13px;
+}
+
+.message-card{
+    border:1px solid #e5eaf2;
+    padding:17px;
+    border-radius:10px;
+    overflow-wrap:anywhere;
+}
+
+.card-head{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    align-items:center;
+}
+
+.badge{
+    display:inline-block;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:bold;
+    background:#edf2f8;
+    color:#556479;
+}
+
+.badge.unread{
+    background:#fff2d8;
+    color:#94600b;
+}
+
+.badge.read{
+    background:#e2f7eb;
+    color:#147342;
+}
+
+.badge.replied{
+    background:#e5efff;
+    color:#2457a8;
+}
+
+.message-body{
+    white-space:pre-wrap;
+    background:#f7f9fc;
+    padding:13px;
+    border-radius:7px;
+    margin:13px 0;
+    font-size:13px;
+    line-height:1.7;
+}
+
+.reply-box{
+    margin-top:14px;
+    padding:15px;
+    border-radius:9px;
+    background:#f5f8fe;
+    border:1px solid #e3ebf8;
+}
+
+.reply-box label{
+    display:block;
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+
+.reply-text{
+    white-space:pre-wrap;
+    padding:12px;
+    background:#e9f3ff;
+    border-radius:7px;
+    font-size:13px;
+    margin-top:10px;
+}
+
+.actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:13px;
+}
+
+.empty{
+    padding:30px;
+    text-align:center;
+    color:#718096;
+    background:#f7f9fc;
+    border-radius:9px;
+}
+
+.footer{
+    text-align:center;
+    color:#8792a4;
+    padding:23px;
+    font-size:12px;
+}
+
+@media(max-width:760px){
+
+    .toolbar{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .stats{
+        grid-template-columns:1fr 1fr;
+    }
+}
+
+@media(max-width:520px){
+
+    main{
+        width:94%;
+        margin:20px auto;
+    }
+
+    .toolbar{
+        grid-template-columns:1fr;
+    }
+
+    .panel{
+        padding:14px;
+    }
+
+    h1{
+        font-size:23px;
+    }
+}
+
+</style>
+
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body>
+
+<header>
+
+    <strong>BAZAR GHOR | CUSTOMER SUPPORT</strong>
+
+    <a href="/pages/dashboard.html">
+        ← Dashboard
+    </a>
+
+</header>
+
+
+<main>
+
+    <section class="heading">
+
+        <div>
+
+            <h1>Messages Management</h1>
+
+            <div class="muted">
+                Manage customer messages and provide support replies.
+            </div>
+
+        </div>
+
+        <button class="primary" id="refreshButton">
+            ↻ Refresh Messages
+        </button>
+
+    </section>
+
+
+    <section class="stats">
+
+        <div class="stat">
+
+            <div class="stat-label">
+                Total Messages
+            </div>
+
+            <div class="stat-value" id="totalMessages">
+                —
+            </div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-label">
+                Unread Messages
+            </div>
+
+            <div class="stat-value" id="unreadMessages">
+                —
+            </div>
+
+        </div>
+
+        <div class="stat">
+
+            <div class="stat-label">
+                Replied Messages
+            </div>
+
+            <div class="stat-value" id="repliedMessages">
+                —
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h2>Customer Messages</h2>
+
+        <p class="muted">
+            Search messages, read customer requests and manage replies.
+        </p>
+
+        <div id="notice" class="message"></div>
+
+        <div class="toolbar">
+
+            <input
+                type="search"
+                id="search"
+                placeholder="Search name, subject, email or message"
+            >
+
+            <select id="filter">
+
+                <option value="all">All Messages</option>
+                <option value="unread">Unread</option>
+                <option value="read">Read</option>
+                <option value="replied">Replied</option>
+
+            </select>
+
+            <button class="secondary" id="exportButton">
+                Export CSV
+            </button>
+
+            <button class="secondary" id="clearSearch">
+                Clear Search
+            </button>
+
+        </div>
+
+        <div id="messageList" class="list">
+
+            <div class="empty">
+                Loading messages...
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <div class="footer">
+        BAZAR GHOR Customer Support Management
+    </div>
+
+</main>
+
+
+<script>
+
+"use strict";
+
+let allMessages = [];
+
+const $ = id => document.getElementById(id);
+
+
+function escapeHTML(value){
+
+    return String(value ?? "").replace(/[&<>"']/g,c=>({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+
+}
+
+
+function showNotice(text,success=false){
+
+    const box = $("notice");
+
+    box.textContent = text;
+
+    box.className =
+        "message " + (success ? "success" : "error");
+
+    box.style.display = "block";
+
+}
+
+
+async function api(url,options={}){
+
+    const response = await fetch(url,{
+
+        method:options.method || "GET",
+
+        credentials:"include",
+
+        cache:"no-store",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:options.body
+            ? JSON.stringify(options.body)
+            : undefined
+
+    });
+
+    const data = await response.json().catch(()=>({}));
+
+    if(response.status===401 || response.status===403){
+
+        window.location.href="/pages/admin.html";
+
+        throw new Error("Admin session expired.");
+
+    }
+
+    if(!response.ok || data.success===false){
+
+        throw new Error(
+            data.message || "Request failed."
+        );
+
+    }
+
+    return data;
+
+}
+
+
+function formatDate(value){
+
+    const date=new Date(value);
+
+    if(Number.isNaN(date.getTime())){
+        return "—";
+    }
+
+    return date.toLocaleString("en-BD");
+
+}
+
+
+function updateStats(){
+
+    $("totalMessages").textContent=
+        allMessages.length;
+
+    $("unreadMessages").textContent=
+        allMessages.filter(m=>
+            String(m.status).toLowerCase()!=="read"
+        ).length;
+
+    $("repliedMessages").textContent=
+        allMessages.filter(m=>
+            Boolean(m.admin_reply)
+        ).length;
+
+}
+
+
+async function loadMessages(){
+
+    const button=$("refreshButton");
+
+    button.disabled=true;
+    button.textContent="Loading...";
+
+    try{
+
+        const result=await api(
+            "/api/admin/messages"
+        );
+
+        allMessages=Array.isArray(result.messages)
+            ? result.messages
+            : [];
+
+        updateStats();
+
+        renderMessages();
+
+        showNotice(
+            "Customer messages loaded successfully.",
+            true
+        );
+
+    }catch(error){
+
+        showNotice(error.message);
+
+        $("messageList").innerHTML=
+            '<div class="empty">Messages could not be loaded.</div>';
+
+    }finally{
+
+        button.disabled=false;
+        button.textContent="↻ Refresh Messages";
+
+    }
+
+}
+
+
+function filteredMessages(){
+
+    const search=$("search").value.trim().toLowerCase();
+
+    const filter=$("filter").value;
+
+    return allMessages.filter(message=>{
+
+        const text=[
+
+            message.name,
+            message.email,
+            message.phone,
+            message.subject,
+            message.message
+
+        ].join(" ").toLowerCase();
+
+        const matchesSearch=text.includes(search);
+
+        const status=String(message.status).toLowerCase();
+
+        let matchesFilter=true;
+
+        if(filter==="unread"){
+            matchesFilter=status!=="read";
+        }
+
+        if(filter==="read"){
+            matchesFilter=status==="read";
+        }
+
+        if(filter==="replied"){
+            matchesFilter=Boolean(message.admin_reply);
+        }
+
+        return matchesSearch && matchesFilter;
+
+    });
+
+}
+
+
+function renderMessages(){
+
+    const messages=filteredMessages();
+
+    if(!messages.length){
+
+        $("messageList").innerHTML=
+            '<div class="empty">No matching messages found.</div>';
+
+        return;
+    }
+
+    $("messageList").innerHTML=messages.map(message=>{
+
+        const id=escapeHTML(message.id);
+
+        const status=String(message.status).toLowerCase();
+
+        const badgeClass=message.admin_reply
+            ? "replied"
+            : status==="read"
+                ? "read"
+                : "unread";
+
+        const badgeText=message.admin_reply
+            ? "REPLIED"
+            : status==="read"
+                ? "READ"
+                : "UNREAD";
+
+        const replies = Array.isArray(message.replies)
+            ? message.replies
+            : [];
+
+        const repliesHtml = replies.length
+            ? `
+                <div class="reply-box">
+                    <strong>Full Ticket Conversation</strong>
+                    ${replies.map(reply => `
+                        <div class="reply-text">
+                            <strong>${escapeHTML(reply.sender_role === "admin" ? "BAZAR GHOR SUPPORT" : "CUSTOMER")}</strong>
+                            <div>${escapeHTML(reply.message || "")}</div>
+                            <div class="muted">${escapeHTML(formatDate(reply.created_at))}</div>
+                        </div>
+                    `).join("")}
+                </div>
+            `
+            : "";
+
+        return `
+
+            <article class="message-card">
+
+                <div class="card-head">
+
+                    <div>
+
+                        <strong>
+                            ${escapeHTML(message.name || "Customer")}
+                        </strong>
+
+                        <div class="muted">
+                            ${escapeHTML(message.email || "No email")}
+                        </div>
+
+                    </div>
+
+                    <span class="badge ${badgeClass}">
+                        ${badgeText}
+                    </span>
+
+                </div>
+
+
+                <div style="margin-top:12px">
+
+                    <strong>
+                        ${escapeHTML(message.subject || "No Subject")}
+                    </strong>
+
+                    <div class="muted">
+                        Message ID: ${id}
+                        <br>
+                        Phone: ${escapeHTML(message.phone || "—")}
+                        <br>
+                        Date: ${escapeHTML(formatDate(message.created_at))}
+                    </div>
+
+                </div>
+
+
+                <div class="message-body">
+                    ${escapeHTML(message.message || "")}
+                </div>
+                ${repliesHtml}
+<div class="actions">
+
+                    <button
+                        class="primary"
+                        data-reply="${id}">
+                        ${message.admin_reply ? "Update Reply" : "Reply"}
+                    </button>
+
+                    <button
+                        class="secondary"
+                        data-toggle="${id}"
+                        data-status="${status}">
+                        ${status==="read" ? "Mark Unread" : "Mark Read"}
+                    </button>
+
+                    <button
+                        class="danger"
+                        data-delete="${id}">
+                        Delete
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="reply-${id}"
+                    class="reply-box"
+                    hidden>
+
+                    <label for="reply-input-${id}">
+                        Write Admin Reply
+                    </label>
+
+                    <textarea
+                        id="reply-input-${id}"
+                        maxlength="5000"
+                        placeholder="Write your response to the customer..."
+                    >${escapeHTML(message.admin_reply || "")}</textarea>
+
+                    <div class="actions">
+
+                        <button
+                            class="primary"
+                            data-save-reply="${id}">
+                            Save Reply
+                        </button>
+
+                        <button
+                            class="secondary"
+                            data-cancel-reply="${id}">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+            </article>
+
+        `;
+
+    }).join("");
+
+}
+
+
+
+$("messageList").addEventListener("change", async event => {
+    const select = event.target.closest("[data-ticket-status]");
+    if (!select) return;
+
+    const id = select.dataset.ticketStatus;
+
+    try {
+        select.disabled = true;
+
+        await api(
+            "/api/admin/messages/" +
+            encodeURIComponent(id) +
+            "/ticket-status",
+            {
+                method:"PATCH",
+                body:{status:select.value}
+            }
+        );
+
+        await loadMessages();
+
+        showNotice("Support ticket status updated.", true);
+
+    } catch (error) {
+        showNotice(error.message);
+    } finally {
+        select.disabled = false;
+    }
+});
+
+$("messageList").addEventListener("click",async event=>{
+
+    const replyButton=event.target.closest("[data-reply]");
+    const saveButton=event.target.closest("[data-save-reply]");
+    const cancelButton=event.target.closest("[data-cancel-reply]");
+    const toggleButton=event.target.closest("[data-toggle]");
+    const deleteButton=event.target.closest("[data-delete]");
+
+
+    if(replyButton){
+
+        const id=replyButton.dataset.reply;
+
+        const panel=$("reply-"+id);
+
+        if(panel){
+            panel.hidden=!panel.hidden;
+        }
+
+        return;
+
+    }
+
+
+    if(cancelButton){
+
+        const id=cancelButton.dataset.cancelReply;
+
+        const panel=$("reply-"+id);
+
+        if(panel){
+            panel.hidden=true;
+        }
+
+        return;
+
+    }
+
+
+    if(saveButton){
+
+        const id=saveButton.dataset.saveReply;
+
+        const input=$("reply-input-"+id);
+
+        const reply=input.value.trim();
+
+        if(reply.length<2){
+
+            showNotice("Please write a reply before saving.");
+
+            return;
+        }
+
+        try{
+
+            saveButton.disabled=true;
+
+            await api(
+                "/api/admin/messages/"+encodeURIComponent(id)+"/reply",
+                {
+                    method:"PATCH",
+                    body:{reply}
+                }
+            );
+
+            await loadMessages();
+
+            showNotice(
+                "Admin reply saved successfully.",
+                true
+            );
+
+        }catch(error){
+
+            showNotice(error.message);
+
+        }finally{
+
+            saveButton.disabled=false;
+
+        }
+
+        return;
+
+    }
+
+
+    if(toggleButton){
+
+        const id=toggleButton.dataset.toggle;
+
+        const oldStatus=toggleButton.dataset.status;
+
+        const newStatus=oldStatus==="read"
+            ? "unread"
+            : "read";
+
+        try{
+
+            await api(
+                "/api/admin/messages/"+encodeURIComponent(id)+"/status",
+                {
+                    method:"PATCH",
+                    body:{status:newStatus}
+                }
+            );
+
+            await loadMessages();
+
+        }catch(error){
+
+            showNotice(error.message);
+
+        }
+
+        return;
+
+    }
+
+
+    if(deleteButton){
+
+        const id=deleteButton.dataset.delete;
+
+        const confirmed=window.confirm(
+            "Delete this customer message permanently?"
+        );
+
+        if(!confirmed) return;
+
+        try{
+
+            await api(
+                "/api/admin/messages/"+encodeURIComponent(id),
+                {method:"DELETE"}
+            );
+
+            await loadMessages();
+
+            showNotice(
+                "Message deleted successfully.",
+                true
+            );
+
+        }catch(error){
+
+            showNotice(error.message);
+
+        }
+
+    }
+
+});
+
+
+function csvCell(value){
+
+    return '"' +
+        String(value ?? "").replace(/"/g,'""') +
+        '"';
+
+}
+
+
+function exportCSV(){
+
+    const headers=[
+        "ID",
+        "Name",
+        "Phone",
+        "Email",
+        "Subject",
+        "Message",
+        "Status",
+        "Admin Reply",
+        "Created At",
+        "Replied At"
+    ];
+
+    const rows=filteredMessages().map(message=>[
+        message.id,
+        message.name,
+        message.phone,
+        message.email,
+        message.subject,
+        message.message,
+        message.status,
+        message.admin_reply,
+        message.created_at,
+        message.replied_at
+    ]);
+
+    const csv=[
+        headers.map(csvCell).join(","),
+        ...rows.map(row=>row.map(csvCell).join(","))
+    ].join("\r\n");
+
+    const blob=new Blob(
+        ["\uFEFF"+csv],
+        {type:"text/csv;charset=utf-8"}
+    );
+
+    const url=URL.createObjectURL(blob);
+
+    const link=document.createElement("a");
+
+    link.href=url;
+    link.download="bazar-ghor-customer-messages.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+}
+
+
+$("search").addEventListener("input",renderMessages);
+
+$("filter").addEventListener("change",renderMessages);
+
+$("refreshButton").addEventListener("click",loadMessages);
+
+$("exportButton").addEventListener("click",exportCSV);
+
+$("clearSearch").addEventListener("click",()=>{
+
+    $("search").value="";
+    $("filter").value="all";
+
+    renderMessages();
+
+});
+
+
+loadMessages();
+
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

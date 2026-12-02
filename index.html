@@ -7650,110 +7650,54 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
   window.__bazarPackingAnimationReady=true;
   var logo="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4";
   var activeBag=null;
-
   function cartTarget(){
     var mobile=window.matchMedia("(max-width:650px)").matches;
     var target=mobile?document.querySelector(".market-bottom-nav a[href='#cart']"):document.querySelector(".market-cart");
     if(!target||!target.getClientRects().length)target=document.querySelector(".market-cart")||document.querySelector(".market-bottom-nav a[href='#cart']");
     return target;
   }
-
-  function productImage(id,button){
+  function productImage(button){
     var image=null;
     if(button){
       var card=button.closest(".product");
       if(card)image=card.querySelector(".product-img-wrap img");
-      if(!image){
-        var detail=button.closest("#productModal");
-        if(detail)image=detail.querySelector("#detailMainImg");
-      }
+      if(!image){var detail=button.closest("#productModal");if(detail)image=detail.querySelector("#detailMainImg");}
     }
-    if(!image){
-      var modal=document.getElementById("productModal");
-      if(modal&&modal.classList.contains("open"))image=modal.querySelector("#detailMainImg");
-    }
-    var source=image&&(image.currentSrc||image.src);
-    return source||logo;
+    if(!image){var modal=document.getElementById("productModal");if(modal&&modal.classList.contains("open"))image=modal.querySelector("#detailMainImg");}
+    return image&&(image.currentSrc||image.src)||logo;
   }
-
   function showBag(target){
     if(activeBag){activeBag.remove();activeBag=null;}
-    var rect=target.getBoundingClientRect();
-    var bag=document.createElement("div");
+    var rect=target.getBoundingClientRect(),bag=document.createElement("div");
     bag.className="bazar-packing-bag";
-    bag.style.left=(rect.left+rect.width/2)+"px";
-    bag.style.top=(rect.top+rect.height/2)+"px";
+    bag.style.left=(rect.left+rect.width/2)+"px";bag.style.top=(rect.top+rect.height/2)+"px";
     bag.innerHTML='<svg viewBox="0 0 64 72" aria-hidden="true"><defs><linearGradient id="bazarBagGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#176b4a"/><stop offset="1" stop-color="#0c4936"/></linearGradient></defs><path d="M13 24h38l4 42H9z" fill="url(#bazarBagGold)" stroke="#d9ad52" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 25v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#d9ad52" stroke-width="4" stroke-linecap="round"/><rect x="23" y="36" width="18" height="18" rx="5" fill="#fff"/><image href="'+logo+'" x="25" y="38" width="14" height="14" preserveAspectRatio="xMidYMid meet"/></svg><span class="bazar-packing-label">প্যাকড!</span>';
-    document.body.appendChild(bag);
-    activeBag=bag;
-    requestAnimationFrame(function(){bag.classList.add("is-visible");});
-    return bag;
+    document.body.appendChild(bag);activeBag=bag;requestAnimationFrame(function(){bag.classList.add("is-visible");});return bag;
   }
-
-  function animateIntoBag(id,button){
-    var target=cartTarget();
-    if(!target)return;
-    var source=button;
-    var card=button&&button.closest(".product");
-    var image=card&&card.querySelector(".product-img-wrap img");
-    if(!image){
-      var modal=document.getElementById("productModal");
-      image=modal&&modal.querySelector("#detailMainImg");
-    }
-    var origin=(image||source||target).getBoundingClientRect();
-    var destination=target.getBoundingClientRect();
-    var startX=origin.left+origin.width/2-34;
-    var startY=origin.top+origin.height/2-34;
-    var endX=destination.left+destination.width/2-24;
-    var endY=destination.top+destination.height/2-27;
-    var flying=document.createElement("img");
-    flying.className="bazar-flying-product";
-    flying.src=productImage(id,button);
-    flying.alt="";
-    flying.style.left=startX+"px";
-    flying.style.top=startY+"px";
-    document.body.appendChild(flying);
-    var bag=showBag(target);
-
-    var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(reduced||!flying.animate){
-      flying.remove();
-      bag.classList.add("is-packed");
-    }else{
-      var animation=flying.animate([
-        {transform:"translate(0,0) scale(1) rotate(0deg)",opacity:1},
-        {transform:"translate("+(endX-startX)+"px,"+(endY-startY-24)+"px) scale(.18) rotate(12deg)",opacity:.9,offset:.78},
-        {transform:"translate("+(endX-startX)+"px,"+(endY-startY-24)+"px) scale(.05)",opacity:0}
-      ],{duration:760,easing:"cubic-bezier(.22,.72,.24,1)",fill:"forwards"});
-      animation.onfinish=function(){flying.remove();bag.classList.add("is-packed");};
-    }
-    target.classList.remove("bazar-cart-success");
-    void target.offsetWidth;
-    target.classList.add("bazar-cart-success");
-    window.setTimeout(function(){target.classList.remove("bazar-cart-success");},800);
-    var toastText=document.getElementById("cartToastText");
-    if(toastText)toastText.textContent="পণ্যটি বাজার ঘরের শপিং ব্যাগে প্যাক করা হয়েছে!";
-    window.setTimeout(function(){
-      if(bag.isConnected){bag.style.transition="opacity .25s,transform .25s";bag.style.opacity="0";bag.style.transform="translate(-50%,-50%) scale(.7)";window.setTimeout(function(){bag.remove();if(activeBag===bag)activeBag=null;},280);}
-    },1250);
+  function animateIntoBag(button){
+    var target=cartTarget();if(!target)return;
+    var card=button&&button.closest(".product"),image=card&&card.querySelector(".product-img-wrap img");
+    if(!image){var modal=document.getElementById("productModal");image=modal&&modal.querySelector("#detailMainImg");}
+    var origin=(image||button||target).getBoundingClientRect(),destination=target.getBoundingClientRect();
+    var sx=origin.left+origin.width/2-34,sy=origin.top+origin.height/2-34,ex=destination.left+destination.width/2-24,ey=destination.top+destination.height/2-27;
+    var flying=document.createElement("img");flying.className="bazar-flying-product";flying.src=productImage(button);flying.alt="";flying.style.left=sx+"px";flying.style.top=sy+"px";document.body.appendChild(flying);
+    var bag=showBag(target),reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(reduced||!flying.animate){flying.remove();bag.classList.add("is-packed");}
+    else{var animation=flying.animate([{transform:"translate(0,0) scale(1) rotate(0deg)",opacity:1},{transform:"translate("+(ex-sx)+"px,"+(ey-sy-24)+"px) scale(.18) rotate(12deg)",opacity:.9,offset:.78},{transform:"translate("+(ex-sx)+"px,"+(ey-sy-24)+"px) scale(.05)",opacity:0}],{duration:760,easing:"cubic-bezier(.22,.72,.24,1)",fill:"forwards"});animation.onfinish=function(){flying.remove();bag.classList.add("is-packed");};}
+    target.classList.remove("bazar-cart-success");void target.offsetWidth;target.classList.add("bazar-cart-success");window.setTimeout(function(){target.classList.remove("bazar-cart-success");},800);
+    var toast=document.getElementById("cartToastText");if(toast)toast.textContent="পণ্যটি বাজার ঘরের শপিং ব্যাগে প্যাক করা হয়েছে!";
+    window.setTimeout(function(){if(bag.isConnected){bag.style.transition="opacity .25s,transform .25s";bag.style.opacity="0";bag.style.transform="translate(-50%,-50%) scale(.7)";window.setTimeout(function(){bag.remove();if(activeBag===bag)activeBag=null;},280);}},1250);
   }
-
   function install(){
-    var original=window.addToCart;
-    if(typeof original!=="function"||original.__bazarPackingWrapped)return;
+    var original=window.addToCart;if(typeof original!=="function"||original.__bazarPackingWrapped)return;
     function wrappedAddToCart(id,button){
-      var before=Number(document.getElementById("desktopCartCount")?.textContent||document.getElementById("mobileCartCount")?.textContent||0);
-      var result=original.apply(this,arguments);
-      var after=Number(document.getElementById("desktopCartCount")?.textContent||document.getElementById("mobileCartCount")?.textContent||0);
-      if(after>before)animateIntoBag(id,button||null);
-      return result;
+      var count=document.getElementById("desktopCartCount")||document.getElementById("mobileCartCount"),before=Number(count&&count.textContent||0);
+      var result=original.apply(this,arguments);var after=Number(count&&count.textContent||0);
+      if(after>before)animateIntoBag(button||null);return result;
     }
-    wrappedAddToCart.__bazarPackingWrapped=true;
-    window.addToCart=wrappedAddToCart;
+    wrappedAddToCart.__bazarPackingWrapped=true;window.addToCart=wrappedAddToCart;
   }
-  install();
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});
-  window.addEventListener("load",install,{once:true});
+  install();if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});window.addEventListener("load",install,{once:true});
 })();
 </script>
 
