@@ -161,3 +161,127 @@ footer p,.footer p,.market-footer p,.footer-bottom{color:var(--text-muted)!impor
  }
  .market-hero:hover,#marketHeroCarousel:hover{transform:perspective(1300px) rotateX(.6deg) rotateY(-.35deg) translate3d(0,-2px,8px)!important}
 }
+
+
+/* BAZAR GHOR — mobile rendering budget: keep the visual style, remove costly glass paints. */
+@media (max-width: 650px) {
+  html { scroll-behavior: auto !important; }
+
+  body {
+    background: linear-gradient(145deg, #edf5ff 0%, #f6f9fd 58%, #ffffff 100%) !important;
+    background-attachment: scroll !important;
+  }
+  body::before { display: none !important; }
+
+  header,
+  .topbar,
+  .admin-topbar,
+  .page-header,
+  .market-header,
+  .market-primary-nav,
+  .market-bottom-nav,
+  .cart-header,
+  .navbar,
+  .site-header,
+  .market-search,
+  .search-area,
+  #searchForm,
+  .bazar-search-panel,
+  .modal,
+  .modal .modal-box,
+  .modal-box,
+  .sidebar,
+  .admin-sidebar,
+  .side-nav,
+  .market-products .product,
+  #productList .product,
+  #flashSaleList .product,
+  .product,
+  .service-card,
+  .home-category-card,
+  .benefit,
+  .market-benefit,
+  .card,
+  .stat-card,
+  .panel,
+  .section,
+  .table-wrap,
+  .table-container,
+  .chart-card,
+  .widget,
+  .report-card,
+  .settings-card,
+  .form-card,
+  .content-card,
+  .dashboard-card,
+  .order-card,
+  .cart-box,
+  .contact-box,
+  .market-cart-box,
+  .market-contact-box,
+  .cart-summary,
+  .login-box,
+  .auth-card,
+  .login-card,
+  .form-container,
+  .review-card,
+  .review-form,
+  .track-box,
+  .checkout-summary,
+  .payment-info,
+  .reply-box {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .market-header,
+  .market-primary-nav,
+  .market-bottom-nav,
+  .market-search,
+  .search-area,
+  #searchForm,
+  .bazar-search-panel {
+    background: rgba(255,255,255,.97) !important;
+    box-shadow: 0 3px 12px rgba(35,65,105,.08) !important;
+  }
+
+  .market-products .product,
+  #productList .product,
+  #flashSaleList .product,
+  .product,
+  .service-card,
+  .home-category-card,
+  .benefit,
+  .market-benefit,
+  .card,
+  .stat-card,
+  .panel,
+  .section,
+  .dashboard-card,
+  .order-card,
+  .settings-card,
+  .content-card,
+  .form-card,
+  .review-card,
+  .track-box {
+    background: rgba(255,255,255,.96) !important;
+    box-shadow: 0 3px 12px rgba(35,65,105,.07) !important;
+    transform-style: flat !important;
+  }
+
+  .product-img-wrap img,
+  .product-image img,
+  .market-products img {
+    filter: none !important;
+  }
+
+  .market-products .product,
+  #productList .product,
+  #flashSaleList .product,
+  .service-card,
+  .home-category-card,
+  .card,
+  .panel {
+    transition: box-shadow .16s ease, border-color .16s ease !important;
+  }
+}
