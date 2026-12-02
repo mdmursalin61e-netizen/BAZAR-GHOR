@@ -1,0 +1,177 @@
+/* BAZAR GHOR — compact mobile product grid and detail-page wishlist
+   Wishlist is deliberately kept off product tiles and lives inside product details. */
+
+.product-detail-wishlist-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  min-height:44px;
+  margin-top:9px;
+  padding:10px 14px;
+  border:1px solid rgba(36,87,214,.20);
+  border-radius:11px;
+  background:linear-gradient(135deg,#fff9fc,#f6f7ff);
+  color:#344d78;
+  font-size:12px;
+  font-weight:900;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.product-detail-wishlist-btn span{
+  color:#e34e75;
+  font-size:19px;
+  line-height:1;
+}
+.product-detail-wishlist-btn:active{transform:scale(.985)}
+.product-detail-wishlist-btn:focus-visible{
+  outline:3px solid rgba(36,87,214,.3);
+  outline-offset:2px;
+}
+
+@media(max-width:650px){
+  /* Two columns x two compact rows = four readable products in one phone view. */
+  #productList.market-products,
+  #flashSaleList.market-products,
+  body.search-results-mode #productList{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  .products.market-products .product,
+  body.search-results-mode #productList .product{
+    min-width:0;
+    overflow:hidden;
+    border:1px solid rgba(35,67,112,.09);
+    border-radius:12px!important;
+    box-shadow:0 3px 11px rgba(20,43,79,.065);
+  }
+  .products.market-products .product .product-img-wrap,
+  body.search-results-mode #productList .product .product-img-wrap{
+    aspect-ratio:1.24/1!important;
+    background:linear-gradient(145deg,#fff,#f6f8fc);
+  }
+  .products.market-products .product .product-img-wrap img,
+  body.search-results-mode #productList .product .product-img-wrap img{
+    width:100%;
+    height:100%;
+    padding:6px;
+    object-fit:contain;
+  }
+  .products.market-products .product .product-info,
+  body.search-results-mode #productList .product .product-info{
+    min-width:0;
+    padding:7px!important;
+    gap:4px!important;
+  }
+  .products.market-products .product h3,
+  body.search-results-mode #productList .product h3{
+    min-height:2.6em!important;
+    max-height:2.6em;
+    margin:0;
+    overflow:hidden;
+    font-size:10.5px!important;
+    line-height:1.3!important;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+  }
+  .products.market-products .product .bazar-price-row,
+  body.search-results-mode #productList .product .bazar-price-row{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:3px 5px;
+    min-width:0;
+  }
+  .products.market-products .product .price,
+  body.search-results-mode #productList .product .price{
+    font-size:14px!important;
+    line-height:1.2;
+  }
+  .products.market-products .product .bazar-old-price,
+  body.search-results-mode #productList .product .bazar-old-price{
+    font-size:8px;
+  }
+  .products.market-products .product .bazar-discount-badge,
+  body.search-results-mode #productList .product .bazar-discount-badge{
+    padding:2px 5px;
+    font-size:7px;
+  }
+  .products.market-products .product .bazar-saving-line,
+  body.search-results-mode #productList .product .bazar-saving-line{
+    display:none!important;
+  }
+  .products.market-products .product .product-rating,
+  body.search-results-mode #productList .product .product-rating{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:2px 4px;
+    min-height:12px;
+    font-size:8px;
+    line-height:1.2;
+  }
+  .products.market-products .product .product-rating-stars,
+  body.search-results-mode #productList .product .product-rating-stars{
+    font-size:8px;
+    letter-spacing:0;
+  }
+  .products.market-products .product .product-rating small,
+  body.search-results-mode #productList .product .product-rating small{
+    font-size:8px;
+  }
+  .products.market-products .product .stock-badge,
+  body.search-results-mode #productList .product .stock-badge{
+    padding:2px 5px;
+    font-size:7px;
+  }
+  .products.market-products .product .discount-badge,
+  body.search-results-mode #productList .product .discount-badge{
+    top:5px;
+    right:5px;
+    padding:2px 5px;
+    font-size:7px;
+  }
+  .products.market-products .product .product-actions,
+  body.search-results-mode #productList .product .product-actions{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:4px;
+    margin-top:2px;
+  }
+  .products.market-products .product .product-actions .view-btn,
+  .products.market-products .product .product-actions .add-btn,
+  body.search-results-mode #productList .product .product-actions .view-btn,
+  body.search-results-mode #productList .product .product-actions .add-btn{
+    min-width:0;
+    min-height:34px!important;
+    padding:5px 2px!important;
+    border-radius:8px;
+    font-size:8.5px!important;
+    line-height:1.2;
+  }
+  .product-detail-wishlist-btn{
+    min-height:42px;
+    margin-top:8px;
+    font-size:12px;
+  }
+  .bazar-related-heading h3{font-size:14px}
+  .bazar-related-heading p{font-size:10px}
+}
+@media(max-width:370px){
+  .products.market-products .product .product-info,
+  body.search-results-mode #productList .product .product-info{padding:6px!important}
+  .products.market-products .product h3,
+  body.search-results-mode #productList .product h3{font-size:10px!important}
+  .products.market-products .product .price,
+  body.search-results-mode #productList .product .price{font-size:13px!important}
+  .products.market-products .product .product-actions .view-btn,
+  .products.market-products .product .product-actions .add-btn,
+  body.search-results-mode #productList .product .product-actions .view-btn,
+  body.search-results-mode #productList .product .product-actions .add-btn{font-size:8px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .product-detail-wishlist-btn{transition:none}
+}
