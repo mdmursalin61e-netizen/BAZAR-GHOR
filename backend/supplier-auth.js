@@ -103,6 +103,8 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
                             c.email,
                             c.account_type,
                             m.status AS marketplace_status,
+                            m.moderation_action,
+                            m.moderation_reason,
                             m.supplier_id,
                             m.slug AS store_slug,
                             m.description AS store_description,
@@ -146,11 +148,16 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
                         });
                     }
                     if (seller.marketplace_status !== "approved" || !seller.supplier_id || seller.supplier_status !== "active") {
+                        const moderationMessage = seller.moderation_action === "banned"
+                            ? "এই Business Store Admin ব্যান করেছেন। কারণ: " + (seller.moderation_reason || "Admin review")
+                            : seller.moderation_action === "deactivated"
+                                ? "এই Business Store Admin সাময়িকভাবে বন্ধ করেছেন। কারণ: " + (seller.moderation_reason || "Admin review")
+                                : "Your Business Store is not currently active.";
                         return res.status(403).json({
                             success: false,
                             message: seller.marketplace_status === "pending_review"
                                 ? "Your seller application is waiting for Admin approval."
-                                : "Your seller account is not currently active."
+                                : moderationMessage
                         });
                     }
 
