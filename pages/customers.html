@@ -657,7 +657,12 @@
 
       <div class="modal-actions">
         <button type="button" class="blue" onclick="showEditForm()">Edit Account</button>
-        ${customer.account_type === "business" ? `<button type="button" class="green" onclick="manageBusinessProducts(${Number(customer.id)})">Manage Business Products</button><button type="button" class="red" onclick="deleteBusinessAccount(${Number(customer.id)})">Remove Business Account</button>` : ""}
+        ${customer.account_type === "business" ? `
+          <button type="button" class="green" onclick="manageBusinessProducts(${Number(customer.id)})">Manage Business Products</button>
+          ${["banned", "deactivated"].includes(customer.moderation_action)
+              ? `<button type="button" class="green" onclick="restoreBusinessAccount(${Number(customer.id)})">Restore Business Account</button>`
+              : `<button type="button" class="orange" onclick="manageBusinessStatus(${Number(customer.id)})">Suspend / Ban Business</button>`}
+        ` : ""}
         <button type="button" class="green" onclick="showOrderHistory(${Number(customer.id)})">Order History</button>
         <button type="button" class="gray" onclick="closeModal()">Close</button>
       </div>
@@ -826,6 +831,11 @@
   }
 
   async function archiveCustomer(id) {
+    const selected = allCustomers.find(customer => Number(customer.id) === Number(id));
+    if (selected?.account_type === "business") {
+      showMessage("Business Account বন্ধ করতে Customer Login archive করবেন না। Suspend / Ban Business ব্যবহার করুন।");
+      return;
+    }
     const reason = prompt("Reason for disabling this account (e.g. policy violation):", "Policy review");
     if (reason === null) return;
     if (!confirm("Disable this account? Login will be stopped and any Business Store will be hidden. Order/history records will be preserved.")) return;
@@ -969,16 +979,53 @@
     } catch (error) { showMessage(error.message); }
   }
 
-  async function deleteBusinessAccount(id) {
-    if (!confirm("Business Account সরাতে চান? Customer login বন্ধ হবে না; অ্যাকাউন্টটি Customer Account-এ ফিরবে। Store লুকানো হবে, কিন্তু পণ্য ও অর্ডার ইতিহাস মুছে যাবে না।")) return;
-    try {
-      const data = await apiRequest("/api/admin/business-accounts/" + id, { method: "DELETE" });
-      showMessage(data.message || "Business Account removed.", true);
-      closeModal();
-      await loadCustomers();
-    } catch (error) { showMessage(error.message); }
+  async function manageBusinessStatus(id) {
+    const body = document.getElementById("modalBody");
+    document.getElementById("customerModal").style.display = "block";
+    body.innerHTML = '<h2>Business Account বন্ধ করুন</h2>' +
+      '<p>এটি স্থায়ী Delete নয়। Customer Login, Store Profile, Products ও Order History সংরক্ষিত থাকবে। শুধু Public Store বন্ধ হবে।</p>' +
+      '<form id="businessModerationForm">' +
+      '<div class="form-group"><label for="businessModerationAction">কী করতে চান?</label>' +
+      '<select id="businessModerationAction" required><option value="deactivate">Deactivate — সাময়িকভাবে Store বন্ধ</option><option value="ban">Ban — নীতিমালা ভঙ্গের জন্য বন্ধ</option></select></div>' +
+      '<div class="form-group"><label for="businessModerationReason">কারণ (আবশ্যক)</label>' +
+      '<textarea id="businessModerationReason" minlength="5" maxlength="1000" rows="4" required style="width:100%;padding:12px;border:1px solid #d5dbe6;border-radius:8px;font:inherit" placeholder="কেন Store বন্ধ করছেন তা পরিষ্কার করে লিখুন"></textarea></div>' +
+      '<p class="muted">Business Owner কারণ দেখতে পাবেন এবং পুনরায় চালুর অনুরোধ পাঠাতে পারবেন।</p>' +
+      '<div class="modal-actions"><button type="submit" class="orange">Store বন্ধ করুন</button>' +
+      '<button type="button" class="gray" onclick="viewCustomer(' + id + ')">বাতিল</button></div></form>';
+    document.getElementById("businessModerationForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      const action = document.getElementById("businessModerationAction").value;
+      const reason = document.getElementById("businessModerationReason").value.trim();
+      if (reason.length < 5) return showMessage("কমপক্ষে ৫ অক্ষরের কারণ লিখুন।");
+      if (button) button.disabled = true;
+      try {
+        const data = await apiRequest("/api/admin/business-accounts/" + id + "/status", {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, reason })
+        });
+        showMessage(data.message || "Business Store status updated.", true);
+        await loadCustomers();
+        await viewCustomer(id);
+      } catch (error) {
+        showMessage(error.message);
+        if (button) button.disabled = false;
+      }
+    });
   }
 
+  async function restoreBusinessAccount(id) {
+    if (!confirm("এই Business Account আবার চালু করবেন? Store ও আগে Admin-approved পণ্য Public হবে। পুরোনো পণ্য ও Order History অক্ষত থাকবে।")) return;
+    try {
+      const data = await apiRequest("/api/admin/business-accounts/" + id + "/status", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "restore" })
+      });
+      showMessage(data.message || "Business Account restored.", true);
+      await loadCustomers();
+      await viewCustomer(id);
+    } catch (error) { showMessage(error.message); }
+  }
   async function exportCustomers() {
     try {
       const response = await fetch(
