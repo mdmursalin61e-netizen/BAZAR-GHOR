@@ -635,8 +635,8 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
             <!-- BAZAR GHOR MARKETPLACE SELLER PROFILE -->
             <div class="section" id="sellerSection">
                 <div class="seller-section-heading">
-                    <div><span class="seller-eyebrow">BAZAR GHOR BUSINESS</span><h2>Customer / Business Account</h2>
-                    <p class="muted">এখান থেকে Customer Account-কে Business Account-এ পরিবর্তন করুন। তথ্য ও অভিভাবকের সম্মতি পূরণ করলে Business Store সঙ্গে সঙ্গে চালু হবে; পণ্য প্রকাশের আগে Admin যাচাই করবেন।</p></div>
+                    <div><span class="seller-eyebrow">BAZAR GHOR BUSINESS</span><h2>Business Account &amp; Store Profile</h2>
+                    <p class="muted">Customer Account থেকে Business Account খুলুন, অথবা চালু Business Store-এর নাম, ক্যাটাগরি, ঠিকানা ও যোগাযোগের তথ্য সম্পাদনা করুন।</p></div>
                     <span class="seller-free-pill">ফ্রি Business Account</span>
                 </div>
                 <div id="sellerProfileStatus" class="status" role="status" aria-live="polite"></div>
@@ -645,7 +645,7 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
                     <div class="form-grid">
                         <div class="field">
                             <label for="sellerShopName">দোকানের নাম</label>
-                            <input id="sellerShopName" maxlength="160" required placeholder="যেমন: Mursalin Fashion House">
+                            <input id="sellerShopName" maxlength="180" required placeholder="যেমন: Mursalin Fashion House">
                         </div>
                         <div class="field">
                             <label for="sellerCategory">প্রধান পণ্যের ক্যাটাগরি</label>
@@ -686,7 +686,7 @@ body>header>a{background:#f36f21;color:#fff;text-decoration:none;padding:9px 13p
                         <input type="checkbox" id="sellerAdultConfirm" required style="width:auto;margin-top:4px">
                         <span>আমি নিশ্চিত করছি যে উপরে দেওয়া প্রাপ্তবয়স্ক দায়িত্বশীল ব্যক্তি দোকানটি পরিচালনা ও তত্ত্বাবধান করবেন। আবেদনকারী ১৮ বছরের কম হলে তিনি parent/guardian হবেন।</span>
                     </label>
-                    <button type="submit" class="primary" id="sellerApplyButton">Business Account চালু করুন</button>
+                    <div class="form-actions" style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="primary" id="sellerApplyButton">Business Account চালু করুন</button><button type="button" class="secondary" id="cancelBusinessEditButton" hidden>বাতিল</button></div>
                 </form>
                 <p class="muted" style="margin-top:14px">Business Account ও Store বিনামূল্যে চালু হয়। প্রতিটি নতুন পণ্য Admin যাচাই করে প্রকাশ করেন। এখনো কোনো automatic payout বা paid plan চালু নেই।</p>
             </div>
@@ -708,6 +708,7 @@ let customerAddresses = [];
 let customerReturnRequests = [];
 let marketplaceSellerProfile = null;
 let currentAccountType = "customer";
+let isEditingBusinessProfile = false;
 
 function updateSellerEntry(seller) {
     marketplaceSellerProfile = seller || null;
@@ -1593,13 +1594,14 @@ async function loadSellerProfile() {
         $("sellerDescription").value = seller.description || "";
         $("sellerAdultManagerName").value = seller.adult_manager_name || "";
         $("sellerAdultManagerPhone").value = seller.adult_manager_phone || "";
+        $("sellerAdultConfirm").checked = Boolean(seller.adult_manager_name && seller.adult_manager_phone);
 
         const adminBlocked = String(seller.admin_note || "").startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
             seller.admin_note === "BUSINESS_ACCOUNT_REMOVED_BY_ADMIN";
         const ownerSwitched = seller.admin_note === "ACCOUNT_TYPE_CHANGED_TO_CUSTOMER_BY_OWNER";
         const isBusiness = currentAccountType === "business";
         card.hidden = false;
-        form.hidden = isBusiness || adminBlocked || (!ownerSwitched && seller.status !== "rejected");
+        form.hidden = (isBusiness && !isEditingBusinessProfile) || adminBlocked || (!ownerSwitched && seller.status !== "rejected");
         card.replaceChildren();
 
         const heading = document.createElement("strong");
@@ -1716,6 +1718,26 @@ async function loadSellerProfile() {
 
             shareActions.append(copyButton, shareButton);
             sharePanel.append(shareTitle, shareUrlInput, shareUrl, shareActions);
+            const editProfileButton = document.createElement("button");
+            editProfileButton.type = "button";
+            editProfileButton.className = "secondary";
+            editProfileButton.textContent = "Business Profile সম্পাদনা";
+            editProfileButton.addEventListener("click", () => {
+                isEditingBusinessProfile = true;
+                $("sellerApplicationForm").hidden = false;
+                $("cancelBusinessEditButton").hidden = false;
+                $("sellerApplyButton").textContent = "Business Profile সেভ করুন";
+                $("sellerShopName").value = seller.shop_name || "";
+                $("sellerCategory").value = seller.category || "";
+                $("sellerDistrict").value = seller.district || "";
+                $("sellerAddress").value = seller.address || "";
+                $("sellerDescription").value = seller.description || "";
+                $("sellerAdultManagerName").value = seller.adult_manager_name || "";
+                $("sellerAdultManagerPhone").value = seller.adult_manager_phone || "";
+                $("sellerAdultConfirm").checked = Boolean(seller.adult_manager_name && seller.adult_manager_phone);
+                $("sellerApplicationForm").scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+
             const switchButton = document.createElement("button");
             switchButton.type = "button";
             switchButton.className = "secondary";
@@ -1735,7 +1757,7 @@ async function loadSellerProfile() {
                 }
             });
 
-            actions.append(storeLink, dashboardLink, sharePanel, switchButton);
+            actions.append(storeLink, dashboardLink, editProfileButton, sharePanel, switchButton);
             card.appendChild(actions);
         }
 
@@ -1750,37 +1772,53 @@ async function loadSellerProfile() {
 $("sellerApplicationForm").addEventListener("submit", async event => {
     event.preventDefault();
     const button = $("sellerApplyButton");
+    const isProfileUpdate = currentAccountType === "business" &&
+        marketplaceSellerProfile?.status === "approved" &&
+        isEditingBusinessProfile;
     button.disabled = true;
-    button.textContent = "Business Account চালু হচ্ছে...";
+    button.textContent = isProfileUpdate ? "Profile সেভ হচ্ছে..." : "Business Account চালু হচ্ছে...";
     try {
-        const applicationResult = await api("/api/marketplace/seller/apply", {
-            method: "POST",
-            body: {
-                shop_name: $("sellerShopName").value.trim(),
-                category: $("sellerCategory").value,
-                district: $("sellerDistrict").value.trim(),
-                address: $("sellerAddress").value.trim(),
-                description: $("sellerDescription").value.trim(),
-                adult_manager_name: $("sellerAdultManagerName").value.trim(),
-                adult_manager_phone: $("sellerAdultManagerPhone").value.trim(),
-                adult_manager_confirmed: $("sellerAdultConfirm").checked
+        const result = await api(
+            isProfileUpdate ? "/api/marketplace/business/profile" : "/api/marketplace/seller/apply",
+            {
+                method: isProfileUpdate ? "PUT" : "POST",
+                body: {
+                    shop_name: $("sellerShopName").value.trim(),
+                    category: $("sellerCategory").value,
+                    district: $("sellerDistrict").value.trim(),
+                    address: $("sellerAddress").value.trim(),
+                    description: $("sellerDescription").value.trim(),
+                    adult_manager_name: $("sellerAdultManagerName").value.trim(),
+                    adult_manager_phone: $("sellerAdultManagerPhone").value.trim(),
+                    adult_manager_confirmed: $("sellerAdultConfirm").checked
+                }
             }
-        });
-        $("sellerProfileStatus").textContent = applicationResult.message || "Business Account ও Store চালু হয়েছে।";
+        );
+        isEditingBusinessProfile = false;
+        $("cancelBusinessEditButton").hidden = true;
+        $("sellerProfileStatus").textContent = result.message ||
+            (isProfileUpdate ? "Business Profile আপডেট হয়েছে।" : "Business Account ও Store চালু হয়েছে।");
         $("sellerProfileStatus").style.display = "block";
         $("sellerProfileStatus").style.color = "#137448";
         await loadProfile();
         await loadSellerProfile();
     } catch (error) {
-        $("sellerProfileStatus").textContent = error.message || "Business Account চালু করা যায়নি।";
+        $("sellerProfileStatus").textContent = error.message || "Business Account আপডেট করা যায়নি।";
         $("sellerProfileStatus").style.display = "block";
         $("sellerProfileStatus").style.color = "#b42332";
     } finally {
         button.disabled = false;
         button.textContent = currentAccountType === "business"
-            ? "Business তথ্য আপডেট করুন"
+            ? "Business Profile সেভ করুন"
             : "Business Account চালু করুন";
     }
+});
+
+$("cancelBusinessEditButton").addEventListener("click", async () => {
+    isEditingBusinessProfile = false;
+    $("cancelBusinessEditButton").hidden = true;
+    $("sellerApplicationForm").hidden = true;
+    await loadSellerProfile();
 });
 
 // CUSTOMER PASSWORD UPDATE
