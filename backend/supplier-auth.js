@@ -101,6 +101,7 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
                         SELECT
                             c.id AS customer_id,
                             c.email,
+                            c.account_type,
                             m.status AS marketplace_status,
                             m.supplier_id,
                             m.slug AS store_slug,
@@ -133,6 +134,12 @@ function createSupplierAuth({ sql, requireAdmin, jwtSecret }) {
                     }
 
                     const seller = sellerRows[0];
+                    if (seller.account_type !== "business") {
+                        return res.status(403).json({
+                            success: false,
+                            message: "Business Account চালু করুন।"
+                        });
+                    }
                     if (!seller.marketplace_status) {
                         return res.status(403).json({
                             success: false,
