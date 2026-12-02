@@ -43,7 +43,7 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
 .preview-wrap{min-width:0}
 .preview-wrap b{display:block;margin:0 0 5px;font-size:11px;color:var(--muted)}
 .preview{position:relative;width:100%;aspect-ratio:3.1/1;overflow:hidden;border:1px dashed #9aaca5;border-radius:10px;background:#102b2c;display:grid;place-items:center}
-.preview.mobile{aspect-ratio:1.72/1}
+.preview.mobile{aspect-ratio:3.2/1}
 .preview img{display:block;width:100%;height:100%;object-fit:contain;object-position:center}
 .preview-empty{padding:12px;color:#fff;text-align:center;font-size:12px}
 .note{padding:11px 13px;background:#fff8e8;border:1px solid #f1dfb5;border-radius:10px;color:#69552c;font-size:12px;line-height:1.6}
@@ -66,7 +66,7 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
 .top-note{margin:14px 0;padding:12px 14px;background:#eef5f1;border-radius:10px;color:#39564c;font-size:13px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.banner-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){main{padding:0 10px 36px}.panel{padding:14px}.banner-list,.preview-grid,.grid2{grid-template-columns:1fr}.banner-shot{height:130px}header{padding:14px}.brand{font-size:16px}.brand img{width:38px;height:38px}h1{font-size:23px}}
-</style>
+.preview,.preview.mobile{aspect-ratio:16/5!important}.preview-grid{grid-template-columns:1fr 1fr!important}@media(max-width:540px){.preview-grid{grid-template-columns:1fr!important}}\n</style>
 </head>
 <body>
 <header>
@@ -88,66 +88,34 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
     </div>
     <span id="modeBadge" class="mode default">ডিফল্ট ব্যানার চালু</span>
   </div>
-  <div class="top-note">আপনার আপলোড করা ব্যানার সরাসরি হোমপেজে দেখা যাবে। ছবি ডাটাবেসে সংরক্ষিত হবে—Render restart বা নতুন deploy হলেও হারাবে না। সর্বোচ্চ ১২টি স্লাইড রাখা যাবে।</div>
+  <div class="top-note">শুধু ছবি আপলোড করুন। নতুন ছবি যোগ হবে, আর নিচের তালিকা থেকে যেকোনো ছবি ডিলিট করতে পারবেন। সর্বোচ্চ ১২টি স্লাইড রাখা যাবে।</div>
 
   <div class="layout">
     <section class="panel">
-      <h2 id="formHeading">নতুন ব্যানার যোগ করুন</h2>
-      <p class="muted">সম্পূর্ণ ডিজাইন করা ব্যানার ছবি আপলোড করুন। Fit = Contain রাখলে ছবির কোনো অংশ কাটা যাবে না।</p>
+      <h2 id="formHeading">শুধু ব্যানারের ছবি আপলোড করুন</h2>
+      <p class="muted">একটি ছবি বেছে নিন। আপলোড হলেই হোমপেজের স্লাইডে যোগ হবে।</p>
       <form id="bannerForm">
         <input type="hidden" id="bannerId">
+        <input type="hidden" id="bannerTitle">
+        <input type="hidden" id="bannerAlt">
+        <input type="hidden" id="bannerLink">
+        <input type="hidden" id="fitMode" value="contain">
+        <input type="hidden" id="positionMode" value="center center">
+        <input type="hidden" id="backgroundColor" value="#102b2c">
+        <input type="hidden" id="sortOrder" value="10">
+        <input type="checkbox" id="isActive" checked hidden>
         <div class="field">
-          <label for="bannerTitle">ব্যানারের নাম *</label>
-          <input id="bannerTitle" maxlength="120" required placeholder="যেমন: ঈদ স্পেশাল অফার">
+          <label for="bannerImage">ছবি নির্বাচন করুন</label>
+          <input id="bannerImage" type="file" accept="image/jpeg,image/png,image/webp" required>
+          <span class="muted">JPG / PNG / WEBP · ছবি স্বয়ংক্রিয়ভাবে ব্যানারের মাপে তৈরি হবে।</span>
         </div>
-        <div class="field">
-          <label for="bannerImage">ব্যানারের ছবি <span id="imageRequired">*</span></label>
-          <input id="bannerImage" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
-          <span class="muted">JPG / PNG / WEBP / GIF · আপলোডের আগে স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হবে।</span>
-        </div>
-        <div class="field">
-          <label for="bannerAlt">ছবির বর্ণনা (Accessibility)</label>
-          <input id="bannerAlt" maxlength="240" placeholder="ব্যানারে কী দেখা যাচ্ছে">
-        </div>
-        <div class="field">
-          <label for="bannerLink">ক্লিক করলে কোথায় যাবে? (ঐচ্ছিক)</label>
-          <input id="bannerLink" maxlength="500" placeholder="/pages/store-categories.html অথবা https://...">
-        </div>
-        <div class="grid2">
-          <div class="field">
-            <label for="fitMode">Image Fit</label>
-            <select id="fitMode">
-              <option value="contain">Contain — পুরো ছবি দেখাবে</option>
-              <option value="cover">Cover — জায়গা পূরণ করবে (কিছু কাটা যেতে পারে)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="positionMode">Image Position</label>
-            <select id="positionMode">
-              <option value="center center">Center</option>
-              <option value="top center">Top</option>
-              <option value="bottom center">Bottom</option>
-              <option value="left center">Left</option>
-              <option value="right center">Right</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="backgroundColor">ছবির চারপাশের ব্যাকগ্রাউন্ড</label>
-            <input id="backgroundColor" type="color" value="#102b2c">
-          </div>
-          <div class="field">
-            <label for="sortOrder">স্লাইডের ক্রম (কম নম্বর আগে)</label>
-            <input id="sortOrder" type="number" min="0" max="10000" step="1" value="10">
-          </div>
-        </div>
-        <label class="check"><input id="isActive" type="checkbox" checked> এই ব্যানারটি ওয়েবসাইটে দেখান</label>
         <div class="preview-grid">
-          <div class="preview-wrap"><b>Desktop Preview</b><div class="preview" id="desktopPreview"><span class="preview-empty">ছবি নির্বাচন করুন</span></div></div>
-          <div class="preview-wrap"><b>Mobile Preview</b><div class="preview mobile" id="mobilePreview"><span class="preview-empty">ছবি নির্বাচন করুন</span></div></div>
+          <div class="preview-wrap"><b>ব্যানার প্রিভিউ</b><div class="preview" id="desktopPreview"><span class="preview-empty">ছবি নির্বাচন করুন</span></div></div>
+          <div class="preview-wrap"><b>মোবাইল প্রিভিউ</b><div class="preview mobile" id="mobilePreview"><span class="preview-empty">ছবি নির্বাচন করুন</span></div></div>
         </div>
         <div class="actions">
-          <button class="btn" id="saveButton" type="submit">ব্যানার প্রকাশ করুন</button>
-          <button class="btn light" id="cancelEditBtn" type="button" hidden>এডিট বাতিল</button>
+          <button class="btn" id="saveButton" type="submit">ছবি আপলোড করে স্লাইডে যোগ করুন</button>
+          <button class="btn light" id="cancelEditBtn" type="button" hidden>বাতিল</button>
         </div>
         <div id="formMessage" class="message" aria-live="polite"></div>
       </form>
@@ -156,11 +124,11 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
 
     <section class="panel">
       <div class="panel-head">
-        <div><h2>আপনার স্লাইডগুলো</h2><p class="muted">উপরে/নিচে দিয়ে ক্রম বদলান। পরিবর্তন সেভ হলেই হোমপেজে প্রকাশিত হবে।</p></div>
+        <div><h2>আপনার আপলোড করা স্লাইডগুলো</h2><p class="muted">যে ছবিটি আর দরকার নেই, সেটি ডিলিট করুন।</p></div>
       </div>
       <div class="actions" style="margin-top:12px">
-        <button type="button" class="btn light" id="restoreDefaultsBtn">ডিফল্ট ব্যানার ফিরিয়ে আনুন</button>
-        <button type="button" class="btn red" id="clearCustomBtn">কাস্টম ব্যানার বন্ধ করুন</button>
+        <button type="button" class="btn light" id="restoreDefaultsBtn">ডিফল্ট ৩টি স্লাইড ফিরিয়ে আনুন</button>
+        <button type="button" class="btn red" id="clearCustomBtn">ডিফল্ট ৩টি স্লাইড সরান</button>
       </div>
       <div id="bannerList" class="banner-list"><div class="empty">ব্যানার লোড হচ্ছে...</div></div>
       <div id="listMessage" class="message" aria-live="polite"></div>
@@ -227,27 +195,20 @@ function escapeText(value){
 function renderList(){
   const root=$("bannerList");root.replaceChildren();
   if(!state.banners.length){
-    const empty=document.createElement("div");empty.className="empty";empty.textContent=state.customEnabled?"কোনো কাস্টম ব্যানার নেই। নতুন ছবি আপলোড করুন, অথবা ডিফল্ট ব্যানার ফিরিয়ে আনুন।":"এখনো কোনো কাস্টম ব্যানার যোগ করা হয়নি। ডিফল্ট ব্যানার ওয়েবসাইটে দেখা যাচ্ছে।";
+    const empty=document.createElement("div");empty.className="empty";
+    empty.textContent=state.customEnabled?"আপনার স্লাইডের তালিকা খালি। উপরের জায়গা থেকে নতুন ছবি আপলোড করুন।":"এখনো কোনো কাস্টম ব্যানার নেই। ডিফল্ট ৩টি স্লাইড ওয়েবসাইটে দেখা যাচ্ছে।";
     root.append(empty);return;
   }
   state.banners.forEach(function(banner,index){
     const card=document.createElement("article");card.className="banner-card";
-    const shot=document.createElement("div");shot.className="banner-shot";shot.style.backgroundColor=banner.background_color||"#102b2c";
+    const shot=document.createElement("div");shot.className="banner-shot";shot.style.backgroundColor="#102b2c";
     const img=document.createElement("img");img.src="/api/public/banners/"+banner.id+"/image?v="+encodeURIComponent(banner.updated_at||"");
-    img.alt=banner.alt_text||banner.title;img.style.objectFit=banner.fit_mode||"contain";img.style.objectPosition=banner.position_mode||"center center";shot.append(img);
+    img.alt="আপলোড করা স্লাইড "+(index+1);img.style.objectFit="contain";img.style.objectPosition="center center";shot.append(img);
     const info=document.createElement("div");info.className="banner-info";
-    const title=document.createElement("div");title.className="banner-title";
-    const strong=document.createElement("strong");strong.textContent=banner.title;title.append(strong);
-    const pill=document.createElement("span");pill.className="pill"+(banner.is_active?"":" off");pill.textContent=banner.is_active?"LIVE":"HIDDEN";title.append(pill);
-    const meta=document.createElement("div");meta.className="meta";meta.textContent="ক্রম "+banner.sort_order+" · "+(banner.fit_mode==="cover"?"Cover":"Contain")+" · "+banner.mime_type;
     const actions=document.createElement("div");actions.className="card-actions";
-    function action(label,fn,extra){const button=document.createElement("button");button.type="button";button.textContent=label;if(extra)button.className=extra;button.addEventListener("click",fn);actions.append(button);}
-    action("Edit",()=>editBanner(banner));
-    action(banner.is_active?"বন্ধ করুন":"চালু করুন",()=>toggleBanner(banner));
-    action("↑",()=>moveBanner(index,-1));
-    action("↓",()=>moveBanner(index,1));
-    action("Delete",()=>deleteBanner(banner),"delete");
-    info.append(title,meta,actions);card.append(shot,info);root.append(card);
+    const del=document.createElement("button");del.type="button";del.className="delete";del.textContent="এই স্লাইড ডিলিট করুন";
+    del.addEventListener("click",()=>deleteBanner(banner));
+    actions.append(del);info.append(actions);card.append(shot,info);root.append(card);
   });
 }
 async function loadBanners(){
@@ -256,26 +217,26 @@ async function loadBanners(){
   if(!state.editing)$("sortOrder").value=String((state.banners.length+1)*10);
 }
 async function createCompressedImage(file){
-  if(!file)return null;
-  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type))throw new Error("JPG, PNG, WEBP অথবা GIF ছবি নির্বাচন করুন।");
-  if(file.type==="image/gif"){
-    if(file.size>2.2*1024*1024)throw new Error("GIF ছবিটি ২.২ MB-এর মধ্যে রাখতে হবে।");
-    return file;
-  }
+  if(!file)throw new Error("একটি ছবি নির্বাচন করুন।");
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("JPG, PNG অথবা WEBP ছবি নির্বাচন করুন।");
   let bitmap;
   try{bitmap=await createImageBitmap(file);}catch(_){throw new Error("ছবিটি পড়া যাচ্ছে না। অন্য ছবি চেষ্টা করুন।");}
-  const scale=Math.min(1,1920/bitmap.width,1080/bitmap.height);
-  const width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale));
-  const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
-  const context=canvas.getContext("2d");context.drawImage(bitmap,0,0,width,height);bitmap.close();
+  const targetWidth=1920,targetHeight=600;
+  const scale=Math.min(targetWidth/bitmap.width,targetHeight/bitmap.height);
+  const width=Math.max(1,Math.round(bitmap.width*scale));
+  const height=Math.max(1,Math.round(bitmap.height*scale));
+  const canvas=document.createElement("canvas");canvas.width=targetWidth;canvas.height=targetHeight;
+  const context=canvas.getContext("2d");
+  context.clearRect(0,0,targetWidth,targetHeight);
+  context.drawImage(bitmap,Math.round((targetWidth-width)/2),Math.round((targetHeight-height)/2),width,height);
+  bitmap.close();
   let blob=null;
-  for(const quality of [0.88,0.82,0.76,0.70]){
+  for(const quality of [0.88,0.82,0.76,0.70,0.64]){
     blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));
     if(blob&&blob.size<=2.2*1024*1024)break;
   }
-  if(!blob||blob.size>2.2*1024*1024)throw new Error("ছবিটি ২.২ MB-এর মধ্যে কমানো যাচ্ছে না।");
-  const safeName=(file.name||"banner").replace(/\.[^.]+$/,"")+".webp";
-  return new File([blob],safeName,{type:"image/webp",lastModified:Date.now()});
+  if(!blob||blob.size>2.2*1024*1024)throw new Error("ছবিটি ২.২ MB-এর মধ্যে ছোট করা যাচ্ছে না।");
+  return new File([blob],"bazar-ghor-banner.webp",{type:"image/webp",lastModified:Date.now()});
 }
 $("bannerImage").addEventListener("change",function(){
   revokePreview();const file=this.files&&this.files[0];
@@ -284,26 +245,28 @@ $("bannerImage").addEventListener("change",function(){
 ["fitMode","positionMode","backgroundColor"].forEach(id=>$(id).addEventListener("change",updatePreview));
 $("cancelEditBtn").addEventListener("click",clearForm);
 $("bannerForm").addEventListener("submit",async function(event){
-  event.preventDefault();const button=$("saveButton");button.disabled=true;message("formMessage","ছবি প্রস্তুত হচ্ছে...","");
+  event.preventDefault();
+  const button=$("saveButton");button.disabled=true;message("formMessage","ছবি প্রস্তুত হচ্ছে...","");
   try{
-    const form=new FormData();
-    form.append("title",$("bannerTitle").value.trim());
-    form.append("alt_text",$("bannerAlt").value.trim());
-    form.append("link_url",$("bannerLink").value.trim());
-    form.append("fit_mode",$("fitMode").value);
-    form.append("position_mode",$("positionMode").value);
-    form.append("background_color",$("backgroundColor").value);
-    form.append("sort_order",$("sortOrder").value);
-    form.append("is_active",$("isActive").checked?"true":"false");
     const file=$("bannerImage").files&&$("bannerImage").files[0];
-    if(file){const compressed=await createCompressedImage(file);form.append("image",compressed,compressed.name);}
-    else if(!state.editing)throw new Error("ব্যানারের ছবি নির্বাচন করুন।");
-    message("formMessage","ডাটাবেসে সেভ হচ্ছে...");
-    const url=state.editing?"/api/admin/banners/"+state.editing.id:"/api/admin/banners";
-    const method=state.editing?"PATCH":"POST";
-    const saved=await api(url,{method,body:form,headers:{Accept:"application/json"}});
-    message("formMessage",saved.message||"ব্যানার প্রকাশ হয়েছে।","ok");
-    clearForm();await loadBanners();message("listMessage","হোমপেজের ব্যানার সঙ্গে সঙ্গে আপডেট হয়েছে।","ok");
+    if(!file)throw new Error("একটি ছবি নির্বাচন করুন।");
+    const compressed=await createCompressedImage(file);
+    const form=new FormData();
+    form.append("title","Slide "+(state.banners.length+1));
+    form.append("alt_text","BAZAR GHOR banner");
+    form.append("link_url","");
+    form.append("fit_mode","contain");
+    form.append("position_mode","center center");
+    form.append("background_color","#102b2c");
+    form.append("sort_order",String((state.banners.length+1)*10));
+    form.append("is_active","true");
+    form.append("image",compressed,compressed.name);
+    message("formMessage","ছবি সেভ হচ্ছে...");
+    const saved=await api("/api/admin/banners",{method:"POST",body:form,headers:{Accept:"application/json"}});
+    $("bannerImage").value="";
+    revokePreview();setPreview("");
+    await loadBanners();
+    message("formMessage",saved.message||"স্লাইডে ছবি যোগ হয়েছে।","ok");
   }catch(error){message("formMessage",error.message,"err");}
   finally{button.disabled=false;}
 });
@@ -342,9 +305,12 @@ $("restoreDefaultsBtn").addEventListener("click",async function(){
   catch(error){message("listMessage",error.message,"err");}
 });
 $("clearCustomBtn").addEventListener("click",async function(){
-  if(!window.confirm("কাস্টম ব্যানার বন্ধ করলে ওয়েবসাইটে ডিফল্ট ব্যানার দেখা যাবে। চালু করবেন?"))return;
-  try{await api("/api/admin/banner-settings",{method:"PATCH",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({custom_enabled:false})});await loadBanners();message("listMessage","ডিফল্ট ব্যানার চালু হয়েছে।","ok");}
-  catch(error){message("listMessage",error.message,"err");}
+  if(state.customEnabled)return;
+  if(!window.confirm("আগের ৩টি ডিফল্ট স্লাইড বন্ধ করে নিজের ছবি ব্যবহার শুরু করবেন?"))return;
+  try{
+    await api("/api/admin/banner-settings",{method:"PATCH",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({custom_enabled:true})});
+    await loadBanners();message("listMessage","ডিফল্ট ৩টি স্লাইড সরানো হয়েছে। এখন নিজের ছবি আপলোড করুন।","ok");
+  }catch(error){message("listMessage",error.message,"err");}
 });
 $("logoutBtn").addEventListener("click",async function(){try{await api("/api/admin/logout",{method:"POST"});}catch(_){}window.location.href="/pages/admin.html";});
 (async function init(){
