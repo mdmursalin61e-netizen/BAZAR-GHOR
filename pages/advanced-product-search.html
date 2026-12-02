@@ -261,8 +261,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     stockFilter.value=defaults.stock;sortFilter.value=defaults.sort;
     suggestions.hidden=true;pageMessage.hidden=true;renderProducts();
   });
-  document.addEventListener("click",event=>{if(!even<script src="/assets/futuristic-3d-motion.js?v=20261202-crystal-glass-2" defer></script>
-t.target.closest(".search-box"))suggestions.hidden=true;});
+  document.addEventListener("click",event=>{if(!event.target.closest(".search-box"))suggestions.hidden=true;});
   loadProducts();
 })();
 </script>

@@ -345,8 +345,7 @@ $("clearCustomBtn").addEventListener("click",async function(){
 $("logoutBtn").addEventListener("click",async function(){try{await api("/api/admin/logout",{method:"POST"});}catch(_){}window.location.href="/pages/admin.html";});
 (async function init(){
   try{
-    await api("/api/admin/me");await load<script src="/assets/futuristic-3d-motion.js?v=20261202-crystal-glass-2" defer></script>
-Banners();
+    await api("/api/admin/me");await loadBanners();
   }catch(error){message("listMessage",error.message,"err");}
 })();
 })();

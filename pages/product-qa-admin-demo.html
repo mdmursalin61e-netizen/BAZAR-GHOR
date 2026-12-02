@@ -445,8 +445,7 @@ document.getElementById("exportButton")
 document.getElementById("resetButton")
     .addEventListener("click", () => {
 
-        if (!confirm("Reset all demo questions and answer<script src="/assets/futuristic-3d-motion.js?v=20261202-crystal-glass-2" defer></script>
-s?")) return;
+        if (!confirm("Reset all demo questions and answers?")) return;
 
         qa.resetDemo();
         renderAll();

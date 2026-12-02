@@ -421,8 +421,7 @@ Object.entries(policy).forEach(([key, value]) => {
     name.textContent = policyLabels[key] || key;
 
     const setting = document.createElement("td");
-    setting.textContent = S<script src="/assets/futuristic-3d-motion.js?v=20261202-crystal-glass-2" defer></script>
-tring(value);
+    setting.textContent = String(value);
 
     tr.append(name, setting);
     policyTable.appendChild(tr);

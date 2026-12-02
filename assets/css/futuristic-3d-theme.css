@@ -154,3 +154,10 @@ footer p,.footer p,.market-footer p,.footer-bottom{color:var(--text-muted)!impor
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .bgh-3d-active{transform:none!important;will-change:auto}
 }
+/* Desktop 3D depth without a pointer loop: safe for every dashboard. */
+@media(hover:hover) and (pointer:fine){
+ .product:hover,.market-products .product:hover,#productList .product:hover,#flashSaleList .product:hover,.service-card:hover,.card:hover,.stat-card:hover,.panel:hover,.dashboard-card:hover,.home-category-card:hover,.market-hero:hover,#marketHeroCarousel:hover{
+  transform:perspective(1100px) rotateX(1.15deg) rotateY(-.7deg) translate3d(0,-4px,12px) scale(1.008)!important;
+ }
+ .market-hero:hover,#marketHeroCarousel:hover{transform:perspective(1300px) rotateX(.6deg) rotateY(-.35deg) translate3d(0,-2px,8px)!important}
+}

@@ -138,8 +138,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       const data=await response.json().catch(()=>({}));
       if(!response.ok||data.success===false)throw new Error(data.message||"পণ্য লোড করা যায়নি।");
       liveProducts=new Map((Array.isArray(data.products)?data.products:[]).map(item=>[Number(item.id),item]));
-    }catch(error){showStatus("বর্তমান পণ্যের তথ্য লোড হয়নি। Wishlist দেখা যাবে, তবে স্টক যাচাই না হওয়া পর্যন্ত কার্টে<script src="/assets/futuristic-3d-motion.js?v=20261202-crystal-glass-2" defer></script>
- যোগ বন্ধ থাকবে।",true);}
+    }catch(error){showStatus("বর্তমান পণ্যের তথ্য লোড হয়নি। Wishlist দেখা যাবে, তবে স্টক যাচাই না হওয়া পর্যন্ত কার্টেযোগ বন্ধ থাকবে।",true);}
     render();
   }
   render();

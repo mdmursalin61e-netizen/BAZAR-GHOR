@@ -257,8 +257,7 @@ function exportCSV(){
 $("refresh").addEventListener("click",loadLogs);
 $("export").addEventListener("click",exportCSV);
 $("search").addEventListener("input",render);
-$("action").addEventListen<script src="/assets/futuristic-3d-motion.js?v=20261202-crystal-glass-2" defer></script>
-er("change",loadLogs);
+$("action").addEventListener("change",loadLogs);
 $("limit").addEventListener("change",loadLogs);
 
 loadLogs();
