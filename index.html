@@ -5422,6 +5422,14 @@ body.bazar-cart-open #bazarCartBackdrop{
 }
 </style>
 
+<style id="BAZAR_GHOR_CHECKOUT_CONTACT_V1">
+.checkout-address-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:5px 0 10px}
+.checkout-address-actions a{font-size:11px;font-weight:800;color:var(--blue);text-decoration:underline}
+.checkout-save-address{display:flex!important;align-items:flex-start;gap:8px;margin:9px 0!important;padding:10px;border:1px solid #dfe8f2;border-radius:9px;background:#f8fbff;font-size:11px!important;line-height:1.45}
+.checkout-save-address input{width:auto!important;min-width:17px;margin:1px 0 0;accent-color:var(--blue)}
+#deleteSelectedAddress{font-size:10px;padding:7px 10px}
+@media(max-width:600px){#checkoutModal .modal-box{max-height:94dvh;padding:15px!important}#checkoutForm input,#checkoutForm textarea,#checkoutForm select{font-size:16px}.checkout-address-actions{gap:8px}}
+</style>
 </head>
 
 <body>
@@ -5832,9 +5840,11 @@ body.bazar-cart-open #bazarCartBackdrop{
     <form id="checkoutForm">
       <label for="customerName">Customer Name *</label>
       <input type="text" id="customerName" maxlength="150" autocomplete="name" required>
-      <label for="customerPhone">Phone Number *</label>
+      <label for="customerPhone">মোবাইল নম্বর *</label>
       <input type="tel" id="customerPhone" maxlength="30" autocomplete="tel" required>
-      <label for="customerAddress">Delivery Address *</label>
+      <label for="customerEmail">ইমেইল / Gmail (ঐচ্ছিক)</label>
+      <input type="email" id="customerEmail" maxlength="255" autocomplete="email" placeholder="আপনার ইমেইল">
+      <label for="customerAddress">ডেলিভারি ঠিকানা *</label>
       <textarea id="customerAddress" maxlength="1000" placeholder="House, road, area, district..." required></textarea>
 <div id="savedAddressSection" class="hidden"
      style="margin:12px 0">
@@ -5857,13 +5867,17 @@ body.bazar-cart-open #bazarCartBackdrop{
 
     </select>
 
-    <p style="
-        color:var(--muted);
-        font-size:10px;
-        margin-bottom:10px;
-    ">
-        Select a saved address to automatically fill delivery details.
+    <p id="savedAddressHelp" style="color:var(--muted);font-size:11px;line-height:1.5;margin:0 0 9px">
+        আপনার ডিফল্ট ঠিকানা অটোমেটিক বসবে। অন্য ঠিকানা বেছে নিতে পারেন, অথবা নতুন ঠিকানা লিখতে পারেন।
     </p>
+    <div class="checkout-address-actions">
+        <button type="button" id="deleteSelectedAddress" class="secondary" hidden>নির্বাচিত ঠিকানা মুছুন</button>
+        <a href="/pages/my-account.html?section=addresses" target="_blank" rel="noopener">ঠিকানা বই পরিচালনা করুন ↗</a>
+    </div>
+    <label class="checkout-save-address" id="saveAddressToBookWrap" hidden>
+        <input type="checkbox" id="saveAddressToBook">
+        <span>এই পরিবর্তিত / নতুন ঠিকানাটি আমার Address Book-এ সেভ করো</span>
+    </label>
 
 </div>
 
@@ -7065,11 +7079,15 @@ async function loadCheckoutAddresses(){
     section.classList.add("hidden");
 
     select.innerHTML =
-        '<option value="">Enter a new address</option>';
+        '<option value="">নতুন / অন্য ঠিকানা লিখুন</option>';
 
     checkoutSavedAddresses = [];
 
     if(!customer || !getToken()) return;
+
+    section.classList.remove("hidden");
+    $("saveAddressToBookWrap").hidden = false;
+    $("deleteSelectedAddress").hidden = true;
 
     try{
 
@@ -7082,10 +7100,11 @@ async function loadCheckoutAddresses(){
         checkoutSavedAddresses = addresses;
 
         if(!addresses.length){
+            $("savedAddressHelp").textContent = "এখনো কোনো ঠিকানা সেভ নেই। নিচে নতুন ঠিকানা লিখুন; চাইলে অর্ডারের সঙ্গে এটি Address Book-এ সেভ করতে পারবেন।";
             return;
         }
 
-        section.classList.remove("hidden");
+        $("savedAddressHelp").textContent = "ডিফল্ট ঠিকানা অটোমেটিক বসানো হয়েছে। অন্য ঠিকানা বেছে নিন, অথবা নতুন ঠিকানা লিখুন।";
 
         addresses.forEach(address => {
 
@@ -7112,8 +7131,8 @@ async function loadCheckoutAddresses(){
         if(defaultAddress){
 
             select.value = String(defaultAddress.id);
-
             applyCheckoutAddress(defaultAddress);
+            $("deleteSelectedAddress").hidden = false;
 
         }
 
@@ -7124,8 +7143,9 @@ async function loadCheckoutAddresses(){
             error.message
         );
 
-        // Manual address entry remains available.
-        section.classList.add("hidden");
+        // Manual address entry remains available even if the address book cannot load.
+        section.classList.remove("hidden");
+        $("savedAddressHelp").textContent = "সংরক্ষিত ঠিকানা এখন লোড করা যাচ্ছে না। নিচে ঠিকানা লিখে অর্ডার করতে পারবেন।";
 
     }
 
@@ -7162,7 +7182,8 @@ $("savedAddressSelect").addEventListener(
 
             $("customerName").value = customer?.name || "";
             $("customerPhone").value = customer?.phone || "";
-            $("customerAddress").value = "";
+            $("customerAddress").value = customer?.address || "";
+            $("deleteSelectedAddress").hidden = true;
 
             return;
         }
@@ -7173,10 +7194,34 @@ $("savedAddressSelect").addEventListener(
 
         if(address){
             applyCheckoutAddress(address);
+            $("deleteSelectedAddress").hidden = false;
         }
 
     }
 );
+
+$("deleteSelectedAddress").addEventListener("click", async () => {
+    const selectedId = $("savedAddressSelect").value;
+    if(!selectedId || !customer || !getToken()) return;
+    if(!window.confirm("এই সংরক্ষিত ঠিকানাটি মুছে ফেলবেন?")) return;
+
+    const button = $("deleteSelectedAddress");
+    button.disabled = true;
+    try{
+        await api("/api/customer/addresses/" + encodeURIComponent(selectedId), {method:"DELETE"});
+        await loadCheckoutAddresses();
+        $("savedAddressSelect").value = "";
+        $("customerName").value = customer?.name || "";
+        $("customerPhone").value = customer?.phone || "";
+        $("customerAddress").value = "";
+        button.hidden = true;
+        $("savedAddressHelp").textContent = "ঠিকানাটি মুছে ফেলা হয়েছে। এখন নতুন ঠিকানা লিখে অর্ডার করুন।";
+    }catch(error){
+        setMsg($("checkoutMessage"),error.message);
+    }finally{
+        button.disabled = false;
+    }
+});
 
 
 // ------------------------------------------
@@ -7213,7 +7258,7 @@ function renderProfessionalCheckoutSummary(){
 // OPEN CHECKOUT
 // ------------------------------------------
 
-function openCheckout(){
+async function openCheckout(){
 
     if(!cart.length){
 
@@ -7221,6 +7266,9 @@ function openCheckout(){
 
         return;
     }
+
+    // Make sure the current account profile is available before auto-filling checkout.
+    if(getToken() && !customer) await checkCustomer();
 
     renderProfessionalCheckoutSummary();
 
@@ -7238,7 +7286,14 @@ function openCheckout(){
         $("customerAddress").value =
             customer.address || "";
 
+        $("customerEmail").value =
+            customer.email || "";
+
     }else{
+        $("customerName").value = "";
+        $("customerPhone").value = "";
+        $("customerEmail").value = "";
+        $("customerAddress").value = "";
 
         $("checkoutLoginHint").innerHTML = `
             <a href="#account"
@@ -7360,6 +7415,12 @@ const customerName =
     const shippingAddress =
         $("customerAddress").value.trim();
 
+    const customerEmail = $("customerEmail").value.trim();
+    if(customerEmail && (customerEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail))){
+        setMsg($("checkoutMessage"),"সঠিক ইমেইল ঠিকানা লিখুন।");
+        return;
+    }
+
     if(!customerName || customerName.length > 150){
 
         setMsg(
@@ -7471,7 +7532,7 @@ const customerName =
 
                 customer_phone: normalizedPhone,
 
-                customer_email: customer?.email || "",
+                customer_email: customerEmail,
 
                 shipping_address: shippingAddress,
 
@@ -7486,6 +7547,34 @@ const customerName =
         });
 
         const order = response.order || {};
+
+        // Save customer-approved address changes only after the order is confirmed.
+        let addressSaveWarning = "";
+        if(customer && getToken() && $("saveAddressToBook").checked){
+            const selectedAddressId = $("savedAddressSelect").value;
+            const selectedAddress = checkoutSavedAddresses.find(item => String(item.id) === selectedAddressId);
+            const addressBody = {
+                label: selectedAddress?.label || "Home",
+                recipient_name: customerName,
+                phone: normalizedPhone,
+                address_line: shippingAddress
+            };
+            try{
+                if(selectedAddressId){
+                    await api("/api/customer/addresses/" + encodeURIComponent(selectedAddressId), {
+                        method:"PUT",
+                        body:addressBody
+                    });
+                }else{
+                    await api("/api/customer/addresses", {
+                        method:"POST",
+                        body:{...addressBody,is_default:checkoutSavedAddresses.length===0}
+                    });
+                }
+            }catch(addressError){
+                addressSaveWarning = " অর্ডার হয়েছে, তবে ঠিকানাটি Address Book-এ সেভ করা যায়নি: " + addressError.message;
+            }
+        }
 
         const orderNumber =
             order.order_number ||
@@ -7505,6 +7594,8 @@ const customerName =
         if($("savedAddressSelect")){
             $("savedAddressSelect").value = "";
         }
+        if($("saveAddressToBook")) $("saveAddressToBook").checked = false;
+        if($("deleteSelectedAddress")) $("deleteSelectedAddress").hidden = true;
 
         if($("codInfo")){
             $("codInfo").classList.remove("hidden");
@@ -7516,7 +7607,7 @@ const customerName =
 
         setMsg(
             $("checkoutMessage"),
-            `অর্ডার সফল হয়েছে! Order Number: ${orderNumber}`,
+            "অর্ডার সফল হয়েছে! Order Number: " + orderNumber + "." + addressSaveWarning,
             true
         );
 

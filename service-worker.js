@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v39-unified-customer-account";
+const CACHE_VERSION = "bazar-ghor-pwa-v40-mobile-account-address-support";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
