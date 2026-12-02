@@ -1241,11 +1241,11 @@
             const supplier = result.supplier;
 
             if (!supplier) {
-                showError("Supplier information could not be loaded.");
+                showError("Business Account information could not be loaded.");
                 return;
             }
 
-            setText("supplierName", supplier.supplier_name, "Supplier");
+            setText("supplierName", supplier.supplier_name, "Business Store");
             setText("infoName", supplier.supplier_name);
             setText("infoBusiness", supplier.business_name);
             setText("infoPhone", supplier.phone);
