@@ -4765,6 +4765,17 @@ body.bazar-image-lightbox-open{overflow:hidden}
   .market-hero-carousel .hero-bag-visual{right:-10%;width:58%;opacity:.88}
 }
 </style>
+<style id="BAZAR_GHOR_CUSTOM_BANNER_IMAGE_V1">
+.market-hero-carousel .hero-slide--custom{background-color:var(--hero-bg,#102b2c)}
+.market-hero-carousel .hero-slide--custom .hero-custom-image{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  object-fit:var(--hero-fit,contain);object-position:var(--hero-position,center center);
+}
+.market-hero-carousel .hero-slide--custom>a{
+  position:absolute;inset:0;display:block;width:100%;height:100%;z-index:2;
+}
+.market-hero-carousel .hero-slide--custom>a .hero-custom-image{width:100%;height:100%}
+</style>
 </head>
 
 <body>
@@ -7454,89 +7465,139 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 })();
 </script>
 <script src="/assets/password-visibility.js?v=1" defer></script>
-<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V3">
+<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V4">
 (function(){
   "use strict";
   var root=document.getElementById("marketHeroCarousel");
-  if(!root || root.dataset.carouselReady==="true") return;
-  var slides=Array.prototype.slice.call(root.querySelectorAll("[data-hero-slide]"));
-  var dots=Array.prototype.slice.call(root.querySelectorAll("[data-hero-dot]"));
-  var previous=root.querySelector("[data-hero-prev]");
-  var next=root.querySelector("[data-hero-next]");
-  var status=root.querySelector(".hero-carousel-status");
-  if(slides.length!==3 || dots.length!==slides.length || !previous || !next) return;
-  var active=0,touchStartX=null,timer=null,hovering=false,touching=false;
-  var reducedMotion=!!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  function stopAutoplay(){
-    if(timer!==null){window.clearInterval(timer);timer=null;}
-  }
-  function startAutoplay(){
-    stopAutoplay();
-    if(hovering || touching || document.hidden || reducedMotion) return;
-    timer=window.setInterval(function(){showSlide(active+1,false);},5000);
-  }
-  function showSlide(index,manual){
-    active=(index+slides.length)%slides.length;
-    slides.forEach(function(slide,i){
-      var selected=i===active;
-      slide.classList.toggle("is-active",selected);
-      slide.setAttribute("aria-hidden",selected?"false":"true");
-    });
-    dots.forEach(function(dot,i){
-      var selected=i===active;
-      dot.classList.toggle("is-active",selected);
-      dot.setAttribute("aria-pressed",selected?"true":"false");
-    });
-    if(status) status.textContent=["প্রথম","দ্বিতীয়","তৃতীয়"][active]+" ব্যানার, মোট তিনটি";
-    if(manual) startAutoplay();
-  }
-  previous.addEventListener("click",function(){showSlide(active-1,true);});
-  next.addEventListener("click",function(){showSlide(active+1,true);});
-  dots.forEach(function(dot){
-    dot.addEventListener("click",function(){
-      var index=Number(dot.getAttribute("data-hero-dot"));
-      if(Number.isInteger(index) && index>=0 && index<slides.length) showSlide(index,true);
-    });
-  });
-  // Pause only while a real mouse pointer is over the carousel.
-  // Touch/pen pointers never set this flag, so mobile autoplay cannot get stuck.
-  root.addEventListener("pointerenter",function(event){
-    if(event.pointerType==="mouse"){hovering=true;stopAutoplay();}
-  });
-  root.addEventListener("pointerleave",function(event){
-    if(event.pointerType==="mouse"){hovering=false;startAutoplay();}
-  });
-  root.addEventListener("touchstart",function(event){
-    touching=true;
-    stopAutoplay();
-    touchStartX=(event.touches && event.touches.length===1)?event.touches[0].clientX:null;
-  },{passive:true});
-  root.addEventListener("touchend",function(event){
-    if(touchStartX!==null && event.changedTouches && event.changedTouches.length){
-      var distance=event.changedTouches[0].clientX-touchStartX;
-      if(Math.abs(distance)>45) showSlide(distance<0?active+1:active-1,false);
+  if(!root)return;
+
+  function createCustomSlide(banner,index){
+    var slide=document.createElement("div");
+    slide.className="hero-slide hero-slide--custom"+(index===0?" is-active":"");
+    slide.setAttribute("data-hero-slide","");
+    slide.setAttribute("aria-hidden",index===0?"false":"true");
+    slide.style.setProperty("--hero-fit",banner.fit_mode==="cover"?"cover":"contain");
+    var positions=["center center","top center","bottom center","left center","right center"];
+    slide.style.setProperty("--hero-position",positions.indexOf(banner.position_mode)>=0?banner.position_mode:"center center");
+    slide.style.backgroundColor=/^#[0-9a-fA-F]{6}$/.test(banner.background_color||"")?banner.background_color:"#102b2c";
+    var image=document.createElement("img");
+    image.className="hero-custom-image";
+    image.src="/api/public/banners/"+encodeURIComponent(banner.id)+"/image?v="+encodeURIComponent(banner.updated_at||"");
+    image.alt=banner.alt_text||banner.title||"BAZAR GHOR promotion";
+    image.loading=index===0?"eager":"lazy";
+    image.decoding="async";
+    var link=String(banner.link_url||"");
+    if(link && (link.charAt(0)==="/" && link.indexOf("//")!==0 || /^https:\/\//i.test(link))){
+      var anchor=document.createElement("a");
+      anchor.href=link;
+      anchor.setAttribute("aria-label",banner.title||"ব্যানার খুলুন");
+      if(/^https:\/\//i.test(link)){anchor.target="_blank";anchor.rel="noopener noreferrer";}
+      anchor.appendChild(image);
+      slide.appendChild(anchor);
+    }else{
+      slide.appendChild(image);
     }
-    touchStartX=null;
-    touching=false;
-    // Always restart a fresh five-second timer after a touch/swipe.
+    return slide;
+  }
+
+  function initializeCarousel(){
+    var slides=Array.prototype.slice.call(root.querySelectorAll("[data-hero-slide]"));
+    var previous=root.querySelector("[data-hero-prev]");
+    var next=root.querySelector("[data-hero-next]");
+    var dotsRoot=root.querySelector(".hero-carousel-dots");
+    var status=root.querySelector(".hero-carousel-status");
+    if(!slides.length||!previous||!next||!dotsRoot)return;
+
+    dotsRoot.replaceChildren();
+    var dots=slides.map(function(_,index){
+      var dot=document.createElement("button");
+      dot.type="button";
+      dot.setAttribute("data-hero-dot",String(index));
+      dot.setAttribute("aria-label","ব্যানার "+(index+1));
+      dot.setAttribute("aria-pressed",index===0?"true":"false");
+      if(index===0)dot.classList.add("is-active");
+      dotsRoot.appendChild(dot);
+      return dot;
+    });
+
+    var active=0,touchStartX=null,timer=null,hovering=false,touching=false;
+    var reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    function stopAutoplay(){if(timer!==null){window.clearInterval(timer);timer=null;}}
+    function startAutoplay(){
+      stopAutoplay();
+      if(slides.length<2||hovering||touching||document.hidden||reducedMotion)return;
+      timer=window.setInterval(function(){showSlide(active+1,false);},5000);
+    }
+    function showSlide(index,manual){
+      active=(index+slides.length)%slides.length;
+      slides.forEach(function(slide,i){
+        var selected=i===active;
+        slide.classList.toggle("is-active",selected);
+        slide.setAttribute("aria-hidden",selected?"false":"true");
+      });
+      dots.forEach(function(dot,i){
+        var selected=i===active;
+        dot.classList.toggle("is-active",selected);
+        dot.setAttribute("aria-pressed",selected?"true":"false");
+      });
+      if(status)status.textContent="ব্যানার "+(active+1)+" / "+slides.length;
+      if(manual)startAutoplay();
+    }
+    previous.style.display=slides.length>1?"":"none";
+    next.style.display=slides.length>1?"":"none";
+    dotsRoot.style.display=slides.length>1?"":"none";
+    previous.addEventListener("click",function(){showSlide(active-1,true);});
+    next.addEventListener("click",function(){showSlide(active+1,true);});
+    dots.forEach(function(dot){
+      dot.addEventListener("click",function(){
+        var n=Number(dot.getAttribute("data-hero-dot"));
+        if(Number.isInteger(n)&&n>=0&&n<slides.length)showSlide(n,true);
+      });
+    });
+    root.addEventListener("pointerenter",function(event){
+      if(event.pointerType==="mouse"){hovering=true;stopAutoplay();}
+    });
+    root.addEventListener("pointerleave",function(event){
+      if(event.pointerType==="mouse"){hovering=false;startAutoplay();}
+    });
+    root.addEventListener("touchstart",function(event){
+      touching=true;stopAutoplay();
+      touchStartX=(event.touches&&event.touches.length===1)?event.touches[0].clientX:null;
+    },{passive:true});
+    root.addEventListener("touchend",function(event){
+      if(touchStartX!==null&&event.changedTouches&&event.changedTouches.length){
+        var distance=event.changedTouches[0].clientX-touchStartX;
+        if(Math.abs(distance)>45)showSlide(distance<0?active+1:active-1,false);
+      }
+      touchStartX=null;touching=false;startAutoplay();
+    },{passive:true});
+    root.addEventListener("touchcancel",function(){touchStartX=null;touching=false;startAutoplay();},{passive:true});
+    root.addEventListener("keydown",function(event){
+      if(event.key==="ArrowRight"){event.preventDefault();showSlide(active+1,true);}
+      if(event.key==="ArrowLeft"){event.preventDefault();showSlide(active-1,true);}
+    });
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden)stopAutoplay();else startAutoplay();
+    });
+    root.dataset.carouselReady="true";
+    showSlide(0,false);
     startAutoplay();
-  },{passive:true});
-  root.addEventListener("touchcancel",function(){
-    touchStartX=null;
-    touching=false;
-    startAutoplay();
-  },{passive:true});
-  root.addEventListener("keydown",function(event){
-    if(event.key==="ArrowRight"){event.preventDefault();showSlide(active+1,true);}
-    if(event.key==="ArrowLeft"){event.preventDefault();showSlide(active-1,true);}
-  });
-  document.addEventListener("visibilitychange",function(){
-    if(document.hidden) stopAutoplay();
-    else startAutoplay();
-  });
-  root.dataset.carouselReady="true";
-  showSlide(0,false);
-  startAutoplay();
+  }
+
+  fetch("/api/public/banners",{cache:"no-store",credentials:"same-origin"})
+    .then(function(response){if(!response.ok)throw new Error("Banner API unavailable");return response.json();})
+    .then(function(data){
+      if(data&&data.custom_enabled===true){
+        var banners=Array.isArray(data.banners)?data.banners:[];
+        if(!banners.length){root.style.display="none";return;}
+        root.querySelectorAll("[data-hero-slide]").forEach(function(slide){slide.remove();});
+        var previous=root.querySelector(".hero-arrow-controls");
+        banners.forEach(function(banner,index){root.insertBefore(createCustomSlide(banner,index),previous);});
+        root.style.display="";
+      }
+      initializeCarousel();
+    })
+    .catch(function(){initializeCarousel();});
 })();
 </script>
 </body>

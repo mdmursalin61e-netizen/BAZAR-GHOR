@@ -535,6 +535,267 @@ async function requireAdmin(req, res, next) {
 }
 
 // =====================================
+
+/* BAZAR_GHOR_ADMIN_BANNER_EDITOR_V1 */
+// Banner images are stored as base64 in Postgres so they survive Render restarts/redeploys.
+const BANNER_IMAGE_MAX_BYTES = 2.2 * 1024 * 1024;
+const BANNER_FIT_MODES = new Set(["contain", "cover"]);
+const BANNER_POSITIONS = new Set(["center center", "top center", "bottom center", "left center", "right center"]);
+
+function normalizeBannerLink(value) {
+    const raw = str(value);
+    if (!raw) return "";
+    if (raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\") ) return raw.slice(0, 500);
+    try {
+        const parsed = new URL(raw);
+        if (parsed.protocol === "https:") return parsed.toString().slice(0, 500);
+    } catch (_) {}
+    return null;
+}
+
+function bannerFieldsFromRequest(req) {
+    const title = str(req.body?.title);
+    const altText = str(req.body?.alt_text || title);
+    const linkUrl = normalizeBannerLink(req.body?.link_url);
+    const fitMode = str(req.body?.fit_mode || "contain");
+    const positionMode = str(req.body?.position_mode || "center center");
+    const backgroundColor = str(req.body?.background_color || "#102b2c");
+    const rawOrder = req.body?.sort_order;
+    const sortOrder = rawOrder === undefined || rawOrder === ""
+        ? null
+        : Number(rawOrder);
+    if (!title || title.length > 120) return { error: "ব্যানারের নাম ১২০ অক্ষরের মধ্যে লিখুন।" };
+    if (altText.length > 240) return { error: "ছবির বর্ণনা ২৪০ অক্ষরের মধ্যে রাখুন।" };
+    if (linkUrl === null) return { error: "লিংক অবশ্যই / দিয়ে শুরু হতে হবে অথবা HTTPS URL হতে হবে।" };
+    if (!BANNER_FIT_MODES.has(fitMode)) return { error: "ছবির Fit নির্বাচন সঠিক নয়।" };
+    if (!BANNER_POSITIONS.has(positionMode)) return { error: "ছবির Position নির্বাচন সঠিক নয়।" };
+    if (!/^#[0-9a-fA-F]{6}$/.test(backgroundColor)) return { error: "Background color সঠিক নয়।" };
+    if (sortOrder !== null && (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 10000)) {
+        return { error: "Slide order ০ থেকে ১০,০০০-এর মধ্যে হতে হবে।" };
+    }
+    const rawActive = req.body?.is_active;
+    const isActive = rawActive === undefined
+        ? true
+        : ["true", "1", "on", "yes"].includes(String(rawActive).toLowerCase());
+    return {
+        value: { title, altText, linkUrl, fitMode, positionMode, backgroundColor, sortOrder, isActive }
+    };
+}
+
+async function inspectBannerImage(file) {
+    if (!file || !Buffer.isBuffer(file.buffer)) throw new Error("একটি ব্যানার ছবি নির্বাচন করুন।");
+    if (file.size > BANNER_IMAGE_MAX_BYTES) {
+        const error = new Error("ছবিটি ২.২ MB-এর বেশি। ছবিটি ছোট করে আবার আপলোড করুন।");
+        error.statusCode = 413;
+        throw error;
+    }
+    const { fileTypeFromBuffer } = await import("file-type");
+    const detected = await fileTypeFromBuffer(file.buffer);
+    const mimeType = detected?.mime || "";
+    if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(mimeType)) {
+        throw new Error("শুধু আসল JPG, PNG, WEBP অথবা GIF ছবি আপলোড করা যাবে।");
+    }
+    return {
+        imageData: file.buffer.toString("base64"),
+        mimeType,
+        imageName: path.basename(String(file.originalname || "banner-image")).slice(0, 255)
+    };
+}
+
+app.get("/api/public/banners", async (req, res) => {
+    try {
+        const settings = await sql`
+            SELECT custom_enabled
+            FROM hero_banner_settings
+            WHERE id = 1
+            LIMIT 1
+        `;
+        const customEnabled = Boolean(settings[0]?.custom_enabled);
+        let banners = [];
+        if (customEnabled) {
+            banners = await sql`
+                SELECT id, title, alt_text, link_url, fit_mode, position_mode,
+                       background_color, sort_order, updated_at
+                FROM hero_banners
+                WHERE is_active = TRUE
+                ORDER BY sort_order ASC, id ASC
+                LIMIT 12
+            `;
+        }
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, custom_enabled: customEnabled, banners });
+    } catch (error) {
+        console.error("Public homepage banners error:", error);
+        return bad(res, "Could not load homepage banners.", 500);
+    }
+});
+
+app.get("/api/public/banners/:id/image", async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid banner ID.", 400);
+        const rows = await sql`
+            SELECT image_data, mime_type
+            FROM hero_banners
+            WHERE id = ${req.params.id}
+            LIMIT 1
+        `;
+        if (!rows.length) return bad(res, "Banner image not found.", 404);
+        const image = Buffer.from(rows[0].image_data, "base64");
+        res.setHeader("Content-Type", rows[0].mime_type);
+        res.setHeader("X-Content-Type-Options", "nosniff");
+        res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+        return res.send(image);
+    } catch (error) {
+        console.error("Public banner image error:", error);
+        return bad(res, "Could not load banner image.", 500);
+    }
+});
+
+app.get("/api/admin/banners", requireAdmin, async (req, res) => {
+    try {
+        const settings = await sql`
+            SELECT custom_enabled FROM hero_banner_settings WHERE id = 1 LIMIT 1
+        `;
+        const banners = await sql`
+            SELECT id, title, alt_text, link_url, fit_mode, position_mode,
+                   background_color, is_active, sort_order, image_name, mime_type,
+                   created_at, updated_at
+            FROM hero_banners
+            ORDER BY sort_order ASC, id ASC
+            LIMIT 12
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({
+            success: true,
+            custom_enabled: Boolean(settings[0]?.custom_enabled),
+            banners
+        });
+    } catch (error) {
+        console.error("Admin banner list error:", error);
+        return bad(res, "ব্যানারের তালিকা লোড করা যায়নি।", 500);
+    }
+});
+
+app.post("/api/admin/banners", requireAdmin, imageUploadLimiter, (req, res) => {
+    imageUpload.single("image")(req, res, async (uploadError) => {
+        if (uploadError) return bad(res, uploadError.message || "Banner upload failed.", uploadError.code === "LIMIT_FILE_SIZE" ? 413 : 400);
+        try {
+            const fields = bannerFieldsFromRequest(req);
+            if (fields.error) return bad(res, fields.error, 400);
+            if (!req.file) return bad(res, "ব্যানারের ছবি নির্বাচন করুন।", 400);
+            const countRows = await sql`SELECT COUNT(*)::INTEGER AS total FROM hero_banners`;
+            if (Number(countRows[0]?.total || 0) >= 12) return bad(res, "সর্বোচ্চ ১২টি স্লাইড রাখা যাবে। আগে একটি স্লাইড ডিলিট করুন।", 409);
+            const image = await inspectBannerImage(req.file);
+            let sortOrder = fields.value.sortOrder;
+            if (sortOrder === null) {
+                const maxRows = await sql`SELECT COALESCE(MAX(sort_order), 0)::INTEGER AS max_order FROM hero_banners`;
+                sortOrder = Number(maxRows[0]?.max_order || 0) + 10;
+            }
+            const inserted = await sql`
+                INSERT INTO hero_banners (
+                    title, alt_text, link_url, image_data, mime_type, image_name,
+                    fit_mode, position_mode, background_color, is_active, sort_order
+                )
+                VALUES (
+                    ${fields.value.title}, ${fields.value.altText}, ${fields.value.linkUrl},
+                    ${image.imageData}, ${image.mimeType}, ${image.imageName},
+                    ${fields.value.fitMode}, ${fields.value.positionMode},
+                    ${fields.value.backgroundColor}, ${fields.value.isActive}, ${sortOrder}
+                )
+                RETURNING id, title, alt_text, link_url, fit_mode, position_mode,
+                          background_color, is_active, sort_order, image_name, mime_type,
+                          created_at, updated_at
+            `;
+            await sql`
+                UPDATE hero_banner_settings
+                SET custom_enabled = TRUE, updated_at = NOW()
+                WHERE id = 1
+            `;
+            return res.status(201).json({ success: true, banner: inserted[0], message: "ব্যানার সফলভাবে যোগ হয়েছে।" });
+        } catch (error) {
+            console.error("Admin create banner error:", error);
+            return bad(res, error.message || "ব্যানার যোগ করা যায়নি।", error.statusCode || 500);
+        }
+    });
+});
+
+app.patch("/api/admin/banners/:id", requireAdmin, imageUploadLimiter, (req, res) => {
+    if (!isValidId(String(req.params.id))) return bad(res, "Invalid banner ID.", 400);
+    imageUpload.single("image")(req, res, async (uploadError) => {
+        if (uploadError) return bad(res, uploadError.message || "Banner upload failed.", uploadError.code === "LIMIT_FILE_SIZE" ? 413 : 400);
+        try {
+            const fields = bannerFieldsFromRequest(req);
+            if (fields.error) return bad(res, fields.error, 400);
+            const image = req.file ? await inspectBannerImage(req.file) : null;
+            const rows = await sql`
+                UPDATE hero_banners
+                SET title = ${fields.value.title},
+                    alt_text = ${fields.value.altText},
+                    link_url = ${fields.value.linkUrl},
+                    fit_mode = ${fields.value.fitMode},
+                    position_mode = ${fields.value.positionMode},
+                    background_color = ${fields.value.backgroundColor},
+                    is_active = ${fields.value.isActive},
+                    sort_order = COALESCE(${fields.value.sortOrder}, sort_order),
+                    image_data = COALESCE(${image ? image.imageData : null}, image_data),
+                    mime_type = COALESCE(${image ? image.mimeType : null}, mime_type),
+                    image_name = COALESCE(${image ? image.imageName : null}, image_name),
+                    updated_at = NOW()
+                WHERE id = ${req.params.id}
+                RETURNING id, title, alt_text, link_url, fit_mode, position_mode,
+                          background_color, is_active, sort_order, image_name, mime_type,
+                          created_at, updated_at
+            `;
+            if (!rows.length) return bad(res, "ব্যানার পাওয়া যায়নি।", 404);
+            return res.json({ success: true, banner: rows[0], message: "ব্যানার আপডেট হয়েছে।" });
+        } catch (error) {
+            console.error("Admin update banner error:", error);
+            return bad(res, error.message || "ব্যানার আপডেট করা যায়নি।", error.statusCode || 500);
+        }
+    });
+});
+
+app.delete("/api/admin/banners/:id", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid banner ID.", 400);
+        const deleted = await sql`
+            DELETE FROM hero_banners
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+        if (!deleted.length) return bad(res, "ব্যানার পাওয়া যায়নি।", 404);
+        return res.json({ success: true, message: "ব্যানার ডিলিট হয়েছে।" });
+    } catch (error) {
+        console.error("Admin delete banner error:", error);
+        return bad(res, "ব্যানার ডিলিট করা যায়নি।", 500);
+    }
+});
+
+app.patch("/api/admin/banner-settings", requireAdmin, async (req, res) => {
+    try {
+        if (typeof req.body?.custom_enabled !== "boolean") {
+            return bad(res, "Invalid banner display setting.", 400);
+        }
+        const rows = await sql`
+            UPDATE hero_banner_settings
+            SET custom_enabled = ${req.body.custom_enabled}, updated_at = NOW()
+            WHERE id = 1
+            RETURNING custom_enabled
+        `;
+        return res.json({
+            success: true,
+            custom_enabled: Boolean(rows[0]?.custom_enabled),
+            message: req.body.custom_enabled
+                ? "আপনার আপলোড করা ব্যানার চালু হয়েছে।"
+                : "ওয়েবসাইটে আগের ডিফল্ট ব্যানার চালু হয়েছে।"
+        });
+    } catch (error) {
+        console.error("Admin banner settings error:", error);
+        return bad(res, "ব্যানার সেটিংস পরিবর্তন করা যায়নি।", 500);
+    }
+});
+/* END BAZAR_GHOR_ADMIN_BANNER_EDITOR_V1 */
+
 // CUSTOMER AUTHENTICATION (Bearer token)
 // =====================================
 
@@ -1346,6 +1607,48 @@ async function runMigrations() {
             applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )`);
 
+
+    // ---- Persistent homepage banner editor (image bytes live in Neon, not the ephemeral web disk) ----
+    await step("hero_banner_settings table", async () => {
+        await sql`
+            CREATE TABLE IF NOT EXISTS hero_banner_settings (
+                id SMALLINT PRIMARY KEY CHECK (id = 1),
+                custom_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+        `;
+        await sql`
+            INSERT INTO hero_banner_settings (id, custom_enabled)
+            VALUES (1, FALSE)
+            ON CONFLICT (id) DO NOTHING
+        `;
+    });
+
+    await step("hero_banners table", () => sql`
+        CREATE TABLE IF NOT EXISTS hero_banners (
+            id BIGSERIAL PRIMARY KEY,
+            title VARCHAR(120) NOT NULL,
+            alt_text VARCHAR(240) NOT NULL DEFAULT '',
+            link_url TEXT NOT NULL DEFAULT '',
+            image_data TEXT NOT NULL,
+            mime_type VARCHAR(40) NOT NULL,
+            image_name VARCHAR(255) NOT NULL DEFAULT '',
+            fit_mode VARCHAR(12) NOT NULL DEFAULT 'contain'
+                CHECK (fit_mode IN ('contain', 'cover')),
+            position_mode VARCHAR(24) NOT NULL DEFAULT 'center center'
+                CHECK (position_mode IN ('center center', 'top center', 'bottom center', 'left center', 'right center')),
+            background_color VARCHAR(7) NOT NULL DEFAULT '#102b2c',
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await step("hero_banners sort index", () => sql`
+        CREATE INDEX IF NOT EXISTS idx_hero_banners_active_order
+        ON hero_banners(is_active, sort_order, id)
+    `);
 
     // ---- admin_activity_logs table ----
     await step("admin_activity_logs table", () => sql`
