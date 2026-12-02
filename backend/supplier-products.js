@@ -431,6 +431,23 @@ function createSupplierProductsRouter({
             }
 
             const d = validation.data;
+            const isMarketplaceSeller = Boolean(req.supplier.is_marketplace_seller);
+            if (isMarketplaceSeller) {
+                const current = await sql`
+                    SELECT COUNT(*)::INTEGER AS total FROM supplier_products
+                    WHERE supplier_id = ${req.supplier.id}
+                      AND COALESCE(admin_approval_note, '') NOT IN (
+                        ${DELETED_BY_ADMIN}, ${DELETED_BY_SUPPLIER}, ${LEGACY_DELETED_NOTE}
+                      )
+                `;
+                if (Number(current[0]?.total || 0) >= 10) {
+                    return res.status(403).json({
+                        success: false,
+                        code: "FREE_PLAN_LIMIT",
+                        message: "ফ্রি প্ল্যানে সর্বোচ্চ ১০টি সক্রিয় পণ্য যোগ করা যাবে।"
+                    });
+                }
+            }
 
             const suppliers = await sql`
                 SELECT id FROM suppliers
@@ -1077,7 +1094,7 @@ function createSupplierProductsRouter({
                         ${JSON.stringify(d.imageUrls)}::jsonb,
                         ${d.category || null},
                         ${req.supplier.id},
-                        FALSE
+                        ${isMarketplaceSeller}
                     )
                     RETURNING id
                 ),
@@ -1098,7 +1115,7 @@ function createSupplierProductsRouter({
                         ${d.stock},
                         ${d.sku || null},
                         ${d.proposedPrice},
-                        'pending',
+                        ${isMarketplaceSeller ? "approved" : "pending"},
                         0
                     FROM new_product
                     RETURNING id, product_id
@@ -1116,7 +1133,7 @@ function createSupplierProductsRouter({
 
             return res.status(201).json({
                 success: true,
-                message: "Product submitted. Waiting for Admin approval.",
+                message: isMarketplaceSeller ? "পণ্য প্রকাশ করা হয়েছে। Admin প্রয়োজন হলে এটি সরাতে পারবেন।" : "Product submitted. Waiting for Admin approval.",
                 id: result[0].id,
                 product_id: result[0].product_id
             });

@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v36-buyer-seller-marketplace";
+const CACHE_VERSION = "bazar-ghor-pwa-v37-customer-account-hub";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -58,6 +58,7 @@ const PRIVATE_PATHS = [
     "/pages/settings",
     "/pages/supplier",
     "/pages/supplier-dashboard",
+    "/pages/my-store",
     "/pages/marketplace-sellers",
     "/pages/checkout",
     "/pages/cart",

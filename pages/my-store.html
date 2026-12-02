@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Store | BAZAR GHOR</title>
+<meta name="theme-color" content="#10243a">
+<link rel="stylesheet" href="/assets/supplier-portal.css?v=2">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f7f5;
+            color: #1f2937;
+        }
+
+        header {
+            background: #087443;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        header h2 { font-size: 23px; }
+
+        header p {
+            font-size: 13px;
+            margin-top: 5px;
+            opacity: 0.9;
+        }
+
+        button { cursor: pointer; }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .logout-btn {
+            background: white;
+            color: #087443;
+            border: none;
+            padding: 11px 18px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1200px;
+            margin: 28px auto;
+        }
+
+        .welcome, .section, .stat-card {
+            background: white;
+            padding: 23px;
+            border-radius: 10px;
+            margin-bottom: 22px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .welcome h1 {
+            color: #087443;
+            margin-bottom: 8px;
+            font-size: 25px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card h3 {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card strong {
+            color: #087443;
+            font-size: 27px;
+        }
+
+        .section h2 {
+            margin-bottom: 18px;
+            color: #087443;
+            font-size: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 7px;
+        }
+
+        .info-item span {
+            display: block;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .info-item strong { overflow-wrap: anywhere; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group.full { grid-column: 1 / -1; }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #087443;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        .primary-btn, .secondary-btn {
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .primary-btn {
+            background: #087443;
+            color: white;
+        }
+
+        .secondary-btn {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .edit-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 5px;
+            margin: 3px;
+        }
+
+        .delete-btn, .reject-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 5px;
+        }
+
+        .accept-btn {
+            background: #087443;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 5px;
+        }
+
+        .gallery-box, .links-box {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 14px;
+            background: #f8fafc;
+        }
+
+        .gallery-add-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .gallery-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .gallery-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .gallery-chip img {
+            width: 36px;
+            height: 36px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .links-add-row {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr 1fr auto;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .links-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .link-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .badge-pub {
+            background: #dcfce7;
+            color: #166534;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-priv {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f0fdf4;
+            color: #087443;
+        }
+
+        .empty {
+            color: #64748b;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .status.pending,
+        .status.sent,
+        .status.not_started,
+        .status.preparing,
+        .status.ready_for_dispatch,
+        .status.shipped {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status.approved,
+        .status.accepted,
+        .status.admin_approved,
+        .status.delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.rejected,
+        .status.admin_rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .note {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 6px;
+            line-height: 1.5;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .supplier-order-product-image{
+            display:block;width:76px;height:76px;object-fit:contain;
+            border:1px solid #e5e7eb;border-radius:9px;
+            background:#f8fafc;margin:0 0 12px;
+        }
+
+        .order-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 18px;
+            margin-bottom: 15px;
+            background: #fff;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .order-top h3 {
+            color: #087443;
+            font-size: 16px;
+        }
+
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .order-detail {
+            background: #f8fafc;
+            padding: 11px;
+            border-radius: 6px;
+        }
+
+        .order-detail span {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .order-detail strong {
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .order-note {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .response-area,
+        .delivery-area {
+            margin-top: 15px;
+            padding-top: 14px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .response-area textarea,
+        .delivery-area textarea {
+            min-height: 75px;
+            margin: 9px 0 10px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 9px;
+            flex-wrap: wrap;
+        }
+
+        .customer-box {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 14px;
+        }
+
+        .customer-box h4 {
+            color: #087443;
+            margin-bottom: 12px;
+        }
+
+        .customer-box p {
+            font-size: 14px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .delivery-area {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .delivery-area h4 {
+            color: #087443;
+            margin-bottom: 12px;
+        }
+
+        .delivery-area .form-group {
+            margin-bottom: 12px;
+        }
+
+        .delivery-info {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .small-muted {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 7px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 22px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .links-add-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .stats,
+            .info-grid,
+            .form-grid,
+            .order-details {
+                grid-template-columns: 1fr;
+            }
+
+            header h2 { font-size: 19px; }
+            .welcome h1 { font-size: 21px; }
+
+            .section, .welcome { padding: 17px; }
+        }
+    </style>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+</head>
+
+<body class="supplier-dashboard-page"><header class="supplier-dashboard-header"><a class="supplier-brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt="BAZAR GHOR"><span>বাজার ঘর<small>SUPPLIER PORTAL</small></span></a><nav class="supplier-dashboard-nav" aria-label="Seller dashboard"><a href="#myOrdersSection">Orders</a><a href="#supplierInfoSection">Profile</a><a href="#productForm">Add Product</a><a href="#myProductsSection">My Products</a><a id="publicStoreLink" href="/" hidden>My Public Store</a></nav><button class="logout-btn" id="logoutBtn">Back to Account</button></header>
+
+<main class="container">
+
+    <div id="errorMessage" class="message error"></div>
+    <div id="successMessage" class="message success"></div>
+
+    <section class="welcome">
+        <h1>Welcome, <span id="supplierName">Supplier</span>!</h1>
+        <p>
+            Welcome to your BAZAR GHOR My Store.
+            Manage your products (up to 4 gallery images &amp; 25 links), receive orders and update delivery progress.
+        </p>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <h3>My Products</h3>
+            <strong id="totalProducts">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>My Orders</h3>
+            <strong id="totalOrders">0</strong>
+        </div>
+
+        <div class="stat-card">
+            <h3>My Sales (Admin Approved)</h3>
+            <strong id="totalSales">৳ 0.00</strong>
+        </div>
+    </section>
+
+    <!-- SUPPLIER ORDERS -->
+    <section class="section" id="myOrdersSection">
+        <h2>My Received Orders</h2>
+
+        <div class="note">
+            Admin তোমার কাছে যে অর্ডার পাঠাবে, শুধু সেগুলো এখানে দেখতে পাবে।
+            অর্ডার নিতে চাইলে Accept এবং নিতে না পারলে Reject করো।
+            Reject করার সময় কারণ লিখতে হবে।
+            Admin অনুমোদন দেওয়ার পর ডেলিভারির অগ্রগতি আপডেট করতে পারবে।
+        </div>
+
+        <div id="ordersContainer">
+            <p class="empty">Loading orders...</p>
+        </div>
+
+        <button type="button"
+                class="secondary-btn"
+                id="refreshOrdersBtn">
+            Refresh Orders
+        </button>
+    </section>
+
+    <!-- SUPPLIER INFORMATION -->
+    <section class="section" id="supplierInfoSection">
+        <h2>My Supplier Information</h2>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <span>Supplier Name</span>
+                <strong id="infoName">Loading...</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Business Name</span>
+                <strong id="infoBusiness">Loading...</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Phone Number</span>
+                <strong id="infoPhone">Loading...</strong>
+            </div>
+
+            <div class="info-item">
+                <span>District</span>
+                <strong id="infoDistrict">Loading...</strong>
+            </div>
+
+            <div class="info-item">
+                <span>Account Status</span>
+                <strong id="infoStatus">Loading...</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- ADD / EDIT PRODUCT -->
+    <section class="section">
+        <h2 id="formTitle">Add New Product</h2>
+
+        <div class="note">
+            Your product will be submitted to Admin for approval.
+            It will not appear publicly until Admin approves it.
+            The final selling price is controlled by Admin.
+        </div>
+
+        <form id="productForm">
+            <input type="hidden" id="editingProductId">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="productName">Product Name *</label>
+                    <input id="productName"
+                           type="text"
+                           maxlength="180"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category *</label>
+                    <input id="category"
+                           type="text"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="form-group full">
+                    <label for="description">Product Description</label>
+                    <textarea id="description"
+                              maxlength="10000"></textarea>
+                </div>
+
+                <!-- PRODUCT GALLERY (MAX 4 IMAGES) -->
+                <div class="form-group full">
+                    <label for="imageUrl">Product Image Gallery (Maximum 4 Images)</label>
+                    <div class="gallery-box">
+                        <div class="gallery-add-row">
+                            <input id="imageUrl"
+                                   type="url"
+                                   placeholder="https://example.com/image.jpg"
+                                   style="flex: 1; min-width: 220px;">
+                            <button type="button" class="secondary-btn" id="addGalleryUrlBtn">+ Add Image URL</button>
+                            <input id="galleryFileInput"
+                                   type="file"
+                                   accept="image/jpeg,image/png,image/webp,image/gif"
+                                   multiple
+                                   style="max-width: 260px;">
+                        </div>
+                        <p class="small-muted" id="galleryCounterText">Gallery Images: 0 / 4</p>
+                        <div class="gallery-list" id="supplierGalleryList"></div>
+                    </div>
+                </div>
+
+                <!-- PRODUCT LINKS (MAX 25 LINKS, PUBLIC / PRIVATE) -->
+                <div class="form-group full">
+                    <label>Product Links (YouTube, Facebook, Website — Maximum 25 Links)</label>
+                    <div class="links-box">
+                        <p class="small-muted" id="supplierLinksCounterText">
+                            Links: 0 / 25 (Customers only see Public links)
+                        </p>
+                        <div class="links-add-row">
+                            <input id="linkTitleInput" type="text" maxlength="120" placeholder="Link Title (e.g. YouTube Video)">
+                            <input id="linkUrlInput" type="url" maxlength="1000" placeholder="https://youtube.com/... or https://...">
+                            <select id="linkVisibilitySelect">
+                                <option value="public">Public (Customer Visible)</option>
+                                <option value="private">Private (Admin Only)</option>
+                            </select>
+                            <button type="button" class="secondary-btn" id="addSupplierLinkBtn">+ Add Link</button>
+                        </div>
+                        <div class="links-list" id="supplierLinksList"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="purchasePrice">Purchase Price (৳) *</label>
+                    <input id="purchasePrice"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="proposedPrice">Proposed Selling Price (৳) *</label>
+                    <input id="proposedPrice"
+                           type="number"
+                           min="0.01"
+                           step="0.01"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deliveryCost">Delivery Cost (৳) *</label>
+                    <input id="deliveryCost"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           value="0"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="otherCost">Other Cost (৳) *</label>
+                    <input id="otherCost"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           value="0"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="stock">Available Stock *</label>
+                    <input id="stock"
+                           type="number"
+                           min="0"
+                           step="1"
+                           value="0"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="sku">Supplier SKU</label>
+                    <input id="sku"
+                           type="text"
+                           maxlength="100">
+                </div>
+
+                <div class="form-group full">
+                    <label for="notes">Additional Notes</label>
+                    <textarea id="notes"
+                              maxlength="5000"></textarea>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="submit"
+                        class="primary-btn"
+                        id="submitBtn">
+                    Submit Product
+                </button>
+
+                <button type="button"
+                        class="secondary-btn"
+                        id="cancelEditBtn"
+                        style="display:none;">
+                    Cancel Edit
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- MY PRODUCTS -->
+    <section class="section" id="myProductsSection">
+        <h2>My Products</h2>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Gallery &amp; Links</th>
+                        <th>Purchase Price</th>
+                        <th>Proposed Price</th>
+                        <th>Stock</th>
+                        <th>Approval Status</th>
+                        <th>Admin Note</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productsTable">
+                    <tr>
+                        <td colspan="8" class="empty">
+                            Loading products...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    © BAZAR GHOR | Supplier Management System
+</footer>
+
+<script>
+    const errorMessage = document.getElementById("errorMessage");
+    const successMessage = document.getElementById("successMessage");
+
+    const MAX_GALLERY_IMAGES = 4;
+    const MAX_PRODUCT_LINKS = 25;
+
+    let myProducts = [];
+    let myOrders = [];
+
+    // Each gallery entry: { url, file, previewUrl }
+    let galleryItems = [];
+
+    // Each link entry: { title, url, visibility }
+    let supplierLinks = [];
+
+    const DELIVERY_STEPS = [
+        { value: "preparing", label: "Preparing" },
+        { value: "ready_for_dispatch", label: "Ready for Dispatch" },
+        { value: "shipped", label: "Shipped" },
+        { value: "delivered", label: "Delivered" }
+    ];
+
+    function showError(message) {
+        successMessage.style.display = "none";
+        errorMessage.textContent = message;
+        errorMessage.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showSuccess(message) {
+        errorMessage.style.display = "none";
+        successMessage.textContent = message;
+        successMessage.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setText(id, value, fallback = "Not provided") {
+        const element = document.getElementById(id);
+        if (!element) return;
+        element.textContent =
+            value !== null && value !== undefined && value !== ""
+                ? value
+                : fallback;
+    }
+
+    function money(value) {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return "৳ 0.00";
+        return "৳ " + number.toFixed(2);
+    }
+
+    function formatDate(value) {
+        if (!value) return "Not available";
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "Not available";
+        return date.toLocaleString("en-BD", {
+            dateStyle: "medium",
+            timeStyle: "short"
+        });
+    }
+
+    function isSafeUrl(val) {
+        const str = String(val || "").trim();
+        if (!str) return false;
+        if (str.startsWith("/uploads/") || str.startsWith("/assets/")) return true;
+        try {
+            const u = new URL(str);
+            return ["http:", "https:"].includes(u.protocol);
+        } catch {
+            return false;
+        }
+    }
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined && text !== null) {
+            element.textContent = String(text);
+        }
+        return element;
+    }
+
+    async function apiRequest(url, options = {}) {
+        const headers = {
+            ...(options.headers || {})
+        };
+        try {
+            const customerToken = localStorage.getItem("bazarGhorCustomerToken") || "";
+            if (customerToken) headers.Authorization = "Bearer " + customerToken;
+        } catch (error) {}
+        if (!(options.body instanceof FormData)) {
+            headers["Content-Type"] = "application/json";
+        }
+
+        const response = await fetch(url, {
+            credentials: "include",
+            cache: "no-store",
+            ...options,
+            headers
+        });
+
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("Invalid server response.");
+        }
+
+        if (response.status === 401 || response.status === 403) {
+            window.location.replace("/pages/my-account.html");
+            throw new Error("Please login again.");
+        }
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Request failed.");
+        }
+
+        return result;
+    }
+
+    // ==========================================
+    // GALLERY & LINKS HELPERS (MAX 4 / MAX 25)
+    // ==========================================
+
+    function clearGalleryPreviews() {
+        galleryItems.forEach(item => {
+            if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        });
+        galleryItems = [];
+        document.getElementById("imageUrl").value = "";
+        document.getElementById("galleryFileInput").value = "";
+        renderGalleryItems();
+    }
+
+    function renderGalleryItems() {
+        const list = document.getElementById("supplierGalleryList");
+        const counter = document.getElementById("galleryCounterText");
+        counter.textContent = `Gallery Images: ${galleryItems.length} / ${MAX_GALLERY_IMAGES}`;
+        list.replaceChildren();
+
+        galleryItems.forEach((item, idx) => {
+            const chip = createElement("div", "gallery-chip");
+            const img = document.createElement("img");
+            img.src = item.previewUrl || item.url;
+            img.alt = "Gallery image " + (idx + 1);
+
+            const label = createElement(
+                "span",
+                "",
+                idx === 0 ? "Main #" + (idx + 1) : "Img #" + (idx + 1)
+            );
+
+            const rmBtn = createElement("button", "delete-btn", "×");
+            rmBtn.type = "button";
+            rmBtn.style.padding = "3px 8px";
+            rmBtn.addEventListener("click", () => {
+                if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+                galleryItems.splice(idx, 1);
+                renderGalleryItems();
+            });
+
+            chip.append(img, label, rmBtn);
+            list.appendChild(chip);
+        });
+    }
+
+    document.getElementById("addGalleryUrlBtn").addEventListener("click", () => {
+        const input = document.getElementById("imageUrl");
+        const val = input.value.trim();
+        if (!isSafeUrl(val)) {
+            showError("Please enter a valid HTTP/HTTPS image URL.");
+            return;
+        }
+        if (galleryItems.length >= MAX_GALLERY_IMAGES) {
+            showError(`Maximum ${MAX_GALLERY_IMAGES} images allowed per product.`);
+            return;
+        }
+        if (galleryItems.some(i => (i.url || i.previewUrl) === val)) {
+            showError("Image already in gallery.");
+            return;
+        }
+        galleryItems.push({ url: val, file: null, previewUrl: "" });
+        input.value = "";
+        renderGalleryItems();
+    });
+
+    document.getElementById("galleryFileInput").addEventListener("change", event => {
+        const files = Array.from(event.target.files || []);
+        if (!files.length) return;
+
+        const space = MAX_GALLERY_IMAGES - galleryItems.length;
+        if (space <= 0) {
+            event.target.value = "";
+            showError(`Maximum ${MAX_GALLERY_IMAGES} images allowed.`);
+            return;
+        }
+
+        if (files.length > space) {
+            event.target.value = "";
+            showError(`You can add only ${space} more image(s).`);
+            return;
+        }
+
+        for (const f of files) {
+            if (f.size > 5 * 1024 * 1024) {
+                event.target.value = "";
+                showError(`${f.name} exceeds 5 MB limit.`);
+                return;
+            }
+            galleryItems.push({
+                url: "",
+                file: f,
+                previewUrl: URL.createObjectURL(f)
+            });
+        }
+
+        event.target.value = "";
+        renderGalleryItems();
+    });
+
+    function renderSupplierLinks() {
+        const list = document.getElementById("supplierLinksList");
+        const counter = document.getElementById("supplierLinksCounterText");
+        counter.textContent = `Links: ${supplierLinks.length} / ${MAX_PRODUCT_LINKS} (Customers only see Public links)`;
+        list.replaceChildren();
+
+        if (!supplierLinks.length) {
+            list.appendChild(createElement("p", "small-muted", "No links added yet."));
+            return;
+        }
+
+        supplierLinks.forEach((lk, idx) => {
+            const row = createElement("div", "link-chip");
+            const info = createElement("div");
+            const titleEl = createElement("strong", "", (lk.title || "Link") + " ");
+            const badge = createElement(
+                "span",
+                lk.visibility === "private" ? "badge-priv" : "badge-pub",
+                lk.visibility === "private" ? "Private" : "Public"
+            );
+            const urlEl = createElement("div", "small-muted", lk.url);
+            info.append(titleEl, badge, urlEl);
+
+            const rmBtn = createElement("button", "delete-btn", "Remove");
+            rmBtn.type = "button";
+            rmBtn.style.padding = "5px 10px";
+            rmBtn.addEventListener("click", () => {
+                supplierLinks.splice(idx, 1);
+                renderSupplierLinks();
+            });
+
+            row.append(info, rmBtn);
+            list.appendChild(row);
+        });
+    }
+
+    document.getElementById("addSupplierLinkBtn").addEventListener("click", () => {
+        if (supplierLinks.length >= MAX_PRODUCT_LINKS) {
+            showError(`Maximum ${MAX_PRODUCT_LINKS} links allowed per product.`);
+            return;
+        }
+        const title = document.getElementById("linkTitleInput").value.trim() || "Link";
+        const url = document.getElementById("linkUrlInput").value.trim();
+        const visibility = document.getElementById("linkVisibilitySelect").value === "private" ? "private" : "public";
+
+        if (!isSafeUrl(url)) {
+            showError("Please enter a valid HTTP/HTTPS link URL.");
+            return;
+        }
+
+        supplierLinks.push({ title, url, visibility });
+        document.getElementById("linkTitleInput").value = "";
+        document.getElementById("linkUrlInput").value = "";
+        renderSupplierLinks();
+    });
+
+    async function resolveGalleryUrls() {
+        const finalUrls = [];
+        for (const item of galleryItems) {
+            if (item.url) {
+                if (!finalUrls.includes(item.url)) finalUrls.push(item.url);
+            } else if (item.file) {
+                const fd = new FormData();
+                fd.append("image", item.file);
+                try {
+                    const up = await apiRequest("/api/supplier/upload-image", {
+                        method: "POST",
+                        body: fd
+                    });
+                    if (up.image_url && isSafeUrl(up.image_url) && !finalUrls.includes(up.image_url)) {
+                        finalUrls.push(up.image_url);
+                    }
+                } catch {
+                    // Fallback if upload endpoint is not configured
+                }
+            }
+        }
+        return finalUrls.slice(0, MAX_GALLERY_IMAGES);
+    }
+
+    // ==========================================
+    // DASHBOARD INIT
+    // ==========================================
+
+    async function loadDashboard() {
+        try {
+            const result = await apiRequest("/api/supplier/me");
+            const supplier = result.supplier;
+
+            if (!supplier) {
+                showError("Supplier information could not be loaded.");
+                return;
+            }
+
+            setText("supplierName", supplier.supplier_name, "Supplier");
+            setText("infoName", supplier.supplier_name);
+            setText("infoBusiness", supplier.business_name);
+            setText("infoPhone", supplier.phone);
+            setText("infoDistrict", supplier.district);
+            setText("infoStatus", supplier.status);
+            const publicStoreLink = document.getElementById("publicStoreLink");
+            if (publicStoreLink && supplier.is_marketplace_seller && supplier.store_slug) {
+                publicStoreLink.href = "/pages/seller-store.html?slug=" + encodeURIComponent(supplier.store_slug);
+                publicStoreLink.hidden = false;
+            }
+
+            await Promise.all([
+                loadProducts(),
+                loadOrders()
+            ]);
+
+        } catch (error) {
+            console.error("Dashboard loading error:", error);
+            showError(error.message || "Unable to load dashboard.");
+        }
+    }
+
+    // ==========================================
+    // SUPPLIER ORDERS
+    // ==========================================
+
+    async function loadOrders() {
+        const container = document.getElementById("ordersContainer");
+        container.replaceChildren(createElement("p", "empty", "Loading orders..."));
+
+        try {
+            const result = await apiRequest("/api/supplier/handoffs");
+            myOrders = Array.isArray(result.orders) ? result.orders : [];
+            setText("totalOrders", myOrders.length, "0");
+
+            const approvedSales = myOrders
+                .filter(order => order.handoff_status === "admin_approved")
+                .reduce((total, order) => total + Number(order.subtotal || 0), 0);
+
+            setText("totalSales", money(approvedSales));
+            renderOrders();
+        } catch (error) {
+            console.error("Order loading error:", error);
+            container.replaceChildren(
+                createElement("p", "empty", "Could not load orders: " + error.message)
+            );
+        }
+    }
+
+    function addOrderDetail(container, label, value) {
+        const item = createElement("div", "order-detail");
+        item.appendChild(createElement("span", "", label));
+        item.appendChild(
+            createElement(
+                "strong",
+                "",
+                value !== null && value !== undefined && value !== "" ? value : "Not available"
+            )
+        );
+        container.appendChild(item);
+    }
+
+    function renderOrders() {
+        const container = document.getElementById("ordersContainer");
+        container.replaceChildren();
+
+        if (!myOrders.length) {
+            container.appendChild(
+                createElement("p", "empty", "No orders have been sent to you yet.")
+            );
+            return;
+        }
+
+        myOrders.forEach(order => {
+            const card = createElement("div", "order-card");
+            const handoffId = order.handoff_id || order.id;
+            const orderStatus = order.handoff_status || order.status || "sent";
+
+            const top = createElement("div", "order-top");
+            const heading = createElement(
+                "h3",
+                "",
+                "Order: " + (order.order_number || ("#" + order.order_id))
+            );
+            const status = createElement(
+                "span",
+                "status " + orderStatus,
+                orderStatus.replaceAll("_", " ")
+            );
+            top.append(heading, status);
+
+            if (order.product_image_url) {
+                const productImage = document.createElement("img");
+                productImage.className = "supplier-order-product-image";
+                productImage.src = order.product_image_url;
+                productImage.alt = order.product_name || "Ordered product";
+                productImage.loading = "lazy";
+                card.appendChild(productImage);
+            }
+
+            const details = createElement("div", "order-details");
+            addOrderDetail(details, "Product", order.product_name);
+            addOrderDetail(details, "Quantity", order.quantity);
+            addOrderDetail(details, "Unit Price", money(order.unit_price));
+            addOrderDetail(details, "Item Subtotal", money(order.subtotal));
+            addOrderDetail(details, "Sent At", formatDate(order.sent_at));
+            card.append(top, details);
+
+            if (order.supplier_response_note) {
+                card.appendChild(
+                    createElement("p", "order-note", "Your response: " + order.supplier_response_note)
+                );
+            }
+
+            if (order.admin_note) {
+                card.appendChild(
+                    createElement("p", "order-note", "Admin note: " + order.admin_note)
+                );
+            }
+
+            if (orderStatus === "sent") {
+                renderOrderResponse(card, order, handoffId);
+            } else if (orderStatus === "accepted") {
+                card.appendChild(
+                    createElement("p", "order-note", "You accepted this order. Waiting for Admin's review.")
+                );
+                renderCustomerInformation(card, order);
+            } else if (orderStatus === "rejected" || orderStatus === "admin_rejected") {
+                card.appendChild(
+                    createElement("p", "order-note", "This order was rejected. You do not need to take further action.")
+                );
+            } else if (orderStatus === "admin_approved") {
+                card.appendChild(
+                    createElement("p", "order-note", "Admin approved this order. Please complete delivery and update its progress.")
+                );
+                renderCustomerInformation(card, order);
+                renderDeliveryProgress(card, order, handoffId);
+            } else {
+                card.appendChild(
+                    createElement("p", "order-note", "Current order status: " + orderStatus.replaceAll("_", " "))
+                );
+            }
+
+            container.appendChild(card);
+        });
+    }
+
+    function renderCustomerInformation(card, order) {
+        const customerBox = createElement("div", "customer-box");
+        customerBox.appendChild(createElement("h4", "", "Customer Information"));
+
+        const customerName = order.customer_name || order.name;
+        const customerPhone = order.customer_phone || order.phone;
+        const deliveryAddress = order.delivery_address;
+
+        customerBox.appendChild(
+            createElement("p", "", "Customer Name: " + (customerName || "Not available"))
+        );
+        customerBox.appendChild(
+            createElement("p", "", "Phone Number: " + (customerPhone || "Not available"))
+        );
+        customerBox.appendChild(
+            createElement("p", "", "Delivery Address: " + (deliveryAddress || "Not available"))
+        );
+
+        if (customerPhone) {
+            const phoneLink = document.createElement("a");
+            phoneLink.href = "tel:" + String(customerPhone).replace(/[^\d+]/g, "");
+            phoneLink.textContent = "Call Customer";
+            phoneLink.style.display = "inline-block";
+            phoneLink.style.marginTop = "10px";
+            phoneLink.style.color = "#087443";
+            phoneLink.style.fontWeight = "bold";
+            customerBox.appendChild(phoneLink);
+        }
+
+        card.appendChild(customerBox);
+    }
+
+    function renderOrderResponse(card, order, handoffId) {
+        const responseArea = createElement("div", "response-area");
+        const noteLabel = createElement("label", "", "Response Note (required for rejection)");
+        const noteInput = document.createElement("textarea");
+        noteInput.placeholder = "Write a note for Admin. Rejection reason is required.";
+        noteInput.maxLength = 2000;
+
+        const actions = createElement("div", "order-actions");
+        const acceptButton = createElement("button", "accept-btn", "Accept Order");
+        acceptButton.type = "button";
+
+        const rejectButton = createElement("button", "reject-btn", "Reject Order");
+        rejectButton.type = "button";
+
+        acceptButton.addEventListener("click", () => {
+            respondToOrder(handoffId, "accepted", noteInput.value, acceptButton, rejectButton);
+        });
+
+        rejectButton.addEventListener("click", () => {
+            respondToOrder(handoffId, "rejected", noteInput.value, acceptButton, rejectButton);
+        });
+
+        actions.append(acceptButton, rejectButton);
+        responseArea.append(noteLabel, noteInput, actions);
+        card.appendChild(responseArea);
+    }
+
+    async function respondToOrder(handoffId, decision, note, acceptBtn, rejectBtn) {
+        const cleanNote = String(note || "").trim();
+        if (decision === "rejected" && !cleanNote) {
+            showError("Please write a reason before rejecting an order.");
+            return;
+        }
+
+        if (acceptBtn) acceptBtn.disabled = true;
+        if (rejectBtn) rejectBtn.disabled = true;
+
+        try {
+            await apiRequest(`/api/supplier/handoffs/${handoffId}/respond`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    decision,
+                    response_note: cleanNote
+                })
+            });
+
+            showSuccess(
+                decision === "accepted"
+                    ? "Order accepted. Waiting for Admin approval."
+                    : "Order rejected."
+            );
+            await loadOrders();
+        } catch (error) {
+            showError(error.message || "Could not update order response.");
+        } finally {
+            if (acceptBtn) acceptBtn.disabled = false;
+            if (rejectBtn) rejectBtn.disabled = false;
+        }
+    }
+
+    function renderDeliveryProgress(card, order, handoffId) {
+        const area = createElement("div", "delivery-area");
+        area.appendChild(createElement("h4", "", "Delivery Progress Update"));
+
+        const group = createElement("div", "form-group");
+        group.appendChild(createElement("label", "", "Delivery Stage"));
+
+        const select = document.createElement("select");
+        const currentStep = order.supplier_progress || order.delivery_status || "preparing";
+
+        DELIVERY_STEPS.forEach(step => {
+            const opt = document.createElement("option");
+            opt.value = step.value;
+            opt.textContent = step.label;
+            if (step.value === currentStep) opt.selected = true;
+            select.appendChild(opt);
+        });
+
+        group.appendChild(select);
+
+        const noteInput = document.createElement("textarea");
+        noteInput.placeholder = "Optional delivery update note (e.g. packed, handed to courier)";
+        noteInput.maxLength = 1000;
+        noteInput.value = order.supplier_note || "";
+
+        const updateBtn = createElement("button", "primary-btn", "Update Delivery Progress");
+        updateBtn.type = "button";
+
+        updateBtn.addEventListener("click", async () => {
+            updateBtn.disabled = true;
+            try {
+                const targetOrderId = order.order_id || handoffId;
+                await apiRequest(`/api/supplier/handoffs/${handoffId}/delivery-status`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        delivery_status: select.value,
+                        note: noteInput.value.trim()
+                    })
+                });
+                showSuccess("Delivery progress updated to " + select.value.replaceAll("_", " ") + ".");
+                await loadOrders();
+            } catch (error) {
+                showError(error.message || "Could not update delivery progress.");
+            } finally {
+                updateBtn.disabled = false;
+            }
+        });
+
+        area.append(group, noteInput, updateBtn);
+        card.appendChild(area);
+    }
+
+    // ==========================================
+    // SUPPLIER PRODUCTS CRUD
+    // ==========================================
+
+    async function loadProducts() {
+        const tbody = document.getElementById("productsTable");
+        tbody.replaceChildren();
+        const tr = document.createElement("tr");
+        const td = createElement("td", "empty", "Loading products...");
+        td.colSpan = 8;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+
+        try {
+            const result = await apiRequest("/api/supplier/my-products");
+            myProducts = Array.isArray(result.products) ? result.products : [];
+            setText("totalProducts", myProducts.length, "0");
+            renderProducts();
+        } catch (error) {
+            tbody.replaceChildren();
+            const errTr = document.createElement("tr");
+            const errTd = createElement("td", "empty", "Could not load products: " + error.message);
+            errTd.colSpan = 8;
+            errTr.appendChild(errTd);
+            tbody.appendChild(errTr);
+        }
+    }
+
+    function renderProducts() {
+        const tbody = document.getElementById("productsTable");
+        tbody.replaceChildren();
+
+        if (!myProducts.length) {
+            const tr = document.createElement("tr");
+            const td = createElement("td", "empty", "You have not added any products yet.");
+            td.colSpan = 8;
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+            return;
+        }
+
+        myProducts.forEach(prod => {
+            const tr = document.createElement("tr");
+
+            const imgs = Array.isArray(prod.image_urls)
+                ? prod.image_urls
+                : (prod.image_url ? [prod.image_url] : []);
+            const links = Array.isArray(prod.links) ? prod.links : [];
+
+            tr.appendChild(createElement("td", "", prod.product_name || prod.name || "Product"));
+            tr.appendChild(createElement("td", "", `${imgs.length}/${MAX_GALLERY_IMAGES} imgs · ${links.length}/${MAX_PRODUCT_LINKS} links`));
+            tr.appendChild(createElement("td", "", money(prod.purchase_price ?? prod.supplier_cost)));
+            tr.appendChild(createElement("td", "", money(prod.proposed_selling_price ?? prod.selling_price)));
+            tr.appendChild(createElement("td", "", String(prod.supplier_stock_quantity ?? prod.stock_available ?? 0)));
+
+            const statusTd = document.createElement("td");
+            const st = prod.approval_status || "pending";
+            statusTd.appendChild(createElement("span", "status " + st, st));
+            tr.appendChild(statusTd);
+
+            tr.appendChild(createElement("td", "", prod.admin_approval_note || "—"));
+
+            const actTd = document.createElement("td");
+            const editBtn = createElement("button", "edit-btn", "Edit");
+            editBtn.type = "button";
+            editBtn.addEventListener("click", () => startEditSupplierProduct(prod));
+
+            const delBtn = createElement("button", "delete-btn", "Delete");
+            delBtn.type = "button";
+            delBtn.addEventListener("click", () => deleteSupplierProduct(prod.id));
+
+            actTd.append(editBtn, delBtn);
+            tr.appendChild(actTd);
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function startEditSupplierProduct(prod) {
+        document.getElementById("editingProductId").value = prod.id;
+        document.getElementById("formTitle").textContent = "Edit Product #" + prod.id;
+        document.getElementById("productName").value = prod.product_name || prod.name || "";
+        document.getElementById("category").value = prod.category || "";
+        document.getElementById("description").value = prod.description || "";
+        document.getElementById("purchasePrice").value = Number(prod.purchase_price ?? prod.supplier_cost ?? 0);
+        document.getElementById("proposedPrice").value = Number(prod.proposed_selling_price ?? prod.selling_price ?? 0.01);
+        document.getElementById("deliveryCost").value = Number(prod.delivery_cost || 0);
+        document.getElementById("otherCost").value = Number(prod.other_cost || 0);
+        document.getElementById("stock").value = Number(prod.supplier_stock_quantity ?? prod.stock_available ?? 0);
+        document.getElementById("sku").value = prod.supplier_sku || prod.sku || "";
+        document.getElementById("notes").value = prod.notes || "";
+
+        clearGalleryPreviews();
+        const existingImgs = Array.isArray(prod.image_urls)
+            ? prod.image_urls
+            : (prod.image_url ? [prod.image_url] : []);
+        existingImgs.slice(0, MAX_GALLERY_IMAGES).forEach(u => {
+            if (isSafeUrl(u)) galleryItems.push({ url: u, file: null, previewUrl: "" });
+        });
+        renderGalleryItems();
+
+        supplierLinks = Array.isArray(prod.links)
+            ? prod.links.slice(0, MAX_PRODUCT_LINKS).map(lk => ({
+                title: lk.title || "Link",
+                url: lk.url,
+                visibility: lk.visibility === "private" ? "private" : "public"
+            }))
+            : [];
+        renderSupplierLinks();
+
+        document.getElementById("submitBtn").textContent = "Update Product";
+        document.getElementById("cancelEditBtn").style.display = "inline-block";
+        window.scrollTo({ top: document.getElementById("productForm").offsetTop - 30, behavior: "smooth" });
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+        document.getElementById("editingProductId").value = "";
+        document.getElementById("productForm").reset();
+        document.getElementById("formTitle").textContent = "Add New Product";
+        document.getElementById("submitBtn").textContent = "Submit Product";
+        document.getElementById("cancelEditBtn").style.display = "none";
+        clearGalleryPreviews();
+        supplierLinks = [];
+        renderSupplierLinks();
+    });
+
+    async function deleteSupplierProduct(id) {
+        if (!confirm("Are you sure you want to delete this product?")) return;
+        try {
+            await apiRequest(`/api/supplier/my-products/${id}`, { method: "DELETE" });
+            showSuccess("Product deleted successfully.");
+            await loadProducts();
+        } catch (error) {
+            showError(error.message || "Could not delete product.");
+        }
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async event => {
+        event.preventDefault();
+        const submitBtn = document.getElementById("submitBtn");
+        submitBtn.disabled = true;
+
+        try {
+            const extraUrl = document.getElementById("imageUrl").value.trim();
+            if (extraUrl && isSafeUrl(extraUrl) && galleryItems.length < MAX_GALLERY_IMAGES) {
+                if (!galleryItems.some(i => (i.url || i.previewUrl) === extraUrl)) {
+                    galleryItems.push({ url: extraUrl, file: null, previewUrl: "" });
+                }
+            }
+
+            const finalImages = await resolveGalleryUrls();
+            if (finalImages.length > MAX_GALLERY_IMAGES) {
+                throw new Error(`Maximum ${MAX_GALLERY_IMAGES} images allowed.`);
+            }
+
+            const editId = document.getElementById("editingProductId").value;
+            const payload = {
+                name: document.getElementById("productName").value.trim(),
+                category: document.getElementById("category").value.trim(),
+                description: document.getElementById("description").value.trim(),
+                image_url: finalImages[0] || null,
+                image_urls: finalImages,
+                links: supplierLinks.slice(0, MAX_PRODUCT_LINKS),
+                purchase_price: Number(document.getElementById("purchasePrice").value),
+                proposed_selling_price: Number(document.getElementById("proposedPrice").value),
+                delivery_cost: Number(document.getElementById("deliveryCost").value || 0),
+                other_cost: Number(document.getElementById("otherCost").value || 0),
+                supplier_stock_quantity: Number(document.getElementById("stock").value || 0),
+                supplier_sku: document.getElementById("sku").value.trim(),
+                notes: document.getElementById("notes").value.trim()
+            };
+
+            if (editId) {
+                await apiRequest(`/api/supplier/my-products/${editId}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                showSuccess("Product updated successfully.");
+            } else {
+                await apiRequest("/api/supplier/my-products", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                showSuccess("Product submitted for Admin approval.");
+            }
+
+            document.getElementById("cancelEditBtn").click();
+            await loadProducts();
+        } catch (error) {
+            showError(error.message || "Could not save product.");
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+
+    document.getElementById("refreshOrdersBtn").addEventListener("click", loadOrders);
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+        try {
+            await apiRequest("/api/supplier/logout", { method: "POST" });
+        } finally {
+            window.location.replace("/pages/my-account.html");
+        }
+    });
+
+    renderGalleryItems();
+    renderSupplierLinks();
+    loadDashboard();
+</script>
+
+<script src="/assets/seo.js" defer></script>
+</body>
+</html>

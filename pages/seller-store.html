@@ -45,15 +45,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 </head>
 <body>
 <header>
-  <a class="brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt=""><span>BAZAR GHOR<small>COMMUNITY SELLER STORE</small></span></a>
+  <a class="brand" href="/"><img src="/assets/brand/bazar-ghor-icon-192.webp" alt=""><span>BAZAR GHOR<small>COMMUNITY STORE</small></span></a>
   <a class="back" href="/">← বাজার ঘরে ফিরে যান</a>
 </header>
 <main>
   <section class="store-hero">
-    <div class="eyebrow">BAZAR GHOR VERIFIED SELLER</div>
+    <div class="eyebrow">BAZAR GHOR COMMUNITY STORE</div>
     <h1 id="shopName">দোকান লোড হচ্ছে...</h1>
     <p class="store-description" id="shopDescription">দোকানের তথ্য আনা হচ্ছে।</p>
-    <div class="meta" id="shopMeta"></div>
+    <div class="meta" id="shopMeta"></div><button id="followStoreBtn" type="button" style="margin-top:16px;border:1px solid #ffffff77;border-radius:10px;padding:10px 15px;background:#fff;color:#173d67;font-weight:900;cursor:pointer">♡ এই Store Follow করুন</button>
   </section>
   <div class="section-head">
     <div><h2>এই দোকানের পণ্য</h2><p id="productCount">অনুমোদিত ও বর্তমানে পাওয়া পণ্য</p></div>
@@ -89,13 +89,28 @@ async function loadStore() {
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success || !data.seller) throw new Error(data.message || "দোকান লোড করা যায়নি।");
     const seller = data.seller;
+    const followButton = $("followStoreBtn");
+    followButton.addEventListener("click", async () => {
+      const token = localStorage.getItem("bazarGhorCustomerToken") || "";
+      if (!token) { location.href = "/pages/register.html"; return; }
+      try {
+        const response = await fetch("/api/customer/followed-stores/" + encodeURIComponent(seller.id), {
+          method: "POST", cache: "no-store",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" }
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.message || "Follow করা যায়নি।");
+        followButton.textContent = "✓ Store Follow করা হয়েছে";
+        followButton.disabled = true;
+      } catch (error) { alert(error.message); }
+    });
     const products = Array.isArray(data.products) ? data.products : [];
     $("shopName").textContent = seller.shop_name || "BAZAR GHOR Seller";
     $("shopDescription").textContent = seller.description || "এই দোকানের অনুমোদিত পণ্যগুলো দেখুন।";
     $("shopMeta").innerHTML = [
       seller.category ? '<span>' + escapeHTML(seller.category) + '</span>' : "",
       seller.district ? '<span>📍 ' + escapeHTML(seller.district) + '</span>' : "",
-      '<span>✓ Admin-approved seller</span>'
+      '<span>✓ BAZAR GHOR Store</span>'
     ].join("");
     $("productCount").textContent = products.length + "টি অনুমোদিত পণ্য";
     if (!products.length) {

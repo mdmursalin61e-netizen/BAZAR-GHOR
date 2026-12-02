@@ -330,7 +330,7 @@ if (process.env.NODE_ENV === "production") {
 }
 
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: "250kb" }));
+app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "250kb", parameterLimit: 200 }));
 
 app.use((req, res, next) => {
@@ -879,6 +879,7 @@ function publicCustomer(c) {
         email: c.email,
         phone: c.phone,
         address: c.address || "",
+        avatar_data: c.avatar_data || "",
         created_at: c.created_at
     };
 }
@@ -897,7 +898,7 @@ async function loadCustomerFromRequest(req) {
     if (!decoded.sub || decoded.type !== "customer") return null;
 
     const rows = await sql`
-        SELECT id, name, email, phone, address, created_at, token_version, is_archived
+        SELECT id, name, email, phone, address, avatar_data, created_at, token_version, is_archived
         FROM customers
         WHERE id = ${decoded.sub}
           AND password_hash IS NOT NULL
@@ -1764,6 +1765,23 @@ async function runMigrations() {
     await step("customers.password_hash", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash TEXT`);
     await step("customers.token_version", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0`);
     await step("customers.address", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS address TEXT`);
+    await step("customers.avatar_data", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS avatar_data TEXT`);
+    await step("customer_wishlist table", () => sql`
+        CREATE TABLE IF NOT EXISTS customer_wishlist (
+            customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+            product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (customer_id, product_id)
+        )
+    `);
+    await step("customer_store_follows table", () => sql`
+        CREATE TABLE IF NOT EXISTS customer_store_follows (
+            customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+            seller_id BIGINT NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            PRIMARY KEY (customer_id, seller_id)
+        )
+    `);
     await step("customers.last_login_at", () => sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ`);
 
     // Customer multiple delivery addresses
@@ -3985,6 +4003,100 @@ app.put("/api/customer/profile", requireCustomer, async (req, res) => {
 // =====================================
 
 // =====================================================
+// CUSTOMER PROFILE PHOTO (PostgreSQL storage survives app redeploys)
+app.put("/api/customer/avatar", requireCustomer, async (req, res) => {
+    try {
+        const data = str(req.body && req.body.avatar_data);
+        if (data && (!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > 1400000)) {
+            return bad(res, "ছবিটি JPG, PNG বা WEBP হতে হবে এবং ১ MB-এর মধ্যে রাখতে হবে।");
+        }
+        const updated = await sql`
+            UPDATE customers SET avatar_data = ${data || null}
+            WHERE id = ${req.customer.id}
+            RETURNING id, name, email, phone, address, avatar_data, created_at
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, customer: publicCustomer(updated[0]) });
+    } catch (error) {
+        console.error("Customer avatar update error:", error);
+        return bad(res, "প্রোফাইল ছবি সংরক্ষণ করা যায়নি।", 500);
+    }
+});
+
+app.get("/api/customer/wishlist", requireCustomer, async (req, res) => {
+    try {
+        const products = await sql`
+            SELECT p.id, p.name, p.price, p.image_url, p.category, p.stock_quantity
+            FROM customer_wishlist w JOIN products p ON p.id = w.product_id
+            WHERE w.customer_id = ${req.customer.id} AND p.is_active = TRUE
+            ORDER BY w.created_at DESC
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, products });
+    } catch (error) {
+        console.error("Customer wishlist error:", error);
+        return bad(res, "Wishlist লোড করা যায়নি।", 500);
+    }
+});
+app.post("/api/customer/wishlist/:productId", requireCustomer, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.productId))) return bad(res, "Invalid product.");
+        const exists = await sql`SELECT id FROM products WHERE id = ${req.params.productId} AND is_active = TRUE LIMIT 1`;
+        if (!exists.length) return bad(res, "পণ্যটি পাওয়া যায়নি।", 404);
+        await sql`INSERT INTO customer_wishlist (customer_id, product_id) VALUES (${req.customer.id}, ${req.params.productId}) ON CONFLICT DO NOTHING`;
+        return res.json({ success: true, message: "Wishlist-এ সেভ হয়েছে।" });
+    } catch (error) {
+        console.error("Wishlist save error:", error);
+        return bad(res, "Wishlist-এ সেভ করা যায়নি।", 500);
+    }
+});
+app.delete("/api/customer/wishlist/:productId", requireCustomer, async (req, res) => {
+    try {
+        await sql`DELETE FROM customer_wishlist WHERE customer_id = ${req.customer.id} AND product_id = ${req.params.productId}`;
+        return res.json({ success: true });
+    } catch (error) {
+        console.error("Wishlist remove error:", error);
+        return bad(res, "Wishlist থেকে সরানো যায়নি।", 500);
+    }
+});
+
+app.get("/api/customer/followed-stores", requireCustomer, async (req, res) => {
+    try {
+        const stores = await sql`
+            SELECT m.id, m.shop_name, m.slug, m.category, m.district, m.created_at
+            FROM customer_store_follows f JOIN marketplace_seller_profiles m ON m.id = f.seller_id
+            WHERE f.customer_id = ${req.customer.id} AND m.status = 'approved'
+            ORDER BY f.created_at DESC
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, stores });
+    } catch (error) {
+        console.error("Followed stores error:", error);
+        return bad(res, "Followed stores লোড করা যায়নি।", 500);
+    }
+});
+app.post("/api/customer/followed-stores/:sellerId", requireCustomer, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.sellerId))) return bad(res, "Invalid store.");
+        const exists = await sql`SELECT id FROM marketplace_seller_profiles WHERE id = ${req.params.sellerId} AND status = 'approved' LIMIT 1`;
+        if (!exists.length) return bad(res, "Store পাওয়া যায়নি।", 404);
+        await sql`INSERT INTO customer_store_follows (customer_id, seller_id) VALUES (${req.customer.id}, ${req.params.sellerId}) ON CONFLICT DO NOTHING`;
+        return res.json({ success: true, message: "Store Follow করা হয়েছে।" });
+    } catch (error) {
+        console.error("Store follow error:", error);
+        return bad(res, "Store Follow করা যায়নি।", 500);
+    }
+});
+app.delete("/api/customer/followed-stores/:sellerId", requireCustomer, async (req, res) => {
+    try {
+        await sql`DELETE FROM customer_store_follows WHERE customer_id = ${req.customer.id} AND seller_id = ${req.params.sellerId}`;
+        return res.json({ success: true });
+    } catch (error) {
+        console.error("Store unfollow error:", error);
+        return bad(res, "Store Unfollow করা যায়নি।", 500);
+    }
+});
+
 // CUSTOMER ADDRESS BOOK API
 // =====================================================
 

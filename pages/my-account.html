@@ -424,7 +424,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
             <!-- BAZAR GHOR MARKETPLACE SELLER PROFILE -->
             <div class="section" id="sellerSection">
                 <h2>Sell on BAZAR GHOR</h2>
-                <p class="muted">একই Customer Account দিয়ে পণ্য কিনুন, আর Admin অনুমোদনের পর নিজের দোকান থেকে পণ্য বিক্রি করুন।</p>
+                <p class="muted">একই অ্যাকাউন্টে কেনাকাটা করুন, নিজের Store খুলুন এবং সঙ্গে সঙ্গে পণ্য প্রকাশ করুন।</p>
                 <div id="sellerProfileStatus" class="status" role="status" aria-live="polite"></div>
                 <div id="sellerProfileCard" class="notice" hidden></div>
                 <form id="sellerApplicationForm">
@@ -1191,12 +1191,12 @@ async function loadSellerProfile() {
         $("sellerAdultManagerPhone").value = seller.adult_manager_phone || "";
 
         card.hidden = false;
-        form.hidden = seller.status !== "rejected";
+        form.hidden = seller.status === "approved" || seller.status === "suspended";
         card.replaceChildren();
 
         const heading = document.createElement("strong");
         const labels = {
-            pending_review: "Admin review চলছে",
+            pending_review: "Store প্রস্তুত হচ্ছে",
             approved: "দোকান অনুমোদিত",
             rejected: "আবেদন সংশোধন করে আবার জমা দিন",
             suspended: "দোকান সাময়িকভাবে বন্ধ"
@@ -1206,7 +1206,7 @@ async function loadSellerProfile() {
         details.style.margin = "8px 0";
         details.textContent = seller.admin_note || (
             seller.status === "pending_review"
-                ? "Admin আপনার দোকানের তথ্য যাচাই করছেন। অনুমোদন না পাওয়া পর্যন্ত পণ্য যোগ করা যাবে না।"
+                ? "দোকানের তথ্য সংরক্ষণ হয়েছে।"
                 : seller.status === "approved"
                     ? "আপনার দোকান চালু। এখন Seller Center থেকে পণ্য, দাম, স্টক ও অর্ডার পরিচালনা করুন।"
                     : seller.status === "suspended"
@@ -1226,8 +1226,8 @@ async function loadSellerProfile() {
             storeLink.textContent = "আমার Public Store দেখুন";
             const dashboardLink = document.createElement("a");
             dashboardLink.className = "secondary";
-            dashboardLink.href = "/pages/supplier-dashboard.html";
-            dashboardLink.textContent = "Seller Center খুলুন";
+            dashboardLink.href = "/pages/my-store.html";
+            dashboardLink.textContent = "আমার Store পরিচালনা করুন";
             actions.append(storeLink, dashboardLink);
             card.appendChild(actions);
         }
@@ -1259,7 +1259,7 @@ $("sellerApplicationForm").addEventListener("submit", async event => {
                 adult_manager_confirmed: $("sellerAdultConfirm").checked
             }
         });
-        $("sellerProfileStatus").textContent = "আবেদন জমা হয়েছে। Admin review শেষ হলে এখানে Seller Center-এর লিংক দেখা যাবে।";
+        $("sellerProfileStatus").textContent = "তোমার Store চালু হয়েছে। এখনই পণ্য যোগ করতে পারবে।";
         $("sellerProfileStatus").style.display = "block";
         $("sellerProfileStatus").style.color = "#137448";
         await loadSellerProfile();
@@ -1336,6 +1336,49 @@ $("refreshButton").addEventListener("click", loadAccount);
 // INITIAL LOAD
 
 loadAccount();
+
+// BAZAR_GHOR_ACCOUNT_HUB_V1
+(function(){
+ "use strict";
+ const tokenKey="bazarGhorCustomerToken";
+ const token=()=>{try{return localStorage.getItem(tokenKey)||"";}catch(e){return "";}};
+ async function api(url,options){
+   const t=token();if(!t)throw new Error("প্রথমে Customer Account-এ Login করুন।");
+   const r=await fetch(url,{method:options&&options.method||"GET",cache:"no-store",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:options&&options.body?JSON.stringify(options.body):undefined});
+   const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw new Error(d.message||"Request failed.");return d;
+ }
+ const sidebar=document.querySelector(".sidebar"),panel=document.querySelector(".panel");if(!sidebar||!panel)return;
+ const tab=document.createElement("button");tab.type="button";tab.dataset.section="saved";tab.textContent="Wishlist & Follow";
+ const logout=document.getElementById("logoutButton");sidebar.insertBefore(tab,logout);
+ const section=document.createElement("div");section.className="section";section.id="savedSection";
+ section.innerHTML='<h2>আমার Wishlist ও Followed Stores</h2><p class="muted">পছন্দের পণ্য ও Store অ্যাকাউন্টে সেভ থাকবে।</p><h3>❤️ Wishlist</h3><div id="accountWishlist" class="address-list"></div><h3 style="margin-top:24px">🏪 Followed Stores</h3><div id="accountFollows" class="address-list"></div>';
+ panel.appendChild(section);
+ tab.addEventListener("click",()=>{document.querySelectorAll(".sidebar [data-section]").forEach(b=>b.classList.toggle("active",b===tab));document.querySelectorAll(".panel .section").forEach(x=>x.classList.toggle("active",x===section));loadSaved();});
+ function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+ async function loadSaved(){
+   const w=document.getElementById("accountWishlist"),f=document.getElementById("accountFollows");
+   w.innerHTML='<div class="empty">লোড হচ্ছে...</div>';f.innerHTML='<div class="empty">লোড হচ্ছে...</div>';
+   try{
+     // Merge browser-saved wishlist entries into the account on first signed-in visit.
+     let local=[];try{local=JSON.parse(localStorage.getItem("bazar_ghor_wishlist_v1")||"[]");}catch(e){}
+     if(Array.isArray(local))for(const item of local){if(item&&item.id)try{await api("/api/customer/wishlist/"+encodeURIComponent(item.id),{method:"POST"});}catch(e){}}
+     const [wd,fd]=await Promise.all([api("/api/customer/wishlist"),api("/api/customer/followed-stores")]);
+     w.innerHTML=wd.products.length?wd.products.map(p=>'<article class="address-card"><strong>'+esc(p.name)+'</strong><p>৳ '+Number(p.price||0).toFixed(2)+'</p><a href="/?product='+encodeURIComponent(p.id)+'">পণ্য দেখুন</a> <button type="button" data-wish-remove="'+esc(p.id)+'">সরান</button></article>').join(""):'<div class="empty">এখনো কোনো পণ্য Wishlist-এ নেই।</div>';
+     f.innerHTML=fd.stores.length?fd.stores.map(st=>'<article class="address-card"><strong>'+esc(st.shop_name)+'</strong><p>'+esc(st.district||"")+'</p><a href="/pages/seller-store.html?slug='+encodeURIComponent(st.slug)+'">Store দেখুন</a> <button type="button" data-follow-remove="'+esc(st.id)+'">Unfollow</button></article>').join(""):'<div class="empty">এখনো কোনো Store Follow করা হয়নি।</div>';
+   }catch(e){w.innerHTML='<div class="empty">'+esc(e.message)+'</div>';f.innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
+ }
+ const profileForm=document.getElementById("profileForm");
+ if(profileForm){
+   const wrap=document.createElement("div");wrap.className="field full";wrap.innerHTML='<label>প্রোফাইল ছবি</label><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><img id="accountAvatarPreview" alt="Profile photo" style="width:76px;height:76px;border-radius:50%;object-fit:cover;background:#edf2f7;border:2px solid #d8e2ef"><input id="accountAvatarFile" type="file" accept="image/jpeg,image/png,image/webp" style="max-width:250px"><button type="button" class="secondary" id="accountAvatarSave">ছবি সংরক্ষণ</button></div><small class="muted">JPG, PNG বা WEBP · সর্বোচ্চ ১ MB</small>';
+   profileForm.querySelector(".form-grid")?.prepend(wrap);
+   const file=wrap.querySelector("#accountAvatarFile"),preview=wrap.querySelector("#accountAvatarPreview");
+   file.addEventListener("change",()=>{const f=file.files&&file.files[0];if(!f)return;if(f.size>1024*1024){alert("ছবির সাইজ ১ MB-এর মধ্যে রাখুন।");file.value="";return;}preview.src=URL.createObjectURL(f);});
+   wrap.querySelector("#accountAvatarSave").addEventListener("click",()=>{const f=file.files&&file.files[0];if(!f){alert("আগে একটি ছবি নির্বাচন করুন।");return;}const reader=new FileReader();reader.onload=async()=>{try{const d=await api("/api/customer/avatar",{method:"PUT",body:{avatar_data:String(reader.result)}});preview.src=d.customer.avatar_data||"";alert("প্রোফাইল ছবি সেভ হয়েছে।");}catch(e){alert(e.message);}};reader.readAsDataURL(f);});
+   api("/api/customer/me").then(d=>{if(d.customer&&d.customer.avatar_data)preview.src=d.customer.avatar_data;}).catch(()=>{});
+ }
+ section.addEventListener("click",async e=>{const w=e.target.closest("[data-wish-remove]"),f=e.target.closest("[data-follow-remove]");try{if(w)await api("/api/customer/wishlist/"+encodeURIComponent(w.dataset.wishRemove),{method:"DELETE"});if(f)await api("/api/customer/followed-stores/"+encodeURIComponent(f.dataset.followRemove),{method:"DELETE"});if(w||f)loadSaved();}catch(err){alert(err.message);}});
+})();
+
 
 </script>
 
