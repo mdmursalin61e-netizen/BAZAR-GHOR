@@ -5,21 +5,21 @@
 }
 
 ::view-transition-group(root) {
-  animation-duration: 390ms;
+  animation-duration: 270ms;
   animation-timing-function: cubic-bezier(.22,.72,.18,1);
 }
 ::view-transition-old(root) {
-  animation: bgh-native-screen-out 300ms cubic-bezier(.4,0,.7,.3) both;
+  animation: bgh-native-screen-out 230ms cubic-bezier(.4,0,.7,.3) both;
 }
 ::view-transition-new(root) {
-  animation: bgh-native-screen-in 390ms cubic-bezier(.18,.72,.2,1) both;
+  animation: bgh-native-screen-in 270ms cubic-bezier(.18,.72,.2,1) both;
 }
 @keyframes bgh-native-screen-out {
-  to { opacity:.86; transform:translateX(-3.5vw) scale(.994); }
+  to { opacity:.94; transform:translateY(-5px) scale(.998); }
 }
 @keyframes bgh-native-screen-in {
-  from { opacity:.82; transform:translateX(4.5vw) scale(.992); }
-  to { opacity:1; transform:translateX(0) scale(1); }
+  from { opacity:0; transform:translateY(10px) scale(.996); }
+  to { opacity:1; transform:translateY(0) scale(1); }
 }
 
 /* Fallback used only on browsers without cross-document View Transitions. */
@@ -38,17 +38,17 @@ html.bgh-nav-entering-backward body {
   animation:bgh-fallback-in-backward 380ms cubic-bezier(.18,.72,.2,1) both;
 }
 @keyframes bgh-fallback-out-forward {
-  to { opacity:.84; transform:translateX(-5vw) scale(.994); }
+  to { opacity:.92; transform:translateY(-5px) scale(.998); }
 }
 @keyframes bgh-fallback-out-backward {
-  to { opacity:.84; transform:translateX(5vw) scale(.994); }
+  to { opacity:.92; transform:translateY(5px) scale(.998); }
 }
 @keyframes bgh-fallback-in-forward {
-  from { opacity:.82; transform:translateX(6vw) scale(.994); }
+  from { opacity:0; transform:translateY(11px) scale(.996); }
   to { opacity:1; transform:translateX(0) scale(1); }
 }
 @keyframes bgh-fallback-in-backward {
-  from { opacity:.82; transform:translateX(-6vw) scale(.994); }
+  from { opacity:0; transform:translateY(11px) scale(.996); }
   to { opacity:1; transform:translateX(0) scale(1); }
 }
 
@@ -56,7 +56,7 @@ html.bgh-nav-entering-backward body {
 .category-card,
 .notification,
 .quick-card {
-  animation:bgh-card-slide-in 360ms cubic-bezier(.18,.72,.2,1) both;
+  animation:bgh-card-slide-in 250ms cubic-bezier(.18,.72,.2,1) both;
 }
 .category-card:nth-child(2),.notification:nth-child(2),.quick-card:nth-child(2){animation-delay:25ms}
 .category-card:nth-child(3),.notification:nth-child(3),.quick-card:nth-child(3){animation-delay:45ms}
@@ -64,22 +64,22 @@ html.bgh-nav-entering-backward body {
 .category-card:nth-child(5),.notification:nth-child(5){animation-delay:85ms}
 .category-card:nth-child(6),.notification:nth-child(6){animation-delay:105ms}
 @keyframes bgh-card-slide-in {
-  from { opacity:0; transform:translateX(17px) scale(.985); }
+  from { opacity:0; transform:translateY(9px) scale(.992); }
   to { opacity:1; transform:translateX(0) scale(1); }
 }
 @keyframes bgh-account-section-forward {
-  from { opacity:0; transform:translateX(23px); }
+  from { opacity:0; transform:translateY(8px); }
   to { opacity:1; transform:translateX(0); }
 }
 @keyframes bgh-account-section-backward {
-  from { opacity:0; transform:translateX(-23px); }
+  from { opacity:0; transform:translateY(8px); }
   to { opacity:1; transform:translateX(0); }
 }
 .section.active.bgh-account-section-forward {
-  animation:bgh-account-section-forward 330ms cubic-bezier(.18,.72,.2,1) both;
+  animation:bgh-account-section-forward 240ms cubic-bezier(.18,.72,.2,1) both;
 }
 .section.active.bgh-account-section-backward {
-  animation:bgh-account-section-backward 330ms cubic-bezier(.18,.72,.2,1) both;
+  animation:bgh-account-section-backward 240ms cubic-bezier(.18,.72,.2,1) both;
 }
 .bgh-panel-slide-in {
   animation:bgh-card-slide-in 300ms cubic-bezier(.18,.72,.2,1) both;
@@ -107,9 +107,9 @@ html.bgh-nav-entering-backward body {
   }
 }
 @media(max-width:650px) {
-  ::view-transition-group(root){animation-duration:330ms}
-  ::view-transition-old(root){animation-duration:250ms}
-  ::view-transition-new(root){animation-duration:330ms}
+  ::view-transition-group(root){animation-duration:260ms}
+  ::view-transition-old(root){animation-duration:220ms}
+  ::view-transition-new(root){animation-duration:260ms}
 }
 @media(prefers-reduced-motion:reduce) {
   ::view-transition-group(root),
