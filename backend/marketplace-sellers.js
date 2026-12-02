@@ -253,8 +253,8 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
             const adultManagerName = text(body.adult_manager_name);
             const adultManagerPhone = text(body.adult_manager_phone);
             const phone = text(req.customer.phone);
-            const digits = phone.replace(/\\D/g, "");
-            const managerDigits = adultManagerPhone.replace(/\\D/g, "");
+            const digits = phone.replace(/\D/g, "");
+            const managerDigits = adultManagerPhone.replace(/\D/g, "");
 
             if (req.customer.account_type !== "business") {
                 return res.status(403).json({ success: false, message: "এটি Business Account নয়।" });
@@ -281,13 +281,14 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
 
             const profiles = await sql`
                 SELECT m.id, m.supplier_id, m.status, m.admin_note,
-                       s.status AS supplier_status
+                       s.status AS supplier_status, c.account_type
                 FROM marketplace_seller_profiles m
+                INNER JOIN customers c ON c.id = m.customer_id
                 LEFT JOIN suppliers s ON s.id = m.supplier_id
                 WHERE m.customer_id = ${req.customer.id}
                 LIMIT 1
             `;
-            if (!profiles.length || profiles[0].status !== "approved" ||
+            if (!profiles.length || profiles[0].account_type !== "business" || profiles[0].status !== "approved" ||
                 profiles[0].supplier_status !== "active" || !profiles[0].supplier_id) {
                 return res.status(403).json({ success: false, message: "সক্রিয় Business Store পাওয়া যায়নি।" });
             }
@@ -368,8 +369,8 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
             const adultManagerName = text(body.adult_manager_name);
             const adultManagerPhone = text(body.adult_manager_phone);
             const phone = text(req.customer.phone);
-            const digits = phone.replace(/\\D/g, "");
-            const managerDigits = adultManagerPhone.replace(/\\D/g, "");
+            const digits = phone.replace(/\D/g, "");
+            const managerDigits = adultManagerPhone.replace(/\D/g, "");
 
             if (!shopName || shopName.length < 2 || shopName.length > 180) {
                 return res.status(400).json({ success: false, message: "দোকানের নাম ২-১৮০ অক্ষরের মধ্যে লিখুন।" });
