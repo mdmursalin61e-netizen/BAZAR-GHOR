@@ -1,72 +1,41 @@
-/* BAZAR GHOR | Lightweight 3D motion controller.
-   Visual only: does not attach to cart, account, API, or checkout flows. */
+/* BAZAR GHOR | Lightweight 3D glass interaction layer. Visual-only. */
 (function(){
  "use strict";
- if(window.__bazarGhorFuturisticMotionV1)return;
- window.__bazarGhorFuturisticMotionV1=true;
- const reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
- const finePointer=!!(window.matchMedia&&window.matchMedia("(hover: hover) and (pointer: fine)").matches);
- const tiltSelector="#marketHeroCarousel,.market-products .product,#productList .product,#flashSaleList .product,#serviceList .service-card";
- let activeSurface=null;
- function resetSurface(surface){
-  if(!surface)return;
-  surface.classList.remove("bgh-3d-active");
-  surface.style.removeProperty("--bgh-tilt-x");
-  surface.style.removeProperty("--bgh-tilt-y");
-  if(activeSurface===surface)activeSurface=null;
- }
- if(finePointer&&!reducedMotion){
-  document.addEventListener("pointermove",function(event){
-   if(event.pointerType==="touch")return;
-   const target=event.target instanceof Element?event.target:null;
-   const surface=target&&target.closest(tiltSelector);
-   if(!surface){resetSurface(activeSurface);return}
-   if(surface!==activeSurface){
-    resetSurface(activeSurface);activeSurface=surface;surface.classList.add("bgh-3d-active");
-   }
-   const rect=surface.getBoundingClientRect();
-   if(!rect.width||!rect.height)return;
-   const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-   const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-   surface.style.setProperty("--bgh-tilt-x",(((x-.5)*5.5).toFixed(2))+"deg");
-   surface.style.setProperty("--bgh-tilt-y",(((.5-y)*4.5).toFixed(2))+"deg");
+ if(window.__bazarGhorFuturisticMotionV2)return;
+ window.__bazarGhorFuturisticMotionV2=true;
+ const reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+ const fine=!!(window.matchMedia&&window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+ const selector="#marketHeroCarousel,.market-hero,.market-products .product,#productList .product,#flashSaleList .product,.product,.service-card,.card,.stat-card,.panel,.dashboard-card,.home-category-card";
+ let active=null;
+ function reset(el){if(!el)return;el.classList.remove("bgh-3d-active");el.style.removeProperty("--bgh-tilt-x");el.style.removeProperty("--bgh-tilt-y");if(active===el)active=null}
+ if(fine&&!reduced){
+  document.addEventListener("pointermove",function(e){
+   if(e.pointerType==="touch")return;
+   const target=e.target instanceof Element?e.target:null;
+   const surface=target&&target.closest(selector);
+   if(!surface){reset(active);return}
+   if(surface!==active){reset(active);active=surface;surface.classList.add("bgh-3d-active")}
+   const r=surface.getBoundingClientRect();if(!r.width||!r.height)return;
+   const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+   const y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+   surface.style.setProperty("--bgh-tilt-x",(((x-.5)*4.2).toFixed(2))+"deg");
+   surface.style.setProperty("--bgh-tilt-y",(((.5-y)*3.4).toFixed(2))+"deg");
   },{passive:true});
-  document.addEventListener("pointerout",function(event){
-   if(!activeSurface)return;
-   const related=event.relatedTarget;
-   if(related instanceof Node&&activeSurface.contains(related))return;
-   if(event.target instanceof Element&&(event.target===activeSurface||activeSurface.contains(event.target)))resetSurface(activeSurface);
+  document.addEventListener("pointerout",function(e){
+   if(!active)return;const next=e.relatedTarget;
+   if(next instanceof Node&&active.contains(next))return;
+   if(e.target instanceof Element&&(e.target===active||active.contains(e.target)))reset(active);
   },{passive:true});
-  document.addEventListener("pointercancel",function(){resetSurface(activeSurface)},{passive:true});
-  window.addEventListener("blur",function(){resetSurface(activeSurface)});
+  document.addEventListener("pointercancel",function(){reset(active)},{passive:true});
+  window.addEventListener("blur",function(){reset(active)});
  }
- /* Reveal runs only after elements enter view. Elements are never pre-hidden. */
- if(!reducedMotion&&"IntersectionObserver" in window){
-  const revealSelector="#marketHeroCarousel,.market-section-heading,#productList .product,#flashSaleList .product,#serviceList .service-card,.market-cart-box";
-  const revealObserver=new IntersectionObserver(function(entries){
-   entries.forEach(function(entry){
-    if(!entry.isIntersecting)return;
-    entry.target.classList.add("bgh-entrance");
-    revealObserver.unobserve(entry.target);
-   });
-  },{threshold:.10,rootMargin:"0px 0px -24px 0px"});
-  function registerReveal(root){
-   if(!root)return;
-   if(root instanceof Element&&root.matches(revealSelector))revealObserver.observe(root);
-   if(root.querySelectorAll)root.querySelectorAll(revealSelector).forEach(function(element){revealObserver.observe(element)});
-  }
-  if(document.readyState==="loading"){
-   document.addEventListener("DOMContentLoaded",function(){registerReveal(document)},{once:true});
-  }else{registerReveal(document)}
-  ["productList","flashSaleList","serviceList"].forEach(function(id){
-   const container=document.getElementById(id);
-   if(!container||!("MutationObserver" in window))return;
-   const observer=new MutationObserver(function(records){
-    records.forEach(function(record){
-     record.addedNodes.forEach(function(node){if(node instanceof Element)registerReveal(node)});
-    });
-   });
-   observer.observe(container,{childList:true,subtree:true});
-  });
+ if(!reduced&&"IntersectionObserver" in window){
+  const reveal="#marketHeroCarousel,.market-section-heading,#productList .product,#flashSaleList .product,#serviceList .service-card,.card,.stat-card,.panel,.dashboard-card";
+  const observer=new IntersectionObserver(function(entries){
+   entries.forEach(function(entry){if(!entry.isIntersecting)return;entry.target.classList.add("bgh-entrance");observer.unobserve(entry.target)});
+  },{threshold:.08,rootMargin:"0px 0px -18px 0px"});
+  function watch(root){if(!(root instanceof Element)&&root!==document)return;if(root instanceof Element&&root.matches(reveal))observer.observe(root);if(root.querySelectorAll)root.querySelectorAll(reveal).forEach(el=>observer.observe(el))}
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>watch(document),{once:true});else watch(document);
+  ["productList","flashSaleList","serviceList"].forEach(id=>{const el=document.getElementById(id);if(!el||!("MutationObserver" in window))return;new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node instanceof Element)watch(node)}))).observe(el,{childList:true,subtree:true})});
  }
 })();
