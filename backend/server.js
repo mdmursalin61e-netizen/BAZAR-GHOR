@@ -2875,6 +2875,11 @@ await step("product_stock_thresholds default records", () => sql`
         await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS public_phone VARCHAR(30) NOT NULL DEFAULT ''`;
         await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS show_public_phone BOOLEAN NOT NULL DEFAULT FALSE`;
         await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS website_url TEXT NOT NULL DEFAULT ''`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS moderation_action VARCHAR(20) NOT NULL DEFAULT 'active'`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS moderation_reason TEXT NOT NULL DEFAULT ''`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS moderated_at TIMESTAMPTZ`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS reactivation_request_reason TEXT NOT NULL DEFAULT ''`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS reactivation_requested_at TIMESTAMPTZ`;
         await sql`ALTER TABLE suppliers ADD COLUMN IF NOT EXISTS marketplace_seller_profile_id BIGINT`;
         await sql`CREATE UNIQUE INDEX IF NOT EXISTS idx_suppliers_marketplace_profile
             ON suppliers(marketplace_seller_profile_id)
