@@ -172,6 +172,16 @@
             line-height: 1.5;
         }
 
+        .viewer-upload-box{margin-top:14px;padding:16px;border:1px solid #cbd8e8;border-radius:12px;background:linear-gradient(135deg,#f7fbff,#fff)}
+        .viewer-upload-box h3{margin:0 0 6px;color:#173b64;font-size:16px}
+        .viewer-upload-box .hint{margin:5px 0 10px;line-height:1.55}
+        .viewer-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;color:#1f4b78;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+        .viewer-frame-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:10px}
+        .viewer-frame-card{min-width:0;padding:6px;border:1px solid #d5deea;border-radius:9px;background:#fff}
+        .viewer-frame-card img{display:block;width:100%;height:76px;object-fit:contain;border-radius:6px;background:#f3f6fa}
+        .viewer-frame-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;margin:5px 0}
+        .viewer-frame-card button{width:100%;padding:5px;border:0;border-radius:6px;background:#fff0ef;color:#a62e29;font-size:10px;font-weight:800}
+
         /* PRODUCT IMAGE GALLERY PREVIEW */
 
         .preview-area {
@@ -547,6 +557,26 @@
 
                 </div>
 
+                <!-- INTERACTIVE 3D MODEL AND 360-DEGREE PRODUCT VIEW -->
+                <div class="field full viewer-upload-box">
+                    <h3>✨ Interactive Product View</h3>
+                    <p class="hint">এখানে আসল 3D মডেল অথবা চারদিক থেকে তোলা 360° ছবির সেট যোগ করুন। একটি সাধারণ ছবি নিজে থেকে আসল 3D মডেল তৈরি করে না।</p>
+                    <div class="field">
+                        <label for="product3DFile">3D Model Upload (GLB)</label>
+                        <input type="file" id="product3DFile" accept=".glb,model/gltf-binary">
+                        <p class="hint">শুধু .GLB 3D মডেল, সর্বোচ্চ 20 MB। মডেলটি আগে থেকে 3D ফরম্যাটে তৈরি থাকতে হবে।</p>
+                        <div class="viewer-status" id="product3DStatus">No 3D model added.</div>
+                        <button type="button" id="removeProduct3DBtn" class="delete" hidden>Remove 3D Model</button>
+                    </div>
+                    <div class="field" style="margin-top:16px">
+                        <label for="product360Files">360° Spin Photos (8–24 images)</label>
+                        <input type="file" id="product360Files" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+                        <p class="hint">পণ্যটিকে একই দূরত্বে রেখে চারপাশ থেকে ধারাবাহিকভাবে তুলুন। ছবির ক্রম clockwise রাখুন। প্রতি ছবি সর্বোচ্চ 2 MB; অন্তত 8টি এবং সর্বোচ্চ 24টি ছবি।</p>
+                        <div class="viewer-status" id="product360Status">No 360° photos added.</div>
+                        <div class="viewer-frame-grid" id="product360List"></div>
+                    </div>
+                </div>
+
                 <!-- PRODUCT LINKS MANAGEMENT (MAX 25, PUBLIC/PRIVATE) -->
 
                 <div class="field full">
@@ -828,6 +858,12 @@
     const addImageUrlBtn = document.getElementById("addImageUrlBtn");
     const previewArea = document.getElementById("previewArea");
     const imagePreviewGrid = document.getElementById("imagePreviewGrid");
+    const product3DFileInput = document.getElementById("product3DFile");
+    const removeProduct3DBtn = document.getElementById("removeProduct3DBtn");
+    const product3DStatus = document.getElementById("product3DStatus");
+    const product360FilesInput = document.getElementById("product360Files");
+    const product360Status = document.getElementById("product360Status");
+    const product360List = document.getElementById("product360List");
 
     const linkTitleInput = document.getElementById("linkTitle");
     const linkUrlInput = document.getElementById("linkUrl");
@@ -849,12 +885,19 @@
 
     // Each item: { url, file, previewUrl }
     let productImages = [];
+    let product3DModelUrl = "";
+    let product360Urls = [];
+    let pending360Files = [];
 
     // Each item: { title, url, visibility }
     let productLinks = [];
 
     const MAX_PRODUCT_IMAGES = 4;
     const MAX_PRODUCT_LINKS = 25;
+    const MAX_PRODUCT_360_IMAGES = 24;
+    const MIN_PRODUCT_360_IMAGES = 8;
+    const MAX_PRODUCT_3D_MODEL_SIZE = 20 * 1024 * 1024;
+    const MAX_PRODUCT_360_IMAGE_SIZE = 2 * 1024 * 1024;
     const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
     const ALLOWED_IMAGE_TYPES = [
@@ -1060,6 +1103,114 @@
         });
 
         return cleanImages.slice(0, MAX_PRODUCT_IMAGES);
+    }
+
+    function renderProductExperience() {
+        const selectedModel = product3DFileInput.files && product3DFileInput.files[0];
+        product3DStatus.textContent = selectedModel
+            ? "Selected: " + selectedModel.name
+            : (product3DModelUrl ? "Saved 3D model: " + product3DModelUrl.split("/").pop() : "No 3D model added.");
+        removeProduct3DBtn.hidden = !(selectedModel || product3DModelUrl);
+        product360Status.textContent = (product360Urls.length + pending360Files.length)
+            ? (product360Urls.length + pending360Files.length) + " / " + MAX_PRODUCT_360_IMAGES + " photos ready"
+            : "No 360° photos added.";
+        product360List.innerHTML = "";
+        product360Urls.forEach((url, index) => {
+            const card = document.createElement("div");
+            card.className = "viewer-frame-card";
+            card.innerHTML = '<img src="' + escapeHTML(url) + '" alt="Saved 360 frame ' + (index + 1) + '"><small>Saved frame ' + (index + 1) + '</small><button type="button" data-remove-saved-360="' + index + '">Remove</button>';
+            product360List.appendChild(card);
+        });
+        pending360Files.forEach((item, index) => {
+            const card = document.createElement("div");
+            card.className = "viewer-frame-card";
+            card.innerHTML = '<img src="' + escapeHTML(item.previewUrl) + '" alt="New 360 frame ' + (index + 1) + '"><small>' + escapeHTML(item.file.name) + '</small><button type="button" data-remove-pending-360="' + index + '">Remove</button>';
+            product360List.appendChild(card);
+        });
+    }
+
+    product3DFileInput.addEventListener("change", () => {
+        const file = product3DFileInput.files && product3DFileInput.files[0];
+        if (file && (!file.name.toLowerCase().endsWith(".glb") || file.size > MAX_PRODUCT_3D_MODEL_SIZE)) {
+            product3DFileInput.value = "";
+            showMessage("Choose a .glb file up to 20 MB.");
+        }
+        renderProductExperience();
+    });
+
+    removeProduct3DBtn.addEventListener("click", () => {
+        product3DModelUrl = "";
+        product3DFileInput.value = "";
+        renderProductExperience();
+    });
+
+    product360FilesInput.addEventListener("change", () => {
+        const files = Array.from(product360FilesInput.files || []);
+        product360FilesInput.value = "";
+        if (product360Urls.length + pending360Files.length + files.length > MAX_PRODUCT_360_IMAGES) {
+            showMessage("A product can have up to 24 360° photos.");
+            return;
+        }
+        for (const file of files) {
+            if (!ALLOWED_IMAGE_TYPES.includes(file.type) || file.size > MAX_PRODUCT_360_IMAGE_SIZE) {
+                pending360Files.forEach(item => URL.revokeObjectURL(item.previewUrl));
+                pending360Files = [];
+                showMessage("Each 360° photo must be JPG, PNG, WEBP or GIF and no larger than 2 MB.");
+                renderProductExperience();
+                return;
+            }
+            pending360Files.push({ file, previewUrl: URL.createObjectURL(file) });
+        }
+        renderProductExperience();
+    });
+
+    product360List.addEventListener("click", event => {
+        const saved = event.target.closest("[data-remove-saved-360]");
+        if (saved) {
+            product360Urls.splice(Number(saved.dataset.removeSaved360), 1);
+            renderProductExperience();
+            return;
+        }
+        const pending = event.target.closest("[data-remove-pending-360]");
+        if (pending) {
+            const item = pending360Files.splice(Number(pending.dataset.removePending360), 1)[0];
+            if (item) URL.revokeObjectURL(item.previewUrl);
+            renderProductExperience();
+        }
+    });
+
+    function clearProductExperience() {
+        pending360Files.forEach(item => URL.revokeObjectURL(item.previewUrl));
+        pending360Files = [];
+        product360Urls = [];
+        product3DModelUrl = "";
+        product3DFileInput.value = "";
+        product360FilesInput.value = "";
+        renderProductExperience();
+    }
+
+    async function uploadProductExperience() {
+        let modelUrl = product3DModelUrl;
+        const modelFile = product3DFileInput.files && product3DFileInput.files[0];
+        if (modelFile) {
+            const data = new FormData();
+            data.append("model", modelFile);
+            const result = await api("/api/admin/products/3d-model/upload", { method: "POST", body: data });
+            modelUrl = result.model_3d_url || "";
+        }
+
+        let frames = product360Urls.slice();
+        if (pending360Files.length) {
+            const data = new FormData();
+            pending360Files.forEach(item => data.append("frames", item.file));
+            const result = await api("/api/admin/products/360-frames/upload", { method: "POST", body: data });
+            frames = frames.concat(Array.isArray(result.view_360_urls) ? result.view_360_urls : []);
+        }
+        if (frames.length > 0 && frames.length < MIN_PRODUCT_360_IMAGES) {
+            throw new Error("For a smooth 360° view, please keep at least 8 photos or remove the remaining frames.");
+        }
+        if (frames.length > MAX_PRODUCT_360_IMAGES) throw new Error("Maximum 24 photos are allowed for the 360° view.");
+        return { model_3d_url: modelUrl, view_360_urls: frames };
     }
 
     function revokeImagePreviewURLs() {
@@ -1403,6 +1554,13 @@
         revokeImagePreviewURLs();
         productImages = getProductImages(prod).map(url => ({ url, file: null, previewUrl: "" }));
         renderImagePreviews();
+        product3DModelUrl = typeof prod.model_3d_url === "string" ? prod.model_3d_url : "";
+        product360Urls = Array.isArray(prod.view_360_urls) ? prod.view_360_urls.map(safeImageUrl).filter(Boolean) : [];
+        pending360Files.forEach(item => URL.revokeObjectURL(item.previewUrl));
+        pending360Files = [];
+        product3DFileInput.value = "";
+        product360FilesInput.value = "";
+        renderProductExperience();
 
         productLinks = Array.isArray(prod.links)
             ? prod.links.slice(0, MAX_PRODUCT_LINKS).map(lk => ({
@@ -1426,6 +1584,7 @@
         saveBtn.textContent = "Save Product";
         cancelBtn.style.display = "none";
         clearProductImages();
+        clearProductExperience();
         productLinks = [];
         renderProductLinks();
         updateDiscountPreview();
@@ -1516,6 +1675,7 @@
             }
 
             const uploadedUrls = await uploadNewProductImages();
+            const experience = await uploadProductExperience();
             let uploadIdx = 0;
             const finalGallery = [];
 
@@ -1541,6 +1701,8 @@
                 stock_quantity: Number(document.getElementById("stock").value || 0),
                 image_url: finalGallery[0] || "",
                 image_urls: finalGallery,
+                model_3d_url: experience.model_3d_url,
+                view_360_urls: experience.view_360_urls,
                 links: productLinks.slice(0, MAX_PRODUCT_LINKS),
                 description: document.getElementById("description").value.trim(),
                 is_active: true

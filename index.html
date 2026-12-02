@@ -4467,6 +4467,18 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 /* BAZAR_GHOR_PRODUCT_VIEW_ENHANCEMENTS_V1 */
 .product-view-image{position:relative}
 .product-view-image img{cursor:zoom-in}
+.bazar-media-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px}
+.bazar-media-tabs button{padding:7px 12px;border:1px solid #d8e2ed;border-radius:999px;background:#fff;color:#38516d;font-size:11px;font-weight:800}
+.bazar-media-tabs button.active{background:#153b60;border-color:#153b60;color:#fff}
+.bazar-media-stage[hidden]{display:none!important}
+.bazar-product-3d-stage,.bazar-product-360-stage{width:100%;min-height:250px;border-radius:11px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff 0,#f4f7fb 72%,#eaf0f7 100%)}
+.bazar-product-3d-stage model-viewer{display:block;width:100%;height:340px;min-height:250px;background:transparent;--poster-color:transparent}
+.bazar-media-help{display:block;margin-top:7px;color:#75869b;font-size:10px;text-align:center}
+.bazar-360-drag-stage{height:300px;min-height:230px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.bazar-360-drag-stage:active{cursor:grabbing}
+.bazar-360-drag-stage img{display:block;width:100%;height:100%;max-height:300px;object-fit:contain;pointer-events:none}
+.bazar-360-range{display:block;width:100%;margin:12px 0 2px;accent-color:#1769aa}
+@media(max-width:650px){.bazar-product-3d-stage model-viewer{height:270px;min-height:220px}.bazar-360-drag-stage{height:245px;min-height:210px}.bazar-360-drag-stage img{max-height:245px}}
 .product-image-zoom-hint{display:block;margin-top:6px;text-align:center;color:#8a776a;font-size:10px}
 .bazar-image-lightbox[hidden]{display:none!important}
 .bazar-image-lightbox{position:fixed;inset:0;z-index:30000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));background:rgba(8,12,20,.96)}
@@ -5738,6 +5750,24 @@ function closeProductImageLightbox(){
   document.body.classList.remove("bazar-image-lightbox-open");
 }
 
+function loadBazarModelViewer(){
+  if(window.customElements&&window.customElements.get("model-viewer"))return Promise.resolve();
+  if(window.__bazarModelViewerPromise)return window.__bazarModelViewerPromise;
+  window.__bazarModelViewerPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.type="module";
+    script.src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js";
+    script.onload=()=>{
+      if(window.customElements&&window.customElements.whenDefined){
+        window.customElements.whenDefined("model-viewer").then(resolve).catch(reject);
+      }else resolve();
+    };
+    script.onerror=()=>reject(new Error("The 3D viewer library could not be loaded."));
+    document.head.appendChild(script);
+  });
+  return window.__bazarModelViewerPromise;
+}
+
 function getPublicLinks(p){
   const raw = Array.isArray(p.links) ? p.links : [];
   return raw
@@ -6148,6 +6178,11 @@ function openProductModal(id){
   const out=st<=0;
   const gallery=getGalleryList(p);
   const mainImg=gallery[0] || "";
+  const model3DUrl=typeof p.model_3d_url==="string"&&p.model_3d_url.startsWith("/uploads/")?p.model_3d_url:"";
+  const view360Frames=Array.isArray(p.view_360_urls)?p.view_360_urls.filter(isSafeImg).slice(0,24):[];
+  const has360View=view360Frames.length>=8;
+  const defaultMediaMode=model3DUrl?"3d":(has360View?"360":"photo");
+  const hasInteractiveView=Boolean(model3DUrl||has360View);
   const publicLinks=getPublicLinks(p);
 
   const thumbsHtml = gallery.length > 1
@@ -6155,6 +6190,37 @@ function openProductModal(id){
         ${gallery.map((imgUrl, i) => `
           <img src="${esc(imgUrl)}" alt="Preview ${i+1}" class="gallery-thumb ${i===0 ? "active":""}" data-thumb="${esc(imgUrl)}">
         `).join("")}
+       </div>`
+    : "";
+
+  const mediaTabsHtml = hasInteractiveView
+    ? `<div class="bazar-media-tabs" id="bazarMediaTabs">
+        <button type="button" data-media-mode="photo" class="${defaultMediaMode==="photo"?"active":""}">ছবি</button>
+        ${model3DUrl?`<button type="button" data-media-mode="3d" class="${defaultMediaMode==="3d"?"active":""}">✨ 3D View</button>`:""}
+        ${has360View?`<button type="button" data-media-mode="360" class="${defaultMediaMode==="360"?"active":""}">↻ 360° View</button>`:""}
+       </div>`
+    : "";
+
+  const photoStageHtml = `<div class="bazar-media-stage" id="bazarPhotoStage" ${defaultMediaMode==="photo"?"":"hidden"}>
+      <div class="product-view-image">
+        ${mainImg?`<img id="detailMainImg" src="${esc(mainImg)}" alt="${esc(p.name)}">`:`<div class="product-no-img">🛍️</div>`}
+      </div>
+      <small class="product-image-zoom-hint">ছবি বড় করে দেখতে চাপ দিন</small>
+      ${thumbsHtml}
+    </div>`;
+
+  const modelStageHtml = model3DUrl
+    ? `<div class="bazar-media-stage bazar-product-3d-stage" id="bazar3DStage" ${defaultMediaMode==="3d"?"":"hidden"}>
+        <model-viewer src="${esc(model3DUrl)}" ${mainImg?`poster="${esc(mainImg)}"`:""} alt="${esc(p.name)} 3D product model" camera-controls auto-rotate rotation-per-second="18deg" shadow-intensity="0.8" touch-action="pan-y" loading="eager"></model-viewer>
+        <small class="bazar-media-help">মাউস বা আঙুল দিয়ে টেনে পণ্যটি ঘোরান • Zoom করতে pinch বা scroll করুন</small>
+       </div>`
+    : "";
+
+  const spinStageHtml = has360View
+    ? `<div class="bazar-media-stage bazar-product-360-stage" id="bazar360Stage" ${defaultMediaMode==="360"?"":"hidden"}>
+        <div class="bazar-360-drag-stage" id="bazar360DragStage"><img id="bazar360FrameImage" src="${esc(view360Frames[0])}" alt="${esc(p.name)} 360 degree product view" draggable="false"></div>
+        <input class="bazar-360-range" id="bazar360Range" type="range" min="0" max="${view360Frames.length-1}" value="0" step="1" aria-label="Rotate product view">
+        <small class="bazar-media-help">পণ্যের ছবি ধরে ডানে-বামে টেনে চারপাশ দেখুন</small>
        </div>`
     : "";
 
@@ -6172,13 +6238,10 @@ function openProductModal(id){
   $("productViewContent").innerHTML=`
     <div class="product-view-content">
       <div>
-        <div class="product-view-image">
-          ${mainImg
-            ? `<img id="detailMainImg" src="${esc(mainImg)}" alt="${esc(p.name)}">`
-            : `<div class="product-no-img">🛍️</div>`}
-        </div>
-        <small class="product-image-zoom-hint">ছবি বড় করে দেখতে চাপ দিন</small>
-        ${thumbsHtml}
+        ${mediaTabsHtml}
+        ${photoStageHtml}
+        ${modelStageHtml}
+        ${spinStageHtml}
       </div>
       <div class="product-view-info">
         ${p.category ? `<span class="badge">${esc(p.category)}</span>`:""}
@@ -6203,6 +6266,54 @@ function openProductModal(id){
     ${relatedProductsHTML(p)}
   `;
 
+  const mediaTabs=$("bazarMediaTabs");
+  function setProductMediaMode(mode){
+    const stages={photo:$("bazarPhotoStage"),"3d":$("bazar3DStage"),"360":$("bazar360Stage")};
+    Object.keys(stages).forEach(key=>{if(stages[key])stages[key].hidden=key!==mode;});
+    if(mediaTabs)mediaTabs.querySelectorAll("[data-media-mode]").forEach(button=>button.classList.toggle("active",button.dataset.mediaMode===mode));
+    if(mode==="3d"&&model3DUrl)loadBazarModelViewer().catch(()=>{
+      const stage=$("bazar3DStage");
+      if(stage){const note=stage.querySelector(".bazar-media-help");if(note)note.textContent="3D viewer load হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";}
+    });
+  }
+  if(mediaTabs)mediaTabs.addEventListener("click",event=>{
+    const button=event.target.closest("[data-media-mode]");
+    if(button)setProductMediaMode(button.dataset.mediaMode);
+  });
+
+  if(model3DUrl)loadBazarModelViewer().catch(()=>{
+    const stage=$("bazar3DStage");
+    if(stage){const note=stage.querySelector(".bazar-media-help");if(note)note.textContent="3D viewer load হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";}
+  });
+
+  const spinStage=$("bazar360DragStage");
+  const spinImage=$("bazar360FrameImage");
+  const spinRange=$("bazar360Range");
+  if(spinStage&&spinImage&&spinRange&&has360View){
+    let frameIndex=0,lastPointerX=0,dragRemainder=0,activePointer=null;
+    const setFrame=index=>{
+      frameIndex=(index+view360Frames.length)%view360Frames.length;
+      spinImage.src=view360Frames[frameIndex];
+      spinRange.value=String(frameIndex);
+    };
+    spinRange.addEventListener("input",()=>setFrame(Number(spinRange.value)));
+    spinStage.addEventListener("pointerdown",event=>{
+      if(event.pointerType==="mouse"&&event.button!==0)return;
+      activePointer=event.pointerId;lastPointerX=event.clientX;dragRemainder=0;
+      try{spinStage.setPointerCapture(event.pointerId);}catch(error){}
+    });
+    spinStage.addEventListener("pointermove",event=>{
+      if(activePointer!==event.pointerId)return;
+      dragRemainder+=event.clientX-lastPointerX;lastPointerX=event.clientX;
+      const steps=Math.trunc(dragRemainder/5);
+      if(steps!==0){setFrame(frameIndex-steps);dragRemainder-=steps*5;}
+    });
+    const stopSpinDrag=event=>{if(activePointer===event.pointerId)activePointer=null;};
+    spinStage.addEventListener("pointerup",stopSpinDrag);
+    spinStage.addEventListener("pointercancel",stopSpinDrag);
+    spinStage.addEventListener("lostpointercapture",stopSpinDrag);
+  }
+
   const thumbsWrap = $("detailThumbs");
   if(thumbsWrap){
     thumbsWrap.addEventListener("click", e => {
@@ -6211,6 +6322,7 @@ function openProductModal(id){
       const newSrc = th.getAttribute("data-thumb");
       const mainEl = $("detailMainImg");
       if(mainEl && newSrc) mainEl.src = newSrc;
+      if(mainEl)setProductMediaMode("photo");
       thumbsWrap.querySelectorAll(".gallery-thumb").forEach(el => el.classList.remove("active"));
       th.classList.add("active");
     });

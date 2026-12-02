@@ -59,6 +59,10 @@ if (WEB_PUSH_ENABLED) {
 
 const MAX_PRODUCT_IMAGES = 4;
 const MAX_PRODUCT_LINKS = 25;
+const MAX_PRODUCT_360_IMAGES = 24;
+const MIN_PRODUCT_360_IMAGES = 8;
+const MAX_PRODUCT_3D_MODEL_BYTES = 20 * 1024 * 1024;
+const MAX_PRODUCT_360_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const ORDER_STATUSES = [
     "pending",
@@ -197,6 +201,32 @@ function normalizeImageGallery(imageUrlsInput, fallbackImageUrl = "") {
     return cleaned;
 }
 
+function normalizeProduct3DModelUrl(value) {
+    const url = str(value);
+    return /^\/uploads\/[A-Za-z0-9._-]+\.glb$/i.test(url) ? url : "";
+}
+
+function normalizeProduct360Images(input) {
+    let list = [];
+    if (Array.isArray(input)) list = input;
+    else if (typeof input === "string" && input.trim()) {
+        try {
+            const parsed = JSON.parse(input);
+            if (Array.isArray(parsed)) list = parsed;
+        } catch {
+            list = [];
+        }
+    }
+    const cleaned = [];
+    for (const item of list) {
+        const url = str(item);
+        if (/^\/uploads\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp|gif)$/i.test(url) && !cleaned.includes(url)) {
+            cleaned.push(url);
+        }
+    }
+    return cleaned.slice(0, MAX_PRODUCT_360_IMAGES);
+}
+
 function normalizeLinksInput(linksInput) {
     if (!Array.isArray(linksInput)) return [];
     const normalized = [];
@@ -333,6 +363,28 @@ const imageUpload = multer({
     fileFilter: (req, file, callback) => {
         if (!Object.keys(allowedImageTypes).includes(file.mimetype)) {
             return callback(new Error("Only JPG, PNG, WEBP and GIF images are allowed."));
+        }
+        callback(null, true);
+    }
+});
+
+const product3DModelUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_PRODUCT_3D_MODEL_BYTES, files: 1 },
+    fileFilter: (req, file, callback) => {
+        if (path.extname(file.originalname || "").toLowerCase() !== ".glb") {
+            return callback(new Error("Only binary .glb 3D model files are supported."));
+        }
+        callback(null, true);
+    }
+});
+
+const product360FramesUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_PRODUCT_360_IMAGE_BYTES, files: MAX_PRODUCT_360_IMAGES },
+    fileFilter: (req, file, callback) => {
+        if (!Object.keys(allowedImageTypes).includes(file.mimetype)) {
+            return callback(new Error("360° frames must be JPG, PNG, WEBP or GIF images."));
         }
         callback(null, true);
     }
@@ -2338,6 +2390,11 @@ await step("create order stock restoration trigger", () => sql`
         `;
     });
 
+    await step("products.interactive_3d_and_360_viewer", async () => {
+        await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS model_3d_url TEXT`;
+        await sql`ALTER TABLE products ADD COLUMN IF NOT EXISTS view_360_urls JSONB NOT NULL DEFAULT '[]'::jsonb`;
+    });
+
     await step("product_links table", () => sql`
         CREATE TABLE IF NOT EXISTS product_links (
             id BIGSERIAL PRIMARY KEY,
@@ -2969,7 +3026,9 @@ app.get("/api/products", async (req, res) => {
                     p.stock_quantity,
                     p.image_url,
                     p.image_urls,
-                    p.category
+                    p.category,
+                    p.model_3d_url,
+                    p.view_360_urls
                 FROM products p
                 WHERE p.is_active = TRUE
                   AND COALESCE(p.is_archived, FALSE) = FALSE
@@ -2997,6 +3056,8 @@ app.get("/api/products", async (req, res) => {
                     ...p,
                     image_url: gallery[0] || p.image_url || "",
                     image_urls: gallery,
+                    model_3d_url: normalizeProduct3DModelUrl(p.model_3d_url),
+                    view_360_urls: normalizeProduct360Images(p.view_360_urls),
                     links: linksByProduct.get(String(p.id)) || []
                 };
             });
@@ -3479,7 +3540,9 @@ app.get("/api/products/:id", async (req, res) => {
                 p.stock_quantity,
                 p.image_url,
                 p.image_urls,
-                p.category
+                p.category,
+                p.model_3d_url,
+                p.view_360_urls
             FROM products p
             WHERE p.id = ${req.params.id} AND p.is_active = TRUE
             LIMIT 1
@@ -3502,6 +3565,8 @@ app.get("/api/products/:id", async (req, res) => {
                 ...p,
                 image_url: gallery[0] || p.image_url || "",
                 image_urls: gallery,
+                model_3d_url: normalizeProduct3DModelUrl(p.model_3d_url),
+                view_360_urls: normalizeProduct360Images(p.view_360_urls),
                 links: publicLinks
             }
         });
@@ -8002,6 +8067,42 @@ app.post("/api/admin/upload", requireAdmin, imageUploadLimiter, (req, res) => {
 });
 
 // =====================================
+// ADMIN PRODUCT INTERACTIVE 3D / 360 ASSET UPLOADS
+// =====================================
+
+app.post("/api/admin/products/3d-model/upload", requireAdmin, imageUploadLimiter, (req, res) => {
+    product3DModelUpload.single("model")(req, res, (error) => {
+        if (error) return bad(res, error.message || "3D model upload failed.");
+        const file = req.file;
+        if (!file) return bad(res, "Please select a .glb 3D model file.");
+        const isGlb = file.buffer.length >= 12 &&
+            file.buffer.toString("ascii", 0, 4) === "glTF" &&
+            file.buffer.readUInt32LE(4) === 2 &&
+            file.buffer.readUInt32LE(8) === file.buffer.length;
+        if (!isGlb) return bad(res, "The selected file is not a valid GLB 2.0 model.");
+        const fileName = `product-3d-${Date.now()}-${crypto.randomBytes(8).toString("hex")}.glb`;
+        fs.writeFileSync(path.join(uploadDirectory, fileName), file.buffer);
+        return res.json({ success: true, model_3d_url: `/uploads/${fileName}` });
+    });
+});
+
+app.post("/api/admin/products/360-frames/upload", requireAdmin, imageUploadLimiter, (req, res) => {
+    product360FramesUpload.array("frames", MAX_PRODUCT_360_IMAGES)(req, res, (error) => {
+        if (error) return bad(res, error.message || "360° image upload failed.");
+        const files = req.files || [];
+        if (!files.length) return bad(res, "Please select 360° product photos.");
+        const urls = [];
+        for (const file of files) {
+            const ext = allowedImageTypes[file.mimetype] || "jpg";
+            const fileName = `product-360-${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${ext}`;
+            fs.writeFileSync(path.join(uploadDirectory, fileName), file.buffer);
+            urls.push(`/uploads/${fileName}`);
+        }
+        return res.json({ success: true, view_360_urls: urls });
+    });
+});
+
+// =====================================
 // ADMIN PRODUCTS, GALLERY (MAX 4) & LINKS (MAX 25)
 // =====================================
 
@@ -8062,6 +8163,10 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
             return bad(res, `Maximum ${MAX_PRODUCT_IMAGES} images are allowed per product.`);
         }
         const primaryImage = gallery[0] || str(body.image_url) || "";
+        const model3DUrl = normalizeProduct3DModelUrl(body.model_3d_url);
+        if (body.model_3d_url && !model3DUrl) return bad(res, "Invalid 3D model URL. Please upload a GLB model again.");
+        const view360Urls = normalizeProduct360Images(body.view_360_urls);
+        if (view360Urls.length > 0 && view360Urls.length < MIN_PRODUCT_360_IMAGES) return bad(res, `Please add at least ${MIN_PRODUCT_360_IMAGES} photos for a 360° view.`);
 
         const linksList = normalizeLinksInput(body.links);
         if (linksList.length > MAX_PRODUCT_LINKS) {
@@ -8071,12 +8176,14 @@ app.post("/api/admin/products", requireAdmin, async (req, res) => {
         const inserted = await sql`
             INSERT INTO products (
                 name, description, price, discount_enabled, discount_percent,
-                stock_quantity, image_url, image_urls, category, is_active, supplier_id
+                stock_quantity, image_url, image_urls, category, is_active, supplier_id,
+                model_3d_url, view_360_urls
             )
             VALUES (
                 ${name}, ${description}, ${price}, ${discountEnabled}, ${discountPercent},
                 ${stockQuantity}, ${primaryImage}, ${JSON.stringify(gallery)}::jsonb,
-                ${category || null}, ${isActive}, ${supplierId}
+                ${category || null}, ${isActive}, ${supplierId},
+                ${model3DUrl || null}, ${JSON.stringify(view360Urls)}::jsonb
             )
             RETURNING *
         `;
@@ -8149,6 +8256,14 @@ app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
             return bad(res, `Maximum ${MAX_PRODUCT_IMAGES} images are allowed per product.`);
         }
         const primaryImage = gallery[0] || "";
+        const model3DUrl = body.model_3d_url !== undefined
+            ? normalizeProduct3DModelUrl(body.model_3d_url)
+            : normalizeProduct3DModelUrl(current.model_3d_url);
+        if (body.model_3d_url && !model3DUrl) return bad(res, "Invalid 3D model URL. Please upload a GLB model again.");
+        const view360Urls = body.view_360_urls !== undefined
+            ? normalizeProduct360Images(body.view_360_urls)
+            : normalizeProduct360Images(current.view_360_urls);
+        if (view360Urls.length > 0 && view360Urls.length < MIN_PRODUCT_360_IMAGES) return bad(res, `Please add at least ${MIN_PRODUCT_360_IMAGES} photos for a 360° view.`);
 
         const updated = await sql`
             UPDATE products
@@ -8162,7 +8277,9 @@ app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
                 image_urls = ${JSON.stringify(gallery)}::jsonb,
                 category = ${category || null},
                 is_active = ${isActive},
-                supplier_id = ${supplierId}
+                supplier_id = ${supplierId},
+                model_3d_url = ${model3DUrl || null},
+                view_360_urls = ${JSON.stringify(view360Urls)}::jsonb
             WHERE id = ${current.id}
             RETURNING *
         `;
