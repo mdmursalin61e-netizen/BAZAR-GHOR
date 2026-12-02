@@ -240,6 +240,122 @@ function createMarketplaceSellerRouter({ sql, requireCustomer, requireAdmin, cle
         }
     });
 
+
+    // Business owners can edit their Store profile without reapplying.
+    router.put("/marketplace/business/profile", requireCustomer, async (req, res) => {
+        try {
+            const body = req.body || {};
+            const shopName = text(body.shop_name);
+            const category = text(body.category);
+            const district = text(body.district);
+            const address = text(body.address);
+            const description = text(body.description);
+            const adultManagerName = text(body.adult_manager_name);
+            const adultManagerPhone = text(body.adult_manager_phone);
+            const phone = text(req.customer.phone);
+            const digits = phone.replace(/\\D/g, "");
+            const managerDigits = adultManagerPhone.replace(/\\D/g, "");
+
+            if (req.customer.account_type !== "business") {
+                return res.status(403).json({ success: false, message: "এটি Business Account নয়।" });
+            }
+            if (!shopName || shopName.length < 2 || shopName.length > 180) {
+                return res.status(400).json({ success: false, message: "Store-এর নাম ২-১৮০ অক্ষরের মধ্যে লিখুন।" });
+            }
+            if (!category || category.length > 100) {
+                return res.status(400).json({ success: false, message: "Business category নির্বাচন করুন।" });
+            }
+            if (!district || district.length > 100 || address.length < 5 || address.length > 500) {
+                return res.status(400).json({ success: false, message: "জেলা ও সম্পূর্ণ Business address লিখুন।" });
+            }
+            if (description.length > 1500) {
+                return res.status(400).json({ success: false, message: "Store description ১৫০০ অক্ষরের মধ্যে রাখুন।" });
+            }
+            if (!adultManagerName || adultManagerName.length > 160 ||
+                digits.length < 10 || digits.length > 15 ||
+                managerDigits.length < 10 || managerDigits.length > 15 ||
+                managerDigits === digits ||
+                body.adult_manager_confirmed !== true) {
+                return res.status(400).json({ success: false, message: "প্রাপ্তবয়স্ক দায়িত্বশীল ব্যক্তি / অভিভাবকের নাম, আলাদা ফোন নম্বর ও সম্মতি নিশ্চিত করুন।" });
+            }
+
+            const profiles = await sql`
+                SELECT m.id, m.supplier_id, m.status, m.admin_note,
+                       s.status AS supplier_status
+                FROM marketplace_seller_profiles m
+                LEFT JOIN suppliers s ON s.id = m.supplier_id
+                WHERE m.customer_id = ${req.customer.id}
+                LIMIT 1
+            `;
+            if (!profiles.length || profiles[0].status !== "approved" ||
+                profiles[0].supplier_status !== "active" || !profiles[0].supplier_id) {
+                return res.status(403).json({ success: false, message: "সক্রিয় Business Store পাওয়া যায়নি।" });
+            }
+            const adminNote = text(profiles[0].admin_note);
+            if (adminNote.startsWith("ACCOUNT_DISABLED_BY_ADMIN:") ||
+                adminNote === ADMIN_BUSINESS_BLOCK_NOTE) {
+                return res.status(403).json({ success: false, message: "Admin এই Business Account বন্ধ করেছেন।" });
+            }
+
+            const slug = createSlug(shopName, req.customer.id);
+            const [updatedProfile, updatedSupplier, updatedCustomer] = await sql.transaction([
+                sql`
+                    UPDATE marketplace_seller_profiles
+                    SET shop_name = ${shopName},
+                        slug = ${slug},
+                        category = ${category},
+                        description = ${description || null},
+                        district = ${district},
+                        address = ${address},
+                        contact_phone = ${phone},
+                        adult_manager_confirmed = TRUE,
+                        adult_manager_name = ${adultManagerName},
+                        adult_manager_phone = ${adultManagerPhone},
+                        updated_at = NOW()
+                    WHERE id = ${profiles[0].id}
+                    RETURNING id, shop_name, slug, category, description, district,
+                              address, adult_manager_name, adult_manager_phone
+                `,
+                sql`
+                    UPDATE suppliers
+                    SET supplier_name = ${shopName},
+                        business_name = ${shopName},
+                        phone = ${phone},
+                        whatsapp = ${phone},
+                        district = ${district},
+                        address = ${address},
+                        updated_at = NOW()
+                    WHERE id = ${profiles[0].supplier_id}
+                    RETURNING id
+                `,
+                sql`
+                    UPDATE customers
+                    SET business_name = ${shopName}
+                    WHERE id = ${req.customer.id}
+                      AND account_type = 'business'
+                    RETURNING id
+                `
+            ]);
+
+            if (!updatedProfile.length || !updatedSupplier.length || !updatedCustomer.length) {
+                throw new Error("Business Store profile update was incomplete.");
+            }
+            clearPublicCache("products");
+            res.setHeader("Cache-Control", "no-store");
+            return res.json({
+                success: true,
+                message: "আপনার Business Account ও Store Profile আপডেট হয়েছে।",
+                seller: updatedProfile[0]
+            });
+        } catch (error) {
+            console.error("Business profile update error:", error);
+            if (error.code === "23505") {
+                return res.status(409).json({ success: false, message: "এই Store link আগে থেকেই আছে। অন্য Store নাম ব্যবহার করুন।" });
+            }
+            return res.status(500).json({ success: false, message: "Business Store Profile আপডেট করা যায়নি।" });
+        }
+    });
+
     // Convert an existing Customer Account into an immediately active Business Account.
     router.post("/marketplace/seller/apply", requireCustomer, async (req, res) => {
         try {
