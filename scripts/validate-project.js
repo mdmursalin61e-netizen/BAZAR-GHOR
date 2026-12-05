@@ -166,6 +166,32 @@ function run() {
         reportFailure("package.json is invalid", error.message);
     }
 
+    // Production Neon schema and health-monitor regression checks.
+    const serverSource = fs.readFileSync(path.join(ROOT, "backend/server.js"), "utf8");
+    const healthWorkflowPath = path.join(ROOT, ".github", "workflows", "database-keepalive.yml");
+    const healthWorkflow = fs.existsSync(healthWorkflowPath)
+        ? fs.readFileSync(healthWorkflowPath, "utf8")
+        : "";
+
+    if (!serverSource.includes("customers_account_status_updated_at_v1")) {
+        reportFailure("Startup migration for customer account_status / updated_at is missing");
+    }
+    if (!serverSource.includes("return_requests_legacy_schema_compat_v2")) {
+        reportFailure("Legacy return/refund schema compatibility migration is missing");
+    }
+    if (!serverSource.includes("refund_transaction_reference") ||
+        !serverSource.includes("return_requests_status_check")) {
+        reportFailure("Return/refund compatibility columns or status migration is missing");
+    }
+    if (!serverSource.includes('app.get("/api/health/db"')) {
+        reportFailure("Database health endpoint is missing");
+    }
+    if (!healthWorkflow.includes('17 */6 * * *') ||
+        !healthWorkflow.includes("/api/health/db") ||
+        !healthWorkflow.includes("--max-time 120")) {
+        reportFailure("Database health monitor must run every 6 hours and allow cold starts");
+    }
+
     console.log("\nBAZAR GHOR validation");
     console.log("HTML pages checked: " + htmlFiles.length);
     console.log("JavaScript files/inline scripts checked: " + checkedScripts);

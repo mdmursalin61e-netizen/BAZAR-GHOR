@@ -1832,6 +1832,20 @@ async function runMigrations() {
     });
 
 
+    await runOnce("customers_account_status_updated_at_v1", async () => {
+        await sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS account_status VARCHAR(20)`;
+        await sql`ALTER TABLE customers ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ`;
+        await sql`UPDATE customers SET account_status = 'active' WHERE account_status IS NULL OR account_status NOT IN ('active','inactive','blocked')`;
+        await sql`UPDATE customers SET updated_at = COALESCE(updated_at, created_at, NOW()) WHERE updated_at IS NULL`;
+        await sql`ALTER TABLE customers ALTER COLUMN account_status SET DEFAULT 'active'`;
+        await sql`ALTER TABLE customers ALTER COLUMN account_status SET NOT NULL`;
+        await sql`ALTER TABLE customers ALTER COLUMN updated_at SET DEFAULT NOW()`;
+        await sql`ALTER TABLE customers ALTER COLUMN updated_at SET NOT NULL`;
+        await sql`ALTER TABLE customers DROP CONSTRAINT IF EXISTS customers_account_status_check`;
+        await sql`ALTER TABLE customers ADD CONSTRAINT customers_account_status_check CHECK (account_status IN ('active','inactive','blocked'))`;
+    });
+
+
     // ---- customer notifications ----
     await step("customer_notifications table", () => sql`
         CREATE TABLE IF NOT EXISTS customer_notifications (
@@ -2308,6 +2322,79 @@ await step("return_requests status index", () => sql`
             ON return_requests(status, created_at DESC)
         `;
     });
+
+    await runOnce("return_requests_legacy_schema_compat_v2", async () => {
+        // Older deployments created a different return_requests shape first.
+        // Keep existing rows and add the fields required by the current API.
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS product_id BIGINT`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS product_name TEXT`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS quantity INTEGER`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS unit_price NUMERIC(12,2)`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS requested_amount NUMERIC(12,2)`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS request_details TEXT`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS request_type VARCHAR(20)`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS requested_quantity INTEGER`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS refund_reference VARCHAR(160)`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS refund_confirmed_at TIMESTAMPTZ`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS refund_transaction_reference VARCHAR(150)`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS refund_amount NUMERIC(12,2)`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS refunded_at TIMESTAMPTZ`;
+        await sql`ALTER TABLE return_requests ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+
+        await sql`
+            UPDATE return_requests rr
+            SET
+                product_id = COALESCE(rr.product_id, oi.product_id),
+                product_name = COALESCE(NULLIF(rr.product_name, ''), oi.product_name, 'Return request'),
+                quantity = COALESCE(rr.quantity, rr.requested_quantity, oi.quantity, 1),
+                unit_price = COALESCE(rr.unit_price, oi.unit_price, 0),
+                requested_quantity = COALESCE(rr.requested_quantity, rr.quantity, oi.quantity, 1),
+                requested_amount = COALESCE(
+                    rr.requested_amount,
+                    oi.unit_price * COALESCE(rr.requested_quantity, rr.quantity, oi.quantity, 1)
+                ),
+                request_type = COALESCE(NULLIF(rr.request_type, ''), 'return'),
+                refund_transaction_reference = COALESCE(rr.refund_transaction_reference, rr.refund_reference),
+                refund_amount = COALESCE(rr.refund_amount, rr.requested_amount),
+                refunded_at = COALESCE(rr.refunded_at, rr.refund_confirmed_at),
+                updated_at = COALESCE(rr.updated_at, rr.created_at, NOW())
+            FROM order_items oi
+            WHERE oi.id = rr.order_item_id
+        `;
+
+        await sql`ALTER TABLE return_requests ALTER COLUMN product_name SET NOT NULL`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN quantity SET NOT NULL`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN unit_price SET NOT NULL`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN requested_amount SET NOT NULL`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN request_type SET DEFAULT 'return'`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN request_type SET NOT NULL`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN requested_quantity SET NOT NULL`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN updated_at SET DEFAULT NOW()`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN updated_at SET NOT NULL`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN reason TYPE VARCHAR(250)`;
+        await sql`ALTER TABLE return_requests ALTER COLUMN reviewed_by TYPE TEXT USING reviewed_by::TEXT`;
+
+        // Allow the status names used by both earlier and current return screens.
+        await sql`ALTER TABLE return_requests DROP CONSTRAINT IF EXISTS return_requests_status_check`;
+        await sql`
+            ALTER TABLE return_requests
+            ADD CONSTRAINT return_requests_status_check
+            CHECK (status IN ('requested','under_review','approved','rejected','item_received','return_received','refund_pending','refunded'))
+        `;
+        await sql`ALTER TABLE return_requests DROP CONSTRAINT IF EXISTS return_requests_request_type_check`;
+        await sql`
+            ALTER TABLE return_requests
+            ADD CONSTRAINT return_requests_request_type_check
+            CHECK (request_type IN ('return','refund'))
+        `;
+        await sql`ALTER TABLE return_requests DROP CONSTRAINT IF EXISTS return_requests_requested_quantity_check`;
+        await sql`
+            ALTER TABLE return_requests
+            ADD CONSTRAINT return_requests_requested_quantity_check
+            CHECK (requested_quantity > 0)
+        `;
+    });
+
     await step("idx order_items order", () => sql`CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id)`);
 
 // BAZAR_GHOR_ATOMIC_STOCK_V1_MIGRATION
@@ -2870,6 +2957,7 @@ await step("product_stock_thresholds default records", () => sql`
             created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
             updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )`;
+        await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
         await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS adult_manager_name VARCHAR(160) NOT NULL DEFAULT ''`;
         await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS adult_manager_phone VARCHAR(30) NOT NULL DEFAULT ''`;
         await sql`ALTER TABLE marketplace_seller_profiles ADD COLUMN IF NOT EXISTS public_phone VARCHAR(30) NOT NULL DEFAULT ''`;
@@ -5576,6 +5664,9 @@ app.get(
                         oi.id,
                         oi.order_id,
                         oi.quantity,
+                        oi.product_id,
+                        oi.product_name,
+                        oi.unit_price,
                         o.customer_id,
                         o.order_number
                     FROM order_items oi
@@ -5624,11 +5715,18 @@ app.get(
                     );
                 }
 
+                const requestedAmount = Number(item.unit_price || 0) * quantity;
                 const created = await sql`
                     INSERT INTO return_requests (
                         order_id,
                         order_item_id,
                         customer_id,
+                        product_id,
+                        product_name,
+                        quantity,
+                        unit_price,
+                        requested_amount,
+                        request_details,
                         request_type,
                         requested_quantity,
                         reason,
@@ -5638,6 +5736,12 @@ app.get(
                         ${orderId},
                         ${itemId},
                         ${req.customer.id},
+                        ${item.product_id || null},
+                        ${item.product_name || "Return request"},
+                        ${quantity},
+                        ${Number(item.unit_price || 0)},
+                        ${requestedAmount},
+                        ${reason},
                         ${requestType},
                         ${quantity},
                         ${reason},

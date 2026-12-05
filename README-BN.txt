@@ -117,3 +117,16 @@ PWA Install Notice:
 - সমর্থিত Chrome/Edge ব্রাউজারে getInstalledRelatedApps() ইনস্টল করা PWA শনাক্ত করতে পারে; app window চালু থাকলে display-mode / navigator.standalone-ও পরীক্ষা করা হয়।
 - Install invitation-এর X শুধু বর্তমান page view-এ নোটিশ বন্ধ করে; স্থায়ী install flag রাখা হয় না, যাতে uninstall করার পর browser page পুনরায় খুললে নোটিশ দেখানো যায়।
 - সব ব্রাউজারে installed-state detection নেই। বিশেষ করে iPhone Safari browser tab থেকে Home Screen app ইনস্টল আছে কি না নির্ভরযোগ্যভাবে জানা যায় না। তাই unsupported browser-এ install/uninstall শনাক্ত করার নিশ্চয়তা দেওয়া হয় না।
+
+
+==================================================
+RENDER + NEON FREE PLAN: SLEEP, HEALTH CHECKS, AND FILE STORAGE
+==================================================
+
+- Render Free Web Service 15 মিনিট inbound traffic না পেলে sleep করে; পরের request এ প্রায় ১ মিনিটের মধ্যে আবার চালু হতে পারে।
+- একই Render workspace-এর Free Web Service-গুলো সম্মিলিতভাবে 750 instance-hours/month ব্যবহার করে। এই workspace-এ অন্য Free service-ও আছে, তাই BAZAR GHOR-কে সবসময় ping করে জাগিয়ে রাখা নিরাপদ নয়; এতে shared quota শেষ হতে পারে।
+- Neon Free database 5 মিনিট idle হলে compute scale-to-zero করে। এতে database-এর data মুছে যায় না; পরের query-তে compute আবার চালু হয়। Free project-এর 100 CU-hours/month এবং 1 GB storage limit আছে।
+- .github/workflows/database-keepalive.yml এখন প্রতি 6 ঘণ্টায় /api/health/db পরীক্ষা করে। এটি health monitor, continuous keepalive নয়; sleep পুরোপুরি বন্ধ করে না।
+- Render Dashboard-এ BAZAR-GHOR service-এর Settings → Health Check Path-এ /api/health সেট করুন। এটি backend deploy health পরীক্ষা করে, idle sleep বন্ধ করে না।
+- Admin upload endpoints product image, 3D GLB model ও 360-degree frame local uploads directory-তে লেখে। Render Free filesystem ephemeral; restart, redeploy বা spin-down-এর পরে এসব uploaded file হারাতে পারে। Persistent media storage-এর জন্য Cloudflare R2/অন্য object storage credentials বা paid persistent disk দরকার। Credentials না পাওয়া পর্যন্ত এটি সম্পূর্ণ সমাধান করা হয়নি।
+- Neon project delete/recreate করবেন না শুধু cold start ঠিক করার জন্য। Scale-to-zero স্বাভাবিক; database records সেখানেই থাকে।

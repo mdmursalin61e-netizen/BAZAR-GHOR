@@ -1,26 +1,31 @@
-name: BAZAR GHOR database health check
+name: BAZAR GHOR scheduled database health monitor
 
 on:
-  # Run manually while on Neon Free. Do not schedule frequent pings:
-  # Neon Free includes 100 CU-hours/project/month and suspends compute
-  # after 5 minutes idle; a 24/7 keepalive can exceed the included quota.
+  # This detects/wakes a sleeping service periodically. It does NOT disable
+  # Render or Neon Free scale-to-zero behaviour.
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: bazar-ghor-db-health
+  cancel-in-progress: true
+
 jobs:
   check-database:
-    name: Check the live database connection
+    name: Check the live application and Neon database
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 8
     steps:
       - name: Run a real database health query
         shell: bash
         run: |
           set -euo pipefail
           URL="https://bazar-ghor.onrender.com/api/health/db"
-          RESPONSE="$(curl --fail --silent --show-error --location --max-time 45 --retry 2 --retry-delay 5 "$URL")"
+          RESPONSE="$(curl --fail --silent --show-error --location --connect-timeout 20 --max-time 120 --retry 2 --retry-all-errors --retry-delay 15 "$URL")"
           echo "$RESPONSE"
           echo "$RESPONSE" | grep -q '"success":true'
           echo "BAZAR GHOR database health check passed."
