@@ -5941,13 +5941,13 @@ body.bazar-cart-open #bazarCartBackdrop{
         <input type="radio" id="payCod" name="paymentMethod" value="cod" required>
         <label for="payCod">Cash on Delivery (COD)</label>
       </div>
-      <div class="payment-option" id="optBkash">
-        <input type="radio" id="payBkash" name="paymentMethod" value="bkash">
-        <label for="payBkash">bKash (Manual Verification)</label>
+      <div class="payment-option hidden" id="optBkash">
+        <input type="radio" id="payBkash" name="paymentMethod" value="bkash" disabled>
+        <label for="payBkash">bKash Merchant Payment (Manual Verification)</label>
       </div>
-      <div class="payment-option" id="optNagad">
-        <input type="radio" id="payNagad" name="paymentMethod" value="nagad">
-        <label for="payNagad">Nagad (Manual Verification)</label>
+      <div class="payment-option hidden" id="optNagad">
+        <input type="radio" id="payNagad" name="paymentMethod" value="nagad" disabled>
+        <label for="payNagad">Nagad Merchant Payment (Manual Verification)</label>
       </div>
 
       <div id="onlineInfo" class="payment-info hidden">
@@ -5964,7 +5964,7 @@ body.bazar-cart-open #bazarCartBackdrop{
 
       <div id="codInfo" class="payment-info hidden">পণ্য হাতে পেয়ে নগদ টাকা পরিশোধ করুন।</div>
       <p style="font-size:10px;color:var(--muted);margin-top:10px">
-        For bKash/Nagad, send money to the number shown above. Enter the Transaction ID after payment. Admin will verify the received payment before confirming the order.</p>
+        bKash/Nagad Merchant Payment চালু থাকলে শুধু অফিসিয়াল Merchant নম্বরে পেমেন্ট করুন। Transaction ID দিন; Admin Merchant account-এ টাকা পাওয়ার তথ্য যাচাই করবেন। ব্যক্তিগত নম্বরে পেমেন্ট গ্রহণ করা হয় না।</p>
       <button type="submit" class="big-btn" id="placeOrderBtn">Place Order</button>
       <p class="form-msg" id="checkoutMessage" aria-live="polite"></p>
     </form>
@@ -6629,6 +6629,17 @@ async function loadSettings(){
     const d=await api("/api/settings");
     if(d.settings) settings={...settings,...d.settings};
   }catch(e){}
+
+  const bkashAvailable=Boolean(String(settings.bkash_number || "").trim());
+  const nagadAvailable=Boolean(String(settings.nagad_number || "").trim());
+  $("payBkash").disabled=!bkashAvailable;
+  $("optBkash").classList.toggle("hidden",!bkashAvailable);
+  $("payNagad").disabled=!nagadAvailable;
+  $("optNagad").classList.toggle("hidden",!nagadAvailable);
+  if(!bkashAvailable) $("payBkash").checked=false;
+  if(!nagadAvailable) $("payNagad").checked=false;
+  if(!$("payCod").checked && !bkashAvailable && !nagadAvailable) $("payCod").checked=true;
+  updatePaymentBox();
   renderFooterContact();
 }
 
@@ -7107,11 +7118,11 @@ function updatePaymentBox(){
     ).trim();
 
     $("onlineTitle").textContent=
-      (isBkash ? "bKash":"Nagad")+" Personal Send Money";
+      (isBkash ? "bKash":"Nagad")+" Merchant Payment";
 
     $("onlineHint").textContent=num
-      ? "উপরের নম্বরে Personal Send Money করুন। এরপর নিচে Transaction ID লিখুন। Admin পেমেন্ট যাচাই করার পর অর্ডার নিশ্চিত করবেন।"
-      : "Payment number এখনো Configure করা হয়নি। অনুগ্রহ করে Admin-এর সাথে যোগাযোগ করুন।";
+      ? "শুধু অফিসিয়াল Merchant নম্বরে পেমেন্ট করুন। এরপর Transaction ID লিখুন। Admin Merchant account-এ টাকা পাওয়ার তথ্য যাচাই করবেন।"
+      : "এই Merchant Payment পদ্ধতি এখন চালু নেই। Cash on Delivery ব্যবহার করুন।";
 
     $("onlineNumber").textContent=num || "Number not configured";
 
@@ -7387,25 +7398,19 @@ async function openCheckout(){
 
     }
 
-    // Personal Send Money is not accepted.
-    // Merchant gateway must be officially integrated first.
-
+    // Online methods stay disabled until official Merchant destinations are configured.
     if($("payBkash")){
-
-        $("payBkash").disabled = false;
-        $("payBkash").checked = false;
-
-        $("optBkash").classList.remove("hidden");
-
+        const available=Boolean(String(settings.bkash_number || "").trim());
+        $("payBkash").disabled=!available;
+        $("payBkash").checked=false;
+        $("optBkash").classList.toggle("hidden",!available);
     }
 
     if($("payNagad")){
-
-        $("payNagad").disabled = false;
-        $("payNagad").checked = false;
-
-        $("optNagad").classList.remove("hidden");
-
+        const available=Boolean(String(settings.nagad_number || "").trim());
+        $("payNagad").disabled=!available;
+        $("payNagad").checked=false;
+        $("optNagad").classList.toggle("hidden",!available);
     }
 
     if($("payCod")){

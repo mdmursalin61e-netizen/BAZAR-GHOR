@@ -104,6 +104,10 @@ const SUPPLIER_DELIVERY_ALLOWED = [
 ];
 
 const ONLINE_METHODS = ["bkash", "nagad"];
+const ONLINE_PAYMENT_NUMBERS = Object.freeze({
+    bkash: String(process.env.BKASH_MERCHANT_NUMBER || "").trim(),
+    nagad: String(process.env.NAGAD_MERCHANT_NUMBER || "").trim()
+});
 const LEGACY_PAYMENT_MAP = { pending: "pending_verification", failed: "rejected" };
 
 // =====================================
@@ -588,6 +592,46 @@ async function requireAdmin(req, res, next) {
 }
 
 // =====================================
+
+async function requireAdminPage(req, res, next) {
+    const loginPath = "/pages/admin.html";
+    const token = getAdminToken(req);
+    if (!token) return res.redirect(302, loginPath);
+
+    let decoded;
+    try {
+        decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
+    } catch {
+        clearAdminCookie(res);
+        return res.redirect(302, loginPath);
+    }
+
+    if (!decoded.sub || decoded.type !== "admin") {
+        clearAdminCookie(res);
+        return res.redirect(302, loginPath);
+    }
+
+    try {
+        const admins = await sql`
+            SELECT id, name, email, role, is_active
+            FROM admins
+            WHERE id = ${decoded.sub}
+            LIMIT 1
+        `;
+        if (!admins.length || !admins[0].is_active) {
+            clearAdminCookie(res);
+            return res.redirect(302, loginPath);
+        }
+        req.admin = admins[0];
+        res.setHeader("Cache-Control", "no-store, private");
+        return next();
+    } catch (error) {
+        console.error("Admin page authentication error:", error.message);
+        return res.status(503).type("text").send(
+            "Admin authentication is temporarily unavailable. Please try again."
+        );
+    }
+}
 
 /* BAZAR_GHOR_ADMIN_BANNER_EDITOR_V1 */
 // Banner images are stored as base64 in Postgres so they survive Render restarts/redeploys.
@@ -1560,6 +1604,49 @@ app.use("/assets", express.static(path.join(__dirname, "..", "assets"), {
     etag: true,
     lastModified: true
 }));
+
+const ADMIN_ONLY_PAGES = new Set([
+    "admin-analytics-demo.html",
+    "admin-audit-demo.html",
+    "admin-security-demo.html",
+    "admin-security.html",
+    "analytics.html",
+    "banner-editor.html",
+    "coupon-management.html",
+    "customers.html",
+    "dashboard.html",
+    "delivery-management.html",
+    "inventory-management.html",
+    "inventory.html",
+    "marketplace-sellers.html",
+    "messages.html",
+    "notification-management.html",
+    "order-management.html",
+    "payments.html",
+    "product-bulk-management.html",
+    "product-qa-admin-demo.html",
+    "product-seo-manager.html",
+    "reports.html",
+    "returns-management.html",
+    "review-management.html",
+    "security-center.html",
+    "shipping-management.html",
+    "stock-movements.html",
+    "suppliers.html",
+    "support-management.html",
+    "tracking-management.html"
+]);
+
+app.use("/pages", (req, res, next) => {
+    let requestedPage;
+    try {
+        requestedPage = path.basename(decodeURIComponent(req.path || "")).toLowerCase();
+    } catch {
+        return res.status(400).end();
+    }
+    if (!ADMIN_ONLY_PAGES.has(requestedPage)) return next();
+    return requireAdminPage(req, res, next);
+});
 
 // Public HTML pages
 app.use("/pages", express.static(path.join(__dirname, "..", "pages"), {
@@ -2836,7 +2923,7 @@ await step("product_stock_thresholds default records", () => sql`
             delivery_charge: String(Number(process.env.DEFAULT_DELIVERY_CHARGE) || 0),
             bkash_number: "",
             nagad_number: "",
-            whatsapp_number: process.env.WHATSAPP_NUMBER || "8801933018061",
+            whatsapp_number: process.env.WHATSAPP_NUMBER || "",
             facebook_url: process.env.FACEBOOK_URL || "",
             courier_api_enabled: "false",
             courier_provider: "custom",
@@ -2854,6 +2941,13 @@ await step("product_stock_thresholds default records", () => sql`
         UPDATE app_settings
         SET value = ''
         WHERE key IN ('bkash_number', 'nagad_number')
+    `);
+
+    await step("remove old hardcoded WhatsApp fallback", () => sql`
+        UPDATE app_settings
+        SET value = ''
+        WHERE key = 'whatsapp_number'
+          AND value = '8801933018061'
     `);
     // ---- categories from products that already have a category ----
     await step("seed categories", () => sql`
@@ -3068,8 +3162,10 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
             success: true,
             settings: {
                 delivery_charge: settings.delivery_charge,
-                nagad_number: String(process.env.NAGAD_RECEIVE_NUMBER || "").trim(),
-                bkash_number: String(process.env.BKASH_RECEIVE_NUMBER || "").trim(),
+                nagad_number: ONLINE_PAYMENT_NUMBERS.nagad,
+                bkash_number: ONLINE_PAYMENT_NUMBERS.bkash,
+                bkash_payment_enabled: Boolean(ONLINE_PAYMENT_NUMBERS.bkash),
+                nagad_payment_enabled: Boolean(ONLINE_PAYMENT_NUMBERS.nagad),
                 whatsapp_number: settings.whatsapp_number,
                 contact_email: settings.contact_email,
                 facebook_url: settings.facebook_url
@@ -4801,6 +4897,13 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
         }
 
         if (ONLINE_METHODS.includes(paymentMethod)) {
+            if (!ONLINE_PAYMENT_NUMBERS[paymentMethod]) {
+                return bad(
+                    res,
+                    "এই পেমেন্ট পদ্ধতি এখন বন্ধ আছে। অফিসিয়াল Merchant নম্বর কনফিগার করা হয়নি। Cash on Delivery ব্যবহার করুন।",
+                    503
+                );
+            }
             if (paymentReference.length < 3 || paymentReference.length > 100) {
                 return bad(
                     res,

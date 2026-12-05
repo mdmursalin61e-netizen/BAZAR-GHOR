@@ -186,6 +186,26 @@ function run() {
     if (!serverSource.includes('app.get("/api/health/db"')) {
         reportFailure("Database health endpoint is missing");
     }
+
+    const indexSource = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    if (!serverSource.includes("async function requireAdminPage") ||
+        !serverSource.includes("ADMIN_ONLY_PAGES") ||
+        !serverSource.includes('app.use("/pages", (req, res, next) =>')) {
+        reportFailure("Admin HTML pages are not protected by a server-side session guard");
+    }
+    if (!serverSource.includes("BKASH_MERCHANT_NUMBER") ||
+        !serverSource.includes("NAGAD_MERCHANT_NUMBER") ||
+        !serverSource.includes("ONLINE_PAYMENT_NUMBERS[paymentMethod]")) {
+        reportFailure("Online payment must require official Merchant destination configuration");
+    }
+    if (/Personal Send Money/.test(indexSource)) {
+        reportFailure("Storefront still contains a Personal Send Money instruction");
+    }
+    if (!indexSource.includes("bKash Merchant Payment") ||
+        !indexSource.includes("Nagad Merchant Payment")) {
+        reportFailure("Storefront Merchant payment labels are missing");
+    }
+
     if (!healthWorkflow.includes('17 */6 * * *') ||
         !healthWorkflow.includes("/api/health/db") ||
         !healthWorkflow.includes("--max-time 120")) {

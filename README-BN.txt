@@ -130,3 +130,16 @@ RENDER + NEON FREE PLAN: SLEEP, HEALTH CHECKS, AND FILE STORAGE
 - Render Dashboard-এ BAZAR-GHOR service-এর Settings → Health Check Path-এ /api/health সেট করুন। এটি backend deploy health পরীক্ষা করে, idle sleep বন্ধ করে না।
 - Admin upload endpoints product image, 3D GLB model ও 360-degree frame local uploads directory-তে লেখে। Render Free filesystem ephemeral; restart, redeploy বা spin-down-এর পরে এসব uploaded file হারাতে পারে। Persistent media storage-এর জন্য Cloudflare R2/অন্য object storage credentials বা paid persistent disk দরকার। Credentials না পাওয়া পর্যন্ত এটি সম্পূর্ণ সমাধান করা হয়নি।
 - Neon project delete/recreate করবেন না শুধু cold start ঠিক করার জন্য। Scale-to-zero স্বাভাবিক; database records সেখানেই থাকে।
+
+
+==================================================
+ADMIN PAGE SECURITY + MERCHANT PAYMENT SAFETY
+==================================================
+
+- /pages/admin.html হলো শুধু Admin Login page; এটি public থাকবে।
+- Dashboard, Orders, Products, Payments, Customers, Reports, Inventory, Support এবং অন্যান্য Admin workspace HTML page এখন server-side Admin cookie + active Admin record যাচাই ছাড়া serve হবে না।
+- Storefront-এর public navigation-এ Admin link নেই। Admin login URL public হলেও Dashboard/API access-এর জন্য valid Admin session দরকার।
+- bKash ও Nagad manual transaction verification code আছে, কিন্তু official Merchant number না থাকা পর্যন্ত payment option storefront-এ disabled থাকবে এবং API-ও অনলাইন payment order reject করবে।
+- Official Merchant destination configure করতে Render → BAZAR-GHOR → Environment-এ BKASH_MERCHANT_NUMBER এবং/অথবা NAGAD_MERCHANT_NUMBER set করুন। Personal Send Money number ব্যবহার করবেন না; number customer-দের দেখানো হবে, তাই এটি প্রকাশের জন্য অনুমোদিত Merchant destination হতে হবে।
+- Admin Merchant portal-এ transaction সত্যি এসেছে কি না যাচাই করার পরেই manual payment review দিয়ে Paid করুন।
+- পুরোনো hardcoded WhatsApp fallback number সরানো হয়েছে। Admin Settings-এ অনুমোদিত Business WhatsApp নম্বর না দেওয়া থাকলে fallback ব্যক্তিগত নম্বর দেখানো হবে না।
