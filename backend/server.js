@@ -2943,12 +2943,14 @@ await step("product_stock_thresholds default records", () => sql`
         WHERE key IN ('bkash_number', 'nagad_number')
     `);
 
-    await step("remove old hardcoded WhatsApp fallback", () => sql`
-        UPDATE app_settings
-        SET value = ''
-        WHERE key = 'whatsapp_number'
-          AND value = '8801933018061'
-    `);
+    await runOnce("remove_old_hardcoded_whatsapp_fallback_v1", async () => {
+        await sql`
+            UPDATE app_settings
+            SET value = ''
+            WHERE key = 'whatsapp_number'
+              AND value = '8801933018061'
+        `;
+    });
     // ---- categories from products that already have a category ----
     await step("seed categories", () => sql`
         INSERT INTO categories (name)

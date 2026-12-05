@@ -188,6 +188,9 @@ function run() {
     }
 
     const indexSource = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    if (!serverSource.includes("remove_old_hardcoded_whatsapp_fallback_v1")) {
+        reportFailure("Legacy public phone cleanup must be a one-time migration");
+    }
     if (!serverSource.includes("async function requireAdminPage") ||
         !serverSource.includes("ADMIN_ONLY_PAGES") ||
         !serverSource.includes('app.use("/pages", (req, res, next) =>')) {
