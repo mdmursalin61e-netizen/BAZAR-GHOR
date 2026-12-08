@@ -1,0 +1,45 @@
+name: BAZAR GHOR Futuristic CI
+
+on:
+  push:
+    branches: ["main", "feat/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bazar-ghor-futuristic-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Install, lint, typecheck and verify storefront integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Run lint when configured
+        run: npm run lint --if-present
+
+      - name: Run typecheck when configured
+        run: npm run typecheck --if-present
+
+      - name: Run project build and integrity validation
+        run: npm run build
+
+      - name: Verify patch formatting
+        run: git diff --check
