@@ -61,10 +61,11 @@ function cursor(){
  if(!fine||reduced)return;
  const ring=doc.createElement("div"),core=doc.createElement("div");ring.className="bgh-cyber-cursor";core.className="bgh-cyber-core";ring.dataset.label="";doc.body.append(ring,core);
  let x=-100,y=-100,rx=x,ry=y,raf=0;
- function move(){rx+=(x-rx)*.22;ry+=(y-ry)*.22;ring.style.transform="translate3d("+(rx-17)+"px,"+(ry-17)+"px,0)";core.style.transform="translate3d("+(x-2.5)+"px,"+(y-2.5)+"px,0)";raf=requestAnimationFrame(move)}
- doc.addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY;ring.classList.add("is-visible");core.classList.add("is-visible");const el=e.target instanceof Element?e.target.closest("[data-cursor],.add-btn,.detail-add-btn,.buy-now-btn,.view-btn,a,button"):null;ring.dataset.label=el?(el.dataset.cursor||(el.matches(".add-btn,.detail-add-btn,.buy-now-btn")?"ADD":el.matches(".view-btn")?"VIEW":"OPEN")):"";ring.classList.toggle("is-active",!!el)},{passive:true});
- doc.addEventListener("pointerleave",()=>{ring.classList.remove("is-visible");core.classList.remove("is-visible")});
- move();
+ function move(){raf=0;rx+=(x-rx)*.22;ry+=(y-ry)*.22;ring.style.transform="translate3d("+(rx-17)+"px,"+(ry-17)+"px,0)";core.style.transform="translate3d("+(x-2.5)+"px,"+(y-2.5)+"px,0)";if(Math.abs(x-rx)>.25||Math.abs(y-ry)>.25)raf=requestAnimationFrame(move)}
+ function schedule(){if(!raf)raf=requestAnimationFrame(move)}
+ doc.addEventListener("pointermove",e=>{x=e.clientX;y=e.clientY;ring.classList.add("is-visible");core.classList.add("is-visible");const el=e.target instanceof Element?e.target.closest("[data-cursor],.add-btn,.detail-add-btn,.buy-now-btn,.view-btn,a,button"):null;ring.dataset.label=el?(el.dataset.cursor||(el.matches(".add-btn,.detail-add-btn,.buy-now-btn")?"ADD":el.matches(".view-btn")?"VIEW":"OPEN")):"";ring.classList.toggle("is-active",!!el);schedule()},{passive:true});
+ doc.addEventListener("pointerleave",()=>{ring.classList.remove("is-visible");core.classList.remove("is-visible");if(raf)cancelAnimationFrame(raf);raf=0});
+ doc.addEventListener("visibilitychange",()=>{if(doc.hidden&&raf){cancelAnimationFrame(raf);raf=0}});
 }
 function effects(){
  doc.addEventListener("pointerdown",e=>{
