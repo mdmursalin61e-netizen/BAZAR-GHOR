@@ -7,7 +7,7 @@
  if(!hero||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  const mobile=matchMedia("(max-width:650px)").matches;
  const memory=Number(navigator.deviceMemory||4),cores=Number(navigator.hardwareConcurrency||4);
- const tier=(memory<=2||cores<=4)?"low":(memory<=4||cores<=6||mobile)?"medium":"high";
+ const tier=mobile?"low":(memory<=2||cores<=4)?"low":(memory<=4||cores<=6)?"medium":"high";
  const cfg={low:{dpr:mobile?.85:1,particles:mobile?8:14,segments:mobile?10:12,fps:mobile?20:24},medium:{dpr:1.1,particles:22,segments:16,fps:26},high:{dpr:1.5,particles:54,segments:28,fps:45}}[tier];
  let started=false,renderer=null,raf=0,visible=true,disposed=false,scene,camera,group,clock,last=0,scrollY=0,dragX=0,dragY=0,targetX=0,targetY=0,orientation=false;
  const layer=document.createElement("div");layer.className="bgh-three-hero-layer";layer.setAttribute("aria-hidden","true");
