@@ -2,11 +2,13 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v57-form-experience";
+const CACHE_VERSION = "bazar-ghor-pwa-v58-3d-product-zones";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
 const APP_SHELL = [
+    "/assets/css/3d-product-zones.css?v=20261208-zone-1",
+    "/assets/js/3d-product-zones.js?v=20261208-zone-1",
     "/assets/css/universal-form-experience.css?v=20261208-form-1",
     "/assets/js/universal-form-experience.js?v=20261208-form-1",
     "/",
