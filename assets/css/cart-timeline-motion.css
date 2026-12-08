@@ -1,0 +1,19 @@
+/* BAZAR GHOR — cart and order timeline visual transitions only */
+@keyframes bghCartEnter{from{opacity:0;transform:translate3d(0,16px,0) scale(.985)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
+@keyframes bghSummaryEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bghTimelineEnter{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+#cartItems .cart-item{animation:bghCartEnter .38s cubic-bezier(.2,.72,.2,1) both;transition:box-shadow .2s ease,transform .2s ease}
+#cartItems .cart-item:nth-child(2){animation-delay:35ms}
+#cartItems .cart-item:nth-child(3){animation-delay:70ms}
+#cartItems .cart-item:nth-child(4){animation-delay:105ms}
+#cartItems .cart-item:nth-child(5){animation-delay:140ms}
+#cartItems .cart-item:focus-within{box-shadow:0 12px 28px rgba(30,80,130,.13)}
+#cartSummary:not([hidden]){animation:bghSummaryEnter .35s ease both}
+#cartItems .empty-cart{animation:bghCartEnter .45s ease both}
+#timeline .event{animation:bghTimelineEnter .38s ease both}
+#timeline .event:nth-child(2){animation-delay:55ms}
+#timeline .event:nth-child(3){animation-delay:110ms}
+#timeline .event:nth-child(4){animation-delay:165ms}
+#timeline .event:nth-child(5){animation-delay:220ms}
+#result:not(.hidden){animation:bghSummaryEnter .4s ease both}
+@media(prefers-reduced-motion:reduce){#cartItems .cart-item,#cartSummary:not([hidden]),#cartItems .empty-cart,#timeline .event,#result:not(.hidden){animation:none!important;transition:none!important}}
