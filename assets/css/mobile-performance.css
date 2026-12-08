@@ -124,9 +124,6 @@
   .products.market-products .product:active .product-img-wrap img {
     transform: translate3d(0,-2px,9px) scale(1.025);
   }
-  .market-section, .market-section-heading, .market-products {
-    contain: layout style;
-  }
   .market-bottom-nav, .market-primary-nav {
     box-shadow: 0 4px 14px rgba(15,35,69,.08);
   }
