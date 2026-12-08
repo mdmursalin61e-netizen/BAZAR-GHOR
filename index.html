@@ -5449,6 +5449,12 @@ body.bazar-cart-open #bazarCartBackdrop{
   <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
   <link rel="stylesheet" href="/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1">
   <link rel="stylesheet" href="/assets/css/threejs-hero-scene.css?v=20261208-three-1">
+
+<style id="bazar-gallery-swipe-support">
+#bazarPhotoStage{touch-action:pan-y}
+#bazarPhotoStage .product-view-image{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#bazarPhotoStage .product-view-image img{user-select:none;-webkit-user-drag:none}
+</style>
 </head>
 
 <body>
@@ -6808,6 +6814,29 @@ function openProductModal(id){
       thumbsWrap.querySelectorAll(".gallery-thumb").forEach(el => el.classList.remove("active"));
       th.classList.add("active");
     });
+  }
+
+  // Mobile-friendly swipe navigation for the existing product photo gallery.
+  const galleryStage=$("bazarPhotoStage");
+  const galleryImage=$("detailMainImg");
+  if(galleryStage&&galleryImage&&gallery.length>1){
+    let galleryStartX=0,galleryStartY=0,galleryPointer=null;
+    galleryStage.addEventListener("pointerdown",event=>{
+      if(event.pointerType==="mouse"&&event.button!==0)return;
+      if(event.target.closest(".gallery-thumb"))return;
+      galleryPointer=event.pointerId;galleryStartX=event.clientX;galleryStartY=event.clientY;
+    },{passive:true});
+    galleryStage.addEventListener("pointerup",event=>{
+      if(galleryPointer!==event.pointerId)return;
+      galleryPointer=null;
+      const dx=event.clientX-galleryStartX,dy=event.clientY-galleryStartY;
+      if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.25)return;
+      const current=gallery.indexOf(galleryImage.getAttribute("src"));
+      const next=(Math.max(0,current)+(dx<0?1:-1)+gallery.length)%gallery.length;
+      galleryImage.src=gallery[next];
+      if(thumbsWrap)thumbsWrap.querySelectorAll(".gallery-thumb").forEach(el=>el.classList.toggle("active",el.getAttribute("data-thumb")===gallery[next]));
+    },{passive:true});
+    galleryStage.addEventListener("pointercancel",()=>{galleryPointer=null},{passive:true});
   }
 
   openModal("productModal");
