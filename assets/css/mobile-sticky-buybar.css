@@ -1,0 +1,24 @@
+/* BAZAR GHOR — mobile sticky product purchase controls */
+.bgh-sticky-buy-bar{display:none}
+@media(max-width:760px){
+ .bgh-sticky-buy-bar{
+  position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:40;
+  grid-column:1/-1;display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:8px;
+  margin:8px -10px -12px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  border:1px solid rgba(95,151,211,.28);border-radius:16px;
+  background:rgba(8,18,38,.92);color:#fff;
+  box-shadow:0 12px 30px rgba(4,12,30,.24),inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)
+ }
+ .bgh-sticky-buy-price{font-size:14px;font-weight:900;white-space:nowrap;color:#a5f3fc}
+ .bgh-sticky-buy-bar button{min-height:46px;padding:10px 9px;border:0;border-radius:11px;font:800 12px/1.2 system-ui,sans-serif}
+ .bgh-sticky-add{background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.55)!important;color:#e0f2fe}
+ .bgh-sticky-now{background:linear-gradient(115deg,#38bdf8,#6366f1);color:#071426}
+ .bgh-sticky-buy-bar button:disabled{opacity:.48}
+}
+@media(max-width:370px){
+ .bgh-sticky-buy-bar{grid-template-columns:1fr 1fr;gap:7px}
+ .bgh-sticky-buy-price{grid-column:1/-1}
+ .bgh-sticky-buy-bar button{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.bgh-sticky-buy-bar{scroll-behavior:auto}}

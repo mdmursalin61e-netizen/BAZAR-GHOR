@@ -5447,6 +5447,7 @@ body.bazar-cart-open #bazarCartBackdrop{
 <link rel="stylesheet" href="/assets/css/page-transitions.css?v=20261202-slide-nav-2">
 <link rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261208-motion-1">
   <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
+  <link rel="stylesheet" href="/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1">
   <link rel="stylesheet" href="/assets/css/threejs-hero-scene.css?v=20261208-three-1">
 </head>
 
@@ -6731,6 +6732,11 @@ function openProductModal(id){
         <button type="button" class="product-detail-wishlist-btn" data-wishlist-add="${p.id}" aria-label="Wishlist-এ সংরক্ষণ করুন">
           <span aria-hidden="true">♡</span> Wishlist-এ সংরক্ষণ করুন
         </button>
+      </div>
+      <div class="bgh-sticky-buy-bar" aria-label="দ্রুত পণ্য কেনাকাটা">
+        <span class="bgh-sticky-buy-price">৳${money(pr.final)}</span>
+        <button type="button" class="bgh-sticky-add" data-detail-add="${p.id}" ${out ? "disabled":""}>কার্টে যোগ</button>
+        <button type="button" class="bgh-sticky-now" data-buy-now="${p.id}" ${out ? "disabled":""}>এখনই কিনুন</button>
       </div>
     </div>
     <section class="product-reviews" id="productReviews">
