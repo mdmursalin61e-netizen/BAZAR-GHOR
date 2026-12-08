@@ -1,0 +1,12 @@
+/* BAZAR GHOR — lazy Three.js hero scene (decorative only) */
+#marketHeroCarousel{position:relative;isolation:isolate;overflow:hidden}
+.bgh-three-hero-layer{position:absolute;inset:0 0 0 auto;width:min(58%,720px);height:100%;z-index:0;pointer-events:none;opacity:.88;overflow:hidden}
+.bgh-three-hero-layer canvas{display:block;width:100%;height:100%;pointer-events:none}
+#marketHeroCarousel .hero-slide-copy{position:relative;z-index:2}
+#marketHeroCarousel .bgh-hero-art{position:relative;z-index:1}
+.bgh-three-motion-button{position:absolute;right:12px;bottom:12px;z-index:4;min-height:38px;padding:8px 12px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(8,18,42,.68);color:#fff;font:700 11px/1.2 system-ui,sans-serif;backdrop-filter:blur(10px);pointer-events:auto}
+@media(max-width:650px){
+ .bgh-three-hero-layer{width:58%;opacity:.5;mask-image:linear-gradient(90deg,transparent 0%,#000 28%)}
+ .bgh-three-motion-button{right:8px;bottom:8px;min-height:36px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.bgh-three-hero-layer{display:none!important}}
