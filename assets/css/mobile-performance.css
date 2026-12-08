@@ -100,3 +100,41 @@
     filter: none !important;
   }
 }
+
+
+/* BAZAR GHOR — mobile-first adaptive 3D performance */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  /* Keep the product dimensional, but use compositor-friendly touch feedback. */
+  #productList .product,
+  #flashSaleList .product,
+  .products.market-products .product {
+    transform: translateZ(0);
+    transform-style: preserve-3d;
+    box-shadow: 0 6px 15px rgba(19,55,100,.075), inset 0 1px 0 rgba(255,255,255,.96);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  #productList .product:active,
+  #flashSaleList .product:active,
+  .products.market-products .product:active {
+    transform: perspective(700px) translateY(-2px) rotateX(1deg) scale(.992);
+    box-shadow: 0 10px 20px rgba(19,55,100,.12), inset 0 1px 0 #fff;
+  }
+  #productList .product:active .product-img-wrap img,
+  #flashSaleList .product:active .product-img-wrap img,
+  .products.market-products .product:active .product-img-wrap img {
+    transform: translate3d(0,-2px,9px) scale(1.025);
+  }
+  .market-section, .market-section-heading, .market-products {
+    contain: layout style;
+  }
+  .market-bottom-nav, .market-primary-nav {
+    box-shadow: 0 4px 14px rgba(15,35,69,.08);
+  }
+}
+@media (max-width: 420px) {
+  #productList .product:active,
+  #flashSaleList .product:active,
+  .products.market-products .product:active {
+    transform: translateY(-1px) scale(.995);
+  }
+}
