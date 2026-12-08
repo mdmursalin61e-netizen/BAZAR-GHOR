@@ -2,11 +2,13 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v56-dynamic-language";
+const CACHE_VERSION = "bazar-ghor-pwa-v57-form-experience";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
 const APP_SHELL = [
+    "/assets/css/universal-form-experience.css?v=20261208-form-1",
+    "/assets/js/universal-form-experience.js?v=20261208-form-1",
     "/",
     "/offline.html",
     "/manifest.webmanifest",
