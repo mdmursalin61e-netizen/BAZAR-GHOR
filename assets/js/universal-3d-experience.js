@@ -88,6 +88,55 @@ function effects(){
  doc.addEventListener("focusout",e=>{const el=e.target;if(el instanceof HTMLElement)el.closest(".bgh-form-focus")?.classList.remove("bgh-form-focus")});
  doc.addEventListener("animationend",e=>{if(e.target.classList?.contains("bgh-cart-pulse"))e.target.classList.remove("bgh-cart-pulse")});
 }
-function init(){addStage();addToggle();tilt();cursor();effects()}
+
+/* BAZAR GHOR bilingual interface helper — visual/text-only; never changes form values or business data. */
+function addLanguageToggle(){
+ if(doc.getElementById("bghLanguageToggle"))return;
+ const pairs=[
+ ["Home","হোম"],["Shop","শপ"],["Categories","ক্যাটাগরি"],["Search","খুঁজুন"],["Cart","কার্ট"],["Account","অ্যাকাউন্ট"],["My Account","আমার অ্যাকাউন্ট"],["Wishlist","ইচ্ছেতালিকা"],["Notifications","নোটিফিকেশন"],["Orders","অর্ডার"],["Track Order","অর্ডার ট্র্যাক"],["Order Tracking","অর্ডার ট্র্যাকিং"],["Customer Support","কাস্টমার সাপোর্ট"],["Contact Us","যোগাযোগ করুন"],["About Us","আমাদের সম্পর্কে"],["FAQ","সাধারণ জিজ্ঞাসা"],["Login","লগইন"],["Sign In","সাইন ইন"],["Register","রেজিস্ট্রেশন"],["Sign Up","নিবন্ধন"],["Logout","লগআউট"],["Dashboard","ড্যাশবোর্ড"],["Admin","অ্যাডমিন"],["Supplier","সাপ্লায়ার"],["Products","পণ্যসমূহ"],["Product","পণ্য"],["Categories","ক্যাটাগরি"],["Price","দাম"],["Quantity","পরিমাণ"],["Available","স্টকে আছে"],["Out of Stock","স্টক শেষ"],["Add to Cart","কার্টে যোগ করুন"],["Buy Now","এখনই কিনুন"],["View Details","বিস্তারিত দেখুন"],["Details","বিস্তারিত"],["Description","বর্ণনা"],["Reviews","রিভিউ"],["Rating","রেটিং"],["Sort By","সাজান"],["Filter","ফিল্টার"],["Clear","মুছুন"],["Apply","প্রয়োগ করুন"],["Save","সংরক্ষণ করুন"],["Cancel","বাতিল"],["Delete","মুছে ফেলুন"],["Edit","সম্পাদনা"],["Update","আপডেট"],["Submit","জমা দিন"],["Continue","চালিয়ে যান"],["Back","ফিরে যান"],["Next","পরবর্তী"],["Close","বন্ধ করুন"],["Loading...","লোড হচ্ছে..."],["Please wait...","অনুগ্রহ করে অপেক্ষা করুন..."],["No products found","কোনো পণ্য পাওয়া যায়নি"],["Order Summary","অর্ডারের সারাংশ"],["Checkout","চেকআউট"],["Complete Your Order","আপনার অর্ডার সম্পন্ন করুন"],["Delivery Address","ডেলিভারি ঠিকানা"],["Payment Method","পেমেন্ট পদ্ধতি"],["Cash on Delivery","ক্যাশ অন ডেলিভারি"],["Place Order","অর্ডার নিশ্চিত করুন"],["Order Placed","অর্ডার সম্পন্ন হয়েছে"],["Subtotal","সাবটোটাল"],["Delivery Charge","ডেলিভারি চার্জ"],["Total","সর্বমোট"],["Name","নাম"],["Email","ইমেইল"],["Phone","ফোন"],["Address","ঠিকানা"],["Password","পাসওয়ার্ড"],["Confirm Password","পাসওয়ার্ড নিশ্চিত করুন"],["Message","বার্তা"],["Send","পাঠান"],["Help","সহায়তা"],["Settings","সেটিংস"],["Reports","রিপোর্ট"],["Analytics","অ্যানালিটিক্স"],["Inventory","ইনভেন্টরি"],["Customers","কাস্টমার"],["Delivery","ডেলিভারি"],["Shipping","শিপিং"],["Returns","রিটার্ন"],["Privacy Policy","গোপনীয়তা নীতি"],["Terms & Conditions","শর্তাবলি"],["English","ইংরেজি"],["বাংলা","বাংলা"]
+ ];
+ const bnToEn=new Map(pairs.map(([en,bn])=>[bn,en]));
+ const enToBn=new Map(pairs.map(([en,bn])=>[en,bn]));
+ let lang="bn";
+ try{lang=localStorage.getItem("bgh-language")==="en"?"en":"bn"}catch(e){}
+ const button=doc.createElement("button");
+ button.id="bghLanguageToggle";button.type="button";button.className="bgh-language-toggle";
+ button.setAttribute("aria-label","Change website language");
+ button.innerHTML='<span aria-hidden="true">文</span><span class="bgh-language-label"></span>';
+ function translateNode(node){
+  if(!node||node.nodeType!==Node.TEXT_NODE)return;
+  const raw=node.nodeValue,trim=raw.trim();if(!trim||trim.length>110)return;
+  const map=lang==="bn"?enToBn:bnToEn;
+  const replacement=map.get(trim);
+  if(replacement)node.nodeValue=raw.replace(trim,replacement);
+ }
+ function applyLanguage(){
+  lang=lang==="bn"?"en":"bn";
+  try{localStorage.setItem("bgh-language",lang)}catch(e){}
+  root.lang=lang;
+  button.querySelector(".bgh-language-label").textContent=lang==="bn"?"English":"বাংলা";
+  button.setAttribute("aria-label",lang==="bn"?"Switch to English":"বাংলায় পরিবর্তন করুন");
+  // Only translate exact, known interface phrases. Inputs, placeholders, values, scripts and editable areas are excluded.
+  const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT,{acceptNode(n){
+   const p=n.parentElement;if(!p||p.closest("script,style,noscript,textarea,input,select,option,[contenteditable=true],#bghLanguageToggle"))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;
+  }});
+  let n;while((n=walker.nextNode()))translateNode(n);
+  doc.querySelectorAll("[aria-label],[title]").forEach(el=>{
+   ["aria-label","title"].forEach(attr=>{const v=el.getAttribute(attr);const map=lang==="bn"?enToBn:bnToEn;if(map.has(v))el.setAttribute(attr,map.get(v))});
+  });
+ }
+ button.addEventListener("click",applyLanguage);
+ button.querySelector(".bgh-language-label").textContent=lang==="bn"?"English":"বাংলা";
+ const host=doc.querySelector(".market-header .header-actions,.market-header nav,header nav,.header-nav,.admin-topbar,.topbar,header")||doc.body;
+ host.appendChild(button);
+ if(lang==="en"){
+  // Restore English on reload by reversing the known Bengali phrases in the initially rendered page.
+  const map=bnToEn,walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;return !p||p.closest("script,style,noscript,textarea,input,select,option,[contenteditable=true],#bghLanguageToggle")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  let n;while((n=walker.nextNode())){const v=n.nodeValue.trim();if(map.has(v))n.nodeValue=n.nodeValue.replace(v,map.get(v))}
+ }
+}
+
+function init(){addStage();addToggle();tilt();cursor();effects();addLanguageToggle()}
 if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
