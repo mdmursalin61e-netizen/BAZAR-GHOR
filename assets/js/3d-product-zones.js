@@ -43,6 +43,11 @@
    observer.observe(root,{childList:true,subtree:true});
   });
   decorateCategories();
+  const categoryObserver=new MutationObserver(decorateCategories);
+  ["categoryButtons","bghSearchDockCategories"].forEach(id=>{
+   const root=document.getElementById(id);
+   if(root)categoryObserver.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:["class","aria-pressed"]});
+  });
   document.addEventListener("click",event=>{
    const item=event.target instanceof Element?event.target.closest("[data-category]"):null;
    if(!item)return;
@@ -50,8 +55,6 @@
     button.classList.toggle("is-active",button===item);
    });
   },true);
-  const categoryObserver=new MutationObserver(decorateCategories);
-  categoryObserver.observe(document.documentElement,{childList:true,subtree:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
