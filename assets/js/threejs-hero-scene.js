@@ -40,6 +40,7 @@
   particleGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));
   const particles=new THREE.Points(particleGeo,new THREE.PointsMaterial({color:0x9ee8ff,size:tier==="low"?.025:.035,transparent:true,opacity:.65,depthWrite:false}));scene.add(particles);
   clock=new THREE.Clock();
+  loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js").then(()=>loadScript("https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js")).then(()=>{if(window.gsap&&window.ScrollTrigger){gsap.registerPlugin(ScrollTrigger);gsap.to(camera.position,{z:5.8,ease:"none",scrollTrigger:{trigger:hero,start:"top bottom",end:"bottom top",scrub:1}})}}).catch(()=>{});
   const resize=()=>{if(!renderer||disposed)return;const w=Math.max(1,layer.clientWidth),h=Math.max(1,layer.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
   window.addEventListener("resize",resize,{passive:true});resize();
   function draw(now){raf=0;if(disposed||!visible||document.hidden)return;if(now-last<1000/cfg.fps){raf=requestAnimationFrame(draw);return}last=now;const t=clock.getElapsedTime();group.rotation.y+=(targetX-group.rotation.y)*.035;group.rotation.x+=(targetY-group.rotation.x)*.035;group.position.y=Math.sin(t*.65)*.09;group.rotation.z=Math.sin(t*.38)*.035;particles.rotation.y=t*.025;particles.rotation.x=Math.sin(t*.16)*.035;renderer.render(scene,camera);raf=requestAnimationFrame(draw)}
