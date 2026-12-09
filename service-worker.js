@@ -2,11 +2,12 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v60-immersive-3d";
+const CACHE_VERSION = "bazar-ghor-pwa-v61-full-immersive-storefront";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
 const APP_SHELL = [
+    "/assets/css/full-immersive-commerce.css?v=20261209-full-3d-1",
     "/assets/css/immersive-product-story.css?v=20261209-immersive-1",
     "/assets/js/immersive-product-story.js?v=20261209-immersive-1",
     "/assets/css/3d-product-zones.css?v=20261208-zone-1",

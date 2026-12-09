@@ -145,3 +145,51 @@
   .bgh-immersive-showcase *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .bgh-immersive-fallback-object{transform:none}
 }
+
+
+/* Distinct low-GPU / WebGL fallback models for every selector. */
+.bgh-immersive-fallback[data-model="headphones"] .bgh-immersive-fallback-object{
+  width:218px;height:190px;border:0;border-radius:0;background:
+    radial-gradient(ellipse at 18% 67%,#101c31 0 27px,#426a9b 28px 33px,#0b1426 34px 39px,transparent 40px),
+    radial-gradient(ellipse at 82% 67%,#101c31 0 27px,#426a9b 28px 33px,#0b1426 34px 39px,transparent 40px),
+    radial-gradient(ellipse at 50% 30%,transparent 0 61px,#273f65 62px 73px,#111d32 74px 82px,transparent 83px);
+  box-shadow:none;transform:perspective(500px) rotateY(-18deg) rotateX(5deg);animation:bgh-immersive-float 5s ease-in-out infinite;
+}
+.bgh-immersive-fallback[data-model="headphones"] .bgh-immersive-fallback-object:before{
+  inset:auto;left:25px;top:24px;width:168px;height:115px;border:0;border-bottom:7px solid rgba(116,177,240,.8);
+  border-radius:0 0 50% 50%;background:transparent;box-shadow:0 12px 22px rgba(0,0,0,.18);
+}
+.bgh-immersive-fallback[data-model="headphones"] .bgh-immersive-fallback-object:after{
+  top:82px;left:50%;width:35px;height:5px;border-radius:99px;background:#ff995d;box-shadow:0 0 18px rgba(255,153,93,.8);
+}
+.bgh-immersive-fallback[data-model="watch"] .bgh-immersive-fallback-object{
+  width:136px;height:218px;border:9px solid #8ea9ca;border-radius:36px;
+  background:
+    linear-gradient(90deg,transparent 0 12%,rgba(135,177,225,.26) 13% 18%,transparent 19% 81%,rgba(135,177,225,.26) 82% 87%,transparent 88%),
+    radial-gradient(circle at 50% 31%,#74cbff 0 3px,transparent 4px),
+    linear-gradient(155deg,#273f65,#111d32 65%,#090f1d);
+  box-shadow:0 25px 34px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.14);
+  transform:perspective(500px) rotateY(-22deg) rotateX(7deg);animation:bgh-immersive-float 5s ease-in-out infinite;
+}
+.bgh-immersive-fallback[data-model="watch"] .bgh-immersive-fallback-object:before{
+  content:"";position:absolute;left:19px;right:19px;top:26px;height:3px;border-radius:9px;background:#6dcaff;box-shadow:0 0 16px #6dcaff,0 30px 0 rgba(255,153,93,.85),0 62px 0 rgba(109,202,255,.55);
+}
+.bgh-immersive-fallback[data-model="watch"] .bgh-immersive-fallback-object:after{
+  top:45%;left:50%;width:35px;height:35px;transform:translate(-50%,-50%);border:2px solid #ff995d;border-radius:50%;background:radial-gradient(circle,#4fb8ed 0 3px,transparent 4px);
+}
+.bgh-immersive-fallback[data-model="sneaker"] .bgh-immersive-fallback-object{
+  width:245px;height:155px;border:0;border-radius:0;clip-path:polygon(3% 45%,14% 37%,33% 35%,51% 16%,71% 25%,85% 42%,99% 57%,96% 78%,84% 88%,14% 88%,2% 76%);
+  background:linear-gradient(160deg,#f5f8fd 0%,#c8d8ee 45%,#789cc8 46%,#273e62 76%,#14243d 100%);
+  box-shadow:none;filter:drop-shadow(15px 23px 13px rgba(0,0,0,.38));transform:perspective(500px) rotateY(-24deg) rotateX(8deg);animation:bgh-immersive-float 5s ease-in-out infinite;
+}
+.bgh-immersive-fallback[data-model="sneaker"] .bgh-immersive-fallback-object:before{
+  content:"";position:absolute;left:8px;right:4px;bottom:13px;height:19px;border-radius:12px 12px 22px 22px;background:linear-gradient(90deg,#79a4d7,#e7f2ff 48%,#83b0e2);box-shadow:0 3px 0 #263f66;
+}
+.bgh-immersive-fallback[data-model="sneaker"] .bgh-immersive-fallback-object:after{
+  content:"";position:absolute;left:43%;top:34%;width:64px;height:4px;border-radius:9px;background:#ff995d;transform:rotate(-20deg);box-shadow:0 12px 0 #ff995d,0 24px 0 #ff995d;
+}
+@media(max-width:650px){
+  .bgh-immersive-fallback[data-model="headphones"] .bgh-immersive-fallback-object{transform:scale(.84) perspective(500px) rotateY(-18deg) rotateX(5deg)}
+  .bgh-immersive-fallback[data-model="watch"] .bgh-immersive-fallback-object{transform:scale(.86) perspective(500px) rotateY(-22deg) rotateX(7deg)}
+  .bgh-immersive-fallback[data-model="sneaker"] .bgh-immersive-fallback-object{transform:scale(.82) perspective(500px) rotateY(-24deg) rotateX(8deg)}
+}

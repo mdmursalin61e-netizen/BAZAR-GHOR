@@ -75,10 +75,12 @@
   const subtitle=section.querySelector("[data-bgh-model-subtitle]");
   const chip=section.querySelector("[data-bgh-model-chip]");
   const index=section.querySelector("[data-bgh-model-index]");
+  const fallback=section.querySelector(".bgh-immersive-fallback");
 
   function setModel(name){
     if(!models[name])return;
     selected=name;
+    if(fallback)fallback.dataset.model=name;
     section.querySelectorAll("[data-bgh-model]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.bghModel===name)));
     title.textContent=models[name].title;
     subtitle.textContent=models[name].subtitle;
