@@ -13,6 +13,7 @@
  const layer=document.createElement("div");layer.className="bgh-three-hero-layer";layer.setAttribute("aria-hidden","true");
  hero.prepend(layer);
  function loadScript(src){return new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.async=true;s.crossOrigin="anonymous";s.onload=resolve;s.onerror=()=>reject(new Error("3D library unavailable"));document.head.appendChild(s)})}
+ function loadThree(){if(window.THREE)return Promise.resolve(window.THREE);if(window.__BGH_THREE_LOADER__)return window.__BGH_THREE_LOADER__;window.__BGH_THREE_LOADER__=loadThree().catch(error=>{window.__BGH_THREE_LOADER__=null;throw error});return window.__BGH_THREE_LOADER__}
  function material(color,roughness=.55,metalness=.04){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
  function makeProduce(){
   const fruitMat=material(0xff8a28,.35),leafMat=material(0x5bbf70,.6),berryMat=material(0xe84d62,.38),goldMat=material(0xf5c65c,.32,.18),boxMat=material(0x3e75ad,.65);
@@ -59,6 +60,6 @@
   resume();
   window.addEventListener("pagehide",()=>{disposed=true;pause();if(renderer){renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()}scene?.traverse(o=>{o.geometry?.dispose?.();if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material?.dispose?.()})},{once:true});
  }
- function observe(){if(started||disposed)return;const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();loadScript("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js").then(start).catch(()=>{layer.remove();})}},{rootMargin:"180px"});io.observe(hero)}
- if("IntersectionObserver"in window)observe();else loadScript("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js").then(start).catch(()=>layer.remove());
+ function observe(){if(started||disposed)return;const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();loadThree().then(start).catch(()=>{layer.remove();})}},{rootMargin:"180px"});io.observe(hero)}
+ if("IntersectionObserver"in window)observe();else loadThree().then(start).catch(()=>layer.remove());
 })();
