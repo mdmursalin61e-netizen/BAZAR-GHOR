@@ -135,7 +135,7 @@
     const g=new THREE.Group();
     const band=mat(0x17243c,.24,.65),outer=mat(0x263f66,.3,.62),cushion=mat(0x101827,.8,.05),metal=mat(0xff9b5d,.24,.65),glow=mat(0x70c5ff,.2,.5);
     const arc=new THREE.Mesh(new THREE.TorusGeometry(.67,.095,14,64,Math.PI),band);
-    arc.position.y=.1;arc.rotation.z=Math.PI;g.add(arc);
+    arc.position.y=.1;g.add(arc);
     const left=new THREE.Group(),right=new THREE.Group();
     [-.68,.68].forEach((x,i)=>{
       const cup=new THREE.Mesh(new THREE.CylinderGeometry(.31,.31,.23,36),outer);
