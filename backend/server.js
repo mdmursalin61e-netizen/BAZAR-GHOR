@@ -6388,9 +6388,18 @@ app.post("/api/customer/push/test", requireCustomer, async (req, res) => {
                  if (orderIds.length) {
                      const items = await sql`
                          SELECT order_id, product_name, quantity
-                         FROM order_items
-                         WHERE order_id = ANY(${orderIds})
-                         ORDER BY id ASC
+                         FROM (
+                             SELECT
+                                 id,
+                                 order_id,
+                                 product_name,
+                                 quantity,
+                                 ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY id ASC) AS item_rank
+                             FROM order_items
+                             WHERE order_id = ANY(${orderIds})
+                         ) limited_order_items
+                         WHERE item_rank <= 10
+                         ORDER BY order_id ASC, id ASC
                      `;
                      for (const item of items) {
                          const key = String(item.order_id);
