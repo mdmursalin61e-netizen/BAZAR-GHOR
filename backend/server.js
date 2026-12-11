@@ -17,6 +17,7 @@ const createMarketplaceSellerRouter = require("./marketplace-sellers");
 const { createPasswordResetRouter } = require("./routes/password-reset");
 const { requirePermission, canAccessAdminApi, canAccessAdminPage, normalizeAdminRole, isSuperAdmin, getAdminRoleLabel } = require("./security/permissions");
 const objectStorage = require("./services/object-storage");
+const { BoundedTtlCache } = require("./services/bounded-ttl-cache");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -298,20 +299,18 @@ async function recordOrderEvent(orderId, eventType, oldValue, newValue, note = "
 // =====================================
 
 const PUBLIC_CACHE_TTL = 15 * 1000;
-const publicDataCache = new Map();
+const PUBLIC_CACHE_MAX_ENTRIES = 500;
+const publicDataCache = new BoundedTtlCache({
+    maxEntries: PUBLIC_CACHE_MAX_ENTRIES,
+    defaultTtlMs: PUBLIC_CACHE_TTL
+});
 
 function getPublicCache(key) {
-    const cached = publicDataCache.get(key);
-    if (!cached) return null;
-    if (Date.now() >= cached.expiresAt) {
-        publicDataCache.delete(key);
-        return null;
-    }
-    return cached.data;
+    return publicDataCache.get(key);
 }
 
 function setPublicCache(key, data) {
-    publicDataCache.set(key, { data, expiresAt: Date.now() + PUBLIC_CACHE_TTL });
+    publicDataCache.set(key, data);
 }
 
 function clearPublicCache(key) {
