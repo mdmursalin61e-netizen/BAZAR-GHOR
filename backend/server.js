@@ -4141,9 +4141,7 @@ app.get("/api/products/:id", async (req, res) => {
                 p.stock_quantity,
                 p.image_url,
                 p.image_urls,
-                p.category,
-                p.model_3d_url,
-                p.view_360_urls
+                p.category
             FROM products p
             WHERE p.id = ${req.params.id} AND p.is_active = TRUE
             LIMIT 1
@@ -4165,9 +4163,7 @@ app.get("/api/products/:id", async (req, res) => {
             product: {
                 ...p,
                 image_url: gallery[0] || p.image_url || "",
-                image_urls: gallery,
-                model_3d_url: normalizeProduct3DModelUrl(p.model_3d_url),
-                view_360_urls: normalizeProduct360Images(p.view_360_urls),
+                image_urls: gallery.slice(0, 2),
                 links: publicLinks
             }
         });
