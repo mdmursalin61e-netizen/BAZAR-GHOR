@@ -7667,9 +7667,9 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
     .then(function(response){if(!response.ok)throw new Error("Banner API unavailable");return response.json();})
     .then(function(data){
       if(data&&data.custom_enabled===true){
-        root.classList.add("has-custom-banners");
         var banners=Array.isArray(data.banners)?data.banners:[];
         if(banners.length){
+          root.classList.add("has-custom-banners");
           root.querySelectorAll("[data-hero-slide]").forEach(function(slide){slide.remove();});
           root.appendChild(createCustomSlide(banners[0],0));
           root.style.display="";
