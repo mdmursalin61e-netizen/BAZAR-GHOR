@@ -62,14 +62,13 @@
 - Continue with the remaining marketplace phases after this mobile release.
 - Verify on a real phone when available; do not infer actual frame rate from CI or server status.
 
-## Admin Panel + Website Sync — review branch (2026-12-11)
-- Branch: `feature/admin-panel-roles-sync`; based directly on current `main` (base SHA `7c5c900833815dd52e3ead3234bb62be6a62c33c`). This branch is 27 commits ahead and 0 behind main. Main has not been modified by this work.
-- Implemented in the branch: date-range Admin overview backed by database aggregates; operational role matrix for Super Admin, Manager, Order Staff, and Support Agent; default-deny classification for unknown Admin API routes; Admin page access classification; protected Admin team management UI; support-management page now links to the real Messages inbox instead of prototype content; Admin workspace navigation follows the authenticated role.
-- Backend changes include team management endpoints, role-aware Admin API/page access, session revocation when team permissions/status change, destructive-operation restrictions for limited roles, and audit logging integration. Review the full diff before merge.
-- Regression tests were added/extended for role normalization, role-specific API/page permissions, unknown routes, destructive deletes, and marketplace paths.
-- VERIFIED: GitHub repository metadata confirms the branch is 27 commits ahead of main and 0 behind; the latest branch commit is `8005118fea36b65f1da573767a9cfa2708754ccb`.
-- NOT TESTED: automated test suite and build have not been executed in this environment; no GitHub Actions workflow run is currently associated with the latest branch commit. Browser/mobile role-by-role checks, live database behavior, cache invalidation against the deployed site, and Render deployment are also NOT TESTED.
-- Database migration `009_platform_foundation.sql` remains unapplied. Do not apply it to production until a Neon backup is created and verified. This branch's Admin role management uses the existing Admin role field; do not assume the migration is deployed.
-- Payment/checkout implementation was not intentionally changed in this Admin work. COD, bKash, and Nagad production flows still require regression verification before merge/deploy.
-- Status: implementation branch ready for review, NOT release-ready. Keep the PR as draft until CI, route/permission coverage, and live-environment checks pass. No production deployment or main-branch merge has been performed.
-
+## Admin Panel + Website Sync — PR #45 (2026-12-11)
+- Branch: `feature/admin-panel-roles-sync`; base is `main` at `7c5c900833815dd52e3ead3234bb62be6a62c33c`. Branch is 29 commits ahead and 0 behind main. Main has not been modified by this work.
+- Implemented: date-range Admin dashboard with database-backed aggregates; role matrix for Super Admin, Manager, Order Staff, and Support Agent; default-deny access for unknown Admin API routes; server-side Admin page access; Admin team management; role-aware navigation; Support Management now directs staff to the real Messages Inbox.
+- Added regression tests for role normalization, route/page permissions, unknown routes, destructive operations, and marketplace paths.
+- Fixed the static payment-safety validator to accept the branch's settings-driven Merchant guard (payment must be enabled and a Merchant destination must be configured). This changes validation only; the existing checkout implementation was not modified by this validator fix.
+- VERIFIED on exact PR head `4608a523b41b498d150a644a687b5f53c8544b81`: all three GitHub Actions workflows passed. `npm ci` completed with 0 reported vulnerabilities; `npm test` passed 27/27 tests; `npm run build`, static project validation, PWA manifest validation, lint/typecheck optional steps, and `git diff --check` passed.
+- NOT TESTED: browser/mobile manual role-by-role flows, live Neon database sync/cache behavior, COD/bKash/Nagad real checkout regression, and Render deployment.
+- Migration `009_platform_foundation.sql` remains unapplied and is not part of this Admin PR's required runtime path. Do not apply it to production without a verified Neon backup.
+- PR #45 remains open. No production merge or Render deployment has been performed. Keep deployment separate until live database and payment regression checks are completed.
+- Current branch head: `4608a523b41b498d150a644a687b5f53c8544b81`.
