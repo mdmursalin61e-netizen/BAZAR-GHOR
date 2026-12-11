@@ -135,3 +135,218 @@
     transform: translateY(-1px) scale(.995);
   }
 }
+
+
+/* =========================================================
+   BAZAR GHOR — MOBILE LITE MODE (2026-12)
+   Keep commerce controls intact; remove decorative GPU work.
+========================================================= */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  html { scroll-behavior: auto !important; }
+  body { overflow-x: hidden; }
+
+  /* Phones use one static 2D banner. Desktop keeps the full carousel/3D art. */
+  #marketHeroCarousel {
+    height: auto !important;
+    min-height: 150px !important;
+    max-height: 178px !important;
+    overflow: hidden !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+    background: linear-gradient(118deg, #103657 0%, #176b78 100%) !important;
+  }
+  #marketHeroCarousel > [data-hero-slide] {
+    display: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  #marketHeroCarousel > [data-hero-slide]:first-of-type {
+    display: flex !important;
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 150px !important;
+    max-height: 178px !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+  #marketHeroCarousel > [data-hero-slide]:first-of-type .hero-slide-copy {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 18px 18px 22px !important;
+  }
+  #marketHeroCarousel > [data-hero-slide]:first-of-type .hero-slide-copy h2 {
+    max-width: 270px !important;
+    font-size: clamp(19px, 5vw, 23px) !important;
+    line-height: 1.18 !important;
+    margin: 4px 0 6px !important;
+    text-shadow: none !important;
+  }
+  #marketHeroCarousel > [data-hero-slide]:first-of-type .hero-slide-copy p {
+    max-width: 280px !important;
+    font-size: 10px !important;
+    line-height: 1.45 !important;
+    margin: 0 0 9px !important;
+  }
+  #marketHeroCarousel .bgh-hero-art,
+  #marketHeroCarousel .hero-arrow-controls,
+  #marketHeroCarousel .hero-carousel-dots,
+  #marketHeroCarousel .hero-carousel-counter,
+  #marketHeroCarousel .hero-carousel-status {
+    display: none !important;
+  }
+  #marketHeroCarousel .hero-slide-glow { display: none !important; }
+
+  /* Remove the separate decorative showroom and all WebGL-only layers. */
+  .bgh-immersive-showcase,
+  .bgh-three-hero-layer,
+  #bgh-webgl-stage,
+  .bgh-cyber-cursor,
+  .bgh-cyber-core,
+  .bgh-ripple,
+  .bgh-fly-orb {
+    display: none !important;
+  }
+
+  /* No perpetual motion, 3D transforms, expensive filters or glass blur. */
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    filter: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    transform-style: flat !important;
+    will-change: auto !important;
+  }
+  .market-header,
+  .market-primary-nav,
+  .market-bottom-nav,
+  .modal,
+  .modal-box,
+  .sidebar,
+  .admin-sidebar,
+  .side-nav {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 1px 5px rgba(15, 35, 69, .07) !important;
+  }
+  .product,
+  .service-card,
+  .market-related-card,
+  .market-cart-box,
+  .market-contact-box,
+  .flash-section {
+    box-shadow: 0 1px 5px rgba(15, 35, 69, .06) !important;
+    transform: none !important;
+  }
+  .product::before,
+  .product::after,
+  .service-card::before,
+  .service-card::after {
+    display: none !important;
+    content: none !important;
+  }
+  .product-img-wrap img,
+  .product:hover .product-img-wrap img,
+  .product:active .product-img-wrap img {
+    transform: none !important;
+  }
+  .product-img-wrap {
+    aspect-ratio: 1 / 1;
+    background: #f2f5f9 !important;
+  }
+  .product-img-wrap img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+  #productList .product,
+  #flashSaleList .product {
+    content-visibility: auto;
+    contain: layout style paint;
+    contain-intrinsic-size: 330px;
+  }
+  .market-products,
+  #productList {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  .product-info { min-width: 0; }
+  .product h3 { overflow-wrap: anywhere; }
+
+  .product-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 4px 22px;
+    min-height: 58px;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .product-pagination button {
+    min-height: 42px;
+    min-width: 92px;
+    border: 1px solid #d9e2ec;
+    border-radius: 10px;
+    padding: 8px 12px;
+    background: #fff;
+    color: #173c60;
+    font: inherit;
+    font-weight: 800;
+  }
+  .product-pagination button:disabled { opacity: .38; }
+  .product-pagination span { min-width: 78px; text-align: center; }
+
+  .product-skeleton {
+    border: 1px solid #e8edf3;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #fff;
+    contain: content;
+  }
+  .product-skeleton-image {
+    aspect-ratio: 1 / 1;
+    background: #edf1f6;
+  }
+  .product-skeleton-line {
+    height: 9px;
+    margin: 10px 9px;
+    border-radius: 5px;
+    background: #edf1f6;
+  }
+  .product-skeleton-line.short { width: 54%; }
+  #productList .msg-box {
+    grid-column: 1 / -1;
+    padding: 20px 14px;
+    line-height: 1.6;
+  }
+  #productList .msg-box button {
+    min-height: 42px;
+    margin-top: 12px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: #f36f21;
+    color: #fff;
+    font-weight: 800;
+  }
+
+  button, a, input, select, textarea, [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
