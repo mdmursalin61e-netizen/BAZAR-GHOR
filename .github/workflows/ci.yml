@@ -32,5 +32,8 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Run foundation security tests
+        run: npm test
+
       - name: Run project validation and production build check
         run: npm run build
