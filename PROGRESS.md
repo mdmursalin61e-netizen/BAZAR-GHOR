@@ -22,15 +22,27 @@
 
 ## Mobile Performance Patch — included in Phase 1 PR #38
 - Added a touch-device lite rendering stylesheet: hides decorative 3D/WebGL layers, removes continuous animation, blur, filters, heavy shadows, and card tilt on phones.
-- Decorative Hero WebGL, the separate Three.js immersive showcase, and 3D product-card effects load only on desktop pointer devices; the desktop design remains enabled.
-- Mobile Hero becomes a static compact banner; its timed carousel autoplay is disabled on touch devices.
+- The homepage no longer loads Hero WebGL, the immersive Three.js showcase, 3D card tilt, pointer cursor/ripple, or scroll-reveal motion on either desktop or phone.
+- The homepage uses a single static illustrated banner; admin-managed banners, when enabled, display only the first configured image. Banner records are not deleted.
+- The homepage 5-button mobile bottom navigation and lower blue assurance strip have been removed; account, cart, search, and language controls remain in the top header or normal page flow.
 - Product list renders 12 cards per mobile page and 30 per desktop page, with previous/next controls, responsive image dimensions, lazy loading, skeleton state, and retry after API failure.
 - Added a live category directory after Flash Sale, sourced from the already-loaded real product data.
-- Updated the PWA cache version and removed stale mobile/3D assets from its app shell.
+- Updated the PWA cache to v63 and removed stale 3D theme/motion assets from its app shell.
 - Automated regression tests cover the mobile-lite CSS, pagination/retry, desktop-only 3D loading/styles, home-section order, and PWA version/cache policy.
 - VERIFIED: Render deployment `dep-dcdsc3btqb8s739l7dag` is `live`; service startup completed and Render reported `Your service is live`.
 - NOT TESTED: physical Android/iPhone devices, throttled mobile profiling, Lighthouse/mobile lab scores, and actual scroll frame rates. CI and a healthy server do not prove smooth performance on a specific phone.
 - Latest exact-head CI (9cb932e): BAZAR GHOR CI, Validate BAZAR GHOR, and BAZAR GHOR Futuristic CI all passed; npm test, build validation, static/PWA checks, and git diff --check passed.
+
+## Clean Homepage / No-3D Patch — current feature branch
+- Branch: `feature/mobile-clean-header-single-hero` (branched from the deployed main commit).
+- Replaced the carousel with one static illustrated hero banner on PC and phones; admin banner API remains read-only and shows only the first configured image when custom banners are enabled.
+- Moved mobile account/cart/language controls into the top appbar; removed the fixed five-item bottom app navigation and lower payment/delivery/returns strip.
+- Kept the existing real-data product catalogue, 12-item mobile pagination, 30-item desktop pagination, Flash Sale, home categories, image loading states, retry handling, wishlist/cart/checkout handlers.
+- Removed homepage loads of Three.js hero/showcase/card tilt, scroll-motion script, 3D theme/full-immersive CSS, and the animated bag-to-cart overlay. Add-to-cart business logic remains; its decorative animation hook is a no-op.
+- Simplified the shared interaction engine to the bilingual language toggle only; no WebGL renderer, requestAnimationFrame loop, cursor, tilt, ripple, or decorative scroll observer is started by it.
+- PWA shell now uses `bazar-ghor-pwa-v63-clean-home` and precaches the new clean-home stylesheet.
+- No production database migration or data mutation is part of this patch. COD/bKash/Nagad checkout and order processing code are untouched.
+- Status: code committed to the feature branch; CI and Render deployment are pending.
 
 ## GitHub housekeeping
 - One isolated test file was inadvertently committed to main (commit 0552153); it contained only automated test code and did not alter storefront code or database data.

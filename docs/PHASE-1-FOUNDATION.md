@@ -73,3 +73,19 @@ All three GitHub Actions workflows passed on the final mobile-performance featur
 ## Production deployment
 
 Phase 1 PR #38 was merged into `main` as commit `a3e64baf67ac42367c3c986e3e04d887ee77f84a`. Render deployment `dep-dcdsc3btqb8s739l7dag` reached `live`; startup logs showed the server listening on port 10000, the existing runtime migrations completed, and Render announced that the service was live. The new additive migration `009_platform_foundation.sql` was not applied. The password-reset feature remains disabled until a verified sender is configured; persistent object storage is not configured. No production product/order/customer/payment rows were intentionally deleted or reset.
+
+## Clean single-banner homepage / no-3D patch
+
+The current feature branch simplifies the homepage and removes decorative 3D workloads:
+
+- Only one hero banner is shown on desktop and mobile. The default banner is static SVG artwork; when the existing Admin banner service is enabled, the first configured banner image replaces it. Other saved banner records remain untouched.
+- The five-button fixed mobile bottom navigation and the lower assurance strip (safe payment / delivery / returns) are removed.
+- Account, cart, search, and English/Bangla controls are kept in the top appbar or normal page sections. The filter control appears at the top during search results, not as another fixed bottom button.
+- The product catalogue remains directly below the hero. Real product data, mobile pagination (12 items), desktop pagination (30), Flash Sale, categories, skeleton/loading/retry states, cart and checkout handlers are retained.
+- Homepage 3D/WebGL hero/showcase, card depth/tilt, animated bag-to-cart overlay, scroll-reveal engine and other decorative pointer effects are removed. Product add-to-cart still uses the same business handler; only its visual packing animation is disabled.
+- The shared visual engine is reduced to the language switch only; it no longer creates WebGL, requestAnimationFrame loops, cursor/ripple effects or motion observers.
+- PWA cache version is v63 and now includes the clean-home stylesheet instead of the old 3D/motion preloads.
+
+### Safety and verification
+
+No database migration, product/order/payment record mutation, or checkout logic change is included. COD, bKash, Nagad and order processing remain untouched. CI and Render deployment for this feature branch are pending. Physical Android/iPhone performance profiling and actual scrolling frame-rate measurement remain NOT TESTED until a real device can be exercised.
