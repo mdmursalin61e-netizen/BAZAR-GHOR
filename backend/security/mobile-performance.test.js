@@ -96,8 +96,8 @@ test("home product and flash sale categories remain connected to real catalog da
 test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
     const worker = read("service-worker.js");
     assert.match(worker, /bazar-ghor-pwa-v64-mobile-trust-language/);
-    assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
-    assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
+    assert.match(worker, /storefront-clean-home\.css\?v=20261211-mobile-scroll-2/);
+    assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-trust-2/);
     assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|futuristic-motion-system/);
     assert.match(worker, /\/pages\/forgot-password/);
     assert.match(worker, /\/pages\/password-reset/);
