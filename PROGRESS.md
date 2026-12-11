@@ -76,3 +76,14 @@
 - Migration `009_platform_foundation.sql` remains unapplied and must not be applied to production without a verified Neon backup.
 - NOT TESTED: browser/mobile manual role-by-role flows, real-world Admin dashboard data review, and COD/bKash/Nagad end-to-end checkout regression. The PR did not modify the existing checkout implementation; CI is not a payment-provider test.
 - No production data was deleted or reset.
+
+## FORM 6 — Next-Level Growth Master (2026-12-11)
+- New branch: `feature/next-level-growth-master`, branched from deployed `main` commit `b635cb946e36d5e62857116daa2d2f04d5dc4bb4`. Reviewed `PROGRESS.md` first and merged PR history #1–#45. Open PRs #46–#48 are not merged and are not counted as production features.
+- Part A audit: see `docs/FORM6_GROWTH_AUDIT.md`. Render confirms the current production `main` deploy is `live`; app logs show database migrations finished/server started, with no error-level app logs or 5xx request logs in the inspected 2026-12-11 14:45–16:43 UTC window. Live browser UI verification is NOT TESTED because the public host could not be opened from the execution environment.
+- Part B partial implementation: added `assets/personalization.js` for browser-local recently viewed items and category-weighted recommendations based only on current `/api/products` records. Recommendations exclude viewed/out-of-stock items and do not invent trends, local popularity, stock, or purchase history.
+- Added `personalization_enabled` Admin master setting using existing `app_settings` key/value storage; default is false. Public settings return only the boolean flag. No schema migration was required or applied.
+- Added customer controls to turn personalization off (which clears local history) or clear history while leaving it enabled. Browser storage contains product IDs and view timestamps only; no account identity or browsing history is sent to the server. Updated the Privacy Policy accordingly.
+- Added responsive styles and 8 unit tests for feature gating, view tracking, duplicate ordering, opt-out, clear/fresh opt-in, expiry/invalid records, category-based recommendations, stock filtering and history bounds. Added the suite to `npm test`.
+- Updated all three GitHub Actions workflow push filters to run on `feature/**` branches.
+- Parts C–J remain NOT DONE or PARTLY DONE as detailed in `docs/FORM6_GROWTH_AUDIT.md`. AI assistant, video/live selling, area/slot delivery promises, full campaign engine, pay-later/wallet, live loyalty/referral, event funnel and A/B testing require new backed workflows and/or credentials; browser widths and Lighthouse have not been tested.
+- Production safety: no database writes/migrations, no image/media deletion, no order/customer data changes, no checkout/COD/bKash/Nagad changes and no Render deploy. The feature is branch-only and disabled by default.
