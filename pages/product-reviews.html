@@ -1,312 +1,107 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex, nofollow">
-<title>Product Reviews | BAZAR GHOR</title>
-
-<style>
-:root {
-    --navy: #101c3a;
-    --blue: #2457d6;
-    --background: #f4f6fb;
-    --surface: #ffffff;
-    --text: #202b42;
-    --muted: #68758d;
-    --border: #e3e8f1;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: var(--background);
-    color: var(--text);
-}
-
-header {
-    background: var(--navy);
-    color: white;
-    padding: 20px;
-}
-
-.header-inner {
-    max-width: 1050px;
-    margin: auto;
-}
-
-header a {
-    color: white;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.container {
-    max-width: 1050px;
-    margin: 35px auto;
-    padding: 0 18px;
-}
-
-.card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 24px;
-    margin-bottom: 20px;
-}
-
-h1, h2, h3 {
-    margin-top: 0;
-}
-
-.muted {
-    color: var(--muted);
-    line-height: 1.6;
-}
-
-.rating {
-    color: #e6a000;
-    font-size: 27px;
-    letter-spacing: 3px;
-}
-
-input, textarea {
-    width: 100%;
-    padding: 13px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin: 8px 0 16px;
-    font: inherit;
-}
-
-textarea {
-    min-height: 130px;
-    resize: vertical;
-}
-
-label {
-    font-weight: bold;
-}
-
-button {
-    background: var(--blue);
-    color: white;
-    border: 0;
-    border-radius: 8px;
-    padding: 13px 20px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-}
-
-.stars {
-    display: flex;
-    gap: 8px;
-    margin: 10px 0 20px;
-}
-
-.stars button {
-    padding: 5px;
-    background: transparent;
-    color: #c4cad5;
-    font-size: 32px;
-}
-
-.stars button.selected {
-    color: #e6a000;
-}
-
-.review-item {
-    border-top: 1px solid var(--border);
-    padding: 18px 0;
-}
-
-.verified {
-    color: #16804a;
-    font-size: 13px;
-    font-weight: bold;
-}
-
-.status {
-    padding: 12px;
-    border-radius: 8px;
-    background: #eef3ff;
-    margin-top: 15px;
-    display: none;
-}
-
-@media(max-width:600px) {
-    .card {
-        padding: 18px;
-    }
-}
-</style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f36f21"><meta name="robots" content="noindex,nofollow">
+<meta name="description" content="পণ্যের যাচাইকৃত ক্রেতা রিভিউ দেখুন এবং যোগ্য হলে নিজের অভিজ্ঞতা জানান।">
+<title>পণ্যের রিভিউ | BAZAR GHOR</title>
 <link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
-<link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-crystal-glass-2">
-<link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
-<link rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261208-motion-1">
+<link rel="stylesheet" href="/assets/css/storefront-polish.css?v=20261211-polish-1">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri",Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--bgh-border);padding:13px 18px}
+.header-inner,main{width:min(960px,100%);margin:auto}.header-inner{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:900;color:var(--bgh-ink)}.brand small{display:block;color:var(--bgh-muted);font-size:10px}
+nav{display:flex;gap:8px;flex-wrap:wrap}nav a{padding:8px 11px;border-radius:999px;background:var(--bgh-brand-soft);color:#934417;font-size:12px;font-weight:800}
+main{padding:24px 16px 50px}.panel{background:#fff;border:1px solid var(--bgh-border);border-radius:16px;padding:20px;margin:14px 0;box-shadow:var(--bgh-shadow)}
+h1{font-size:25px;margin:0 0 6px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--bgh-muted);font-size:13px;line-height:1.7}
+label{display:block;font-size:12px;font-weight:800;margin:12px 0 5px}input,select,textarea{width:100%;padding:11px;background:#fff;border:1px solid var(--bgh-border);border-radius:9px}
+textarea{min-height:100px;resize:vertical}button[type=submit],#loadButton{border:0;border-radius:9px;background:var(--bgh-brand);color:#fff;padding:11px 16px;font-weight:900;margin-top:12px}
+button:disabled{opacity:.55;cursor:not-allowed}#reviewStatus,#formStatus{font-size:12px;line-height:1.6;margin-top:10px}
+.review-item{padding:14px 0;border-bottom:1px solid var(--bgh-border)}.review-item:last-child{border-bottom:0}
+.stars{color:#d98b16;letter-spacing:1px}.verified{color:var(--bgh-success);font-size:11px;font-weight:800}
+.review-item p{line-height:1.7;overflow-wrap:anywhere}.summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.score{font-size:32px;font-weight:900;color:var(--bgh-brand)}.empty{padding:20px;border:1px dashed var(--bgh-border);text-align:center;color:var(--bgh-muted)}
+footer{text-align:center;padding:22px;color:var(--bgh-muted);font-size:12px}
+@media(max-width:600px){header{padding:11px}main{padding:18px 12px 36px}.panel{padding:15px}h1{font-size:21px}}
+</style>
 </head>
-
 <body>
-
-<header>
-    <div class="header-inner">
-        <a href="/">BAZAR GHOR</a>
-        <span style="float:right">Customer Reviews</span>
-    </div>
-</header>
-
-<main class="container">
-
-    <section class="card">
-        <h1>Customer Reviews</h1>
-        <p class="muted">
-            Share your genuine shopping experience.
-            Your feedback helps other customers.
-        </p>
-
-        <div class="rating" id="averageRating">☆☆☆☆☆</div>
-
-        <p class="muted" id="reviewSummary">
-            Product rating information will appear here.
-        </p>
-    </section>
-
-    <section class="card">
-
-        <h2>Write a Review</h2>
-
-        <p class="muted">
-            Sign in with your customer account before submitting a review.
-        </p>
-
-        <form id="reviewForm">
-
-            <label for="productId">Product ID</label>
-            <input
-                id="productId"
-                type="number"
-                min="1"
-                required
-                placeholder="Enter product ID"
-            >
-
-            <label>Choose Your Rating</label>
-
-            <div class="stars" id="starPicker">
-                <button type="button" data-rating="1" aria-label="1 star">★</button>
-                <button type="button" data-rating="2" aria-label="2 stars">★</button>
-                <button type="button" data-rating="3" aria-label="3 stars">★</button>
-                <button type="button" data-rating="4" aria-label="4 stars">★</button>
-                <button type="button" data-rating="5" aria-label="5 stars">★</button>
-            </div>
-
-            <input id="rating" type="hidden" value="0">
-
-            <label for="reviewTitle">Review Title</label>
-            <input
-                id="reviewTitle"
-                maxlength="150"
-                placeholder="Write a short title"
-                required
-            >
-
-            <label for="reviewText">Your Review</label>
-            <textarea
-                id="reviewText"
-                maxlength="3000"
-                placeholder="Share your experience..."
-                required
-            ></textarea>
-
-            <button type="submit">Submit Review</button>
-
-            <div class="status" id="formStatus" role="status"></div>
-
-        </form>
-
-    </section>
-
-    <section class="card">
-
-        <h2>Customer Feedback</h2>
-
-        <div id="reviewsList">
-            <p class="muted">
-                Approved customer reviews will appear here
-                after the review API is connected.
-            </p>
-        </div>
-
-    </section>
-
-</main>
-
+<header><div class="header-inner"><a class="brand" href="/">বাজার ঘর<small>BAZAR GHOR · Verified reviews</small></a><nav aria-label="প্রধান নেভিগেশন"><a href="/">হোম</a><a href="/pages/my-account.html">অ্যাকাউন্ট</a></nav></div></header>
+<main>
+<section class="panel"><h1>পণ্যের যাচাইকৃত রিভিউ</h1>
+<p class="muted">শুধু Admin অনুমোদিত রিভিউ এখানে দেখানো হয়। রিভিউ জমা দিতে হলে পণ্যটি পেমেন্টসহ ডেলিভারি পাওয়া থাকতে হবে।</p>
+<label for="productId">Product ID</label><div style="display:flex;gap:8px;align-items:center">
+<input id="productId" type="number" min="1" inputmode="numeric" placeholder="পণ্যের ID লিখুন" style="min-width:0">
+<button id="loadButton" type="button">দেখুন</button></div><p id="reviewStatus" class="muted" role="status" aria-live="polite"></p></section>
+<section class="panel" id="reviewsPanel" hidden><h2>ক্রেতাদের মতামত</h2><div id="summary" class="summary"></div><div id="reviewsList"></div></section>
+<section class="panel" id="formPanel" hidden><h2>আপনার কেনা পণ্যের রিভিউ দিন</h2>
+<p class="muted">আপনার রিভিউ প্রথমে Admin review-এর জন্য যাবে। অনুমোদনের পরই সবার কাছে দেখা যাবে।</p>
+<form id="reviewForm">
+<label for="rating">রেটিং</label><select id="rating" required><option value="5">★★★★★ — ৫ তারা</option><option value="4">★★★★☆ — ৪ তারা</option><option value="3">★★★☆☆ — ৩ তারা</option><option value="2">★★☆☆☆ — ২ তারা</option><option value="1">★☆☆☆☆ — ১ তারা</option></select>
+<label for="reviewTitle">শিরোনাম (ঐচ্ছিক)</label><input id="reviewTitle" maxlength="150" placeholder="সংক্ষিপ্ত শিরোনাম">
+<label for="reviewText">আপনার অভিজ্ঞতা *</label><textarea id="reviewText" minlength="5" maxlength="2000" required placeholder="পণ্যটি সম্পর্কে আপনার সত্যিকারের অভিজ্ঞতা লিখুন"></textarea>
+<label for="photoUrl">ছবির URL (ঐচ্ছিক)</label><input id="photoUrl" type="url" maxlength="1000" placeholder="https://...">
+<button id="submitButton" type="submit">রিভিউ জমা দিন</button><p id="formStatus" role="status" aria-live="polite"></p></form></section>
+</main><footer>© 2026 বাজার ঘর (BAZAR GHOR)</footer>
 <script>
 "use strict";
-
-const starButtons = document.querySelectorAll(
-    "#starPicker button"
-);
-
-const ratingInput = document.getElementById("rating");
-
-starButtons.forEach(button => {
-
-    button.addEventListener("click", () => {
-
-        const selected = Number(button.dataset.rating);
-
-        ratingInput.value = String(selected);
-
-        starButtons.forEach(star => {
-
-            star.classList.toggle(
-                "selected",
-                Number(star.dataset.rating) <= selected
-            );
-
-        });
-
-    });
-
-});
-
-document.getElementById("reviewForm").addEventListener(
-    "submit",
-    event => {
-
-        event.preventDefault();
-
-        const status = document.getElementById("formStatus");
-
-        if (Number(ratingInput.value) < 1) {
-
-            status.textContent = "Please select a star rating.";
-            status.style.display = "block";
-
-            return;
-
-        }
-
-        status.textContent =
-            "Review interface is ready. Backend connection and customer login are required before submission.";
-
-        status.style.display = "block";
-
-    }
-);
-</script>
-
-<script src="/assets/js/universal-3d-experience.js?v=20261208-ultra-1" defer></script>
-<script src="/assets/js/futuristic-motion-system.js?v=20261208-motion-1" defer></script>
-</body>
-</html>
+(function(){
+ const $=id=>document.getElementById(id), tokenKey="bazarGhorCustomerToken";
+ let currentProductId="";
+ function hasToken(){try{return Boolean(localStorage.getItem(tokenKey));}catch(error){return false;}}
+ function setStatus(message,isError){$("reviewStatus").textContent=message||"";$("reviewStatus").style.color=isError?"#c12b37":"";}
+ function headers(){const value={"Content-Type":"application/json"};try{const token=localStorage.getItem(tokenKey)||"";if(token)value.Authorization="Bearer "+token;}catch(error){}return value;}
+ async function request(url,options){
+  const response=await fetch(url,Object.assign({credentials:"include",cache:"no-store",headers:headers()},options||{}));
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||data.success===false){const error=new Error(data.message||"অনুরোধ সম্পন্ন হয়নি।");error.status=response.status;throw error;}
+  return data;
+ }
+ function safePhoto(value){try{const url=new URL(String(value||""));return url.protocol==="https:"?url.href:"";}catch(error){return "";}}
+ function renderReviews(data){
+  const summary=data.summary||{},count=Math.max(0,Number(summary.total_reviews)||0),average=Math.max(0,Math.min(5,Number(summary.average_rating)||0));
+  $("summary").replaceChildren();const score=document.createElement("strong");score.className="score";score.textContent=count?average.toFixed(1)+"/5":"—";
+  const detail=document.createElement("span");detail.className="muted";detail.textContent=count?count+"টি অনুমোদিত রিভিউ":"এখনো কোনো অনুমোদিত রিভিউ নেই";$("summary").append(score,detail);
+  $("reviewsList").replaceChildren();const reviews=Array.isArray(data.reviews)?data.reviews:[];
+  if(!reviews.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="এই পণ্যে এখনো কোনো অনুমোদিত রিভিউ নেই।";$("reviewsList").append(empty);return;}
+  reviews.forEach(review=>{
+   const article=document.createElement("article");article.className="review-item";const heading=document.createElement("div");
+   const customer=document.createElement("strong");customer.textContent=review.customer_name||"যাচাইকৃত ক্রেতা";
+   const rating=Math.max(0,Math.min(5,Number(review.rating)||0));const stars=document.createElement("span");stars.className="stars";stars.textContent=" "+"★".repeat(rating)+"☆".repeat(5-rating);heading.append(customer,stars);article.append(heading);
+   if(review.is_verified_purchase){const verified=document.createElement("div");verified.className="verified";verified.textContent="✓ যাচাইকৃত ক্রেতা";article.append(verified);}
+   if(review.review_title){const title=document.createElement("h3");title.textContent=review.review_title;article.append(title);}
+   const body=document.createElement("p");body.textContent=review.review_text||"";article.append(body);
+   const photo=safePhoto(review.photo_url);if(photo){const link=document.createElement("a");link.href=photo;link.target="_blank";link.rel="noopener noreferrer";link.textContent="ক্রেতার দেওয়া ছবি দেখুন";article.append(link);}
+   if(review.admin_reply){const reply=document.createElement("p");reply.className="muted";reply.textContent="বাজার ঘরের উত্তর: "+review.admin_reply;article.append(reply);}
+   $("reviewsList").append(article);
+  });
+ }
+ async function loadProduct(){
+  const id=String($("productId").value||"").trim();if(!/^[1-9][0-9]*$/.test(id)){setStatus("সঠিক Product ID লিখুন।",true);return;}
+  currentProductId=id;$("loadButton").disabled=true;$("reviewsPanel").hidden=true;$("formPanel").hidden=true;setStatus("রিভিউ লোড হচ্ছে...");
+  try{
+   const data=await request("/api/products/"+encodeURIComponent(id)+"/reviews");renderReviews(data);$("reviewsPanel").hidden=false;
+   if(!hasToken()){setStatus("রিভিউ দিতে Customer Account-এ লগইন করুন।");return;}
+   let eligibility;
+   try{eligibility=await request("/api/customer/products/"+encodeURIComponent(id)+"/review-eligibility");}
+   catch(error){if(error.status===401){setStatus("রিভিউ দিতে Customer Account-এ আবার লগইন করুন।");return;}throw error;}
+   if(eligibility.eligible){$("formPanel").hidden=false;setStatus("আপনি এই পণ্যের রিভিউ দিতে পারবেন।");}
+   else setStatus("রিভিউ দিতে হলে এই পণ্যটি পেমেন্টসহ ডেলিভারি পাওয়া থাকতে হবে।");
+  }catch(error){setStatus(error.message||"রিভিউ লোড করা যায়নি।",true);}
+  finally{$("loadButton").disabled=false;}
+ }
+ $("loadButton").addEventListener("click",loadProduct);
+ $("productId").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();loadProduct();}});
+ $("reviewForm").addEventListener("submit",async event=>{
+  event.preventDefault();if(!currentProductId)return;$("submitButton").disabled=true;$("formStatus").textContent="রিভিউ জমা হচ্ছে...";
+  try{
+   const result=await request("/api/customer/products/"+encodeURIComponent(currentProductId)+"/reviews",{method:"POST",body:JSON.stringify({rating:Number($("rating").value),review_title:$("reviewTitle").value.trim(),review_text:$("reviewText").value.trim(),photo_url:$("photoUrl").value.trim()})});
+   $("formStatus").textContent=result.message||"রিভিউ জমা হয়েছে; Admin অনুমোদনের অপেক্ষায় আছে।";$("reviewForm").reset();$("formPanel").hidden=true;
+  }catch(error){$("formStatus").textContent=error.message||"রিভিউ জমা দেওয়া যায়নি।";}
+  finally{$("submitButton").disabled=false;}
+ });
+ const params=new URLSearchParams(location.search),initial=params.get("product")||params.get("id")||"";
+ if(initial){$("productId").value=initial;loadProduct();}
+})();
+</script></body></html>
