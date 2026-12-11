@@ -202,3 +202,8 @@ body:not(:has(.market-header)) textarea:focus-visible{
  body:not(:has(.market-header)) .page-container,
  body:not(:has(.market-header)) .admin-container{width:calc(100% - 20px)!important}
 }
+
+body:not(:has(.market-header)) main{
+ width:min(100% - 32px,1200px)!important;max-width:1200px!important;
+ margin-left:auto!important;margin-right:auto!important;
+}
