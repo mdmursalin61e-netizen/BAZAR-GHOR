@@ -10,7 +10,7 @@
     "db:setup": "node backend/setup-database.js",
     "check": "node scripts/validate-project.js",
     "build": "npm run check",
-    "test": "node --test backend/security/foundation.test.js backend/security/mobile-performance.test.js backend/security/personalization.test.js backend/security/order-again.test.js"
+    "test": "node --test backend/security/foundation.test.js backend/security/mobile-performance.test.js backend/security/personalization.test.js backend/security/order-again.test.js backend/security/product-video.test.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
