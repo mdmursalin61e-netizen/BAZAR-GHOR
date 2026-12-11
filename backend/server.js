@@ -7993,7 +7993,7 @@ app.patch("/api/admin/team/:id", requireAdmin, requireSuperAdmin, async (req, re
                 email = ${email},
                 role = ${role},
                 is_active = ${isActive},
-                updated_at = NOW()
+                updated_at = GREATEST(NOW(), updated_at + INTERVAL '1 millisecond')
             WHERE id = ${req.params.id}
             RETURNING id, name, email, role, is_active, created_at, updated_at
         `;
