@@ -209,6 +209,7 @@
         }
     </style>
 <link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+<link rel="stylesheet" href="/assets/css/admin-dashboard-workspace.css?v=20261212-admin-workspace-1">
 <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-crystal-glass-2">
   <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
   <link rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261208-motion-1">
@@ -239,6 +240,7 @@
             <a href="/pages/services.html">◇ Services</a>
             <a href="/pages/messages.html">✉ Messages</a>
             <a href="/pages/security-center.html">🔐 Security & Audit</a>
+            <a href="/pages/admin-team.html" id="adminTeamLink" hidden>👥 Admin Team</a>
         </nav>
 
         <div class="menu-title">System</div>
@@ -333,111 +335,8 @@
 
 </div>
 
-<script>
-    async function loadOperationalSummary() {
-        try {
-            const ordersRes = await fetch("/api/admin/orders", {
-                credentials: "include",
-                cache: "no-store"
-            });
+<script src="/assets/js/admin-dashboard-workspace.js?v=20261212-admin-workspace-1"></script>
 
-            if (ordersRes.ok) {
-                const ordersData = await ordersRes.json();
-                const orders = Array.isArray(ordersData.orders) ? ordersData.orders : [];
-                const pendingApproval = orders.filter(o => (o.approval_status || "pending") === "pending").length;
-                const activeDelivery = orders.filter(o => !["delivered", "cancelled"].includes(String(o.delivery_status || "").toLowerCase())).length;
-
-                document.getElementById("pendingApprovalsCount").textContent = pendingApproval;
-                document.getElementById("activeDeliveriesSummary").textContent =
-                    `Active deliveries: ${activeDelivery} of ${orders.length} total orders`;
-            }
-
-        } catch {
-            // Keep secondary counters clean if optional endpoints are unavailable
-        }
-    }
-
-    async function loadDashboard() {
-        const status = document.getElementById("dashboardStatus");
-
-        try {
-            const adminResponse = await fetch("/api/admin/me", {
-                credentials: "include",
-                cache: "no-store"
-            });
-
-            const adminData = await adminResponse.json();
-
-            if (!adminResponse.ok || !adminData.success) {
-                window.location.href = "/pages/admin.html";
-                return;
-            }
-
-            document.getElementById("adminName").textContent =
-                adminData.admin.name || adminData.admin.email;
-
-            const statsResponse = await fetch("/api/admin/dashboard-stats", {
-                credentials: "include",
-                cache: "no-store"
-            });
-
-            const statsData = await statsResponse.json();
-
-            if (!statsResponse.ok || !statsData.success) {
-                throw new Error(statsData.message || "Could not load statistics.");
-            }
-
-            const stats = statsData.statistics;
-
-            document.getElementById("totalProducts").textContent =
-                stats.totalProducts ?? 0;
-
-            document.getElementById("totalOrders").textContent =
-                stats.totalOrders ?? 0;
-
-            document.getElementById("totalCustomers").textContent =
-                stats.totalCustomers ?? 0;
-
-            document.getElementById("totalMessages").textContent =
-                stats.totalMessages ?? 0;
-
-            document.getElementById("totalBusinessAccounts").textContent =
-                stats.totalBusinessAccounts ?? 0;
-
-            status.textContent =
-                "Admin authenticated. Dashboard statistics loaded successfully.";
-
-            status.className = "success";
-
-            loadOperationalSummary();
-
-        } catch (error) {
-            console.error("Dashboard error:", error);
-            status.textContent = "Error: " + error.message;
-            status.className = "error";
-        }
-    }
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-        try {
-            const response = await fetch("/api/admin/logout", {
-                method: "POST",
-                credentials: "include"
-            });
-
-            if (!response.ok) {
-                throw new Error("Logout failed.");
-            }
-
-            window.location.href = "/pages/admin.html";
-
-        } catch (error) {
-            alert("Logout failed. Please try again.");
-  }
-    });
-
-    loadDashboard();
-</script>
 
 <script src="/assets/seo.js" defer></script>
   <script src="/assets/js/universal-3d-experience.js?v=20261208-ultra-1" defer></script>

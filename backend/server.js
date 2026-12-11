@@ -15,7 +15,7 @@ const createSupplierProductsRouter = require("./supplier-products");
 const createSupplierAuth = require("./supplier-auth");
 const createMarketplaceSellerRouter = require("./marketplace-sellers");
 const { createPasswordResetRouter } = require("./routes/password-reset");
-const { requirePermission } = require("./security/permissions");
+const { requirePermission, canAccessAdminApi, canAccessAdminPage, normalizeAdminRole, isSuperAdmin, getAdminRoleLabel } = require("./security/permissions");
 const objectStorage = require("./services/object-storage");
 
 const app = express();
@@ -566,7 +566,7 @@ async function requireAdmin(req, res, next) {
 
     try {
         const admins = await sql`
-            SELECT id, name, email, role, is_active
+            SELECT id, name, email, role, is_active, updated_at
             FROM admins
             WHERE id = ${decoded.sub}
             LIMIT 1
@@ -576,12 +576,28 @@ async function requireAdmin(req, res, next) {
             clearAdminCookie(res);
             return bad(res, "Admin account is inactive.", 401);
         }
-        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
-        if (!["admin", "super_admin"].includes(adminRole)) {
-            return bad(res, "This account does not have full administrator access.", 403);
+        const adminRole = normalizeAdminRole(admins[0].role);
+        if (!adminRole) {
+            clearAdminCookie(res);
+            return bad(res, "Administrator role is not configured.", 403);
+        }
+        const accountVersion = admins[0].updated_at ? new Date(admins[0].updated_at).getTime() : 0;
+        if (Number(decoded.av || 0) !== accountVersion) {
+            clearAdminCookie(res);
+            return bad(res, "Administrator session was changed. Please login again.", 401);
         }
 
         req.admin = admins[0];
+        if (!canAccessAdminApi(admins[0].role, req.method, (req.baseUrl || "") + req.path)) {
+            void writeAdminAudit({
+                req,
+                admin: { id: admins[0].id, email: admins[0].email },
+                action: "admin_permission_denied",
+                statusCode: 403,
+                details: { method: req.method, path: (req.baseUrl || "") + req.path, role: adminRole }
+            });
+            return bad(res, "এই কাজটি করার অনুমতি আপনার নেই।", 403);
+        }
 
         // audit:admin-mutation
         if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
@@ -636,7 +652,7 @@ async function requireAdminPage(req, res, next) {
 
     try {
         const admins = await sql`
-            SELECT id, name, email, role, is_active
+            SELECT id, name, email, role, is_active, updated_at
             FROM admins
             WHERE id = ${decoded.sub}
             LIMIT 1
@@ -645,9 +661,26 @@ async function requireAdminPage(req, res, next) {
             clearAdminCookie(res);
             return res.redirect(302, loginPath);
         }
-        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
-        if (!["admin", "super_admin"].includes(adminRole)) {
-            return res.status(403).type("text").send("This account does not have full administrator access.");
+        const adminRole = normalizeAdminRole(admins[0].role);
+        if (!adminRole) {
+            clearAdminCookie(res);
+            return res.status(403).type("text").send("Administrator role is not configured.");
+        }
+        const accountVersion = admins[0].updated_at ? new Date(admins[0].updated_at).getTime() : 0;
+        if (Number(decoded.av || 0) !== accountVersion) {
+            clearAdminCookie(res);
+            return res.redirect(302, loginPath);
+        }
+        const requestedPage = path.basename(req.path || "").toLowerCase();
+        if (!canAccessAdminPage(admins[0].role, requestedPage)) {
+            void writeAdminAudit({
+                req,
+                admin: { id: admins[0].id, email: admins[0].email },
+                action: "admin_page_permission_denied",
+                statusCode: 403,
+                details: { path: req.path, role: adminRole }
+            });
+            return res.status(403).type("text").send("এই Admin পেজটি দেখার অনুমতি আপনার নেই।");
         }
         req.admin = admins[0];
         res.setHeader("Cache-Control", "no-store, private");
@@ -1663,6 +1696,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "admin-audit-demo.html",
     "admin-security-demo.html",
     "admin-security.html",
+    "admin-team.html",
     "analytics.html",
     "banner-editor.html",
     "coupon-management.html",
@@ -1674,6 +1708,12 @@ const ADMIN_ONLY_PAGES = new Set([
     "marketplace-sellers.html",
     "messages.html",
     "notification-management.html",
+    "orders.html",
+    "products.html",
+    "categories.html",
+    "settings.html",
+    "returns.html",
+    "messages-pro.html",
     "order-management.html",
     "payments.html",
     "product-bulk-management.html",
@@ -1683,6 +1723,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "returns-management.html",
     "review-management.html",
     "security-center.html",
+    "services.html",
     "shipping-management.html",
     "stock-movements.html",
     "suppliers.html",
@@ -3170,7 +3211,13 @@ const SETTING_KEYS = [
     "courier_api_enabled",
     "courier_provider",
     "courier_api_url",
-    "contact_email"
+    "contact_email",
+    "business_address",
+    "business_hours",
+    "bkash_number",
+    "nagad_number",
+    "bkash_payment_enabled",
+    "nagad_payment_enabled"
 ];
 
 async function getSettings(fresh = false) {
@@ -3182,8 +3229,12 @@ async function getSettings(fresh = false) {
     const rows = await sql`SELECT key, value FROM app_settings`;
     const settings = {
         delivery_charge: 0,
-        bkash_number: "",
-        nagad_number: "",
+        bkash_number: ONLINE_PAYMENT_NUMBERS.bkash,
+        nagad_number: ONLINE_PAYMENT_NUMBERS.nagad,
+        bkash_payment_enabled: ONLINE_PAYMENT_NUMBERS.bkash ? "true" : "false",
+        nagad_payment_enabled: ONLINE_PAYMENT_NUMBERS.nagad ? "true" : "false",
+        business_address: "",
+        business_hours: "",
         whatsapp_number: "",
         contact_email: "",
         facebook_url: "",
@@ -3217,12 +3268,14 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
             success: true,
             settings: {
                 delivery_charge: settings.delivery_charge,
-                nagad_number: ONLINE_PAYMENT_NUMBERS.nagad,
-                bkash_number: ONLINE_PAYMENT_NUMBERS.bkash,
-                bkash_payment_enabled: Boolean(ONLINE_PAYMENT_NUMBERS.bkash),
-                nagad_payment_enabled: Boolean(ONLINE_PAYMENT_NUMBERS.nagad),
+                nagad_number: settings.nagad_number,
+                bkash_number: settings.bkash_number,
+                bkash_payment_enabled: String(settings.bkash_payment_enabled) === "true" && Boolean(settings.bkash_number),
+                nagad_payment_enabled: String(settings.nagad_payment_enabled) === "true" && Boolean(settings.nagad_number),
                 whatsapp_number: settings.whatsapp_number,
                 contact_email: settings.contact_email,
+                business_address: settings.business_address,
+                business_hours: settings.business_hours,
                 facebook_url: settings.facebook_url
             }
         });
@@ -4951,8 +5004,11 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             return bad(res, "Unsupported payment method.");
         }
 
+        const paymentSettings = await getSettings();
         if (ONLINE_METHODS.includes(paymentMethod)) {
-            if (!ONLINE_PAYMENT_NUMBERS[paymentMethod]) {
+            const merchantNumber = str(paymentSettings[paymentMethod + "_number"]);
+            const paymentEnabled = String(paymentSettings[paymentMethod + "_payment_enabled"]) === "true" && Boolean(merchantNumber);
+            if (!paymentEnabled) {
                 return bad(
                     res,
                     "এই পেমেন্ট পদ্ধতি এখন বন্ধ আছে। অফিসিয়াল Merchant নম্বর কনফিগার করা হয়নি। Cash on Delivery ব্যবহার করুন।",
@@ -4964,6 +5020,17 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     res,
                     "Please enter a valid transaction reference (3-100 characters)."
                 );
+            }
+            const duplicateReference = await sql`
+                SELECT id
+                FROM orders
+                WHERE payment_method = ${paymentMethod}
+                  AND LOWER(BTRIM(payment_reference)) = LOWER(BTRIM(${paymentReference}))
+                  AND payment_status IN ('pending_verification', 'paid')
+                LIMIT 1
+            `;
+            if (duplicateReference.length) {
+                return bad(res, "এই Transaction Reference অন্য অর্ডারে ব্যবহার করা হয়েছে। সঠিক Transaction ID দিন।", 409);
             }
         } else if (paymentReference) {
             return bad(
@@ -5039,7 +5106,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             }
         }
 
-        const settings = await getSettings();
+        const settings = paymentSettings;
         const deliveryCharge = Number(settings.delivery_charge) || 0;
 
         if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
@@ -7747,7 +7814,7 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
         }
 
         const rows = await sql`
-            SELECT id, name, email, role, password_hash, is_active
+            SELECT id, name, email, role, password_hash, is_active, updated_at
             FROM admins
             WHERE LOWER(email) = ${cleanEmail}
             LIMIT 1
@@ -7757,7 +7824,7 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
         const hashToCheck = admin && admin.password_hash ? admin.password_hash : DUMMY_PASSWORD_HASH;
         const match = await bcrypt.compare(password, hashToCheck);
 
-        if (!admin || !admin.is_active || !match) {
+        if (!admin || !admin.is_active || !match || !normalizeAdminRole(admin.role)) {
 
             // audit:admin-login-failed
             await writeAdminAudit({
@@ -7785,7 +7852,7 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
             statusCode: 200
         });
 const token = jwt.sign(
-            { type: "admin", role: admin.role || "admin" },
+            { type: "admin", role: normalizeAdminRole(admin.role), av: admin.updated_at ? new Date(admin.updated_at).getTime() : 0 },
             JWT_SECRET,
             { subject: String(admin.id), expiresIn: COOKIE_MAX_AGE, algorithm: "HS256" }
         );
@@ -7794,7 +7861,7 @@ const token = jwt.sign(
         return res.json({
             success: true,
             message: "Admin login successful.",
-            admin: { id: admin.id, name: admin.name, email: admin.email, role: admin.role }
+            admin: { id: admin.id, name: admin.name, email: admin.email, role: normalizeAdminRole(admin.role), roleLabel: getAdminRoleLabel(admin.role), sessionExpiresInSeconds: COOKIE_MAX_AGE }
         });
     } catch (error) {
         console.error("Admin login error:", error);
@@ -7808,8 +7875,172 @@ app.post("/api/admin/logout", (req, res) => {
 });
 
 app.get("/api/admin/me", requireAdmin, (req, res) => {
-    return res.json({ success: true, admin: req.admin });
+    return res.json({
+        success: true,
+        admin: {
+            ...req.admin,
+            role: normalizeAdminRole(req.admin.role),
+            roleLabel: getAdminRoleLabel(req.admin.role),
+            sessionExpiresInSeconds: COOKIE_MAX_AGE
+        }
+    });
 });
+
+
+function requireSuperAdmin(req, res, next) {
+    if (!req.admin || !isSuperAdmin(req.admin.role)) {
+        return bad(res, "Only a Super Admin can manage administrator accounts.", 403);
+    }
+    return next();
+}
+
+const ADMIN_MANAGED_ROLES = new Set(["super_admin", "manager", "order_staff", "support_agent"]);
+
+// Administrator records use the existing admins table. Password hashes are never returned.
+app.get("/api/admin/team", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        const admins = await sql`
+            SELECT id, name, email, role, is_active, created_at, updated_at
+            FROM admins
+            ORDER BY is_active DESC, created_at ASC, id ASC
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({
+            success: true,
+            admins: admins.map(item => ({
+                ...item,
+                role: normalizeAdminRole(item.role),
+                roleLabel: getAdminRoleLabel(item.role)
+            }))
+        });
+    } catch (error) {
+        console.error("Admin team list error:", error);
+        return bad(res, "Could not load administrator accounts.", 500);
+    }
+});
+
+app.post("/api/admin/team", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        const name = str(req.body?.name);
+        const email = str(req.body?.email).toLowerCase();
+        const role = normalizeAdminRole(req.body?.role);
+        const password = req.body?.password;
+        const confirmPassword = req.body?.confirmPassword;
+        const confirmSuperAdmin = req.body?.confirmSuperAdmin === true;
+
+        if (name.length < 2 || name.length > 120) return bad(res, "নাম ২ থেকে ১২০ অক্ষরের মধ্যে লিখুন।");
+        if (!EMAIL_REGEX.test(email) || email.length > 255) return bad(res, "সঠিক ইমেইল ঠিকানা লিখুন।");
+        if (!role || !ADMIN_MANAGED_ROLES.has(role)) return bad(res, "সঠিক Admin role নির্বাচন করুন।");
+        if (role === "super_admin" && !confirmSuperAdmin) return bad(res, "Super Admin account তৈরির জন্য আলাদা confirmation প্রয়োজন।");
+        if (typeof password !== "string" || password.length < 12 || password.length > 128) {
+            return bad(res, "পাসওয়ার্ড ১২ থেকে ১২৮ অক্ষরের মধ্যে হতে হবে।");
+        }
+        if (password !== confirmPassword) return bad(res, "দুইটি পাসওয়ার্ড মিলছে না।");
+
+        const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const created = await sql`
+            INSERT INTO admins (name, email, password_hash, role, is_active, updated_at)
+            VALUES (${name}, ${email}, ${passwordHash}, ${role}, TRUE, NOW())
+            RETURNING id, name, email, role, is_active, created_at, updated_at
+        `;
+        return res.status(201).json({
+            success: true,
+            message: "নতুন Admin account তৈরি হয়েছে।",
+            admin: {
+                ...created[0],
+                role: normalizeAdminRole(created[0].role),
+                roleLabel: getAdminRoleLabel(created[0].role)
+            }
+        });
+    } catch (error) {
+        if (error && error.code === "23505") return bad(res, "এই ইমেইল দিয়ে Admin account আগে থেকেই আছে।", 409);
+        console.error("Admin team create error:", error);
+        return bad(res, "Admin account তৈরি করা যায়নি।", 500);
+    }
+});
+
+app.patch("/api/admin/team/:id", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid administrator ID.");
+        const rows = await sql`
+            SELECT id, name, email, role, is_active
+            FROM admins
+            WHERE id = ${req.params.id}
+            LIMIT 1
+        `;
+        if (!rows.length) return bad(res, "Administrator account not found.", 404);
+
+        const existing = rows[0];
+        const name = req.body?.name === undefined ? existing.name : str(req.body.name);
+        const email = req.body?.email === undefined ? existing.email : str(req.body.email).toLowerCase();
+        const role = req.body?.role === undefined ? normalizeAdminRole(existing.role) : normalizeAdminRole(req.body.role);
+        const isActive = req.body?.is_active === undefined ? Boolean(existing.is_active) : req.body.is_active;
+
+        if (name.length < 2 || name.length > 120) return bad(res, "নাম ২ থেকে ১২০ অক্ষরের মধ্যে লিখুন।");
+        if (!EMAIL_REGEX.test(email) || email.length > 255) return bad(res, "সঠিক ইমেইল ঠিকানা লিখুন।");
+        if (!role || !ADMIN_MANAGED_ROLES.has(role)) return bad(res, "সঠিক Admin role নির্বাচন করুন।");
+        if (typeof isActive !== "boolean") return bad(res, "Account status must be true or false.");
+        if (Number(existing.id) === Number(req.admin.id) && (!isActive || role !== normalizeAdminRole(existing.role))) {
+            return bad(res, "নিজের Super Admin role বা active status এখান থেকে পরিবর্তন করা যাবে না।", 409);
+        }
+        if (isSuperAdmin(existing.role) && (role !== "super_admin" || !isActive)) {
+            return bad(res, "Super Admin account এই পেজ থেকে demote বা deactivate করা যাবে না।", 409);
+        }
+
+        const updated = await sql`
+            UPDATE admins
+            SET name = ${name},
+                email = ${email},
+                role = ${role},
+                is_active = ${isActive},
+                updated_at = GREATEST(NOW(), updated_at + INTERVAL '1 millisecond')
+            WHERE id = ${req.params.id}
+            RETURNING id, name, email, role, is_active, created_at, updated_at
+        `;
+        return res.json({
+            success: true,
+            message: "Admin account update হয়েছে।",
+            admin: {
+                ...updated[0],
+                role: normalizeAdminRole(updated[0].role),
+                roleLabel: getAdminRoleLabel(updated[0].role)
+            }
+        });
+    } catch (error) {
+        if (error && error.code === "23505") return bad(res, "এই ইমেইল দিয়ে অন্য Admin account আছে।", 409);
+        console.error("Admin team update error:", error);
+        return bad(res, "Admin account update করা যায়নি।", 500);
+    }
+});
+
+app.post("/api/admin/team/:id/reset-password", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid administrator ID.");
+        const password = req.body?.newPassword;
+        const confirmPassword = req.body?.confirmPassword;
+        if (typeof password !== "string" || password.length < 12 || password.length > 128) {
+            return bad(res, "নতুন পাসওয়ার্ড ১২ থেকে ১২৮ অক্ষরের মধ্যে হতে হবে।");
+        }
+        if (password !== confirmPassword) return bad(res, "দুইটি পাসওয়ার্ড মিলছে না।");
+        const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const updated = await sql`
+            UPDATE admins
+            SET password_hash = ${passwordHash},
+                updated_at = GREATEST(NOW(), updated_at + INTERVAL '1 millisecond')
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+        if (!updated.length) return bad(res, "Administrator account not found.", 404);
+        return res.json({
+            success: true,
+            message: "পাসওয়ার্ড পরিবর্তন হয়েছে। আগের session মেয়াদ শেষ হলে বা পরবর্তী request-এ invalid হবে।"
+        });
+    } catch (error) {
+        console.error("Admin team password reset error:", error);
+        return bad(res, "Admin password reset করা যায়নি।", 500);
+    }
+});
+
 
 // =====================================
 // ADMIN CHANGE PASSWORD API
@@ -7889,7 +8120,8 @@ app.post(
 
             await sql`
                 UPDATE admins
-                SET password_hash = ${newHash}
+                SET password_hash = ${newHash},
+                    updated_at = GREATEST(NOW(), updated_at + INTERVAL '1 millisecond')
                 WHERE id = ${admin.id}
             `;
 
@@ -8088,6 +8320,137 @@ app.get("/api/admin/dashboard-stats", requireAdmin, async (req, res) => {
 });
 
 // =====================================
+
+
+app.get("/api/admin/dashboard-overview", requireAdmin, async (req, res) => {
+    try {
+        const isDate = value => typeof value === "string" &&
+            /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+            !Number.isNaN(Date.parse(value + "T00:00:00Z")) &&
+            new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+        const from = req.query.from === undefined ? today : String(req.query.from);
+        const to = req.query.to === undefined ? today : String(req.query.to);
+        if (!isDate(from) || !isDate(to) || from > to) {
+            return bad(res, "সঠিক তারিখের সীমা নির্বাচন করুন।");
+        }
+        const daySpan = (Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000;
+        if (daySpan > 366) return bad(res, "একবারে সর্বোচ্চ ৩৬৭ দিনের রিপোর্ট দেখা যাবে।");
+
+        const [summaryRows, dailySales, recentOrders, bestSellers, counts, returnCounts, openMessages] = await Promise.all([
+            sql`
+                SELECT
+                    COUNT(*)::INTEGER AS orders_count,
+                    COALESCE(SUM(total_amount) FILTER (WHERE status NOT IN ('cancelled', 'rejected')), 0)::NUMERIC(14,2) AS sales_amount,
+                    COUNT(*) FILTER (WHERE status = 'pending')::INTEGER AS pending_orders,
+                    COUNT(*) FILTER (WHERE payment_status = 'pending_verification')::INTEGER AS pending_payments,
+                    COUNT(*) FILTER (WHERE status = 'delivered')::INTEGER AS delivered_orders,
+                    COUNT(*) FILTER (WHERE payment_status = 'paid')::INTEGER AS paid_orders
+                FROM orders
+                WHERE COALESCE(is_archived, FALSE) = FALSE
+                  AND COALESCE(is_deleted, FALSE) = FALSE
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+            `,
+            sql`
+                SELECT TO_CHAR(created_at::date, 'YYYY-MM-DD') AS date,
+                       COUNT(*)::INTEGER AS orders,
+                       COALESCE(SUM(total_amount) FILTER (WHERE status NOT IN ('cancelled', 'rejected')), 0)::NUMERIC(14,2) AS sales
+                FROM orders
+                WHERE COALESCE(is_archived, FALSE) = FALSE
+                  AND COALESCE(is_deleted, FALSE) = FALSE
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+                GROUP BY created_at::date
+                ORDER BY created_at::date ASC
+            `,
+            sql`
+                SELECT id, order_number, customer_name, customer_phone, total_amount,
+                       status, payment_status, created_at
+                FROM orders
+                WHERE COALESCE(is_archived, FALSE) = FALSE
+                  AND COALESCE(is_deleted, FALSE) = FALSE
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+                ORDER BY created_at DESC, id DESC
+                LIMIT 10
+            `,
+            sql`
+                SELECT oi.product_id,
+                       COALESCE(oi.product_name, p.name, 'Unknown product') AS product_name,
+                       SUM(oi.quantity)::INTEGER AS quantity_sold,
+                       COALESCE(SUM(oi.line_total), 0)::NUMERIC(14,2) AS sales_amount
+                FROM order_items oi
+                INNER JOIN orders o ON o.id = oi.order_id
+                LEFT JOIN products p ON p.id = oi.product_id
+                WHERE COALESCE(o.is_archived, FALSE) = FALSE
+                  AND COALESCE(o.is_deleted, FALSE) = FALSE
+                  AND o.status NOT IN ('cancelled', 'rejected')
+                  AND o.created_at >= ${from}::date
+                  AND o.created_at < (${to}::date + INTERVAL '1 day')
+                GROUP BY oi.product_id, COALESCE(oi.product_name, p.name, 'Unknown product')
+                ORDER BY quantity_sold DESC, sales_amount DESC
+                LIMIT 5
+            `,
+            sql`
+                SELECT
+                    (SELECT COUNT(*)::INTEGER FROM products
+                        WHERE is_active = TRUE AND COALESCE(is_archived, FALSE) = FALSE) AS active_products,
+                    (SELECT COUNT(*)::INTEGER FROM products p
+                        LEFT JOIN product_stock_thresholds t ON t.product_id = p.id
+                        WHERE p.is_active = TRUE AND COALESCE(p.is_archived, FALSE) = FALSE
+                          AND p.stock_quantity <= COALESCE(t.low_stock_threshold, 5)) AS low_stock_products,
+                    (SELECT COUNT(*)::INTEGER FROM customers
+                        WHERE COALESCE(is_archived, FALSE) = FALSE
+                          AND created_at >= ${from}::date
+                          AND created_at < (${to}::date + INTERVAL '1 day')) AS new_customers
+            `,
+            sql`
+                SELECT
+                    COUNT(*) FILTER (WHERE status NOT IN ('rejected', 'refunded'))::INTEGER AS open_returns,
+                    COUNT(*) FILTER (WHERE status = 'requested')::INTEGER AS requested_returns
+                FROM return_requests
+                WHERE created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+            `,
+            sql`
+                SELECT COUNT(*)::INTEGER AS open_messages
+                FROM messages
+                WHERE ticket_status IN ('open', 'in_progress', 'waiting_customer')
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+            `
+        ]);
+
+        const summary = summaryRows[0] || {};
+        const extra = counts[0] || {};
+        const returns = returnCounts[0] || {};
+        const overview = {
+            range: { from, to },
+            orders: Number(summary.orders_count || 0),
+            sales: Number(summary.sales_amount || 0),
+            pendingOrders: Number(summary.pending_orders || 0),
+            pendingPayments: Number(summary.pending_payments || 0),
+            deliveredOrders: Number(summary.delivered_orders || 0),
+            paidOrders: Number(summary.paid_orders || 0),
+            returnsOpen: Number(returns.open_returns || 0),
+            returnsRequested: Number(returns.requested_returns || 0),
+            newCustomers: Number(extra.new_customers || 0),
+            activeProducts: Number(extra.active_products || 0),
+            lowStockProducts: Number(extra.low_stock_products || 0),
+            openMessages: Number(openMessages[0]?.open_messages || 0),
+            dailySales,
+            recentOrders,
+            bestSellers
+        };
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, overview });
+    } catch (error) {
+        console.error("Admin dashboard overview error:", error);
+        return bad(res, "ড্যাশবোর্ডের রিপোর্ট লোড করা যায়নি।", 500);
+    }
+});
+
 
 // =====================================================
 // ADMIN CUSTOMERS MANAGEMENT API
@@ -9155,6 +9518,74 @@ app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
     } catch (error) {
         console.error("Admin update product error:", error);
         return bad(res, "Could not update product.", 500);
+    }
+});
+
+app.post("/api/admin/products/:id/duplicate", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid product ID.");
+        const rows = await sql`
+            WITH source AS MATERIALIZED (
+                SELECT *
+                FROM products
+                WHERE id = ${req.params.id}
+                LIMIT 1
+            ),
+            new_product AS (
+                INSERT INTO products (
+                    name, description, price, discount_enabled, discount_percent,
+                    stock_quantity, image_url, image_urls, category, is_active, supplier_id,
+                    model_3d_url, view_360_urls
+                )
+                SELECT
+                    LEFT(source.name || ' (Copy)', 200),
+                    source.description,
+                    source.price,
+                    FALSE,
+                    0,
+                    0,
+                    source.image_url,
+                    source.image_urls,
+                    source.category,
+                    FALSE,
+                    NULL,
+                    NULL,
+                    '[]'::jsonb
+                FROM source
+                RETURNING id, name, price, category, is_active, stock_quantity
+            ),
+            copied_links AS (
+                INSERT INTO product_links (
+                    product_id, title, url, platform, visibility, sort_order, created_by_role, created_by_id
+                )
+                SELECT
+                    new_product.id,
+                    original_link.title,
+                    original_link.url,
+                    original_link.platform,
+                    original_link.visibility,
+                    original_link.sort_order,
+                    'admin',
+                    ${req.admin.id}
+                FROM product_links original_link
+                CROSS JOIN new_product
+                WHERE original_link.product_id = ${req.params.id}
+                RETURNING id
+            )
+            SELECT new_product.*,
+                   (SELECT COUNT(*)::INTEGER FROM copied_links) AS copied_link_count
+            FROM new_product
+        `;
+        if (!rows.length) return bad(res, "Product not found.", 404);
+        clearPublicCache("products");
+        return res.status(201).json({
+            success: true,
+            message: "একটি inactive draft copy তৈরি হয়েছে। প্রকাশের আগে stock ও price যাচাই করুন।",
+            product: rows[0]
+        });
+    } catch (error) {
+        console.error("Admin duplicate product error:", error);
+        return bad(res, "Could not duplicate product.", 500);
     }
 });
 
@@ -10287,6 +10718,19 @@ app.post(
                     );
                 }
 
+                const duplicateReference = await sql`
+                    SELECT id
+                    FROM orders
+                    WHERE id <> ${id}
+                      AND payment_method = ${order.payment_method}
+                      AND LOWER(BTRIM(payment_reference)) = LOWER(BTRIM(${order.payment_reference}))
+                      AND payment_status IN ('pending_verification', 'paid')
+                    LIMIT 1
+                `;
+                if (duplicateReference.length) {
+                    return bad(res, "এই Transaction Reference অন্য অর্ডারে ব্যবহৃত হয়েছে। Payment approve করা যাবে না।", 409);
+                }
+
                 if (
                     action === "verify_online" &&
                     req.body?.manual_confirmation !== true
@@ -10824,6 +11268,24 @@ app.put("/api/admin/settings", requireAdmin, async (req, res) => {
             (publicEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(publicEmail))
         ) {
             return bad(res, "Please enter a valid public business email.");
+        }
+        const address = String(body.business_address ?? "").trim();
+        if (body.business_address !== undefined && address.length > 500) return bad(res, "Business address must be 500 characters or fewer.");
+        const hours = String(body.business_hours ?? "").trim();
+        if (body.business_hours !== undefined && hours.length > 160) return bad(res, "Business hours must be 160 characters or fewer.");
+        for (const field of ["bkash_number", "nagad_number"]) {
+            if (body[field] !== undefined) {
+                const value = String(body[field] || "").trim();
+                const digits = value.replace(/\D/g, "");
+                if (value && (digits.length < 10 || digits.length > 15)) {
+                    return bad(res, "সঠিক "+field+" merchant number লিখুন।");
+                }
+            }
+        }
+        for (const field of ["bkash_payment_enabled", "nagad_payment_enabled"]) {
+            if (body[field] !== undefined && !["true", "false"].includes(String(body[field]))) {
+                return bad(res, "Payment method toggle value must be true or false.");
+            }
         }
         for (const key of SETTING_KEYS) {
             if (body[key] !== undefined) {

@@ -1537,6 +1537,7 @@
                                 ? `<button type="button" class="edit" onclick="restoreProduct(${p.id})">Restore</button>
                                    <button type="button" class="delete" onclick="permanentlyDeleteProduct(${p.id})">Delete permanently</button>`
                                 : `<button type="button" class="edit" onclick="startEditProduct(${p.id})">Edit</button>
+                                   <button type="button" class="edit" onclick="duplicateProduct(${p.id})">Duplicate</button>
                                    <button type="button" class="delete" onclick="deleteProduct(${p.id})">Archive</button>`}
                         </div>
                     </td>
@@ -1598,6 +1599,18 @@
         updateDiscountPreview();
         showMessage("");
     });
+
+    window.duplicateProduct = async function(id) {
+        const original=products.find(item=>Number(item.id)===Number(id));
+        if(!original)return;
+        if(!confirm("এই পণ্যের একটি inactive draft copy তৈরি করবেন? নতুন copy-তে stock ০ থাকবে এবং website-এ প্রকাশ হবে না।"))return;
+        try{
+            const result=await api(`/api/admin/products/${encodeURIComponent(id)}/duplicate`,{method:"POST"});
+            showMessage(result.message||"Draft copy তৈরি হয়েছে।",true);
+            showingArchivedProducts=false;
+            await loadProducts();
+        }catch(error){showMessage(error.message);}
+    };
 
     window.deleteProduct = async function(id) {
         if (!confirm("Archive this product? It will disappear from the public website and inventory, while its order and stock history remains saved.")) return;

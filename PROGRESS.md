@@ -61,3 +61,14 @@
 - Configure and verify S3-compatible object storage before removing local upload fallback.
 - Continue with the remaining marketplace phases after this mobile release.
 - Verify on a real phone when available; do not infer actual frame rate from CI or server status.
+
+## Admin Panel + Website Sync — PR #45 (2026-12-11)
+- Branch: `feature/admin-panel-roles-sync`; base is `main` at `7c5c900833815dd52e3ead3234bb62be6a62c33c`. Branch is 29 commits ahead and 0 behind main. Main has not been modified by this work.
+- Implemented: date-range Admin dashboard with database-backed aggregates; role matrix for Super Admin, Manager, Order Staff, and Support Agent; default-deny access for unknown Admin API routes; server-side Admin page access; Admin team management; role-aware navigation; Support Management now directs staff to the real Messages Inbox.
+- Added regression tests for role normalization, route/page permissions, unknown routes, destructive operations, and marketplace paths.
+- Fixed the static payment-safety validator to accept the branch's settings-driven Merchant guard (payment must be enabled and a Merchant destination must be configured). This changes validation only; the existing checkout implementation was not modified by this validator fix.
+- VERIFIED on exact PR head `4608a523b41b498d150a644a687b5f53c8544b81`: all three GitHub Actions workflows passed. `npm ci` completed with 0 reported vulnerabilities; `npm test` passed 27/27 tests; `npm run build`, static project validation, PWA manifest validation, lint/typecheck optional steps, and `git diff --check` passed.
+- NOT TESTED: browser/mobile manual role-by-role flows, live Neon database sync/cache behavior, COD/bKash/Nagad real checkout regression, and Render deployment.
+- Migration `009_platform_foundation.sql` remains unapplied and is not part of this Admin PR's required runtime path. Do not apply it to production without a verified Neon backup.
+- PR #45 remains open. No production merge or Render deployment has been performed. Keep deployment separate until live database and payment regression checks are completed.
+- Current branch head: `4608a523b41b498d150a644a687b5f53c8544b81`.

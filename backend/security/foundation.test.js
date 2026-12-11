@@ -46,7 +46,7 @@ test("role matrix separates customer, seller, support, and admin", () => {
 test("authenticated request context resolves to one least-privilege role", () => {
   assert.equal(permissions.getRequestRole({ customer: { id: 7, is_archived: false } }), "customer");
   assert.equal(permissions.getRequestRole({ supplier: { id: 4, status: "active" } }), "seller");
-  assert.equal(permissions.getRequestRole({ admin: { id: 1, role: "support" } }), "support");
+  assert.equal(permissions.getRequestRole({ admin: { id: 1, role: "support" } }), "support_agent");
   assert.equal(permissions.getRequestRole({ admin: { id: 1, role: "unknown" } }), null);
 });
 test("reset tokens are stored as one-way SHA-256 digests", () => {
@@ -64,4 +64,79 @@ test("object storage stays disabled until all settings exist", () => {
     OBJECT_STORAGE_SECRET_ACCESS_KEY: "test-secret",
     OBJECT_STORAGE_PUBLIC_BASE_URL: "https://cdn.example.test"
   }), true);
+});
+
+
+test("legacy admin role remains backward-compatible Super Admin access", () => {
+  assert.equal(permissions.normalizeAdminRole("admin"), "super_admin");
+  assert.equal(permissions.normalizeAdminRole("super_admin"), "super_admin");
+  assert.equal(permissions.canAccessAdminApi("admin", "DELETE", "/api/admin/products/1"), true);
+  assert.equal(permissions.canAccessAdminPage("admin", "admin-team.html"), true);
+});
+
+test("Manager role has operational permissions but cannot manage accounts or security", () => {
+  assert.equal(permissions.normalizeAdminRole("manager"), "manager");
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/dashboard-overview"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "PATCH", "/api/admin/products/10"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/audit-logs"), false);
+  assert.equal(permissions.canAccessAdminApi("manager", "POST", "/api/admin/team"), false);
+  assert.equal(permissions.canAccessAdminPage("manager", "settings.html"), true);
+  assert.equal(permissions.canAccessAdminPage("manager", "admin-team.html"), false);
+});
+
+test("Order Staff can handle orders and payment checks but cannot edit the catalogue", () => {
+  assert.equal(permissions.canAccessAdminApi("order_staff", "GET", "/api/admin/orders"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/orders/42/status"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/orders/42/payment-verification"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/products/10"), false);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/settings"), false);
+  assert.equal(permissions.canAccessAdminPage("order_staff", "payments.html"), true);
+  assert.equal(permissions.canAccessAdminPage("order_staff", "products.html"), false);
+});
+
+test("Support Agent can manage support messages but cannot view payments or customer exports", () => {
+  assert.equal(permissions.normalizeAdminRole("support"), "support_agent");
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/messages"), true);
+  assert.equal(permissions.canAccessAdminApi("support_agent", "PATCH", "/api/admin/messages/8/status"), true);
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/payments"), false);
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/customers/export.csv"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "messages.html"), true);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "orders.html"), false);
+});
+
+test("unknown restricted-role endpoints are denied by default and sensitive routes are mapped", () => {
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/unmapped-secret"), false);
+  assert.equal(permissions.canAccessAdminApi("manager", "PATCH", "/api/admin/orders/4/payment-history/archive"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "PATCH", "/api/admin/orders/4/payment-verification"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/security-summary"), false);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/team/5"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "admin-team.html"), false);
+});
+
+
+test("all operational Admin roles can read their own session identity without dashboard access", () => {
+  for (const role of ["manager", "order_staff", "support_agent"]) {
+    assert.equal(permissions.canAccessAdminApi(role, "GET", "/api/admin/me"), true);
+  }
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/dashboard-stats"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "dashboard.html"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "messages.html"), true);
+});
+
+test("restricted Admin roles cannot perform destructive delete operations", () => {
+  for (const role of ["manager", "order_staff", "support_agent"]) {
+    assert.equal(permissions.canAccessAdminApi(role, "DELETE", "/api/admin/products/7"), false);
+    assert.equal(permissions.canAccessAdminApi(role, "DELETE", "/api/admin/orders/7"), false);
+  }
+  assert.equal(permissions.canAccessAdminApi("super_admin", "DELETE", "/api/admin/products/7"), true);
+});
+
+test("marketplace router paths are classified for manager seller permissions", () => {
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/marketplace/sellers"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "GET", "/api/admin/marketplace/sellers"), false);
+});
+
+test("unknown Admin roles cannot reach the Admin API or pages", () => {
+  assert.equal(permissions.canAccessAdminApi("unknown", "GET", "/api/admin/dashboard-stats"), false);
+  assert.equal(permissions.canAccessAdminPage("unknown", "dashboard.html"), false);
 });
