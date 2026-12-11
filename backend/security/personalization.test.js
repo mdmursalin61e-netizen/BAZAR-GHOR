@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const personalization = require("../services/personalization");
+const personalization = require("../../assets/personalization");
 
 function createStorage() {
     const values = new Map();
