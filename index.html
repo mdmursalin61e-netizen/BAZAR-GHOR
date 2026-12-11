@@ -4616,6 +4616,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
   <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
+  <link rel="stylesheet" href="/assets/css/homepage-professional-polish.css?v=20261211-header-layout-1">
 </head>
 
 <body>
@@ -4641,22 +4642,10 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <span aria-hidden="true">⌕</span>
       <input type="search" id="searchInput" placeholder="কি খুঁজছেন?" aria-label="পণ্য খুঁজুন" autocomplete="off" enterkeyhint="search" inputmode="search" autocapitalize="off" spellcheck="false">
       <button type="submit" class="market-search-button">খুঁজুন</button>
-      <button type="button" class="market-search-clear" id="clearSearchBtn" aria-label="Search মুছুন">×</button>
+      <button type="button" class="market-search-clear" id="clearSearchBtn" aria-label="Search মুছুন" hidden>×</button>
       <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="পণ্যের পরামর্শ" hidden></div>
     </form>
     <div class="market-actions">
-      <a class="market-category-link" href="/pages/store-categories.html" aria-label="সব ক্যাটাগরি">▦ <span>ক্যাটাগরি</span></a>
-      <a class="market-help-link" href="/pages/customer-support.html" aria-label="Help and Service">
-  <span class="market-help-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 13v-1a9 9 0 0 1 18 0v1"/>
-      <rect x="3" y="12" width="4" height="7" rx="2"/>
-      <rect x="17" y="12" width="4" height="7" rx="2"/>
-      <path d="M19 19a3 3 0 0 1-3 3h-2"/>
-    </svg>
-  </span>
-  <span>Help &amp; Service</span>
-</a>
 <a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
       <button type="button" id="accountBtn" class="market-account" aria-label="অ্যাকাউন্ট" title="অ্যাকাউন্ট">
         <svg class="market-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4670,7 +4659,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   </div>
 </header>
 
-<nav class="market-primary-nav" aria-label="প্রধান নেভিগেশন"><div class="market-primary-nav-inner"><a class="nav-highlight" href="#home">হোম</a><a href="/pages/store-categories.html">সব ক্যাটাগরি</a><a href="#products">সেরা পণ্য</a><a href="#flash-sale">অফার জোন</a><a href="/pages/advanced-product-search.html">পণ্য খুঁজুন</a><a href="/pages/track-order.html">অর্ডার ট্র্যাক</a><a href="/pages/customer-support.html">কাস্টমার কেয়ার</a></div></nav>
+<nav class="market-primary-nav" aria-label="প্রধান নেভিগেশন"><div class="market-primary-nav-inner"><a class="nav-highlight" href="#home">হোম</a><a href="#home-categories">ক্যাটাগরি</a><a href="#products">পণ্য</a><a href="#flash-sale">অফার</a><a href="/pages/track-order.html">অর্ডার ট্র্যাক</a></div></nav>
 
 <main class="market-main">
   <div id="categoryButtons" aria-hidden="true" style="display:none!important"></div>
@@ -4721,7 +4710,17 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
 
 
-<section class="market-section" id="products">
+  <section class="market-section home-category-section" id="home-categories">
+    <div class="market-section-heading">
+      <div><h2><span>▦</span> জনপ্রিয় ক্যাটাগরি</h2><p>আপনার প্রয়োজনীয় পণ্য সহজে খুঁজে নিন</p></div>
+      <a href="/pages/store-categories.html">সব ক্যাটাগরি ›</a>
+    </div>
+    <div class="home-category-grid" id="homeCategoryGrid" aria-live="polite">
+      <div class="msg-box">ক্যাটাগরি লোড হচ্ছে...</div>
+    </div>
+  </section>
+
+  <section class="market-section" id="products">
     <div class="market-section-heading">
       <div><h2><span>🔥</span> আজকের সেরা পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
       <a href="#products">সব দেখুন ›</a>
@@ -4743,15 +4742,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
     <div class="products market-products" id="flashSaleList"><div class="msg-box">অফার লোড হচ্ছে...</div></div>
   </section>
 
-  <section class="market-section home-category-section" id="home-categories">
-    <div class="market-section-heading">
-      <div><h2><span>▦</span> জনপ্রিয় ক্যাটাগরি</h2><p>আপনার প্রয়োজনীয় পণ্য সহজে খুঁজে নিন</p></div>
-      <a href="/pages/store-categories.html">সব ক্যাটাগরি ›</a>
-    </div>
-    <div class="home-category-grid" id="homeCategoryGrid" aria-live="polite">
-      <div class="msg-box">ক্যাটাগরি লোড হচ্ছে...</div>
-    </div>
-  </section>
+
 
   <section id="services" class="market-section services-section">
     <div class="market-section-heading">
@@ -5445,15 +5436,10 @@ function productCardHTML(p, priorityImage=false){
   <strong class="price">৳${money(pr.final)}</strong>
   ${pr.on ? `<span class="bazar-discount-badge">${Math.round(pr.pct)}% OFF</span>` : ""}
 </div>
-${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} সাশ্রয় করছেন · ${Math.round(pr.pct)}% SAVE</div>` : ""}
-        <div class="product-rating" aria-label="পণ্যের রেটিং">
-          <span class="product-rating-stars">${ratingStars}</span>
-          ${ratingCount>0?`<strong>${ratingAverage.toFixed(1)}</strong><small>${ratingCount}টি রিভিউ</small>`:`<small>নতুন · এখনো রিভিউ নেই</small>`}
-        </div>
-        <div class="old-price-row">${pr.on?`<span class="old-price">৳${money(pr.price)}</span><span class="save-text">Save ৳${money(pr.saved)}</span>`:""}</div>
+
+        ${ratingCount>0?`<div class="product-rating" aria-label="পণ্যের রেটিং"><span class="product-rating-stars">${ratingStars}</span><strong>${ratingAverage.toFixed(1)}</strong><small>${ratingCount}টি রিভিউ</small></div>`:""}
         <div class="product-actions">
-          <button type="button" class="view-btn" data-view="${p.id}">বিস্তারিত</button>
-          <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ"}</button>
+          <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ করুন"}</button>
         </div>
       </div>
     </article>
