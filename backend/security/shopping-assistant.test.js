@@ -43,6 +43,8 @@ test("specific unmatched questions do not receive unrelated products", () => {
 });
 
 test("generic discovery questions receive a bounded sample of actual products", () => {
+    assert.deepEqual(assistant.tokenize("পণ্য দেখাও"), []);
+    assert.deepEqual(assistant.tokenize("what products do you have?"), []);
     const products = Array.from({ length: 20 }, (_, i) => ({
         id: i + 1, name: "Product " + (i + 1), category: "General",
         price: 10, stock_quantity: 1
