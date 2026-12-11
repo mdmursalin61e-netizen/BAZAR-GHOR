@@ -17,6 +17,8 @@ const createMarketplaceSellerRouter = require("./marketplace-sellers");
 const { createPasswordResetRouter } = require("./routes/password-reset");
 const { requirePermission, canAccessAdminApi, canAccessAdminPage, normalizeAdminRole, isSuperAdmin, getAdminRoleLabel } = require("./security/permissions");
 const objectStorage = require("./services/object-storage");
+const createShoppingAssistant = require("./services/shopping-assistant");
+const shoppingAssistant = createShoppingAssistant();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -443,6 +445,8 @@ const imageUploadLimiter = makeLimiter(15 * 60 * 1000, 30,
     "Too many image uploads. Please try again later.");
 const publicTrackingLimiter = makeLimiter(15 * 60 * 1000, 10,
     "Too many tracking attempts. Please try again after 15 minutes.");
+const shoppingAssistantLimiter = makeLimiter(10 * 60 * 1000, 12,
+    "অনেকগুলো প্রশ্ন করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন.");
 
 // =====================================
 // ADMIN COOKIE HELPERS
@@ -3217,7 +3221,8 @@ const SETTING_KEYS = [
     "bkash_number",
     "nagad_number",
     "bkash_payment_enabled",
-    "nagad_payment_enabled"
+    "nagad_payment_enabled",
+    "personalization_enabled"
 ];
 
 async function getSettings(fresh = false) {
@@ -3240,7 +3245,9 @@ async function getSettings(fresh = false) {
         facebook_url: "",
         courier_api_enabled: "false",
         courier_provider: "custom",
-        courier_api_url: ""
+        courier_api_url: "",
+        // Disabled unless an Admin explicitly enables browser-local personalization.
+        personalization_enabled: "false"
     };
 
     for (const row of rows) {
@@ -3276,7 +3283,8 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
                 contact_email: settings.contact_email,
                 business_address: settings.business_address,
                 business_hours: settings.business_hours,
-                facebook_url: settings.facebook_url
+                facebook_url: settings.facebook_url,
+                personalization_enabled: String(settings.personalization_enabled) === "true"
             }
         });
     } catch (error) {
@@ -6282,8 +6290,157 @@ app.post("/api/customer/push/test", requireCustomer, async (req, res) => {
     }
 });
 
-// CONTACT MESSAGES
-// =====================================
+
+ // PROVIDER-GATED READ-ONLY SHOPPING ASSISTANT
+ // =====================================
+ app.get("/api/shopping-assistant/status", (req, res) => {
+     res.setHeader("Cache-Control", "no-store");
+     return res.json({ success: true, enabled: shoppingAssistant.isConfigured() });
+ });
+
+ function getPublishedShoppingPolicyText() {
+     const policyFiles = [
+         "faq.html",
+         "shipping-policy.html",
+         "return-refund-policy.html"
+     ];
+     return policyFiles.map(fileName => {
+         try {
+             const filePath = path.join(__dirname, "..", "pages", fileName);
+             return fs.readFileSync(filePath, "utf8")
+                 .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+                 .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+                 .replace(/<!--[\s\S]*?-->/g, " ")
+                 .replace(/<[^>]+>/g, " ")
+                 .replace(/&nbsp;/gi, " ")
+                 .replace(/&amp;/gi, "&")
+                 .replace(/&quot;/gi, '"')
+                 .replace(/&#39;|&apos;/gi, "'")
+                 .replace(/&lt;/gi, "<")
+                 .replace(/&gt;/gi, ">")
+                 .replace(/\s+/g, " ")
+                 .trim()
+                 .slice(0, 4500);
+         } catch {
+             return "";
+         }
+     }).filter(Boolean).join("\n\n").slice(0, 9000);
+ }
+
+ app.post(
+     "/api/shopping-assistant/chat",
+     shoppingAssistantLimiter,
+     optionalCustomer,
+     async (req, res) => {
+         try {
+             const question = String(req.body?.question ?? "").trim();
+             if (question.length < 2 || question.length > 1000) {
+                 return bad(res, "প্রশ্নটি ২ থেকে ১০০০ অক্ষরের মধ্যে লিখুন।");
+             }
+             if (!shoppingAssistant.isConfigured()) {
+                 return bad(res, "Shopping Assistant এখনো চালু করা হয়নি। Contact Us ব্যবহার করুন।", 503);
+             }
+
+             // Use the same active catalogue and approved-seller conditions as the public products API.
+             const products = await sql`
+                 SELECT
+                     p.id,
+                     p.name,
+                     LEFT(COALESCE(p.description, ''), 700) AS description,
+                     p.category,
+                     CASE
+                         WHEN p.discount_enabled = TRUE AND p.discount_percent > 0
+                         THEN ROUND(p.price * (1 - p.discount_percent / 100.0), 2)
+                         ELSE p.price
+                     END AS price,
+                     p.price AS old_price,
+                     CASE WHEN p.discount_enabled = TRUE THEN p.discount_percent ELSE 0 END AS discount_percent,
+                     p.stock_quantity
+                 FROM products p
+                 WHERE p.is_active = TRUE
+                   AND COALESCE(p.is_archived, FALSE) = FALSE
+                   AND NOT EXISTS (
+                       SELECT 1
+                       FROM suppliers marketplace_supplier
+                       INNER JOIN marketplace_seller_profiles marketplace_profile
+                           ON marketplace_profile.id = marketplace_supplier.marketplace_seller_profile_id
+                       WHERE marketplace_supplier.id = p.supplier_id
+                         AND (
+                             marketplace_profile.status <> 'approved'
+                             OR marketplace_supplier.status <> 'active'
+                         )
+                   )
+                 ORDER BY p.id DESC
+                 LIMIT 400
+             `;
+
+             let customerOrders = [];
+             if (req.customer && req.body?.include_my_orders === true) {
+                 const orders = await sql`
+                     SELECT id, order_number, status, payment_status, delivery_status, created_at
+                     FROM orders
+                     WHERE customer_id = ${req.customer.id}
+                     ORDER BY id DESC
+                     LIMIT 5
+                 `;
+                 const orderIds = orders.map(order => order.id);
+                 let itemsByOrder = new Map();
+                 if (orderIds.length) {
+                     const items = await sql`
+                         SELECT order_id, product_name, quantity
+                         FROM (
+                             SELECT
+                                 id,
+                                 order_id,
+                                 product_name,
+                                 quantity,
+                                 ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY id ASC) AS item_rank
+                             FROM order_items
+                             WHERE order_id = ANY(${orderIds})
+                         ) limited_order_items
+                         WHERE item_rank <= 10
+                         ORDER BY order_id ASC, id ASC
+                     `;
+                     for (const item of items) {
+                         const key = String(item.order_id);
+                         if (!itemsByOrder.has(key)) itemsByOrder.set(key, []);
+                         itemsByOrder.get(key).push(item);
+                     }
+                 }
+                 customerOrders = orders.map(order => ({
+                     order_number: order.order_number,
+                     status: order.status,
+                     payment_status: order.payment_status,
+                     delivery_status: order.delivery_status,
+                     created_at: order.created_at,
+                     items: itemsByOrder.get(String(order.id)) || []
+                 }));
+             }
+
+             const answer = await shoppingAssistant.answer({
+                 question,
+                 products,
+                 orders: customerOrders,
+                 policyText: getPublishedShoppingPolicyText()
+             });
+
+             res.setHeader("Cache-Control", "no-store");
+             return res.json({ success: true, answer });
+         } catch (error) {
+             if (error?.code === "NOT_CONFIGURED") {
+                 return bad(res, "Shopping Assistant এখনো চালু করা হয়নি। Contact Us ব্যবহার করুন।", 503);
+             }
+             if (error?.code === "INVALID_QUESTION") {
+                 return bad(res, "প্রশ্নটি ২ থেকে ১০০০ অক্ষরের মধ্যে লিখুন।");
+             }
+             console.error("Shopping Assistant error:", error?.code || "unknown");
+             return bad(res, "সহকারী এখন উত্তর দিতে পারছে না। Contact Us ব্যবহার করুন।", 502);
+         }
+     }
+ );
+
+ // =====================================
+ // CONTACT MESSAGES
 
 app.post("/api/contact", contactLimiter, optionalCustomer, async (req, res) => {
     try {
@@ -11286,6 +11443,12 @@ app.put("/api/admin/settings", requireAdmin, async (req, res) => {
             if (body[field] !== undefined && !["true", "false"].includes(String(body[field]))) {
                 return bad(res, "Payment method toggle value must be true or false.");
             }
+        }
+        if (
+            body.personalization_enabled !== undefined &&
+            !["true", "false"].includes(String(body.personalization_enabled))
+        ) {
+            return bad(res, "Personalization toggle value must be true or false.");
         }
         for (const key of SETTING_KEYS) {
             if (body[key] !== undefined) {

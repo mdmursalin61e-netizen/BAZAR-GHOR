@@ -103,6 +103,14 @@ footer{text-align:center;color:var(--muted);padding:15px;font-size:12px}
           <label for="facebook_url">Facebook পেজের লিংক</label>
           <input id="facebook_url" name="facebook_url" type="url" maxlength="1000" placeholder="https://facebook.com/your-page">
         </div>
+        <div class="field full">
+          <label for="personalization_enabled">গ্রাহকের জন্য ব্যক্তিগত পণ্যের সাজেশন</label>
+          <select id="personalization_enabled" name="personalization_enabled">
+            <option value="false">বন্ধ — default</option>
+            <option value="true">চালু</option>
+          </select>
+          <small style="color:var(--muted)">চালু হলে শুধু এই ব্রাউজারে দেখা পণ্যের ID ও সময় ব্যবহার করে একই ক্যাটাগরির বাস্তব পণ্য সাজেস্ট হবে। গ্রাহক চাইলে storefront থেকে বন্ধ করে ইতিহাস মুছতে পারবেন। কোনো customer identity বা browsing history server-এ পাঠানো হয় না।</small>
+        </div>
       </div>
       <div class="actions">
         <button id="saveButton" type="submit">পরিবর্তন সংরক্ষণ করুন</button>
@@ -152,6 +160,7 @@ async function loadSettings() {
     $("bkash_payment_enabled").value = String(settings.bkash_payment_enabled || "false");
     $("nagad_payment_enabled").value = String(settings.nagad_payment_enabled || "false");
     $("facebook_url").value = settings.facebook_url || "";
+    $("personalization_enabled").value = String(settings.personalization_enabled || "false");
     showStatus("সেটিংস লোড হয়েছে।","ok");
   } catch (error) {
     showStatus(error.message || "সেটিংস লোড করা যায়নি।","err");
@@ -216,7 +225,8 @@ $("settingsForm").addEventListener("submit",async event=>{
         nagad_number:$("nagad_number").value.trim(),
         bkash_payment_enabled:$("bkash_payment_enabled").value,
         nagad_payment_enabled:$("nagad_payment_enabled").value,
-        facebook_url:facebook
+        facebook_url:facebook,
+        personalization_enabled:$("personalization_enabled").value
       })
     });
     showStatus("সেটিংস সফলভাবে সংরক্ষিত হয়েছে।","ok");

@@ -76,3 +76,50 @@
 - Migration `009_platform_foundation.sql` remains unapplied and must not be applied to production without a verified Neon backup.
 - NOT TESTED: browser/mobile manual role-by-role flows, real-world Admin dashboard data review, and COD/bKash/Nagad end-to-end checkout regression. The PR did not modify the existing checkout implementation; CI is not a payment-provider test.
 - No production data was deleted or reset.
+
+## FORM 6 — Next-Level Growth Master (2026-12-11)
+- New branch: `feature/next-level-growth-master`, branched from deployed `main` commit `b635cb946e36d5e62857116daa2d2f04d5dc4bb4`. Reviewed `PROGRESS.md` first and merged PR history #1–#45. Open PRs #46–#48 are not merged and are not counted as production features.
+- Part A audit: see `docs/FORM6_GROWTH_AUDIT.md`. Render confirms the current production `main` deploy is `live`; app logs show database migrations finished/server started, with no error-level app logs or 5xx request logs in the inspected 2026-12-11 14:45–16:43 UTC window. Live browser UI verification is NOT TESTED because the public host could not be opened from the execution environment.
+- Part B partial implementation: added `assets/personalization.js` for browser-local recently viewed items and category-weighted recommendations based only on current `/api/products` records. Recommendations exclude viewed/out-of-stock items and do not invent trends, local popularity, stock, or purchase history.
+- Added `personalization_enabled` Admin master setting using existing `app_settings` key/value storage; default is false. Public settings return only the boolean flag. No schema migration was required or applied.
+- Added customer controls to turn personalization off (which clears local history) or clear history while leaving it enabled. Browser storage contains product IDs and view timestamps only; no account identity or browsing history is sent to the server. Updated the Privacy Policy accordingly.
+- Added responsive styles and 8 unit tests for feature gating, view tracking, duplicate ordering, opt-out, clear/fresh opt-in, expiry/invalid records, category-based recommendations, stock filtering and history bounds. Added the suite to `npm test`.
+- Updated all three GitHub Actions workflow push filters to run on `feature/**` branches.
+
+- VERIFIED on functional branch head `e49df93c1552a9763c8b58e55959d80f1deb88c1`: all three GitHub Actions workflows passed. `npm ci`, `npm test` (including the 8 personalization tests), `npm audit` as part of the CI workflow, project/build checks, PWA/static validation, and patch formatting completed successfully. The first test run exposed an incorrect test-only import path; it was corrected and the rerun passed. Browser/device/Lighthouse and provider/database flows remain NOT TESTED.
+- Parts C–J remain NOT DONE or PARTLY DONE as detailed in `docs/FORM6_GROWTH_AUDIT.md`. AI assistant, video/live selling, area/slot delivery promises, full campaign engine, pay-later/wallet, live loyalty/referral, event funnel and A/B testing require new backed workflows and/or credentials; browser widths and Lighthouse have not been tested.
+- Production safety: no database writes/migrations, no image/media deletion, no order/customer data changes, no checkout/COD/bKash/Nagad changes and no Render deploy. The feature is branch-only and disabled by default.
+
+## FORM 6 — Additional safe commerce and retention work (2026-12-11)
+- Added customer "Order Again" from the customer's own order history. It reuses the existing authenticated `/api/customer/orders` result and current public product catalogue; only current product IDs/current stock are considered. Historical price and stock are ignored. Added quantities are capped against current stock minus quantities already in the cart; unavailable/out-of-stock lines are skipped with an explanation. The action only adds items to the cart; it never creates a new order or submits checkout.
+- Added 6 unit tests for current catalogue matching, unavailable/out-of-stock products, stock remaining after existing cart quantity, duplicate historical order lines, invalid identifiers/quantities, and cart-at-stock-limit behavior.
+- Added safe product video playback for public product links containing approved HTTPS YouTube or Vimeo URLs. The product detail view offers click-to-play embeds; third-party iframe requests are not made until the customer presses Play. Embeds are reconstructed from validated provider IDs, not arbitrary URLs. Admin product-link guidance and Privacy Policy were updated. Seller-created links already use the existing public product-links model, so no schema change is required.
+- Added 5 security-focused unit tests for YouTube/Vimeo URL forms, protocol/host/ID validation, embed URL reconstruction, deduplication and video limit.
+- Updated `npm test` to include the order-again and product-video suites.
+- VERIFIED on functional branch head `8d556aae70f043f1265d3ffce012ec4260cc5902`: all three GitHub Actions workflows passed. `npm test` passed 46/46 tests (0 failed), including the new Order Again and Product Video suites; `npm ci` reported 0 vulnerabilities. Project/build validation, static/PWA validation, lint/typecheck (where configured), and patch formatting completed successfully.
+- Part D is now PARTLY DONE (existing product video links can play on product detail pages); scheduled live-selling events, event scheduling UI, product pins for live events, live-only vouchers and reminders remain NOT DONE.
+- Part H is now PARTLY DONE (Order Again added using verified current products/stock); real loyalty/referral rewards, birthday/win-back vouchers, back-in-stock/price-drop alert automation, SMS/email preferences and review rewards remain NOT DONE.
+- No database schema migration or production data operation was performed. Product links reuse the existing table. Order creation, payment, COD, manual bKash/Nagad and order status logic were not changed.
+## FORM 6 — Provider-gated Shopping Assistant (2026-12-11)
+- Added a read-only Shopping Assistant service and storefront chat widget on the FORM 6 branch. The widget appears only when a server-side provider is explicitly enabled and fully configured.
+- The backend uses current active product catalogue rows (including current price/discount/stock) and reads the current FAQ, Shipping Policy and Return & Refund Policy page text as policy context.
+- The assistant cannot place or modify orders, change payment/refund/stock status, or promise delivery. It is instructed to disclose unclear policy terms and hand off to Support.
+- Customer order context is OFF by default. A signed-in customer must explicitly check the “আমার নিজের অর্ডারের তথ্য ব্যবহার করুন” checkbox. If checked, only that customer's latest five order summaries and up to ten product names/quantities per order are sent. Customer name, phone, email, address, tracking number, payment reference and other customers' records are excluded.
+- Added rate limiting, question size limits, HTTPS-only provider endpoint validation, bounded product/order/policy context, provider timeout handling, generic upstream errors and no-store responses.
+- Added Privacy Policy disclosure and `docs/SHOPPING_ASSISTANT_SETUP.md` with environment setup and test steps. Provider configuration uses `SHOPPING_ASSISTANT_ENABLED`, `SHOPPING_ASSISTANT_API_KEY`, `SHOPPING_ASSISTANT_API_URL` and `SHOPPING_ASSISTANT_MODEL`; no secret is stored in Git.
+- Provider stays DISABLED by default. No provider key/model was supplied, so the live assistant response is NOT TESTED and the widget will remain hidden until the owner configures and tests the provider.
+- Added 10 focused unit tests for enablement gates, HTTPS URL checks, catalogue ranking, unmatched products, generic discovery, order-data minimization, provider request, disabled-provider behavior, upstream failure handling and question limits.
+- No database schema changes/migrations, customer/order writes, product-image changes, payment/checkout changes or Render deployment were made.
+## FORM 6 — Shopping Assistant CI verification (2026-12-11)
+- Fixed the initial generic-search regression caused by Bengali Unicode mark tokenization: the assistant tokenizer now normalizes NFC text and removes Unicode format controls before matching tokens.
+- Added regression assertions for generic Bangla and English shopping questions.
+- VERIFIED on branch commit `0822f47971170cf3f1f09d3f5b2d71664cbd26dd`: all three GitHub Actions workflows passed (`BAZAR GHOR CI`, `BAZAR GHOR Futuristic CI`, and `Validate BAZAR GHOR`).
+- `npm test`: 56 tests passed, 0 failed. `npm ci`: 0 vulnerabilities. Production build/project validation, static/PWA checks and lint/typecheck checks passed.
+- Provider remains disabled because no API key/model was supplied. The assistant has not been tested against a live provider. All live browser/device/Lighthouse and role-based E2E checks remain NOT TESTED.
+- The feature branch is still draft PR #49; it has not been merged or deployed. Production remains on `main`.
+## FORM 6 — Remaining-work handoff (2026-12-11)
+- Added `docs/FORM6_REMAINING_WORK_CHECKLIST.md` with exact remaining data/provider/manual QA gates and production safety position.
+- Read-only Render service-level environment key listing showed only `DATABASE_URL`, `JWT_SECRET`, `NODE_VERSION` and VAPID keys. Linked Environment Group keys are not included, so provider setup through those groups remains unverified. No secret values were accessed.
+- No direct Neon database query, private backup, isolated restore, or production migration was possible in this session. No financial schema was changed or applied.
+- Attempted public Render URL access from the execution environment; DNS resolution failed. Manual browser/device acceptance therefore remains NOT TESTED.
+- Keep PR #49 draft and branch-only. Do not merge/deploy until the owner-side data/provider gates and manual acceptance requirements in the checklist are addressed.
