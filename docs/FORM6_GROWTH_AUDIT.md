@@ -95,3 +95,12 @@ Working branch: `feature/next-level-growth-master`
 - `npm test` passed 56/56 tests (0 failures); `npm ci` reported 0 vulnerabilities. Project/build validation, PWA/static checks, lint/typecheck (where configured) and patch formatting passed.
 - The first new CI run identified a Bengali tokenizer regression; Unicode NFC normalization and direct Bangla/English generic-query tests were added before the successful final run.
 - This is source/CI validation only. No browser-based live assistant or provider test was possible because provider credentials are not configured. No Render deploy or production DB operation was performed.
+## Final environment and access gate review
+
+- Render's read-only service-level environment name listing returned `DATABASE_URL`, `JWT_SECRET`, `NODE_VERSION`, `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY` and `VAPID_SUBJECT`. Environment Groups are not included in this listing; therefore this does not prove that group-inherited secrets are absent. No secret values were read.
+- No Neon connection/query/backup/restore connector is currently available in this session. `DATABASE_URL` was not read or exposed. No production DB query, backup, restore, or schema migration was performed.
+- Shopping Assistant, courier, email/SMS, object-storage and payment-partner provider credentials were not visible in the service-level name listing. Provider availability via linked Environment Groups remains unverified. The Shopping Assistant stays disabled by default.
+- Direct browser access to `https://bazar-ghor.onrender.com/` failed DNS resolution from the execution environment. Live browser QA remains NOT TESTED.
+- The detailed owner-side handoff and required steps are in `docs/FORM6_REMAINING_WORK_CHECKLIST.md`.
+- Latest fully green application-code commit before these documentation-only commits: `0822f47971170cf3f1f09d3f5b2d71664cbd26dd` (56/56 tests, all three workflows passed, 0 npm audit vulnerabilities).
+- No deployment, migration, payment flow change, product media deletion, or customer/order data change was made.
