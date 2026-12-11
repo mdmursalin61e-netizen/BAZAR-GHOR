@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v62-mobile-lite";
+const CACHE_VERSION = "bazar-ghor-pwa-v63-clean-home";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -15,14 +15,12 @@ const APP_SHELL = [
     "/assets/css/page-transitions.css?v=20261202-slide-nav-2",
     "/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1",
     "/assets/css/mobile-performance.css?v=20261211-mobile-lite-1",
-    "/assets/css/mobile-performance.css?v=20261208-mobile-3d-fast-1",
+    "/assets/css/storefront-clean-home.css?v=20261211-clean-home-1",
     "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
     "/assets/js/mobile-search-dock.js?v=20261202-search-dock-1",
     "/assets/js/page-transitions.js?v=20261202-slide-nav-1",
     "/assets/css/universal-3d-experience.css?v=20261208-ultra-1",
-    "/assets/css/futuristic-motion-system.css?v=20261208-motion-1",
-    "/assets/js/universal-3d-experience.js?v=20261208-mobile-fast-1",
-    "/assets/js/futuristic-motion-system.js?v=20261208-motion-1",
+    "/assets/js/universal-3d-experience.js?v=20261211-language-only-1",
     "/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1",
     "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2",
     "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2",
