@@ -46,7 +46,7 @@ test("role matrix separates customer, seller, support, and admin", () => {
 test("authenticated request context resolves to one least-privilege role", () => {
   assert.equal(permissions.getRequestRole({ customer: { id: 7, is_archived: false } }), "customer");
   assert.equal(permissions.getRequestRole({ supplier: { id: 4, status: "active" } }), "seller");
-  assert.equal(permissions.getRequestRole({ admin: { id: 1, role: "support" } }), "support");
+  assert.equal(permissions.getRequestRole({ admin: { id: 1, role: "support" } }), "support_agent");
   assert.equal(permissions.getRequestRole({ admin: { id: 1, role: "unknown" } }), null);
 });
 test("reset tokens are stored as one-way SHA-256 digests", () => {
@@ -111,4 +111,32 @@ test("unknown restricted-role endpoints are denied by default and sensitive rout
   assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/security-summary"), false);
   assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/team/5"), false);
   assert.equal(permissions.canAccessAdminPage("support_agent", "admin-team.html"), false);
+});
+
+
+test("all operational Admin roles can read their own session identity without dashboard access", () => {
+  for (const role of ["manager", "order_staff", "support_agent"]) {
+    assert.equal(permissions.canAccessAdminApi(role, "GET", "/api/admin/me"), true);
+  }
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/dashboard-stats"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "dashboard.html"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "messages.html"), true);
+});
+
+test("restricted Admin roles cannot perform destructive delete operations", () => {
+  for (const role of ["manager", "order_staff", "support_agent"]) {
+    assert.equal(permissions.canAccessAdminApi(role, "DELETE", "/api/admin/products/7"), false);
+    assert.equal(permissions.canAccessAdminApi(role, "DELETE", "/api/admin/orders/7"), false);
+  }
+  assert.equal(permissions.canAccessAdminApi("super_admin", "DELETE", "/api/admin/products/7"), true);
+});
+
+test("marketplace router paths are classified for manager seller permissions", () => {
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/marketplace/sellers"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "GET", "/api/admin/marketplace/sellers"), false);
+});
+
+test("unknown Admin roles cannot reach the Admin API or pages", () => {
+  assert.equal(permissions.canAccessAdminApi("unknown", "GET", "/api/admin/dashboard-stats"), false);
+  assert.equal(permissions.canAccessAdminPage("unknown", "dashboard.html"), false);
 });
