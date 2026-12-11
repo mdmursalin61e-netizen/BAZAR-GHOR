@@ -8,7 +8,9 @@
   const hero=document.getElementById("marketHeroCarousel");
   if(!hero||document.getElementById("bghImmersiveExperience"))return;
   const reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const mobile=!!(window.matchMedia&&window.matchMedia("(max-width:650px), (hover:none) and (pointer:coarse)").matches);
+  const mobile=!!(window.matchMedia&&window.matchMedia("(max-width:760px), (hover:none) and (pointer:coarse)").matches);
+  // The showcase is decorative only; do not create/download a Three.js scene on phones.
+  if(mobile)return;
   const section=document.createElement("section");
   section.id="bghImmersiveExperience";
   section.className="bgh-immersive-showcase";
