@@ -75,16 +75,16 @@ function getAdminApiPermission(method, requestPath) {
     if (/^\/api\/admin\/team(?:\/|$)/.test(path)) return "team:manage";
     if (/^\/api\/admin\/(?:security-summary|audit-logs)(?:\/|$)/.test(path)) return "security:read";
 
+    if (/^\/api\/admin\/(?:payments|payment-methods)(?:\/|$)/.test(path) ||
+        /^\/api\/admin\/orders\/[^/]+\/payment-history(?:\/|$)/.test(path)) {
+        return verb === "GET" || verb === "HEAD" ? "payments:read" : "payments:verify";
+    }
     if (/^\/api\/admin\/(?:orders|supplier-order-handoffs|inventory\/order-stock-ledger)(?:\/|$)/.test(path) ||
         /^\/api\/admin\/orders\//.test(path)) {
         return verb === "GET" || verb === "HEAD" ? "orders:read" : "orders:write";
     }
     if (/^\/api\/admin\/returns(?:\/|$)/.test(path)) {
         return verb === "GET" || verb === "HEAD" ? "returns:read" : "returns:write";
-    }
-    if (/^\/api\/admin\/(?:payments|payment-methods)(?:\/|$)/.test(path) ||
-        /^\/api\/admin\/orders\/[^/]+\/payment-history(?:\/|$)/.test(path)) {
-        return verb === "GET" || verb === "HEAD" ? "payments:read" : "payments:verify";
     }
     if (/^\/api\/admin\/customers(?:\/|$)/.test(path) ||
         /^\/api\/admin\/business-accounts(?:\/|$)/.test(path)) {
