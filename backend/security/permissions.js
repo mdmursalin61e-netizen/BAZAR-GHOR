@@ -81,6 +81,7 @@ function getAdminApiPermission(method, requestPath) {
     }
     if (/^\/api\/admin\/(?:orders|supplier-order-handoffs|inventory\/order-stock-ledger)(?:\/|$)/.test(path) ||
         /^\/api\/admin\/orders\//.test(path)) {
+        if (verb === "DELETE") return "admin:full";
         return verb === "GET" || verb === "HEAD" ? "orders:read" : "orders:write";
     }
     if (/^\/api\/admin\/returns(?:\/|$)/.test(path)) {
@@ -91,14 +92,16 @@ function getAdminApiPermission(method, requestPath) {
         return verb === "GET" || verb === "HEAD" ? "customers:read" : "customers:write";
     }
     if (/^\/api\/admin\/(?:messages|support)(?:\/|$)/.test(path)) {
+        if (verb === "DELETE") return "admin:full";
         return verb === "GET" || verb === "HEAD" ? "messages:read" : "messages:reply";
     }
     if (/^\/api\/admin\/(?:products|categories|inventory)(?:\/|$)/.test(path) ||
         /^\/api\/admin\/(?:upload|products\/3d-model\/upload|products\/360-frames\/upload)$/.test(path) ||
         /^\/api\/admin\/(?:links|product-links)(?:\/|$)/.test(path)) {
+        if (verb === "DELETE") return "admin:full";
         return verb === "GET" || verb === "HEAD" ? "catalog:read" : "catalog:write";
     }
-    if (/^\/api\/admin\/(?:suppliers|supplier-products|marketplace-sellers)(?:\/|$)/.test(path)) {
+    if (/^\/api\/admin\/(?:suppliers|supplier-products|marketplace-sellers|marketplace\/sellers)(?:\/|$)/.test(path)) {
         return "sellers:manage";
     }
     if (/^\/api\/admin\/(?:product-reviews|product-qa|reviews)(?:\/|$)/.test(path)) {
