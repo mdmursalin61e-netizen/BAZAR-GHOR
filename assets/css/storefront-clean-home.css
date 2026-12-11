@@ -694,3 +694,37 @@
   transform-style: flat !important;
   perspective: none !important;
 }
+
+
+/* Low-cost storefront rendering and native mobile scroll. */
+html, body { scroll-behavior: auto !important; }
+.market-header, .market-primary-nav, .market-main, .market-section, .product, .service-card, .flash-section, .market-cart-box, .market-contact-box { box-shadow: none !important; text-shadow: none !important; filter: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.market-header, .market-primary-nav { background: #fff !important; }
+#marketHeroCarousel.bgh-static-hero { box-shadow: none !important; border-radius: 12px !important; }
+.market-section-heading span, .service-icon, .home-category-icon, .bgh-static-art-label { display: none !important; }
+.product, .product:hover, .product-img-wrap img, .product-img-wrap img:hover, .service-card:hover { transform: none !important; box-shadow: none !important; filter: none !important; transition: none !important; animation: none !important; }
+.product-loading-state { grid-column: 1 / -1; display:flex; align-items:center; justify-content:center; gap:9px; min-height:45px; color:#526078; font-size:13px; }
+.product-loading-mark { width:14px; height:14px; border:2px solid #d8e1ea; border-top-color:#1769aa; border-radius:50%; }
+.product-load-error { grid-column:1/-1; padding:18px; color:#8b2635; background:#fff; border:1px solid #efc8cf; border-radius:10px; text-align:center; }
+.product-load-error button { margin-top:10px; min-height:40px; padding:8px 14px; border:0; border-radius:8px; background:#1769aa; color:#fff; }
+.product-empty-state { grid-column:1/-1; }
+.product-pagination { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; padding:14px 0 4px; }
+.product-pagination button { min-height:40px; padding:8px 14px; border:1px solid #d8e1ea; border-radius:8px; background:#fff; color:#173653; font-weight:700; }
+.product-pagination button:disabled { opacity:.45; }
+.product-page-loading { color:#526078; font-size:13px; }
+.bgh-main-bottom-nav { display:none; }
+@media (max-width:760px) {
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+  .market-main { padding-bottom:8px !important; }
+  #marketBottomNav.bgh-main-bottom-nav { position:fixed; inset:auto 0 0 0; z-index:2300; display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; min-height:64px; padding:5px 5px calc(5px + env(safe-area-inset-bottom)); border-top:1px solid #e5eaf0; background:#fff; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  #marketBottomNav a, #marketBottomNav button { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; min-height:48px; padding:4px 2px; border:0; border-radius:7px; background:transparent; color:#526078; font:600 10px/1.2 "Hind Siliguri",sans-serif; text-decoration:none; }
+  #marketBottomNav svg { width:20px; height:20px; display:block; }
+  #marketBottomNav .bgh-bottom-cart small { position:absolute; top:0; right:calc(50% - 19px); min-width:15px; height:15px; padding:1px 4px; border-radius:8px; background:#f85606; color:#fff; font-size:9px; line-height:13px; }
+  body.modal-open #marketBottomNav, body.bazar-cart-open #marketBottomNav, body.bazar-contact-open #marketBottomNav { display:none !important; }
+  #bazarContactShortcut { bottom:calc(78px + env(safe-area-inset-bottom)) !important; }
+}
+@media (min-width:761px) { body { padding-bottom:0 !important; } }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+
+/* Hard-disable expensive decorative effects on the storefront route. */
+*,*::before,*::after { box-shadow:none !important; text-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; filter:none !important; animation:none !important; transition:background-color .12s ease,color .12s ease,border-color .12s ease,opacity .12s ease !important; }

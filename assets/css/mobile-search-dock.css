@@ -16,7 +16,7 @@
   .bgh-mobile-filter-toggle {
     position: fixed;
     right: 14px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(78px + env(safe-area-inset-bottom));
     z-index: 1500;
     display: inline-flex;
     align-items: center;
@@ -29,7 +29,7 @@
     border-radius: 18px;
     color: #fff;
     background: linear-gradient(145deg,#f47b22,#df591b);
-    box-shadow: 0 8px 22px rgba(185,78,24,.23), inset 0 1px 0 rgba(255,255,255,.28);
+    box-shadow: none;
     font: 800 12px/1.1 "Hind Siliguri",Arial,sans-serif;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
@@ -57,7 +57,7 @@
   .bgh-search-dock-panel {
     position: fixed;
     right: 14px;
-    bottom: calc(80px + env(safe-area-inset-bottom));
+    bottom: calc(140px + env(safe-area-inset-bottom));
     z-index: 1499;
     width: min(330px, calc(100vw - 28px));
     max-height: min(54dvh, 430px);
@@ -67,7 +67,7 @@
     border: 1px solid rgba(255,255,255,.84);
     border-radius: 19px;
     background: rgba(255,255,255,.98);
-    box-shadow: 0 14px 36px rgba(24,43,75,.18);
+    box-shadow: none;
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -198,7 +198,7 @@
     padding: 7px 14px calc(7px + env(safe-area-inset-bottom));
     border-top: 1px solid #e8edf5;
     background: rgba(255,255,255,.98);
-    box-shadow: 0 -5px 20px rgba(17,36,67,.10);
+    box-shadow: none;
   }
 
   .bgh-product-mobile-nav[hidden] { display: none !important; }
@@ -225,7 +225,7 @@
     border-radius: 16px;
     color: #fff;
     background: linear-gradient(140deg,#f47b22,#df591b);
-    box-shadow: 0 5px 14px rgba(192,84,27,.20);
+    box-shadow: none;
     font-size: 12px;
   }
 

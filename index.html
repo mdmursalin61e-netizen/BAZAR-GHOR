@@ -1782,9 +1782,9 @@ body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="বাজার ঘর">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/bazar-ghor-favicon-32.png?v=20261130-brand2">
-<link rel="icon" type="image/webp" href="/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2">
-<link rel="apple-touch-icon" href="/assets/brand/bazar-ghor-apple-touch.png?v=20261130-brand2">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/bazar-ghor-favicon-32.png?v=20261212-mobile-v1">
+<link rel="icon" type="image/webp" href="/assets/brand/bazar-ghor-icon-512.webp?v=20261212-mobile-v1">
+<link rel="apple-touch-icon" href="/assets/brand/bazar-ghor-apple-touch.png?v=20261212-mobile-v1">
 <link rel="preconnect" href="https://images.unsplash.com">
 <link rel="preconnect" href="https://i.postimg.cc">
 <link rel="dns-prefetch" href="//images.unsplash.com">
@@ -1800,8 +1800,8 @@ body{background:var(--bg);color:var(--text);padding-bottom:0}html{scroll-padding
 <meta name="twitter:description" content="বাজার ঘর (Bazar Ghor) — বাংলাদেশে দৈনন্দিন প্রয়োজনীয় পণ্য অনলাইনে খুঁজুন, তুলনা করুন এবং সুবিধাজনকভাবে অর্ডার করুন।">
 <link rel="canonical" href="https://bazar-ghor.onrender.com/">
 <!-- BAZAR_GHOR_PWA_HEAD_V2 -->
-<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/bazar-ghor-apple-touch.png?v=20261130-brand2">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/bazar-ghor-favicon-32.png?v=20261130-brand2">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/bazar-ghor-apple-touch.png?v=20261212-mobile-v1">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/bazar-ghor-favicon-32.png?v=20261212-mobile-v1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="বাজার ঘর">
@@ -3900,253 +3900,18 @@ select:focus-visible {
 
 </style>
 <style id="BAZAR_GHOR_UX_CART_CONTACT_V1">
-
-/* SEARCH PANEL */
-.bazar-search-panel{
-  padding:11px 13px!important;
-  border:1px solid #dce5ff!important;
-  border-radius:18px!important;
-  background:linear-gradient(115deg,#edf4ff,#f3efff 52%,#fff2e8)!important;
-  box-shadow:0 8px 24px rgba(45,79,150,.09)!important;
-}
-
-.bazar-search-panel input{
-  background:#fff!important;
-  border:1px solid #d8e1f4!important;
-  border-radius:13px!important;
-}
-
-/* CATEGORY PANEL */
-.bazar-category-panel{
-  padding:15px!important;
-  border:1px solid #e1e8fb!important;
-  border-radius:20px!important;
-  background:linear-gradient(135deg,#f2f7ff,#f8f5ff 58%,#fff7ef)!important;
-  box-shadow:0 8px 24px rgba(35,65,125,.07)!important;
-}
-
-#categoryButtons{
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px!important;
-}
-
-#categoryButtons .category{
-  border:1px solid #dce5f8!important;
-  border-radius:999px!important;
-  padding:9px 14px!important;
-  background:#fff!important;
-  color:#2b3d62!important;
-  box-shadow:0 3px 10px rgba(35,65,125,.06)!important;
-  transition:all .18s ease!important;
-}
-
-#categoryButtons .category:nth-child(4n+1){
-  background:#eef4ff!important;
-  border-color:#d6e4ff!important;
-}
-
-#categoryButtons .category:nth-child(4n+2){
-  background:#f3efff!important;
-  border-color:#e4d9ff!important;
-}
-
-#categoryButtons .category:nth-child(4n+3){
-  background:#eafaf5!important;
-  border-color:#d0f0e4!important;
-}
-
-#categoryButtons .category:nth-child(4n+4){
-  background:#fff4e9!important;
-  border-color:#ffe3c8!important;
-}
-
-#categoryButtons .category.active{
-  color:#fff!important;
-  border-color:#2457d6!important;
-  background:linear-gradient(110deg,#2457d6,#6549cb)!important;
-  box-shadow:0 5px 14px rgba(36,87,214,.22)!important;
-}
-
-/* CART DRAWER */
-#cart.bazar-cart-drawer{
-  position:fixed!important;
-  z-index:10002!important;
-  top:50%!important;
-  right:18px!important;
-  left:auto!important;
-  width:min(460px,calc(100vw - 28px))!important;
-  max-height:88vh!important;
-  overflow:auto!important;
-  margin:0!important;
-  padding:22px 18px 18px!important;
-  border:1px solid #dce5f7!important;
-  border-radius:22px!important;
-  background:#fff!important;
-  box-shadow:0 24px 80px rgba(13,29,62,.28)!important;
-  transform:translateY(-50%)!important;
-}
-
-body:not(.bazar-cart-open) #cart.bazar-cart-drawer{
-  display:none!important;
-}
-
-body.bazar-cart-open #cart.bazar-cart-drawer{
-  display:block!important;
-}
-
-/* BACKDROPS */
-#bazarCartBackdrop,
-#bazarContactBackdrop{
-  position:fixed;
-  inset:0;
-  z-index:10001;
-  background:rgba(8,18,40,.55);
-  backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
-}
-
-body:not(.bazar-cart-open) #bazarCartBackdrop,
-body:not(.bazar-contact-open) #bazarContactBackdrop{
-  display:none;
-}
-
-.bazar-panel-close{
-  position:sticky!important;
-  top:0!important;
-  float:right!important;
-  z-index:5!important;
-  width:38px!important;
-  height:38px!important;
-  margin:-8px -5px 8px 8px!important;
-  border:0!important;
-  border-radius:50%!important;
-  background:#edf2ff!important;
-  color:#18366f!important;
-  font-size:24px!important;
-  cursor:pointer!important;
-}
-
-body.bazar-cart-open,
-body.bazar-contact-open{
-  overflow:hidden!important;
-}
-
-/* FLOATING CONTACT BUTTON */
-#bazarContactShortcut{
-  position:fixed;
-  right:18px;
-  bottom:88px;
-  z-index:9998;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-height:48px;
-  padding:0 17px;
-  border:0;
-  border-radius:999px;
-  color:#fff;
-  font-size:14px;
-  font-weight:800;
-  cursor:pointer;
-  background:linear-gradient(115deg,#2457d6,#624acb);
-  box-shadow:0 9px 25px rgba(36,87,214,.30);
-}
-
-/* CONTACT MODAL */
-.bazar-contact-modal{
-  position:fixed!important;
-  z-index:10002!important;
-  top:50%!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:auto!important;
-  width:min(620px,calc(100vw - 28px))!important;
-  max-height:88vh!important;
-  overflow:auto!important;
-  margin:0!important;
-  padding:22px!important;
-  border:1px solid #dce5f7!important;
-  border-radius:22px!important;
-  background:linear-gradient(145deg,#fff,#f5f8ff)!important;
-  box-shadow:0 24px 80px rgba(13,29,62,.28)!important;
-  transform:translate(-50%,-50%)!important;
-}
-
-body:not(.bazar-contact-open) .bazar-contact-modal{
-  display:none!important;
-}
-
-body.bazar-contact-open .bazar-contact-modal{
-  display:block!important;
-}
-
-.bazar-contact-modal input,
-.bazar-contact-modal textarea,
-.bazar-contact-modal select{
-  border-radius:11px!important;
-  border:1px solid #d6e0f2!important;
-  background:#fff!important;
-}
-
-.bazar-contact-modal button[type="submit"],
-.bazar-contact-modal input[type="submit"]{
-  border-radius:12px!important;
-  background:linear-gradient(110deg,#2457d6,#6549cb)!important;
-  color:#fff!important;
-  font-weight:800!important;
-}
-
-/* MOBILE */
-@media(max-width:650px){
-
-  .bazar-search-panel{
-    padding:8px!important;
-    border-radius:15px!important;
-  }
-
-  .bazar-category-panel{
-    padding:11px!important;
-    border-radius:16px!important;
-  }
-
-  #categoryButtons{
-    gap:7px!important;
-  }
-
-  #categoryButtons .category{
-    padding:8px 11px!important;
-    font-size:12px!important;
-  }
-
-  #cart.bazar-cart-drawer{
-    top:auto!important;
-    bottom:0!important;
-    right:0!important;
-    left:0!important;
-    width:100%!important;
-    max-height:88dvh!important;
-    padding:18px 14px calc(18px + env(safe-area-inset-bottom))!important;
-    border-radius:22px 22px 0 0!important;
-    transform:none!important;
-  }
-
-  .bazar-contact-modal{
-    top:50%!important;
-    max-height:84dvh!important;
-    padding:17px!important;
-  }
-
-  #bazarContactShortcut{
-    right:12px;
-    bottom:82px;
-    min-height:44px;
-    padding:0 14px;
-    font-size:13px;
-  }
-}
-
+#cart.bazar-cart-drawer{position:fixed!important;z-index:10002!important;top:50%!important;right:14px!important;left:auto!important;width:min(460px,calc(100vw - 28px))!important;max-height:88vh!important;overflow:auto!important;margin:0!important;padding:18px!important;border:1px solid #dce5f7!important;border-radius:14px!important;background:#fff!important;box-shadow:none!important;transform:translateY(-50%)!important}
+body:not(.bazar-cart-open) #cart.bazar-cart-drawer{display:none!important}body.bazar-cart-open #cart.bazar-cart-drawer{display:block!important}
+#bazarCartBackdrop,#bazarContactBackdrop{position:fixed;inset:0;z-index:10001;background:rgba(8,18,40,.48)}
+body:not(.bazar-cart-open) #bazarCartBackdrop,body:not(.bazar-contact-open) #bazarContactBackdrop{display:none}
+.bazar-panel-close{position:sticky!important;top:0!important;float:right!important;z-index:5!important;width:38px!important;height:38px!important;margin:-8px -5px 8px 8px!important;border:0!important;border-radius:50%!important;background:#edf2ff!important;color:#18366f!important;font-size:24px!important}
+body.bazar-cart-open,body.bazar-contact-open{overflow:hidden!important}
+#bazarContactShortcut{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:1900;display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid #dce5f7;border-radius:10px;color:#fff;font-size:13px;font-weight:800;background:#2457d6;box-shadow:none}
+.bazar-contact-modal{position:fixed!important;z-index:10002!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;width:min(620px,calc(100vw - 28px))!important;max-height:88vh!important;overflow:auto!important;margin:0!important;padding:18px!important;border:1px solid #dce5f7!important;border-radius:14px!important;background:#fff!important;box-shadow:none!important;transform:translate(-50%,-50%)!important}
+body:not(.bazar-contact-open) .bazar-contact-modal{display:none!important}body.bazar-contact-open .bazar-contact-modal{display:block!important}
+.bazar-contact-modal input,.bazar-contact-modal textarea,.bazar-contact-modal select{border-radius:9px!important;border:1px solid #d6e0f2!important;background:#fff!important}
+.bazar-contact-modal button[type="submit"],.bazar-contact-modal input[type="submit"]{border-radius:9px!important;background:#2457d6!important;color:#fff!important;font-weight:800!important}
+@media(max-width:650px){#cart.bazar-cart-drawer{top:auto!important;bottom:0!important;right:0!important;left:0!important;width:100%!important;max-height:88dvh!important;padding:16px 13px calc(16px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0!important;transform:none!important}.bazar-contact-modal{top:50%!important;max-height:84dvh!important;padding:15px!important}}
 </style>
 <style id="BAZAR_GHOR_DISCOUNT_DISPLAY_V1">
 .bazar-price-row{
@@ -4467,18 +4232,6 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 /* BAZAR_GHOR_PRODUCT_VIEW_ENHANCEMENTS_V1 */
 .product-view-image{position:relative}
 .product-view-image img{cursor:zoom-in}
-.bazar-media-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 9px}
-.bazar-media-tabs button{padding:7px 12px;border:1px solid #d8e2ed;border-radius:999px;background:#fff;color:#38516d;font-size:11px;font-weight:800}
-.bazar-media-tabs button.active{background:#153b60;border-color:#153b60;color:#fff}
-.bazar-media-stage[hidden]{display:none!important}
-.bazar-product-3d-stage,.bazar-product-360-stage{width:100%;min-height:250px;border-radius:11px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff 0,#f4f7fb 72%,#eaf0f7 100%)}
-.bazar-product-3d-stage model-viewer{display:block;width:100%;height:340px;min-height:250px;background:transparent;--poster-color:transparent}
-.bazar-media-help{display:block;margin-top:7px;color:#75869b;font-size:10px;text-align:center}
-.bazar-360-drag-stage{height:300px;min-height:230px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.bazar-360-drag-stage:active{cursor:grabbing}
-.bazar-360-drag-stage img{display:block;width:100%;height:100%;max-height:300px;object-fit:contain;pointer-events:none}
-.bazar-360-range{display:block;width:100%;margin:12px 0 2px;accent-color:#1769aa}
-@media(max-width:650px){.bazar-product-3d-stage model-viewer{height:270px;min-height:220px}.bazar-360-drag-stage{height:245px;min-height:210px}.bazar-360-drag-stage img{max-height:245px}}
 .product-image-zoom-hint{display:block;margin-top:6px;text-align:center;color:#8a776a;font-size:10px}
 .bazar-image-lightbox[hidden]{display:none!important}
 .bazar-image-lightbox{position:fixed;inset:0;z-index:30000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));background:rgba(8,12,20,.96)}
@@ -4595,7 +4348,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 </style>
   
   
-<link rel="stylesheet" href="/assets/css/page-transitions.css?v=20261202-slide-nav-2">
+
 
   
   <link rel="stylesheet" href="/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1">
@@ -4609,13 +4362,13 @@ body.bazar-image-lightbox-open{overflow:hidden}
   <link rel="stylesheet" href="/assets/css/universal-form-experience.css?v=20261208-form-1">
   
   
-  <!-- BAZAR_GHOR_FUTURISTIC_3D_VISUAL_LAYER_V1 -->
   
-  <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261202-search-dock-1">
+  
+  <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261212-mobile-batch-1">
   <link rel="stylesheet" href="/assets/css/product-wishlist-layout.css?v=20261202-product-wishlist-layout-1">
   
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
-  <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
+  <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261212-mobile-batch-1">
 </head>
 
 <body>
@@ -4631,7 +4384,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <header class="market-header" id="home">
   <div class="market-header-inner">
     <a href="#home" class="market-brand" aria-label="বাজার ঘর হোম">
-      <img src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-brand3" alt="বাজার ঘর-এর আসল অ্যাপ লোগো">
+      <img src="/assets/brand/bazar-ghor-icon-192.webp?v=20261212-mobile-v1" alt="বাজার ঘর-এর আসল অ্যাপ লোগো">
       <span class="market-brand-copy">
         <strong>বাজার ঘর</strong>
         <small>BAZAR GHOR · স্মার্ট কেনাকাটা, সবার জন্য</small>
@@ -4655,7 +4408,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <path d="M19 19a3 3 0 0 1-3 3h-2"/>
     </svg>
   </span>
-  <span>Help &amp; Service</span>
+  <span>সহায়তা ও সেবা</span>
 </a>
 <a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
       <button type="button" id="accountBtn" class="market-account" aria-label="অ্যাকাউন্ট" title="অ্যাকাউন্ট">
@@ -4679,7 +4432,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   <div class="hero-slide hero-slide--gold is-active bgh-static-hero-slide" data-hero-slide aria-hidden="false">
     <div class="bgh-static-hero-copy">
       <div class="bgh-static-brand">
-        <img src="/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2" alt="বাজার ঘর">
+        <img src="/assets/brand/bazar-ghor-icon-192.webp?v=20261212-mobile-v1" alt="বাজার ঘর">
         <span>BAZAR GHOR</span>
         <span class="bgh-static-brand-tag">স্মার্ট কেনাকাটা</span>
       </div>
@@ -4723,7 +4476,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
 <section class="market-section" id="products">
     <div class="market-section-heading">
-      <div><h2><span>🔥</span> আজকের সেরা পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
+      <div><h2>সকল পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
       <a href="#products">সব দেখুন ›</a>
     </div>
     <div class="products market-products" id="productList" aria-live="polite" aria-busy="true">
@@ -4737,7 +4490,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
   <section class="market-section flash-section" id="flash-sale">
     <div class="market-section-heading">
-      <div><h2><span>⚡</span> Flash Sale</h2><p>ডিসকাউন্ট থাকা পণ্যগুলো দেখুন</p></div>
+      <div><h2>বিশেষ ছাড়</h2><p>ডিসকাউন্ট থাকা পণ্যগুলো দেখুন</p></div>
       <a href="#products">Shop More ›</a>
     </div>
     <div class="products market-products" id="flashSaleList"><div class="msg-box">অফার লোড হচ্ছে...</div></div>
@@ -4745,7 +4498,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
   <section class="market-section home-category-section" id="home-categories">
     <div class="market-section-heading">
-      <div><h2><span>▦</span> জনপ্রিয় ক্যাটাগরি</h2><p>আপনার প্রয়োজনীয় পণ্য সহজে খুঁজে নিন</p></div>
+      <div><h2>জনপ্রিয় ক্যাটাগরি</h2><p>আপনার প্রয়োজনীয় পণ্য সহজে খুঁজে নিন</p></div>
       <a href="/pages/store-categories.html">সব ক্যাটাগরি ›</a>
     </div>
     <div class="home-category-grid" id="homeCategoryGrid" aria-live="polite">
@@ -4755,7 +4508,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
   <section id="services" class="market-section services-section">
     <div class="market-section-heading">
-      <div><h2><span>✨</span> আমাদের সেবা</h2><p>বাজার ঘরের সুবিধাগুলো</p></div>
+      <div><h2>আমাদের সেবা</h2><p>বাজার ঘরের সুবিধাগুলো</p></div>
     </div>
     <div class="services-grid" id="serviceList"><div class="msg-box">সেবা লোড হচ্ছে...</div></div>
   </section>
@@ -4767,7 +4520,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
     <div class="cart-box market-cart-box">
       <div id="cartItems"><p class="cart-empty">আপনার কার্ট খালি।</p></div>
       <div class="cart-total" id="cartTotal">মোট: ৳0</div>
-      <button type="button" class="big-btn market-checkout-button" id="cartCheckoutBtn">Checkout করুন</button>
+      <button type="button" class="big-btn market-checkout-button" id="cartCheckoutBtn">অর্ডার সম্পন্ন করুন</button>
     </div>
   </section>
 
@@ -4775,7 +4528,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
 <footer class="market-footer">
   <div class="market-footer-brand">
-    <img src="/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2" alt="">
+    <img src="/assets/brand/bazar-ghor-icon-512.webp?v=20261212-mobile-v1" alt="">
     <div><strong>বাজার ঘর</strong><small>BAZAR GHOR</small></div>
   </div>
   <p>স্মার্ট কেনাকাটা, সবার জন্য।</p>
@@ -4792,20 +4545,27 @@ body.bazar-image-lightbox-open{overflow:hidden}
       </a>
     </div>
   </section>
-  <div class="footer-links">
-    <a href="#products">পণ্য</a>
-    <a href="/pages/store-categories.html">সব ক্যাটাগরি</a>
-    <a href="/pages/customer-support.html">সাপোর্ট</a>
-    <a href="/pages/supplier-register.html">Supplier হোন</a>
-    <a href="/pages/supplier-login.html">Supplier Login</a>
-    <a href="/pages/push-notification-settings.html">নোটিফিকেশন সেটিংস</a>
+  <div class="footer-links" aria-label="গুরুত্বপূর্ণ তথ্য">
+    <a href="/pages/about.html">আমাদের সম্পর্কে</a>
+    <a href="/pages/return-refund-policy.html">ফেরত ও টাকা ফেরত নীতি</a>
+    <a href="/pages/privacy-policy.html">গোপনীয়তা নীতি</a>
+    <a href="/pages/terms.html">ব্যবহারের শর্ত</a>
+    <a href="/pages/shipping-policy.html">ডেলিভারি নীতি</a>
+    <a href="/pages/customer-support.html">সহায়তা কেন্দ্র</a>
     <a href="/pages/track-order.html">অর্ডার ট্র্যাক</a>
-    <a href="/pages/my-account.html">আমার অ্যাকাউন্ট</a>
-    <a href="/pages/advanced-product-search.html">পণ্য খুঁজুন</a>
-    <a href="/pages/wishlist.html">Wishlist</a>
+    <a href="/pages/supplier-register.html">বিক্রেতা নিবন্ধন</a>
+    <a href="/pages/supplier-login.html">বিক্রেতা লগইন</a>
   </div>
   <div class="footer-bottom">© 2026 বাজার ঘর (Bazar Ghor)। সর্বস্বত্ব সংরক্ষিত।</div>
 </footer>
+<nav id="marketBottomNav" class="bgh-main-bottom-nav" aria-label="প্রধান নেভিগেশন">
+  <a href="#home" aria-label="হোম"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>হোম</span></a>
+  <button type="button" id="bottomCategoryBtn" aria-label="ক্যাটাগরি"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>ক্যাটাগরি</span></button>
+  <button type="button" id="bottomSearchBtn" aria-label="খুঁজুন"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>খুঁজুন</span></button>
+  <a href="#cart" class="bgh-bottom-cart" aria-label="কার্ট"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1" fill="currentColor"/><circle cx="18" cy="20" r="1" fill="currentColor"/></svg><span>কার্ট</span><small id="bottomCartCount">0</small></a>
+  <button type="button" id="bottomAccountBtn" aria-label="অ্যাকাউন্ট"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>অ্যাকাউন্ট</span></button>
+</nav>
+
 
 
 <!-- BAZAR_GHOR_MOBILE_SEARCH_FILTER_DOCK_V1 -->
@@ -4853,7 +4613,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   <div class="modal-box auth-card" role="dialog" aria-modal="true">
     <button type="button" class="modal-close" data-close="authModal" aria-label="Close">×</button>
     <div class="auth-brand">
-      <img src="/assets/brand/bazar-ghor-icon-192.webp" alt="">
+      <img src="/assets/brand/bazar-ghor-icon-192.webp?v=20261212-mobile-v1" alt="">
       <span class="auth-brand-copy"><strong>বাজার ঘর</strong><small>BAZAR GHOR · CUSTOMER ACCOUNT</small></span>
     </div>
     <h2>আপনার অ্যাকাউন্ট</h2>
@@ -4891,7 +4651,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <div class="modal" id="accountModal" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true" style="max-width:650px">
     <button type="button" class="modal-close" data-close="accountModal" aria-label="Close">×</button>
-    <h2 id="accountTitle">My Account</h2>
+    <h2 id="accountTitle">আমার অ্যাকাউন্ট</h2>
     <p class="sub" id="accountSub"></p>
     <div class="tabs">
       <button type="button" class="tab active" data-acc="profile">Profile</button>
@@ -4927,7 +4687,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
         <input type="text" id="spSubject" maxlength="200" required>
         <label for="spText">Message *</label>
         <textarea id="spText" maxlength="5000" required></textarea>
-        <button type="submit" class="big-btn">Send to Admin</button>
+        <button type="submit" class="big-btn">অ্যাডমিনকে বার্তা পাঠান</button>
         <p class="form-msg" id="supportMessage"></p>
       </form>
       <h3 style="margin:17px 0 9px;font-size:13px;color:var(--navy)">My Messages</h3>
@@ -4940,7 +4700,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <div class="modal" id="checkoutModal" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true">
     <button type="button" class="modal-close" data-close="checkoutModal" aria-label="Close">×</button>
-    <h2>Complete Your Order</h2>
+    <h2>আপনার অর্ডার সম্পন্ন করুন</h2>
     <p class="sub">Delivery তথ্য দিন। <span id="checkoutLoginHint"></span></p>
     <div class="checkout-summary" id="checkoutSummary"></div>
 
@@ -5047,7 +4807,7 @@ document.querySelectorAll('a[href="#home"]').forEach(link=>{
       button.classList.toggle("active",button.dataset.category==="All Products");
     });
 
-    renderProducts();
+    loadProducts(1,false);
 
     const root=document.documentElement;
     const previousBehavior=root.style.scrollBehavior;
@@ -5076,9 +4836,18 @@ const MAX_GALLERY = 4;
 const MAX_LINKS = 25;
 
 let allProducts = [];
+let currentProductResults = [];
+let currentCategories = [];
+let currentFlashSaleProducts = [];
 let selectedCategory = "All Products";
 let productPage = 1;
-let productFilterKey = "";
+let productPageSize = 12;
+let productTotalCount = 0;
+let productHasMore = false;
+let productLoadController = null;
+let productLoadSequence = 0;
+let productSearchTimer = null;
+let productLoadTimeout = null;
 let cart = readCart();
 let customer = null;
 let myOrders = [];
@@ -5089,7 +4858,9 @@ let settings = {
   bkash_number: "",
   nagad_number: "",
   whatsapp_number: "",
-  contact_email: ""
+  contact_email: "",
+  business_address: "",
+  business_hours: ""
 };
 
 /* Helpers */
@@ -5119,7 +4890,7 @@ function fmtDate(v){
   return isNaN(d) ? "" : d.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
 }
 
-async function api(path,{method="GET",body}={}){
+async function api(path,{method="GET",body,signal}={}){
   const headers={"Content-Type":"application/json"};
   const t=getToken();
   if(t) headers.Authorization="Bearer "+t;
@@ -5129,7 +4900,8 @@ async function api(path,{method="GET",body}={}){
     headers,
     credentials:"include",
     body:body ? JSON.stringify(body):undefined,
-    cache:"no-store"
+    cache:path.startsWith("/api/products/feed") ? "default":"no-store",
+    signal
   });
 
   let data={};
@@ -5243,24 +5015,6 @@ function closeProductImageLightbox(){
   document.body.classList.remove("bazar-image-lightbox-open");
 }
 
-function loadBazarModelViewer(){
-  if(window.customElements&&window.customElements.get("model-viewer"))return Promise.resolve();
-  if(window.__bazarModelViewerPromise)return window.__bazarModelViewerPromise;
-  window.__bazarModelViewerPromise=new Promise((resolve,reject)=>{
-    const script=document.createElement("script");
-    script.type="module";
-    script.src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js";
-    script.onload=()=>{
-      if(window.customElements&&window.customElements.whenDefined){
-        window.customElements.whenDefined("model-viewer").then(resolve).catch(reject);
-      }else resolve();
-    };
-    script.onerror=()=>reject(new Error("The 3D viewer library could not be loaded."));
-    document.head.appendChild(script);
-  });
-  return window.__bazarModelViewerPromise;
-}
-
 function getPublicLinks(p){
   const raw = Array.isArray(p.links) ? p.links : [];
   return raw
@@ -5299,7 +5053,7 @@ function saveCart(){
 
 function updateCartCount(animate=false){
   const total=cart.reduce((s,i)=>s+Number(i.qty||0),0);
-  ["desktopCartCount","mobileCartCount"].forEach(id=>{
+  ["desktopCartCount","mobileCartCount","bottomCartCount"].forEach(id=>{
     const el=$(id);
     if(!el) return;
     el.textContent=total;
@@ -5343,61 +5097,45 @@ function bazarDisplayCategory(product){
   return category||"অন্যান্য";
 }
 
-function renderCategories(products=allProducts){
-  const liveCategories=[...new Set(
-    products
-      .map(bazarDisplayCategory)
-      .filter(category=>category&&category.toLowerCase()!=="all products"&&category!=="সব পণ্য")
-  )].sort((a,b)=>a.localeCompare(b,"bn"));
+function rememberProductBatch(products){
+  if(!Array.isArray(products)||!products.length)return;
+  const byId=new Map(allProducts.map(product=>[String(product.id),product]));
+  products.forEach(product=>{
+    if(product&&product.id!==undefined&&product.id!==null){
+      byId.set(String(product.id),{...(byId.get(String(product.id))||{}),...product});
+    }
+  });
+  allProducts=Array.from(byId.values());
+}
 
-  const categories=["All Products",...liveCategories];
-
-  if(!categories.includes(selectedCategory)){
-    selectedCategory="All Products";
-  }
-
-  $("categoryButtons").innerHTML=categories.map(category=>{
+function renderCategories(categories=currentCategories){
+  currentCategories=Array.isArray(categories)?categories:[];
+  const names=currentCategories
+    .map(item=>typeof item==="string"?item:String(item?.name||"").trim())
+    .filter(name=>name&&name.toLowerCase()!=="all products"&&name!=="সব পণ্য");
+  const unique=[...new Set(names)].sort((a,b)=>a.localeCompare(b,"bn"));
+  const list=["All Products",...unique];
+  if(!list.includes(selectedCategory))selectedCategory="All Products";
+  const target=$("categoryButtons");
+  if(!target)return;
+  target.innerHTML=list.map(category=>{
     const label=category==="All Products"?"সব পণ্য":category;
-    return `
-      <button
-        type="button"
-        class="category ${category===selectedCategory ? "active":""}"
-        data-category="${esc(category)}"
-      >${esc(label)}</button>
-    `;
+    return '<button type="button" class="category '+(category===selectedCategory?"active":"")+'" data-category="'+esc(category)+'">'+esc(label)+'</button>';
   }).join("");
+  if(window.BazarGhorRefreshMobileCategories)window.BazarGhorRefreshMobileCategories();
 }
 
-function homeCategoryIcon(name){
-  const value=String(name||"").toLowerCase();
-  if(/food|grocery|খাবার|মুদি|চাল|ডাল|মসলা|rice|spice/.test(value))return "🛒";
-  if(/cloth|fashion|dress|shirt|পোশাক|কাপড়|কাপড়|জামা|জুতা/.test(value))return "👕";
-  if(/light|lamp|electric|lighting|লাইট|বাতি|ইলেকট্রিক/.test(value))return "💡";
-  if(/beauty|care|skin|cosmetic|সৌন্দর্য|প্রসাধন/.test(value))return "🧴";
-  if(/book|stationery|বই|খাতা|কলম/.test(value))return "📚";
-  if(/home|kitchen|ঘর|রান্না|কিচেন/.test(value))return "🏠";
-  if(/mobile|phone|computer|gadget|electronic|মোবাইল|কম্পিউটার|ইলেকট্রনিক/.test(value))return "📱";
-  return "🗂️";
-}
-
-function renderHomeCategoryDirectory(products=allProducts){
+function renderHomeCategoryDirectory(categories=currentCategories){
   const grid=$("homeCategoryGrid");
   if(!grid)return;
-  const map=new Map();
-  (Array.isArray(products)?products:[]).forEach(product=>{
-    const name=String(product.category||"").trim()||"অন্যান্য";
-    const key=name.normalize("NFKC").toLocaleLowerCase();
-    if(!map.has(key))map.set(key,{name,count:0});
-    map.get(key).count++;
-  });
-  const items=[...map.values()]
-    .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"bn"))
+  const items=(Array.isArray(categories)?categories:[])
+    .filter(item=>item&&item.name)
     .slice(0,8);
   grid.replaceChildren();
   if(!items.length){
     const empty=document.createElement("p");
     empty.className="msg-box";
-    empty.textContent="পণ্য প্রকাশ হলে ক্যাটাগরিগুলো এখানে দেখা যাবে।";
+    empty.textContent="ক্যাটাগরির তথ্য পাওয়া যায়নি।";
     grid.appendChild(empty);
     return;
   }
@@ -5405,313 +5143,236 @@ function renderHomeCategoryDirectory(products=allProducts){
     const link=document.createElement("a");
     link.className="home-category-card";
     link.href="/pages/category-products.html?category="+encodeURIComponent(item.name);
-    const icon=document.createElement("span");
-    icon.className="home-category-icon";
-    icon.setAttribute("aria-hidden","true");
-    icon.textContent=homeCategoryIcon(item.name);
     const copy=document.createElement("span");
     copy.className="home-category-copy";
     const title=document.createElement("strong");
     title.textContent=item.name;
     const count=document.createElement("small");
-    count.textContent=item.count+"টি পণ্য";
+    count.textContent=Number(item.count||0)+"টি পণ্য";
     const arrow=document.createElement("span");
     arrow.className="home-category-arrow";
     arrow.setAttribute("aria-hidden","true");
     arrow.textContent="›";
     copy.append(title,count);
-    link.append(icon,copy,arrow);
+    link.append(copy,arrow);
     grid.appendChild(link);
   });
 }
 
-function productCardHTML(p, priorityImage=false){
+function productCardHTML(p,priorityImage=false){
   const pr=pricing(p),st=stockOf(p),out=st<=0,gallery=getGalleryList(p),mainImg=gallery[0]||"";
   const ratingCount=Math.max(0,Number(p.review_count)||0);
   const ratingAverage=Math.max(0,Math.min(5,Number(p.average_rating)||0));
   const filledStars=ratingCount?Math.max(0,Math.min(5,Math.round(ratingAverage))):0;
   const ratingStars="★".repeat(filledStars)+"☆".repeat(5-filledStars);
-  return `
-    <article class="product ${out?"oos":""}" data-id="${p.id}">
-      <div class="product-img-wrap" data-view="${p.id}">
-        ${pr.on?`<span class="discount-badge">-${pr.pct}%</span>`:""}
-        ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" width="320" height="320" sizes="(max-width: 760px) 50vw, 25vw" loading="${priorityImage?"eager":"lazy"}" fetchpriority="${priorityImage?"high":"low"}" decoding="async">`:`<div class="product-no-img">🛍️</div>`}
-        <span class="stock-badge ${out?"out":""}">${out?"Stock Out":"In Stock ("+st+")"}</span>
-      </div>
-      <div class="product-info">
-        <h3 data-view="${p.id}">${esc(p.name)}</h3>
-        <div class="bazar-price-row">
-  ${pr.on ? `<del class="bazar-old-price">৳${money(pr.price)}</del>` : ""}
-  <strong class="price">৳${money(pr.final)}</strong>
-  ${pr.on ? `<span class="bazar-discount-badge">${Math.round(pr.pct)}% OFF</span>` : ""}
-</div>
-${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} সাশ্রয় করছেন · ${Math.round(pr.pct)}% SAVE</div>` : ""}
-        <div class="product-rating" aria-label="পণ্যের রেটিং">
-          <span class="product-rating-stars">${ratingStars}</span>
-          ${ratingCount>0?`<strong>${ratingAverage.toFixed(1)}</strong><small>${ratingCount}টি রিভিউ</small>`:`<small>নতুন · এখনো রিভিউ নেই</small>`}
-        </div>
-        <div class="old-price-row">${pr.on?`<span class="old-price">৳${money(pr.price)}</span><span class="save-text">Save ৳${money(pr.saved)}</span>`:""}</div>
-        <div class="product-actions">
-          <button type="button" class="view-btn" data-view="${p.id}">বিস্তারিত</button>
-          <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ"}</button>
-        </div>
-      </div>
-    </article>
-  `;
+  return '<article class="product '+(out?"oos":"")+'" data-id="'+esc(p.id)+'">'+
+    '<div class="product-img-wrap" data-view="'+esc(p.id)+'">'+
+      (pr.on?'<span class="discount-badge">-'+Math.round(pr.pct)+'%</span>':"")+
+      (mainImg?'<img src="'+esc(mainImg)+'" alt="'+esc(p.name)+'" width="320" height="320" sizes="(max-width: 760px) 50vw, 25vw" loading="'+(priorityImage?"eager":"lazy")+'" fetchpriority="'+(priorityImage?"high":"low")+'" decoding="async">':'<div class="product-no-img" aria-label="ছবি নেই">ছবি নেই</div>')+
+      '<span class="stock-badge '+(out?"out":"")+'">'+(out?"স্টক শেষ":"স্টকে আছে")+'</span>'+
+    '</div><div class="product-info">'+
+      '<h3 data-view="'+esc(p.id)+'">'+esc(p.name)+'</h3>'+
+      '<div class="bazar-price-row">'+(pr.on?'<del class="bazar-old-price">৳'+money(pr.price)+'</del>':"")+
+      '<strong class="price">৳'+money(pr.final)+'</strong>'+
+      (pr.on?'<span class="bazar-discount-badge">'+Math.round(pr.pct)+'% ছাড়</span>':"")+'</div>'+
+      (pr.on?'<div class="bazar-saving-line">৳'+money(pr.saved)+' সাশ্রয়</div>':"")+
+      '<div class="product-rating" aria-label="পণ্যের রেটিং">'+
+      (ratingCount?'<span class="product-rating-stars">'+ratingStars+'</span><strong>'+ratingAverage.toFixed(1)+'</strong><small>'+ratingCount+'টি রিভিউ</small>':'<small>এখনো কোনো অনুমোদিত রিভিউ নেই</small>')+
+      '</div><div class="product-actions">'+
+      '<button type="button" class="view-btn" data-view="'+esc(p.id)+'">বিস্তারিত</button>'+
+      '<button type="button" class="add-btn" data-add="'+esc(p.id)+'" '+(out?"disabled":"")+'>'+(out?"স্টক শেষ":"কার্টে যোগ")+'</button>'+
+      '</div></div></article>';
 }
+
 function renderFlashSaleProducts(){
-  const target=$("flashSaleList");if(!target)return;
-  const discounted=allProducts.filter(p=>Boolean(p.discount_enabled)&&Number(p.discount_percent)>0&&stockOf(p)>0)
-    .sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0)).slice(0,6);
-  const list=discounted;
-  const flashSection=target.closest("section");
-  if(flashSection) flashSection.hidden=list.length===0;
-  target.innerHTML=list.length?list.map(productCardHTML).join(""):`<div class="msg-box">এখন কোনো অফার পণ্য নেই।</div>`;
+  const target=$("flashSaleList");
+  if(!target)return;
+  const list=Array.isArray(currentFlashSaleProducts)?currentFlashSaleProducts:[];
+  const section=target.closest("section");
+  if(section)section.hidden=list.length===0;
+  target.innerHTML=list.length?list.map(product=>productCardHTML(product,false)).join(""):'<div class="msg-box">এখন কোনো অফার পণ্য নেই।</div>';
 }
+
+function setProductLoadingState(message="পণ্য লোড হচ্ছে..."){
+  const target=$("productList");
+  if(!target)return;
+  target.setAttribute("aria-busy","true");
+  target.innerHTML='<div class="product-loading-state" role="status" aria-live="polite">'+
+    '<span class="product-loading-mark" aria-hidden="true"></span><span>'+esc(message)+'</span></div>'+
+    Array.from({length:4},()=>'<div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>').join("");
+}
+
 function renderProducts(){
-
-  const rawQuery=$("searchInput").value.trim();
-
-  const q=rawQuery.toLowerCase();
-
-  const searching=Boolean(q);
-
-  const list=allProducts.filter(p=>{
-
-    const catOk=
-      selectedCategory==="All Products" ||
-      bazarDisplayCategory(p)===selectedCategory;
-
-    const searchable=`
-      ${p.name||""}
-      ${p.category||""}
-      ${p.description||""}
-    `.toLowerCase();
-
-    return catOk && (!searching || searchable.includes(q));
-
-  });
-
-  // Mobile search sort is applied to the same filtered products, not a separate demo list.
-  const searchSort=window.BazarGhorSearchSort||"relevance";
-  if(searchSort==="newest"){
-    list.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
-  }else if(searchSort==="price-low"){
-    list.sort((a,b)=>pricing(a).final-pricing(b).final);
-  }else if(searchSort==="price-high"){
-    list.sort((a,b)=>pricing(b).final-pricing(a).final);
-  }else if(searchSort==="name-asc"){
-    list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
-  }else if(searchSort==="discount"){
-    list.sort((a,b)=>Number(pricing(b).pct||0)-Number(pricing(a).pct||0));
-  }
-
-  const filterKey=[q,selectedCategory,searchSort].join("|");
-  if(filterKey!==productFilterKey){
-    productFilterKey=filterKey;
-    productPage=1;
-  }
-  const mobileLayout=window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)").matches;
-  const pageSize=mobileLayout?12:30;
-  const totalPages=Math.max(1,Math.ceil(list.length/pageSize));
-  productPage=Math.max(1,Math.min(productPage,totalPages));
-  const pageStart=(productPage-1)*pageSize;
-  const pageItems=list.slice(pageStart,pageStart+pageSize);
-
-  if(window.BazarGhorRefreshMobileCategories){
-    window.BazarGhorRefreshMobileCategories();
-  }
-
-
-  // Main search state
+  const rawQuery=$("searchInput")?.value.trim()||"";
+  const searching=Boolean(rawQuery);
   const main=$(".market-main");
+  if(main)main.classList.toggle("search-mode",searching);
+  document.body.classList.toggle("search-results-mode",searching);
 
-  if(main){
-    main.classList.toggle("search-mode",searching);
-  }
-
-  document.body.classList.toggle(
-    "search-results-mode",
-    searching
-  );
-
-
-  // Hide every main section except product results
-  document.querySelectorAll(
-    ".market-main > section"
-  ).forEach(section=>{
-
-    section.hidden =
-      searching && section.id!=="products";
-
+  document.querySelectorAll(".market-main > section").forEach(section=>{
+    section.hidden=searching&&section.id!=="products";
   });
-
-
-  // Hide promise bar
   const promiseBar=document.querySelector(".promise-bar");
-
-  if(promiseBar){
-    promiseBar.hidden=searching;
-  }
-
-
-  // Hide top notification invitation
-  const notificationLink=document.querySelector(
-    'a[href="/pages/push-notification-settings.html"]'
-  );
-
-  const notificationBanner=
-    notificationLink ? notificationLink.closest("div") : null;
-
-  if(
-    notificationBanner &&
-    notificationBanner.parentElement===document.body
-  ){
-    notificationBanner.hidden=searching;
-  }
-
-
-  // Hide footer
+  if(promiseBar)promiseBar.hidden=searching;
+  const notificationLink=document.querySelector('a[href="/pages/push-notification-settings.html"]');
+  const notificationBanner=notificationLink?notificationLink.closest("div"):null;
+  if(notificationBanner&&notificationBanner.parentElement===document.body)notificationBanner.hidden=searching;
   const footer=$(".market-footer");
-
-  if(footer){
-    footer.hidden=searching;
-  }
-
-
-  // Hide mobile bottom navigation
-  const bottomNav=$(".market-bottom-nav");
-
-  if(bottomNav){
-    bottomNav.hidden=searching;
-  }
-
-
-  // Hide PWA installation invitation during search
+  if(footer)footer.hidden=searching;
   const installBanner=$("bazarGhorPwaBanner");
+  if(installBanner)installBanner.hidden=searching;
 
-  if(installBanner){
-    installBanner.hidden=searching;
-  }
+  const heading=$("products")?.querySelector(".market-section-heading h2");
+  const subtitle=$("products")?.querySelector(".market-section-heading p");
+  const moreLink=$("products")?.querySelector(".market-section-heading a");
+  if(heading)heading.textContent=searching?"সার্চের ফলাফল":"সকল পণ্য";
+  if(subtitle)subtitle.textContent=searching
+    ?productTotalCount+"টি পণ্য পাওয়া গেছে: “"+rawQuery+"”"
+    :productTotalCount+"টি পণ্য";
+  if(moreLink)moreLink.hidden=searching;
 
-
-  // Search heading
-  const heading=$("products").querySelector(
-    ".market-section-heading h2"
-  );
-
-  const subtitle=$("products").querySelector(
-    ".market-section-heading p"
-  );
-
-  const moreLink=$("products").querySelector(
-    ".market-section-heading a"
-  );
-
-
-  if(heading){
-
-    heading.textContent=searching
-      ?"🔎 সার্চের ফলাফল"
-      :"🔥 আজকের সেরা পণ্য";
-
-  }
-
-
-  if(subtitle){
-
-    subtitle.textContent=searching
-      ?`${list.length}টি পণ্য পাওয়া গেছে: “${rawQuery}”`
-      :"আপনার জন্য বাছাই করা পণ্য";
-
-  }
-
-
-  if(moreLink){
-    moreLink.hidden=searching;
-  }
-
-
-  // Render one bounded page at a time instead of mounting the entire catalog.
-  const productTarget=$("productList");
-  productTarget.setAttribute("aria-busy","false");
-  productTarget.innerHTML=list.length
-    ?pageItems.map((product,index)=>productCardHTML(product,productPage===1&&index<4)).join("")
-    :`<div class="msg-box">
-        “${esc(rawQuery)}” নামে কোনো পণ্য পাওয়া যায়নি।
-        অন্য নামে খুঁজে দেখুন।
-      </div>`;
+  const target=$("productList");
+  if(!target)return;
+  target.setAttribute("aria-busy","false");
+  target.innerHTML=currentProductResults.length
+    ?currentProductResults.map((product,index)=>productCardHTML(product,index<2)).join("")
+    :'<div class="msg-box product-empty-state">'+(searching?"এই নামে কোনো পণ্য পাওয়া যায়নি।":"এখন কোনো পণ্য পাওয়া যায়নি।")+'</div>';
 
   const pagination=$("productPagination");
   if(pagination){
-    pagination.hidden=totalPages<=1;
-    if(totalPages>1){
+    pagination.hidden=productTotalCount<=productPageSize;
+    if(productTotalCount>productPageSize){
       pagination.innerHTML=
-        '<button type="button" data-product-page="-1" '+(productPage<=1?'disabled':'')+'>আগের পৃষ্ঠা</button>'+
-        '<span>পৃষ্ঠা '+productPage+' / '+totalPages+'</span>'+
-        '<button type="button" data-product-page="1" '+(productPage>=totalPages?'disabled':'')+'>পরের পৃষ্ঠা</button>';
-      pagination.querySelectorAll("[data-product-page]").forEach(button=>{
-        button.addEventListener("click",()=>{
-          const nextPage=productPage+Number(button.dataset.productPage);
-          if(nextPage<1||nextPage>totalPages)return;
-          productPage=nextPage;
-          renderProducts();
-          const section=$("products");
-          const header=$(".market-header");
-          if(section){
-            const top=window.scrollY+section.getBoundingClientRect().top-(header?header.offsetHeight:0)-8;
-            window.scrollTo({top:Math.max(0,top),behavior:"auto"});
-          }
-        });
-      });
+        '<button type="button" data-product-page="previous" '+(productPage<=1?'disabled':'')+'>আগের পৃষ্ঠা</button>'+
+        '<span>পৃষ্ঠা '+productPage+' / '+Math.max(1,Math.ceil(productTotalCount/productPageSize))+'</span>'+
+        '<button type="button" data-product-page="next" '+(!productHasMore?'disabled':'')+'>পরের পৃষ্ঠা</button>';
     }else{
       pagination.innerHTML="";
     }
   }
-
-  // Flash Sale is hidden during search
-  renderFlashSaleProducts();
-
 }
 
-async function loadProducts(){
-  try{
-    const d=await api("/api/products");
-    allProducts=Array.isArray(d.products) ? d.products:[];
-    renderCategories(allProducts);
-    renderHomeCategoryDirectory(allProducts);
-    renderProducts();
+async function hydrateCartProducts(){
+  const missing=[...new Set(cart.map(item=>String(item.id)))]
+    .filter(id=>!allProducts.some(product=>String(product.id)===id));
+  for(let index=0;index<missing.length;index+=4){
+    const batch=missing.slice(index,index+4);
+    const responses=await Promise.all(batch.map(async id=>{
+      try{
+        const result=await api("/api/products/"+encodeURIComponent(id));
+        return result.product||null;
+      }catch(error){return null;}
+    }));
+    rememberProductBatch(responses.filter(Boolean));
+  }
+  renderCart();
+}
 
-    const requestedProductId = new URLSearchParams(window.location.search).get("product");
-    if (requestedProductId) {
-      const matchingProduct = allProducts.find(item => String(item.id) === String(requestedProductId));
-      if (matchingProduct) {
-        openProductModal(matchingProduct.id);
-        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-      }
-    }
-
-    // Load ratings after products are already visible.
-    if(typeof loadProductRatingSummaries === "function"){
-      loadProductRatingSummaries();
-    }
-
-  }catch(e){
-    console.error('[BAZAR GHOR] loadProducts failed:', e);
-    const target=$("productList");
-    target.setAttribute("aria-busy","false");
-    target.innerHTML='<div class="msg-box">পণ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।<br><button type="button" id="retryLoadProducts">আবার চেষ্টা করুন</button></div>';
-    const retry=$("retryLoadProducts");
-    if(retry)retry.addEventListener("click",()=>{
-      target.setAttribute("aria-busy","true");
-      target.innerHTML='<div class="msg-box">পণ্য আবার লোড হচ্ছে...</div>';
-      loadProducts();
-    },{once:true});
+async function loadProducts(page=1,append=false){
+  const target=$("productList");
+  if(!target)return;
+  const nextPage=Math.max(1,Number(page)||1);
+  if(productLoadController)productLoadController.abort();
+  const controller=new AbortController();
+  productLoadController=controller;
+  const sequence=++productLoadSequence;
+  const mobileLayout=window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)").matches;
+  productPageSize=mobileLayout?12:30;
+  const query=$("searchInput")?.value.trim()||"";
+  const category=selectedCategory==="All Products"?"":selectedCategory;
+  const sort=window.BazarGhorSearchSort||"newest";
+  const params=new URLSearchParams({
+    page:String(nextPage),
+    limit:String(productPageSize),
+    q:query,
+    category,
+    sort
+  });
+  const timeoutId=window.setTimeout(()=>controller.abort(),18000);
+  if(!append){
+    currentProductResults=[];
+    productTotalCount=0;
+    productHasMore=false;
+    setProductLoadingState("পণ্য লোড হচ্ছে...");
+  }else{
     const pagination=$("productPagination");
-    if(pagination){pagination.hidden=true;pagination.innerHTML="";}
+    if(pagination){
+      pagination.innerHTML='<span class="product-page-loading" role="status">পরের পৃষ্ঠা লোড হচ্ছে...</span>';
+      pagination.hidden=false;
+    }
+  }
+
+  try{
+    const data=await api("/api/products/feed?"+params.toString(),{signal:controller.signal});
+    if(sequence!==productLoadSequence)return;
+    const products=Array.isArray(data.products)?data.products:[];
+    rememberProductBatch(products);
+    currentProductResults=append
+      ?currentProductResults.concat(products)
+      :products;
+    productPage=nextPage;
+    productTotalCount=Math.max(0,Number(data.pagination?.total)||0);
+    productHasMore=Boolean(data.pagination?.hasMore);
+    productPageSize=Math.max(1,Number(data.pagination?.pageSize)||productPageSize);
+
+    if(!append){
+      currentCategories=Array.isArray(data.categories)?data.categories:[];
+      currentFlashSaleProducts=Array.isArray(data.flashSaleProducts)?data.flashSaleProducts:[];
+      rememberProductBatch(currentFlashSaleProducts);
+      renderCategories(currentCategories);
+      renderHomeCategoryDirectory(currentCategories);
+      renderFlashSaleProducts();
+    }
+    renderProducts();
+    renderSearchSuggestions();
+
+    if(!append){
+      const requestedId=new URLSearchParams(window.location.search).get("product");
+      if(requestedId){
+        let requestedProduct=findProduct(requestedId);
+        if(!requestedProduct){
+          try{
+            const detail=await api("/api/products/"+encodeURIComponent(requestedId),{signal:controller.signal});
+            if(sequence===productLoadSequence&&detail.product){
+              requestedProduct=detail.product;
+              rememberProductBatch([requestedProduct]);
+            }
+          }catch(error){}
+        }
+        if(sequence===productLoadSequence&&requestedProduct){
+          openProductModal(requestedProduct.id);
+          window.history.replaceState({},document.title,window.location.pathname+window.location.hash);
+        }
+      }
+      // Rehydrate items saved in the cart before checkout; product cards stay visible while this runs.
+      hydrateCartProducts();
+    }
+  }catch(error){
+    if(sequence!==productLoadSequence)return;
+    console.error("[BAZAR GHOR] Product feed failed:",error);
+    if(append){
+      const pagination=$("productPagination");
+      if(pagination){
+        pagination.innerHTML='<div class="product-load-error" role="alert">পরের পৃষ্ঠা লোড করা যায়নি। <button type="button" id="retryLoadMoreProducts">আবার চেষ্টা করুন</button></div>';
+        const retry=$("retryLoadMoreProducts");
+        if(retry)retry.addEventListener("click",()=>loadProducts(nextPage,true),{once:true});
+      }
+    }else{
+      target.setAttribute("aria-busy","false");
+      target.innerHTML='<div class="msg-box product-load-error" role="alert">'+
+        (controller.signal.aborted?"পণ্য লোড হতে বেশি সময় লাগছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।":"পণ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।")+
+        '<br><button type="button" id="retryLoadProducts">আবার চেষ্টা করুন</button></div>';
+      const retry=$("retryLoadProducts");
+      if(retry)retry.addEventListener("click",()=>loadProducts(1,false),{once:true});
+      const pagination=$("productPagination");
+      if(pagination){pagination.hidden=true;pagination.innerHTML="";}
+    }
+  }finally{
+    window.clearTimeout(timeoutId);
+    if(productLoadController===controller)productLoadController=null;
   }
 }
-
+window.loadProducts=loadProducts;
 /* Services & Settings */
 
 async function loadServices(){
@@ -5763,6 +5424,14 @@ function renderFooterContact(){
       </a>
     `);
   }
+  const address=String(settings.business_address||"").trim();
+  if(address){
+    items.push('<div class="footer-contact-link"><span><strong>ব্যবসার ঠিকানা</strong><small>'+esc(address)+'</small></span></div>');
+  }
+  const hours=String(settings.business_hours||"").trim();
+  if(hours){
+    items.push('<div class="footer-contact-link"><span><strong>যোগাযোগের সময়</strong><small>'+esc(hours)+'</small></span></div>');
+  }
   const email=String(settings.contact_email||"").trim();
   if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
     items.push(`
@@ -5813,11 +5482,6 @@ function openProductModal(id){
   const out=st<=0;
   const gallery=getGalleryList(p);
   const mainImg=gallery[0] || "";
-  const model3DUrl=typeof p.model_3d_url==="string"&&p.model_3d_url.startsWith("/uploads/")?p.model_3d_url:"";
-  const view360Frames=Array.isArray(p.view_360_urls)?p.view_360_urls.filter(isSafeImg).slice(0,24):[];
-  const has360View=view360Frames.length>=8;
-  const defaultMediaMode=model3DUrl?"3d":(has360View?"360":"photo");
-  const hasInteractiveView=Boolean(model3DUrl||has360View);
   const publicLinks=getPublicLinks(p);
 
   const thumbsHtml = gallery.length > 1
@@ -5828,36 +5492,13 @@ function openProductModal(id){
        </div>`
     : "";
 
-  const mediaTabsHtml = hasInteractiveView
-    ? `<div class="bazar-media-tabs" id="bazarMediaTabs">
-        <button type="button" data-media-mode="photo" class="${defaultMediaMode==="photo"?"active":""}">ছবি</button>
-        ${model3DUrl?`<button type="button" data-media-mode="3d" class="${defaultMediaMode==="3d"?"active":""}">✨ 3D View</button>`:""}
-        ${has360View?`<button type="button" data-media-mode="360" class="${defaultMediaMode==="360"?"active":""}">↻ 360° View</button>`:""}
-       </div>`
-    : "";
-
-  const photoStageHtml = `<div class="bazar-media-stage" id="bazarPhotoStage" ${defaultMediaMode==="photo"?"":"hidden"}>
+  const photoStageHtml = `<div class="product-photo-stage" id="bazarPhotoStage">
       <div class="product-view-image">
         ${mainImg?`<img id="detailMainImg" src="${esc(mainImg)}" alt="${esc(p.name)}">`:`<div class="product-no-img">🛍️</div>`}
       </div>
       <small class="product-image-zoom-hint">ছবি বড় করে দেখতে চাপ দিন</small>
       ${thumbsHtml}
     </div>`;
-
-  const modelStageHtml = model3DUrl
-    ? `<div class="bazar-media-stage bazar-product-3d-stage" id="bazar3DStage" ${defaultMediaMode==="3d"?"":"hidden"}>
-        <model-viewer src="${esc(model3DUrl)}" ${mainImg?`poster="${esc(mainImg)}"`:""} alt="${esc(p.name)} 3D product model" camera-controls auto-rotate rotation-per-second="18deg" shadow-intensity="0.8" touch-action="pan-y" loading="eager"></model-viewer>
-        <small class="bazar-media-help">মাউস বা আঙুল দিয়ে টেনে পণ্যটি ঘোরান • Zoom করতে pinch বা scroll করুন</small>
-       </div>`
-    : "";
-
-  const spinStageHtml = has360View
-    ? `<div class="bazar-media-stage bazar-product-360-stage" id="bazar360Stage" ${defaultMediaMode==="360"?"":"hidden"}>
-        <div class="bazar-360-drag-stage" id="bazar360DragStage"><img id="bazar360FrameImage" src="${esc(view360Frames[0])}" alt="${esc(p.name)} 360 degree product view" draggable="false"></div>
-        <input class="bazar-360-range" id="bazar360Range" type="range" min="0" max="${view360Frames.length-1}" value="0" step="1" aria-label="Rotate product view">
-        <small class="bazar-media-help">পণ্যের ছবি ধরে ডানে-বামে টেনে চারপাশ দেখুন</small>
-       </div>`
-    : "";
 
   const linksHtml = publicLinks.length > 0
     ? `<div class="public-links-box">
@@ -5873,10 +5514,7 @@ function openProductModal(id){
   $("productViewContent").innerHTML=`
     <div class="product-view-content">
       <div>
-        ${mediaTabsHtml}
         ${photoStageHtml}
-        ${modelStageHtml}
-        ${spinStageHtml}
       </div>
       <div class="product-view-info">
         ${p.category ? `<span class="badge">${esc(p.category)}</span>`:""}
@@ -5908,54 +5546,6 @@ function openProductModal(id){
     </section>
     ${relatedProductsHTML(p)}
   `;
-
-  const mediaTabs=$("bazarMediaTabs");
-  function setProductMediaMode(mode){
-    const stages={photo:$("bazarPhotoStage"),"3d":$("bazar3DStage"),"360":$("bazar360Stage")};
-    Object.keys(stages).forEach(key=>{if(stages[key])stages[key].hidden=key!==mode;});
-    if(mediaTabs)mediaTabs.querySelectorAll("[data-media-mode]").forEach(button=>button.classList.toggle("active",button.dataset.mediaMode===mode));
-    if(mode==="3d"&&model3DUrl)loadBazarModelViewer().catch(()=>{
-      const stage=$("bazar3DStage");
-      if(stage){const note=stage.querySelector(".bazar-media-help");if(note)note.textContent="3D viewer load হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";}
-    });
-  }
-  if(mediaTabs)mediaTabs.addEventListener("click",event=>{
-    const button=event.target.closest("[data-media-mode]");
-    if(button)setProductMediaMode(button.dataset.mediaMode);
-  });
-
-  if(model3DUrl)loadBazarModelViewer().catch(()=>{
-    const stage=$("bazar3DStage");
-    if(stage){const note=stage.querySelector(".bazar-media-help");if(note)note.textContent="3D viewer load হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।";}
-  });
-
-  const spinStage=$("bazar360DragStage");
-  const spinImage=$("bazar360FrameImage");
-  const spinRange=$("bazar360Range");
-  if(spinStage&&spinImage&&spinRange&&has360View){
-    let frameIndex=0,lastPointerX=0,dragRemainder=0,activePointer=null;
-    const setFrame=index=>{
-      frameIndex=(index+view360Frames.length)%view360Frames.length;
-      spinImage.src=view360Frames[frameIndex];
-      spinRange.value=String(frameIndex);
-    };
-    spinRange.addEventListener("input",()=>setFrame(Number(spinRange.value)));
-    spinStage.addEventListener("pointerdown",event=>{
-      if(event.pointerType==="mouse"&&event.button!==0)return;
-      activePointer=event.pointerId;lastPointerX=event.clientX;dragRemainder=0;
-      try{spinStage.setPointerCapture(event.pointerId);}catch(error){}
-    });
-    spinStage.addEventListener("pointermove",event=>{
-      if(activePointer!==event.pointerId)return;
-      dragRemainder+=event.clientX-lastPointerX;lastPointerX=event.clientX;
-      const steps=Math.trunc(dragRemainder/5);
-      if(steps!==0){setFrame(frameIndex-steps);dragRemainder-=steps*5;}
-    });
-    const stopSpinDrag=event=>{if(activePointer===event.pointerId)activePointer=null;};
-    spinStage.addEventListener("pointerup",stopSpinDrag);
-    spinStage.addEventListener("pointercancel",stopSpinDrag);
-    spinStage.addEventListener("lostpointercapture",stopSpinDrag);
-  }
 
   const thumbsWrap = $("detailThumbs");
   if(thumbsWrap){
@@ -6544,7 +6134,8 @@ async function openCheckout(){
         return;
     }
 
-    // Make sure the current account profile is available before auto-filling checkout.
+    // Ensure the selected products are available before validating stock and totals.
+    await hydrateCartProducts();
     if(getToken() && !customer) await checkCustomer();
 
     renderProfessionalCheckoutSummary();
@@ -7138,11 +6729,15 @@ document.addEventListener("click",e=>{
   if(closeId) closeModal(closeId);
   if(e.target.classList.contains("modal")) closeModal(e.target.id);
 
+  const pageAction=e.target.closest("[data-product-page]")?.dataset.productPage;
+  if(pageAction==="next"&&productHasMore){loadProducts(productPage+1,false);return;}
+  if(pageAction==="previous"&&productPage>1){loadProducts(productPage-1,false);return;}
+
   const cat=e.target.closest("[data-category]")?.dataset.category;
   if(cat){
     selectedCategory=cat;
     document.querySelectorAll("#categoryButtons .category").forEach(b=>b.classList.toggle("active",b.dataset.category===cat));
-    renderProducts();
+    loadProducts(1,false);
   }
 
   const viewId=e.target.closest("[data-view]")?.dataset.view;
@@ -7220,8 +6815,9 @@ searchInput.addEventListener("blur",()=>{
 });
 
 searchInput.addEventListener("input",()=>{
-  renderProducts();
+  if(productSearchTimer)window.clearTimeout(productSearchTimer);
   renderSearchSuggestions();
+  productSearchTimer=window.setTimeout(()=>loadProducts(1,false),320);
 });
 
 $("searchSuggestions").addEventListener("mousedown",event=>{
@@ -7259,7 +6855,8 @@ $("searchForm").addEventListener("submit",e=>{
   e.preventDefault();
 
   hideSearchSuggestions();
-  renderProducts();
+  if(productSearchTimer)window.clearTimeout(productSearchTimer);
+  loadProducts(1,false);
 
   // Close the mobile keyboard after Search is submitted.
   searchInput.blur();
@@ -7283,7 +6880,7 @@ $("searchForm").addEventListener("submit",e=>{
 
       window.scrollTo({
         top:Math.max(0,top),
-        behavior:"smooth"
+        behavior:"auto"
       });
 
     });
@@ -7306,7 +6903,8 @@ $("clearSearchBtn").addEventListener("click",()=>{
     )
   );
 
-  renderProducts();
+  if(productSearchTimer)window.clearTimeout(productSearchTimer);
+  loadProducts(1,false);
 
   searchInput.blur();
 
@@ -7314,7 +6912,7 @@ $("clearSearchBtn").addEventListener("click",()=>{
 
   window.scrollTo({
     top:0,
-    behavior:"smooth"
+    behavior:"auto"
   });
 
 });
@@ -7333,6 +6931,15 @@ $("checkoutForm").addEventListener("submit",submitOrder);
 $("accountBtn").addEventListener("click",openAccount);
 const mobileAccountButton=$("mobileAccountBtn");
 if(mobileAccountButton)mobileAccountButton.addEventListener("click",openAccount);
+$("bottomAccountBtn")?.addEventListener("click",openAccount);
+$("bottomSearchBtn")?.addEventListener("click",()=>{
+  const input=$("searchInput");
+  if(input){input.focus();input.scrollIntoView({block:"center",behavior:"auto"});}
+});
+$("bottomCategoryBtn")?.addEventListener("click",()=>{
+  const section=$("home-categories");
+  if(section)section.scrollIntoView({block:"start",behavior:"auto"});
+});
 
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -7685,125 +7292,30 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 
 
 <!-- BAZAR_GHOR_WISHLIST_HEART_FEEDBACK_V1 -->
-<script id="bazarWishlistHeartFeedback">
-(function(){
-  "use strict";
-  if(window.__bazarWishlistHeartFeedbackReady)return;
-  window.__bazarWishlistHeartFeedbackReady=true;
-  document.addEventListener("click",function(event){
-    var target=event.target instanceof Element?event.target:null;
-    var button=target&&target.closest(".wishlist-add-btn:not(.compare-add-btn)");
-    if(!button)return;
-    button.classList.remove("bazar-heart-pop");
-    void button.offsetWidth;
-    button.classList.add("bazar-heart-pop");
-    window.setTimeout(function(){
-      if(button.isConnected)button.classList.remove("bazar-heart-pop");
-    },820);
-  });
-})();
-</script>
-
-<!-- BAZAR_GHOR_SUBTLE_2D_DEPTH_EFFECT_V1 -->
-
-<!-- BAZAR_GHOR_MOBILE_FIRST_3D_POLISH_V1 -->
 
 
 
-<!-- BAZAR_GHOR_NEO_FUTURISTIC_DESIGN_V1 -->
-<style id="bazarGhorNeoFuturisticDesign">
-:root{
 
 
 
 
 
-}
-body{
-  background-color:#f3f6fc;
-  background-image:
-    radial-gradient(ellipse at 7% 12%,rgba(63,119,226,.095),transparent 29%),
-    radial-gradient(ellipse at 94% 28%,rgba(89,205,232,.075),transparent 25%),
-    radial-gradient(ellipse at 52% 76%,rgba(247,181,98,.045),transparent 34%),
-    linear-gradient(180deg,#f8faff 0%,#f0f4fb 100%);
-}
-.market-header{
-  background:linear-gradient(112deg,#0d1835 0%,#142b50 58%,#183a60 100%);
-  border-bottom:1px solid rgba(158,199,255,.18);
-  box-shadow:0 10px 30px rgba(10,27,59,.19);
-}
-.market-primary-nav{
-  background:rgba(248,250,255,.82);
-  border-bottom:1px solid rgba(47,79,132,.1);
-  box-shadow:0 8px 20px rgba(23,43,79,.055);
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-}
-.market-primary-nav-inner a{
-  border-radius:10px;
-  transition:background .2s ease,color .2s ease,transform .2s ease;
-}
-.market-primary-nav-inner a:hover{
-  background:rgba(56,112,216,.09);
-  color:#174eb5;
-  transform:translateY(-1px);
-}
-.market-main{position:relative}
-#marketHeroCarousel{
-  border:1px solid rgba(255,255,255,.7);
-  border-radius:25px;
-  box-shadow:0 20px 44px rgba(14,36,76,.17),0 4px 12px rgba(14,36,76,.08);
-  isolation:isolate;
-}
-#marketHeroCarousel .hero-slide{
-  border-radius:inherit;
-}
-#marketHeroCarousel .hero-slide-visual{
-  filter:drop-shadow(0 18px 24px rgba(2,12,34,.23));
-}
-#marketHeroCarousel .hero-brand-pill{
-  box-shadow:0 9px 25px rgba(4,15,39,.2),inset 0 1px 0 rgba(255,255,255,.15);
-}
-#marketHeroCarousel .hero-carousel-dots{
-  border-color:rgba(255,255,255,.3);
-  box-shadow:0 5px 18px rgba(3,13,36,.16);
-}
-.market-section-heading{
-  align-items:center;
-}
-.market-section-heading h2{
-  letter-spacing:-.2px;
-}
-.flash-section{
-  border:1px solid rgba(70,112,179,.12);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(242,247,255,.9));
-  box-shadow:0 14px 35px rgba(17,43,84,.06),inset 0 1px 0 rgba(255,255,255,.9);
-}
-.service-card{
-  border:1px solid rgba(56,92,150,.12);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,248,255,.92));
-  box-shadow:0 9px 23px rgba(19,43,83,.06),inset 0 1px 0 rgba(255,255,255,.95);
-}
-.market-cart-box,.market-contact-box{
-  border:1px solid rgba(49,82,139,.13);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,248,255,.92));
-  box-shadow:0 14px 32px rgba(18,43,82,.07),inset 0 1px 0 #fff;
-}
-@media(max-width:650px){
-  .market-primary-nav{background:rgba(245,248,255,.9)}
-  #marketHeroCarousel{
-    border-radius:18px;
-    box-shadow:0 13px 28px rgba(14,36,76,.16),0 3px 9px rgba(14,36,76,.07);
-  }
-}
+<!-- BAZAR_GHOR_NEO_FUTURISTIC_DESIGN_V1 -->
+
+
+
+
+<style id="bghLowCostFinal">
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;animation:none!important;transition:background-color .12s ease,color .12s ease,border-color .12s ease,opacity .12s ease!important;will-change:auto!important;transform-style:flat!important;perspective:none!important}
+html,body{scroll-behavior:auto!important}
+#marketBottomNav.bgh-main-bottom-nav{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:760px){body{padding-bottom:calc(72px + env(safe-area-inset-bottom))!important}#marketBottomNav{display:grid!important}}
+@media(min-width:761px){#marketBottomNav{display:none!important}}
 </style>
+<script src="/assets/js/mobile-search-dock.js?v=20261212-mobile-batch-1" defer></script>
 
 
-
-<script src="/assets/js/mobile-search-dock.js?v=20261202-search-dock-1" defer></script>
-<script src="/assets/js/page-transitions.js?v=20261202-slide-nav-1" defer></script>
-
-<script src="/assets/js/universal-3d-experience.js?v=20261211-language-only-1" defer></script>
+<script src="/assets/js/universal-3d-experience.js?v=20261212-language-lite-1" defer></script>
   
 <script src="/assets/js/universal-form-experience.js?v=20261208-form-1" defer></script>
 
