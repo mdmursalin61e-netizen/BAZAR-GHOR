@@ -3170,7 +3170,9 @@ const SETTING_KEYS = [
     "courier_api_enabled",
     "courier_provider",
     "courier_api_url",
-    "contact_email"
+    "contact_email",
+    "business_address",
+    "business_hours"
 ];
 
 async function getSettings(fresh = false) {
@@ -3186,6 +3188,8 @@ async function getSettings(fresh = false) {
         nagad_number: "",
         whatsapp_number: "",
         contact_email: "",
+        business_address: "",
+        business_hours: "",
         facebook_url: "",
         courier_api_enabled: "false",
         courier_provider: "custom",
@@ -3223,6 +3227,8 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
                 nagad_payment_enabled: Boolean(ONLINE_PAYMENT_NUMBERS.nagad),
                 whatsapp_number: settings.whatsapp_number,
                 contact_email: settings.contact_email,
+                business_address: settings.business_address,
+                business_hours: settings.business_hours,
                 facebook_url: settings.facebook_url
             }
         });
@@ -3374,9 +3380,7 @@ app.get("/api/products", async (req, res) => {
                     p.stock_quantity,
                     p.image_url,
                     p.image_urls,
-                    p.category,
-                    p.model_3d_url,
-                    p.view_360_urls
+                    p.category
                 FROM products p
                 WHERE p.is_active = TRUE
                   AND COALESCE(p.is_archived, FALSE) = FALSE
@@ -3415,8 +3419,6 @@ app.get("/api/products", async (req, res) => {
                     ...p,
                     image_url: gallery[0] || p.image_url || "",
                     image_urls: gallery,
-                    model_3d_url: normalizeProduct3DModelUrl(p.model_3d_url),
-                    view_360_urls: normalizeProduct360Images(p.view_360_urls),
                     links: linksByProduct.get(String(p.id)) || []
                 };
             });
@@ -10824,6 +10826,14 @@ app.put("/api/admin/settings", requireAdmin, async (req, res) => {
             (publicEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(publicEmail))
         ) {
             return bad(res, "Please enter a valid public business email.");
+        }
+        const businessAddress = String(body.business_address ?? "").trim();
+        if (body.business_address !== undefined && businessAddress.length > 500) {
+            return bad(res, "Public business address must be 500 characters or fewer.");
+        }
+        const businessHours = String(body.business_hours ?? "").trim();
+        if (body.business_hours !== undefined && businessHours.length > 160) {
+            return bad(res, "Public business hours must be 160 characters or fewer.");
         }
         for (const key of SETTING_KEYS) {
             if (body[key] !== undefined) {
