@@ -5563,10 +5563,11 @@ function renderProducts(){
   document.querySelectorAll(
     ".market-main > section"
   ).forEach(section=>{
-
-    section.hidden =
-      searching && section.id!=="products";
-
+    if(section.id==="personalizationSection"){
+      section.hidden = searching || String(settings.personalization_enabled)!=="true";
+      return;
+    }
+    section.hidden = searching && section.id!=="products";
   });
 
 
