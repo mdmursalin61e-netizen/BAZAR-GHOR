@@ -68,12 +68,20 @@ footer{text-align:center;color:var(--muted);padding:15px;font-size:12px}
           <input id="delivery_charge" name="delivery_charge" type="number" min="0" max="100000" step="0.01" required>
         </div>
         <div class="field">
-          <label for="whatsapp_number">প্রকাশ্য Business WhatsApp নম্বর</label>
+          <label for="whatsapp_number">প্রকাশ্য ফোন / WhatsApp নম্বর</label>
           <input id="whatsapp_number" name="whatsapp_number" type="tel" maxlength="30" placeholder="যেমন: 8801XXXXXXXXX" autocomplete="tel">
         </div>
         <div class="field">
           <label for="contact_email">প্রকাশ্য Business Email / Gmail</label>
           <input id="contact_email" name="contact_email" type="email" maxlength="255" placeholder="business@example.com" autocomplete="email">
+        </div>
+        <div class="field full">
+          <label for="business_address">প্রকাশ্য ব্যবসার ঠিকানা</label>
+          <input id="business_address" name="business_address" type="text" maxlength="500" placeholder="ব্যবসার প্রকাশযোগ্য ঠিকানা লিখুন">
+        </div>
+        <div class="field full">
+          <label for="business_hours">যোগাযোগের সময়</label>
+          <input id="business_hours" name="business_hours" type="text" maxlength="160" placeholder="ব্যবসার যোগাযোগের সময় লিখুন">
         </div>
         <div class="field full">
           <label for="facebook_url">Facebook পেজের লিংক</label>
@@ -121,6 +129,8 @@ async function loadSettings() {
     $("delivery_charge").value = Number(settings.delivery_charge || 0);
     $("whatsapp_number").value = settings.whatsapp_number || "";
     $("contact_email").value = settings.contact_email || "";
+    $("business_address").value = settings.business_address || "";
+    $("business_hours").value = settings.business_hours || "";
     $("facebook_url").value = settings.facebook_url || "";
     showStatus("সেটিংস লোড হয়েছে।","ok");
   } catch (error) {
@@ -166,6 +176,8 @@ $("settingsForm").addEventListener("submit",async event=>{
         delivery_charge:String(charge),
         whatsapp_number:whatsappNumber,
         contact_email:contactEmail,
+        business_address:$("business_address").value.trim(),
+        business_hours:$("business_hours").value.trim(),
         facebook_url:facebook
       })
     });
