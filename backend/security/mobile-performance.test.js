@@ -95,10 +95,48 @@ test("home product and flash sale categories remain connected to real catalog da
 
 test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
     const worker = read("service-worker.js");
-    assert.match(worker, /bazar-ghor-pwa-v63-clean-home/);
+    assert.match(worker, /bazar-ghor-pwa-v64-mobile-trust-language/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
     assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
     assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|futuristic-motion-system/);
     assert.match(worker, /\/pages\/forgot-password/);
     assert.match(worker, /\/pages\/password-reset/);
+});
+
+
+test("storefront product loading is cancellable, timed and retryable", () => {
+    const html = read("index.html");
+    const server = read("backend/server.js");
+    assert.ok(html.includes("new AbortController()"));
+    assert.ok(html.includes("setTimeout(()=>controller.abort(),15000)"));
+    assert.ok(html.includes('id="retryLoadProducts"'));
+    assert.ok(html.includes("productSearchTimer=window.setTimeout"));
+    assert.ok(html.includes("if(!searching) renderFlashSaleProducts()"));
+    const routeStart = server.indexOf('app.get("/api/products"');
+    const routeEnd = server.indexOf('app.get("/api/products/rating-summary"');
+    assert.ok(routeStart >= 0 && routeEnd > routeStart);
+    const route = server.slice(routeStart, routeEnd);
+    assert.ok(!route.includes("p.model_3d_url") && !route.includes("p.view_360_urls"));
+});
+
+test("public business address and hours are owner-configurable", () => {
+    const server = read("backend/server.js");
+    const settings = read("pages/settings.html");
+    const html = read("index.html");
+    assert.ok(server.includes('"business_address"'));
+    assert.ok(server.includes('"business_hours"'));
+    assert.ok(settings.includes('id="business_address"'));
+    assert.ok(settings.includes('id="business_hours"'));
+    assert.ok(html.includes("settings.business_address"));
+    assert.ok(html.includes("settings.business_hours"));
+});
+
+test("storefront footer links the public policy drafts and uses Bangla labels", () => {
+    const html = read("index.html");
+    for (const page of ["about.html", "return-refund-policy.html", "privacy-policy.html", "terms.html", "shipping-policy.html"]) {
+        assert.ok(html.includes("/pages/" + page), "Missing footer page: " + page);
+    }
+    for (const label of ["সহায়তা ও সেবা", "বিশেষ ছাড়", "অর্ডার সম্পন্ন করুন", "অ্যাডমিনকে বার্তা পাঠান", "বিক্রেতা লগইন"]) {
+        assert.ok(html.includes(label), "Missing Bangla label: " + label);
+    }
 });
