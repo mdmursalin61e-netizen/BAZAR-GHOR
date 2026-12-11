@@ -8416,7 +8416,9 @@ app.get("/api/admin/dashboard-overview", requireAdmin, async (req, res) => {
             sql`
                 SELECT COUNT(*)::INTEGER AS open_messages
                 FROM messages
-                WHERE LOWER(COALESCE(status, 'new')) IN ('new', 'unread', 'open', 'in_progress')
+                WHERE ticket_status IN ('open', 'in_progress', 'waiting_customer')
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
             `
         ]);
 
