@@ -35,11 +35,11 @@ Working branch: `feature/next-level-growth-master`
 | --- | --- | --- |
 | B. Personalization | PARTLY DONE | This branch adds browser-local recently-viewed history and category-based recommendations from the real loaded catalogue, with an Admin master switch and customer opt-out/clear controls. It is not deployed. Purchase-frequency, “trending near you”, cross-device profile personalization and server ranking are NOT DONE. |
 | C. AI Shopping Assistant | NOT DONE | No verified assistant exists that safely answers from actual product/order/policy data with human handoff. Provider credentials are not available. |
-| D. Live and Video Commerce | NOT DONE | Product video and scheduled live-event management/pinning/reminders were not found as working merged flows. External stream credentials/configuration and event persistence are not set up. |
+| D. Live and Video Commerce | PARTLY DONE | This branch adds click-to-play YouTube/Vimeo product video embeds sourced from existing public product links, with strict HTTPS host/ID validation and no third-party request before user interaction. Scheduled live-event management, Admin/Seller scheduling, live product pins, live-only vouchers and reminders are NOT DONE. |
 | E. Delivery Promises | PARTLY DONE | Existing delivery status/charge/courier foundations remain. Area-based ETA, next-day eligibility rules, slots, bundled shared shipping and free-delivery progress logic are NOT DONE. |
 | F. Campaign Engine | PARTLY DONE | Existing product discounts/Flash Sale are present. Campaign calendar, slot allocation, seller campaign approval, mystery offers, reward spins/check-ins and campaign reports are NOT DONE. |
 | G. Payments and Trust | PARTLY DONE | COD and manual bKash/Nagad are present. Installments/pay-later, wallet/store credit ledger and rule-verified buyer-protection/return badges are NOT DONE. |
-| H. Retention | PARTLY DONE | Wishlist/follow/reviews/Web Push foundations exist. Live loyalty tiers, referral rewards, birthday/win-back offers, inventory alerts, notification preference center and transactional SMS/email are NOT DONE. |
+| H. Retention | PARTLY DONE | Existing wishlist/follow/reviews/Web Push plus this branch's Order Again button are present. Order Again derives products only from the signed-in customer's own order history and current catalogue; it uses current stock, caps additions to available quantity, and adds to cart only. Live loyalty tiers, referral rewards, birthday/win-back offers, back-in-stock/price-drop automation, full notification preference center and transactional SMS/email remain NOT DONE. |
 | I. Analytics and Experiments | PARTLY DONE | Operational Admin aggregates exist. Event funnel, drop-off, search no-result, voucher ROI, cohort/repeat buyer analytics and reliable A/B test assignment are NOT DONE. |
 | J. Final Acceptance | NOT TESTED | 360/390/768/1366/1920 browser checks, customer/seller/Admin E2E, permission edge cases, last-stock concurrency, payment failure/refund tests and Lighthouse before/after are NOT RUN. |
 
@@ -70,3 +70,11 @@ Working branch: `feature/next-level-growth-master`
 - No product images, uploaded media or customer/order data were deleted or reset.
 - Existing COD, manual bKash/Nagad, order creation and payment-verification code was not modified.
 - Render production service configuration remains attached to `main`; this branch is not deployed.
+
+
+## Additional implementation after initial audit
+- **Order Again (Part H, partial):** Customer order cards now include an action to add historical order items back to the cart. The action uses authenticated customer order history plus the current product catalogue; it ignores historical prices/images/stock, skips unavailable products, respects current stock and already-in-cart quantities, and never submits an order. Six regression tests cover the stock and validation rules.
+- **Product video (Part D, partial):** Public product links with valid HTTPS YouTube/Vimeo URLs render click-to-play embeds in product details. The embed URL is reconstructed from strict allowlisted hosts and validated IDs, and the iframe is created only after the customer clicks Play. Five security tests cover URL parsing, invalid hosts/protocols/IDs and provider/ID reconstruction.
+- Updated Admin product-link guidance and Privacy Policy to explain on-demand third-party video connections.
+- Latest tested code head before this audit documentation update: `8d556aae70f043f1265d3ffce012ec4260cc5902`. All three GitHub Actions workflows passed, including the security-test step, project/build validation, static/PWA checks and patch formatting.
+- The browser/device/Lighthouse/real provider acceptance list in Part J remains NOT TESTED.
