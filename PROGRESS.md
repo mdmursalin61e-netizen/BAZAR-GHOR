@@ -27,7 +27,7 @@
 - Product list renders 12 cards per mobile page and 30 per desktop page, with previous/next controls, responsive image dimensions, lazy loading, skeleton state, and retry after API failure.
 - Added a live category directory after Flash Sale, sourced from the already-loaded real product data.
 - Updated the PWA cache version and removed stale mobile/3D assets from its app shell.
-- Automated regression tests cover the mobile-lite CSS, pagination/retry, desktop-only 3D loading, and PWA version/cache policy.
+- Automated regression tests cover the mobile-lite CSS, pagination/retry, desktop-only 3D loading/styles, home-section order, and PWA version/cache policy.
 - NOT TESTED: physical Android/iPhone devices, throttled mobile profiling, Lighthouse/mobile lab scores, and real Render deployment. CI is not proof that a physical phone is now smooth.
 
 ## GitHub housekeeping
