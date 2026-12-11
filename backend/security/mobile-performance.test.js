@@ -58,7 +58,7 @@ test("home storefront order is products, flash sale, then live categories", () =
 });
 test("desktop-only visual styles do not download on touch devices", () => {
     const html = read("index.html");
-    assert.match(html, /hero-3d-banners\.css[^>]+media="\(min-width: 761px\)[^"]*pointer: fine"/);
-    assert.match(html, /immersive-product-story\.css[^>]+media="\(min-width: 761px\)[^"]*pointer: fine"/);
+    assert.match(html, /hero-3d-banners\.css[^>]+media="\(min-width: 761px\)[^"]*pointer: fine\)"/);
+    assert.match(html, /immersive-product-story\.css[^>]+media="\(min-width: 761px\)[^"]*pointer: fine\)"/);
     assert.match(html, /if\(mobileStatic\|\|slides\.length<2/);
 });
