@@ -157,6 +157,6 @@ function addLanguageToggle(){
  }
 }
 
-function init(){addStage();addToggle();tilt();cursor();effects();addLanguageToggle()}
+function init(){addLanguageToggle()}
 if(doc.readyState==="loading")doc.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
