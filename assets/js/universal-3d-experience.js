@@ -47,8 +47,11 @@ function addLanguageToggle(){
   const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;return !p||p.closest("script,style,noscript,textarea,input,select,option,[contenteditable=true],#bghLanguageToggle")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
   let n;while((n=walker.nextNode())){const v=n.nodeValue.trim();if(enToBn.has(v))n.nodeValue=n.nodeValue.replace(v,enToBn.get(v))}
  }
- const host=doc.querySelector(".market-header .market-actions,.market-header nav,header nav,.header-nav,.admin-topbar,.topbar,header")||doc.body;
- host.appendChild(button);
+ const host=doc.querySelector(".market-header .market-actions,.admin-topbar,.topbar,header nav");
+ if(host){
+  const anchor=host.querySelector(".market-icon-link,#accountBtn,.market-account,.cart-link,.market-cart");
+  if(anchor)host.insertBefore(button,anchor);else host.appendChild(button);
+ }
  // Translate exact known phrases added later by product lists, dialogs and dashboards.
  if("MutationObserver"in window){
   const translateTree=node=>{
