@@ -117,3 +117,9 @@
 - `npm test`: 56 tests passed, 0 failed. `npm ci`: 0 vulnerabilities. Production build/project validation, static/PWA checks and lint/typecheck checks passed.
 - Provider remains disabled because no API key/model was supplied. The assistant has not been tested against a live provider. All live browser/device/Lighthouse and role-based E2E checks remain NOT TESTED.
 - The feature branch is still draft PR #49; it has not been merged or deployed. Production remains on `main`.
+## FORM 6 — Remaining-work handoff (2026-12-11)
+- Added `docs/FORM6_REMAINING_WORK_CHECKLIST.md` with exact remaining data/provider/manual QA gates and production safety position.
+- Read-only Render service-level environment key listing showed only `DATABASE_URL`, `JWT_SECRET`, `NODE_VERSION` and VAPID keys. Linked Environment Group keys are not included, so provider setup through those groups remains unverified. No secret values were accessed.
+- No direct Neon database query, private backup, isolated restore, or production migration was possible in this session. No financial schema was changed or applied.
+- Attempted public Render URL access from the execution environment; DNS resolution failed. Manual browser/device acceptance therefore remains NOT TESTED.
+- Keep PR #49 draft and branch-only. Do not merge/deploy until the owner-side data/provider gates and manual acceptance requirements in the checklist are addressed.
