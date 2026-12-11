@@ -7012,7 +7012,8 @@ $("clearSearchBtn").addEventListener("click",()=>{
     )
   );
 
-  renderProducts();
+  if(productSearchTimer)window.clearTimeout(productSearchTimer);
+  loadProducts(1,false);
 
   searchInput.blur();
 
