@@ -36,7 +36,7 @@ test("mobile appbar keeps account and cart at the top and has a compact language
     assert.match(css, /\.market-header #accountBtn[\s\S]*?display:\s*flex\s*!important/);
     assert.match(css, /\.market-header \.market-cart[\s\S]*?display:\s*flex\s*!important/);
     assert.match(css, /\.market-actions \.bgh-language-toggle/);
-    assert.match(html, /id="mobileAccountBtn"\)\s*if\(mobileAccountButton\)/);
+    assert.match(html, /const mobileAccountButton=\$\("mobileAccountBtn"\);\s*if\(mobileAccountButton\)/);
 });
 
 test("homepage has one static top banner and products immediately after it", () => {
@@ -60,7 +60,7 @@ test("admin campaign banner loader displays only the first configured image with
     const loader = html.slice(start, end);
     assert.match(loader, /createCustomSlide\(banners\[0\],0\)/);
     assert.doesNotMatch(loader, /banners\.forEach/);
-    assert.doesNotMatch(loader, /setInterval|requestAnimationFrame|data-hero-prev|data-hero-next/);
+    assert.doesNotMatch(loader, /setInterval|requestAnimationFrame|data-hero-prev|data-hero-next|initializeCarousel/);
 });
 
 test("decorative 3D and scroll-motion engines are not loaded by the homepage", () => {
