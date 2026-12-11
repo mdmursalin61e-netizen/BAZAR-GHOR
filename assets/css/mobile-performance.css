@@ -398,3 +398,51 @@
 }
 .product-pagination button:disabled { opacity: .38; cursor: not-allowed; }
 .product-pagination span { min-width: 90px; text-align: center; }
+
+
+/* Live home category directory placed directly after Flash Sale. */
+.home-category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.home-category-card {
+  display: flex;
+  min-width: 0;
+  min-height: 66px;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #e7edf4;
+  border-radius: 12px;
+  background: #fff;
+  color: #17324f;
+  text-decoration: none;
+}
+.home-category-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 10px;
+  background: #f1f6fb;
+  font-size: 19px;
+}
+.home-category-copy { display: grid; min-width: 0; gap: 3px; }
+.home-category-copy strong {
+  overflow: hidden;
+  color: #17324f;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-category-copy small { color: #718096; font-size: 10px; }
+.home-category-arrow { margin-left: auto; color: #8293a8; font-size: 20px; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .home-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .home-category-card { min-height: 58px; gap: 8px; padding: 8px; }
+  .home-category-icon { flex-basis: 32px; width: 32px; height: 32px; font-size: 16px; }
+  .home-category-copy strong { font-size: 11px; }
+  .home-category-copy small { font-size: 9px; }
+}
