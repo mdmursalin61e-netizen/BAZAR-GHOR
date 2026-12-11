@@ -5030,6 +5030,7 @@ document.querySelectorAll('a[href="#home"]').forEach(link=>{
     const searchInput=$("searchInput");
     if(searchInput){
       searchInput.value="";
+      syncSearchClearButton();
       searchInput.blur();
     }
 
@@ -7190,6 +7191,11 @@ document.addEventListener("keydown",e=>{
 
 $("closeProductModal").addEventListener("click",()=>closeModal("productModal"));
 const searchInput=$("searchInput");
+const searchClearButton=$("clearSearchBtn");
+function syncSearchClearButton(){
+  if(searchClearButton)searchClearButton.hidden=searchInput.value.length===0;
+}
+syncSearchClearButton();
 
 searchInput.addEventListener("focus",()=>{
 
@@ -7208,6 +7214,7 @@ searchInput.addEventListener("blur",()=>{
 });
 
 searchInput.addEventListener("input",()=>{
+  syncSearchClearButton();
   renderProducts();
   renderSearchSuggestions();
 });
@@ -7223,6 +7230,7 @@ $("searchSuggestions").addEventListener("click",event=>{
   hideSearchSuggestions();
   if(product){
     searchInput.value=product.name||"";
+    syncSearchClearButton();
     openProductModal(product.id);
   }
 });
@@ -7284,6 +7292,7 @@ $("searchForm").addEventListener("submit",e=>{
 $("clearSearchBtn").addEventListener("click",()=>{
 
   searchInput.value="";
+  syncSearchClearButton();
 
   selectedCategory="All Products";
 
