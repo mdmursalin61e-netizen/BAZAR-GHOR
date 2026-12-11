@@ -5442,13 +5442,13 @@ body.bazar-cart-open #bazarCartBackdrop{
  .wishlist-add-btn{margin-top:4px;padding:6px 7px}
 }
 </style>
-  <link rel="stylesheet" href="/assets/css/hero-3d-banners.css?v=20261202-mobile-3d-light-1">
-  <link rel="stylesheet" href="/assets/css/hero-3d-characters.css?v=20261202-code-models-v1">
+  <link rel="stylesheet" href="/assets/css/hero-3d-banners.css?v=20261211-desktop-static-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  <link rel="stylesheet" href="/assets/css/hero-3d-characters.css?v=20261211-desktop-static-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
 <link rel="stylesheet" href="/assets/css/page-transitions.css?v=20261202-slide-nav-2">
 <link rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261208-motion-1">
   <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
   <link rel="stylesheet" href="/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1">
-  <link rel="stylesheet" href="/assets/css/threejs-hero-scene.css?v=20261208-three-1">
+  <link rel="stylesheet" href="/assets/css/threejs-hero-scene.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
 
 <style id="bazar-gallery-swipe-support">
 #bazarPhotoStage{touch-action:pan-y}
@@ -5456,8 +5456,8 @@ body.bazar-cart-open #bazarCartBackdrop{
 #bazarPhotoStage .product-view-image img{user-select:none;-webkit-user-drag:none}
 </style>
   <link rel="stylesheet" href="/assets/css/universal-form-experience.css?v=20261208-form-1">
-  <link rel="stylesheet" href="/assets/css/3d-product-zones.css?v=20261208-zone-1">
-  <link rel="stylesheet" href="/assets/css/immersive-product-story.css?v=20261209-immersive-1">
+  <link rel="stylesheet" href="/assets/css/3d-product-zones.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  <link rel="stylesheet" href="/assets/css/immersive-product-story.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
 </head>
 
 <body>
@@ -5662,12 +5662,12 @@ body.bazar-cart-open #bazarCartBackdrop{
       <div><h2><span>🔥</span> আজকের সেরা পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
       <a href="#products">সব দেখুন ›</a>
     </div>
-    <div class="products market-products" id="productList" aria-live="polite" aria-busy="true">\
-      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
-      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
-      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
-      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
-    </div>\
+    <div class="products market-products" id="productList" aria-live="polite" aria-busy="true">
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+    </div>
     <nav id="productPagination" class="product-pagination" aria-label="পণ্য পৃষ্ঠা" hidden></nav>
   </section>
 
@@ -8593,10 +8593,11 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 
     var active=0,touchStartX=null,timer=null,hovering=false,touching=false;
     var reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var mobileStatic=!!(window.matchMedia&&window.matchMedia("(max-width:760px), (hover:none) and (pointer:coarse)").matches);
     function stopAutoplay(){if(timer!==null){window.clearInterval(timer);timer=null;}}
     function startAutoplay(){
       stopAutoplay();
-      if(slides.length<2||hovering||touching||document.hidden||reducedMotion)return;
+      if(mobileStatic||slides.length<2||hovering||touching||document.hidden||reducedMotion)return;
       timer=window.setInterval(function(){showSlide(active+1,false);},5000);
     }
     function showSlide(index,manual){
@@ -9373,7 +9374,7 @@ body{
 
 <!-- BAZAR_GHOR_FUTURISTIC_3D_VISUAL_LAYER_V1 -->
 <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1">
-  <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261208-mobile-3d-fast-1">
+  <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
   <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261202-search-dock-1">
   <link rel="stylesheet" href="/assets/css/product-wishlist-layout.css?v=20261202-product-wishlist-layout-1">
   <link rel="stylesheet" href="/assets/css/full-immersive-commerce.css?v=20261209-full-3d-1">
@@ -9381,9 +9382,22 @@ body{
 <script src="/assets/js/page-transitions.js?v=20261202-slide-nav-1" defer></script>
 <script src="/assets/js/futuristic-motion-system.js?v=20261208-motion-1" defer></script>
 <script src="/assets/js/universal-3d-experience.js?v=20261208-mobile-fast-1" defer></script>
-  <script src="/assets/js/threejs-hero-scene.js?v=20261208-mobile-fast-1" defer></script>
+  
 <script src="/assets/js/universal-form-experience.js?v=20261208-form-1" defer></script>
 <script src="/assets/js/3d-product-zones.js?v=20261208-zone-1" defer></script>
-<script src="/assets/js/immersive-product-story.js?v=20261209-immersive-1" defer></script>
+
+<script>
+(function(){
+  "use strict";
+  const desktop3D=window.matchMedia("(min-width: 761px) and (hover: hover) and (pointer: fine)").matches;
+  if(!desktop3D)return;
+  ["/assets/js/threejs-hero-scene.js?v=20261211-desktop-3d-1","/assets/js/immersive-product-story.js?v=20261211-desktop-3d-1"].forEach(function(src){
+    const script=document.createElement("script");
+    script.src=src;
+    script.async=false;
+    document.body.appendChild(script);
+  });
+})();
+</script>
 </body>
 </html>
