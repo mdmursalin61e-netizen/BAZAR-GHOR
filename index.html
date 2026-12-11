@@ -5098,7 +5098,9 @@ let settings = {
   bkash_number: "",
   nagad_number: "",
   whatsapp_number: "",
-  contact_email: ""
+  contact_email: "",
+  business_address: "",
+  business_hours: ""
 };
 
 /* Helpers */
@@ -5679,6 +5681,14 @@ function renderFooterContact(){
         <span class="footer-contact-arrow" aria-hidden="true">›</span>
       </a>
     `);
+  }
+  const address=String(settings.business_address||"").trim();
+  if(address){
+    items.push('<div class="footer-contact-link"><span><strong>ব্যবসার ঠিকানা</strong><small>'+esc(address)+'</small></span></div>');
+  }
+  const hours=String(settings.business_hours||"").trim();
+  if(hours){
+    items.push('<div class="footer-contact-link"><span><strong>যোগাযোগের সময়</strong><small>'+esc(hours)+'</small></span></div>');
   }
   const email=String(settings.contact_email||"").trim();
   if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
