@@ -48,6 +48,7 @@ test("generic discovery questions receive a bounded sample of actual products", 
         price: 10, stock_quantity: 1
     }));
     assert.equal(assistant.selectRelevantProducts(products, "পণ্য দেখাও").length, 12);
+    assert.equal(assistant.selectRelevantProducts(products, "what products do you have?").length, 12);
 });
 
 test("order summaries are restricted to non-identifying own-order fields", () => {
