@@ -6887,6 +6887,12 @@ const customerName =
             true
         );
 
+        const confirmationLink = document.createElement("a");
+        confirmationLink.className = "checkout-confirmation-link";
+        confirmationLink.href = "/pages/order-confirmation.html?order_id=" + encodeURIComponent(order.id || "") + "&order_number=" + encodeURIComponent(orderNumber);
+        confirmationLink.textContent = "অর্ডার কনফার্মেশন দেখুন";
+        $("checkoutMessage").append(" ", confirmationLink);
+
         if(customer){
             loadOrders();
         }
