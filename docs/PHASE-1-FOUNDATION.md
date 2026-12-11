@@ -43,3 +43,24 @@ This PR does not execute the migration.
 5. Reconcile media references before retiring the local-upload compatibility path.
 
 No checkout, COD, bKash, Nagad, or payment-verification logic is changed in this phase.
+
+## Mobile performance patch included in Phase 1 PR #38
+
+The mobile storefront now uses a lightweight presentation path on touch devices:
+
+- The Hero is a static compact banner; timed rotation is disabled on phones.
+- Decorative Three.js Hero, immersive showcase, and CSS 3D product-card effects load only on desktop-class hover/pointer devices.
+- The mobile stylesheet suppresses continuous motion, backdrop blur, filters, large shadows, decorative WebGL layers, and 3D card transforms.
+- Main catalog renders 12 products per mobile page and 30 per desktop page. It keeps the existing product data and filtering/sorting flow, while rendering only the current page into the DOM.
+- The product area has a skeleton loading state and a retry action when the products API fails.
+- Catalog images now have fixed width/height and responsive sizes; the first four items on the first page get eager/high priority, while other images remain lazy.
+- The home category directory uses the real product catalog already loaded by the storefront.
+- Service-worker cache version was incremented and obsolete mobile-performance/3D shell entries were removed so updated assets are not stuck in an old app cache.
+
+### Verification limits
+
+CI runs source/static validation and Node regression tests. It does NOT simulate a real Android/iPhone device, throttle a physical network/GPU, or measure real scrolling frame rates. Physical-device testing, mobile Lighthouse profiling, and Render deployment verification remain NOT TESTED. This pull request must be merged and deployed before the live website changes.
+
+### Main-branch housekeeping
+
+A single automated-test file was accidentally committed to main in commit 0552153; it contained no production code or data changes. Cleanup PR #39 removes that file from main. The test is now included on the Phase 1 feature branch.
