@@ -3900,253 +3900,18 @@ select:focus-visible {
 
 </style>
 <style id="BAZAR_GHOR_UX_CART_CONTACT_V1">
-
-/* SEARCH PANEL */
-.bazar-search-panel{
-  padding:11px 13px!important;
-  border:1px solid #dce5ff!important;
-  border-radius:18px!important;
-  background:linear-gradient(115deg,#edf4ff,#f3efff 52%,#fff2e8)!important;
-  box-shadow:0 8px 24px rgba(45,79,150,.09)!important;
-}
-
-.bazar-search-panel input{
-  background:#fff!important;
-  border:1px solid #d8e1f4!important;
-  border-radius:13px!important;
-}
-
-/* CATEGORY PANEL */
-.bazar-category-panel{
-  padding:15px!important;
-  border:1px solid #e1e8fb!important;
-  border-radius:20px!important;
-  background:linear-gradient(135deg,#f2f7ff,#f8f5ff 58%,#fff7ef)!important;
-  box-shadow:0 8px 24px rgba(35,65,125,.07)!important;
-}
-
-#categoryButtons{
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px!important;
-}
-
-#categoryButtons .category{
-  border:1px solid #dce5f8!important;
-  border-radius:999px!important;
-  padding:9px 14px!important;
-  background:#fff!important;
-  color:#2b3d62!important;
-  box-shadow:0 3px 10px rgba(35,65,125,.06)!important;
-  transition:all .18s ease!important;
-}
-
-#categoryButtons .category:nth-child(4n+1){
-  background:#eef4ff!important;
-  border-color:#d6e4ff!important;
-}
-
-#categoryButtons .category:nth-child(4n+2){
-  background:#f3efff!important;
-  border-color:#e4d9ff!important;
-}
-
-#categoryButtons .category:nth-child(4n+3){
-  background:#eafaf5!important;
-  border-color:#d0f0e4!important;
-}
-
-#categoryButtons .category:nth-child(4n+4){
-  background:#fff4e9!important;
-  border-color:#ffe3c8!important;
-}
-
-#categoryButtons .category.active{
-  color:#fff!important;
-  border-color:#2457d6!important;
-  background:linear-gradient(110deg,#2457d6,#6549cb)!important;
-  box-shadow:0 5px 14px rgba(36,87,214,.22)!important;
-}
-
-/* CART DRAWER */
-#cart.bazar-cart-drawer{
-  position:fixed!important;
-  z-index:10002!important;
-  top:50%!important;
-  right:18px!important;
-  left:auto!important;
-  width:min(460px,calc(100vw - 28px))!important;
-  max-height:88vh!important;
-  overflow:auto!important;
-  margin:0!important;
-  padding:22px 18px 18px!important;
-  border:1px solid #dce5f7!important;
-  border-radius:22px!important;
-  background:#fff!important;
-  box-shadow:0 24px 80px rgba(13,29,62,.28)!important;
-  transform:translateY(-50%)!important;
-}
-
-body:not(.bazar-cart-open) #cart.bazar-cart-drawer{
-  display:none!important;
-}
-
-body.bazar-cart-open #cart.bazar-cart-drawer{
-  display:block!important;
-}
-
-/* BACKDROPS */
-#bazarCartBackdrop,
-#bazarContactBackdrop{
-  position:fixed;
-  inset:0;
-  z-index:10001;
-  background:rgba(8,18,40,.55);
-  backdrop-filter:blur(4px);
-  -webkit-backdrop-filter:blur(4px);
-}
-
-body:not(.bazar-cart-open) #bazarCartBackdrop,
-body:not(.bazar-contact-open) #bazarContactBackdrop{
-  display:none;
-}
-
-.bazar-panel-close{
-  position:sticky!important;
-  top:0!important;
-  float:right!important;
-  z-index:5!important;
-  width:38px!important;
-  height:38px!important;
-  margin:-8px -5px 8px 8px!important;
-  border:0!important;
-  border-radius:50%!important;
-  background:#edf2ff!important;
-  color:#18366f!important;
-  font-size:24px!important;
-  cursor:pointer!important;
-}
-
-body.bazar-cart-open,
-body.bazar-contact-open{
-  overflow:hidden!important;
-}
-
-/* FLOATING CONTACT BUTTON */
-#bazarContactShortcut{
-  position:fixed;
-  right:18px;
-  bottom:88px;
-  z-index:9998;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:8px;
-  min-height:48px;
-  padding:0 17px;
-  border:0;
-  border-radius:999px;
-  color:#fff;
-  font-size:14px;
-  font-weight:800;
-  cursor:pointer;
-  background:linear-gradient(115deg,#2457d6,#624acb);
-  box-shadow:0 9px 25px rgba(36,87,214,.30);
-}
-
-/* CONTACT MODAL */
-.bazar-contact-modal{
-  position:fixed!important;
-  z-index:10002!important;
-  top:50%!important;
-  left:50%!important;
-  right:auto!important;
-  bottom:auto!important;
-  width:min(620px,calc(100vw - 28px))!important;
-  max-height:88vh!important;
-  overflow:auto!important;
-  margin:0!important;
-  padding:22px!important;
-  border:1px solid #dce5f7!important;
-  border-radius:22px!important;
-  background:linear-gradient(145deg,#fff,#f5f8ff)!important;
-  box-shadow:0 24px 80px rgba(13,29,62,.28)!important;
-  transform:translate(-50%,-50%)!important;
-}
-
-body:not(.bazar-contact-open) .bazar-contact-modal{
-  display:none!important;
-}
-
-body.bazar-contact-open .bazar-contact-modal{
-  display:block!important;
-}
-
-.bazar-contact-modal input,
-.bazar-contact-modal textarea,
-.bazar-contact-modal select{
-  border-radius:11px!important;
-  border:1px solid #d6e0f2!important;
-  background:#fff!important;
-}
-
-.bazar-contact-modal button[type="submit"],
-.bazar-contact-modal input[type="submit"]{
-  border-radius:12px!important;
-  background:linear-gradient(110deg,#2457d6,#6549cb)!important;
-  color:#fff!important;
-  font-weight:800!important;
-}
-
-/* MOBILE */
-@media(max-width:650px){
-
-  .bazar-search-panel{
-    padding:8px!important;
-    border-radius:15px!important;
-  }
-
-  .bazar-category-panel{
-    padding:11px!important;
-    border-radius:16px!important;
-  }
-
-  #categoryButtons{
-    gap:7px!important;
-  }
-
-  #categoryButtons .category{
-    padding:8px 11px!important;
-    font-size:12px!important;
-  }
-
-  #cart.bazar-cart-drawer{
-    top:auto!important;
-    bottom:0!important;
-    right:0!important;
-    left:0!important;
-    width:100%!important;
-    max-height:88dvh!important;
-    padding:18px 14px calc(18px + env(safe-area-inset-bottom))!important;
-    border-radius:22px 22px 0 0!important;
-    transform:none!important;
-  }
-
-  .bazar-contact-modal{
-    top:50%!important;
-    max-height:84dvh!important;
-    padding:17px!important;
-  }
-
-  #bazarContactShortcut{
-    right:12px;
-    bottom:82px;
-    min-height:44px;
-    padding:0 14px;
-    font-size:13px;
-  }
-}
-
+#cart.bazar-cart-drawer{position:fixed!important;z-index:10002!important;top:50%!important;right:14px!important;left:auto!important;width:min(460px,calc(100vw - 28px))!important;max-height:88vh!important;overflow:auto!important;margin:0!important;padding:18px!important;border:1px solid #dce5f7!important;border-radius:14px!important;background:#fff!important;box-shadow:none!important;transform:translateY(-50%)!important}
+body:not(.bazar-cart-open) #cart.bazar-cart-drawer{display:none!important}body.bazar-cart-open #cart.bazar-cart-drawer{display:block!important}
+#bazarCartBackdrop,#bazarContactBackdrop{position:fixed;inset:0;z-index:10001;background:rgba(8,18,40,.48)}
+body:not(.bazar-cart-open) #bazarCartBackdrop,body:not(.bazar-contact-open) #bazarContactBackdrop{display:none}
+.bazar-panel-close{position:sticky!important;top:0!important;float:right!important;z-index:5!important;width:38px!important;height:38px!important;margin:-8px -5px 8px 8px!important;border:0!important;border-radius:50%!important;background:#edf2ff!important;color:#18366f!important;font-size:24px!important}
+body.bazar-cart-open,body.bazar-contact-open{overflow:hidden!important}
+#bazarContactShortcut{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:1900;display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid #dce5f7;border-radius:10px;color:#fff;font-size:13px;font-weight:800;background:#2457d6;box-shadow:none}
+.bazar-contact-modal{position:fixed!important;z-index:10002!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;width:min(620px,calc(100vw - 28px))!important;max-height:88vh!important;overflow:auto!important;margin:0!important;padding:18px!important;border:1px solid #dce5f7!important;border-radius:14px!important;background:#fff!important;box-shadow:none!important;transform:translate(-50%,-50%)!important}
+body:not(.bazar-contact-open) .bazar-contact-modal{display:none!important}body.bazar-contact-open .bazar-contact-modal{display:block!important}
+.bazar-contact-modal input,.bazar-contact-modal textarea,.bazar-contact-modal select{border-radius:9px!important;border:1px solid #d6e0f2!important;background:#fff!important}
+.bazar-contact-modal button[type="submit"],.bazar-contact-modal input[type="submit"]{border-radius:9px!important;background:#2457d6!important;color:#fff!important;font-weight:800!important}
+@media(max-width:650px){#cart.bazar-cart-drawer{top:auto!important;bottom:0!important;right:0!important;left:0!important;width:100%!important;max-height:88dvh!important;padding:16px 13px calc(16px + env(safe-area-inset-bottom))!important;border-radius:16px 16px 0 0!important;transform:none!important}.bazar-contact-modal{top:50%!important;max-height:84dvh!important;padding:15px!important}}
 </style>
 <style id="BAZAR_GHOR_DISCOUNT_DISPLAY_V1">
 .bazar-price-row{
@@ -4595,7 +4360,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 </style>
   
   
-<link rel="stylesheet" href="/assets/css/page-transitions.css?v=20261202-slide-nav-2">
+
 
   
   <link rel="stylesheet" href="/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1">
@@ -4611,11 +4376,11 @@ body.bazar-image-lightbox-open{overflow:hidden}
   
   <!-- BAZAR_GHOR_FUTURISTIC_3D_VISUAL_LAYER_V1 -->
   
-  <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261202-search-dock-1">
+  <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261212-mobile-batch-1">
   <link rel="stylesheet" href="/assets/css/product-wishlist-layout.css?v=20261202-product-wishlist-layout-1">
   
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
-  <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
+  <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261212-mobile-batch-1">
 </head>
 
 <body>
@@ -4631,7 +4396,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <header class="market-header" id="home">
   <div class="market-header-inner">
     <a href="#home" class="market-brand" aria-label="বাজার ঘর হোম">
-      <img src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-brand3" alt="বাজার ঘর-এর আসল অ্যাপ লোগো">
+      <img src="/assets/brand/bazar-ghor-icon-192.webp?v=20261212-mobile-v1" alt="বাজার ঘর-এর আসল অ্যাপ লোগো">
       <span class="market-brand-copy">
         <strong>বাজার ঘর</strong>
         <small>BAZAR GHOR · স্মার্ট কেনাকাটা, সবার জন্য</small>
@@ -4655,7 +4420,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <path d="M19 19a3 3 0 0 1-3 3h-2"/>
     </svg>
   </span>
-  <span>Help &amp; Service</span>
+  <span>সহায়তা ও সেবা</span>
 </a>
 <a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
       <button type="button" id="accountBtn" class="market-account" aria-label="অ্যাকাউন্ট" title="অ্যাকাউন্ট">
@@ -4723,7 +4488,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
 <section class="market-section" id="products">
     <div class="market-section-heading">
-      <div><h2><span>🔥</span> আজকের সেরা পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
+      <div><h2>সকল পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
       <a href="#products">সব দেখুন ›</a>
     </div>
     <div class="products market-products" id="productList" aria-live="polite" aria-busy="true">
@@ -4737,7 +4502,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
   <section class="market-section flash-section" id="flash-sale">
     <div class="market-section-heading">
-      <div><h2><span>⚡</span> Flash Sale</h2><p>ডিসকাউন্ট থাকা পণ্যগুলো দেখুন</p></div>
+      <div><h2>বিশেষ ছাড়</h2><p>ডিসকাউন্ট থাকা পণ্যগুলো দেখুন</p></div>
       <a href="#products">Shop More ›</a>
     </div>
     <div class="products market-products" id="flashSaleList"><div class="msg-box">অফার লোড হচ্ছে...</div></div>
@@ -4745,7 +4510,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
   <section class="market-section home-category-section" id="home-categories">
     <div class="market-section-heading">
-      <div><h2><span>▦</span> জনপ্রিয় ক্যাটাগরি</h2><p>আপনার প্রয়োজনীয় পণ্য সহজে খুঁজে নিন</p></div>
+      <div><h2>জনপ্রিয় ক্যাটাগরি</h2><p>আপনার প্রয়োজনীয় পণ্য সহজে খুঁজে নিন</p></div>
       <a href="/pages/store-categories.html">সব ক্যাটাগরি ›</a>
     </div>
     <div class="home-category-grid" id="homeCategoryGrid" aria-live="polite">
@@ -4755,7 +4520,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
   <section id="services" class="market-section services-section">
     <div class="market-section-heading">
-      <div><h2><span>✨</span> আমাদের সেবা</h2><p>বাজার ঘরের সুবিধাগুলো</p></div>
+      <div><h2>আমাদের সেবা</h2><p>বাজার ঘরের সুবিধাগুলো</p></div>
     </div>
     <div class="services-grid" id="serviceList"><div class="msg-box">সেবা লোড হচ্ছে...</div></div>
   </section>
@@ -4767,7 +4532,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
     <div class="cart-box market-cart-box">
       <div id="cartItems"><p class="cart-empty">আপনার কার্ট খালি।</p></div>
       <div class="cart-total" id="cartTotal">মোট: ৳0</div>
-      <button type="button" class="big-btn market-checkout-button" id="cartCheckoutBtn">Checkout করুন</button>
+      <button type="button" class="big-btn market-checkout-button" id="cartCheckoutBtn">অর্ডার সম্পন্ন করুন</button>
     </div>
   </section>
 
@@ -4792,20 +4557,27 @@ body.bazar-image-lightbox-open{overflow:hidden}
       </a>
     </div>
   </section>
-  <div class="footer-links">
-    <a href="#products">পণ্য</a>
-    <a href="/pages/store-categories.html">সব ক্যাটাগরি</a>
-    <a href="/pages/customer-support.html">সাপোর্ট</a>
-    <a href="/pages/supplier-register.html">Supplier হোন</a>
-    <a href="/pages/supplier-login.html">Supplier Login</a>
-    <a href="/pages/push-notification-settings.html">নোটিফিকেশন সেটিংস</a>
+  <div class="footer-links" aria-label="গুরুত্বপূর্ণ তথ্য">
+    <a href="/pages/about.html">আমাদের সম্পর্কে</a>
+    <a href="/pages/return-refund-policy.html">ফেরত ও টাকা ফেরত নীতি</a>
+    <a href="/pages/privacy-policy.html">গোপনীয়তা নীতি</a>
+    <a href="/pages/terms.html">ব্যবহারের শর্ত</a>
+    <a href="/pages/shipping-policy.html">ডেলিভারি নীতি</a>
+    <a href="/pages/customer-support.html">সহায়তা কেন্দ্র</a>
     <a href="/pages/track-order.html">অর্ডার ট্র্যাক</a>
-    <a href="/pages/my-account.html">আমার অ্যাকাউন্ট</a>
-    <a href="/pages/advanced-product-search.html">পণ্য খুঁজুন</a>
-    <a href="/pages/wishlist.html">Wishlist</a>
+    <a href="/pages/supplier-register.html">বিক্রেতা নিবন্ধন</a>
+    <a href="/pages/supplier-login.html">বিক্রেতা লগইন</a>
   </div>
   <div class="footer-bottom">© 2026 বাজার ঘর (Bazar Ghor)। সর্বস্বত্ব সংরক্ষিত।</div>
 </footer>
+<nav id="marketBottomNav" class="bgh-main-bottom-nav" aria-label="প্রধান নেভিগেশন">
+  <a href="#home" aria-label="হোম"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>হোম</span></a>
+  <button type="button" id="bottomCategoryBtn" aria-label="ক্যাটাগরি"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>ক্যাটাগরি</span></button>
+  <button type="button" id="bottomSearchBtn" aria-label="খুঁজুন"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>খুঁজুন</span></button>
+  <a href="#cart" class="bgh-bottom-cart" aria-label="কার্ট"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.4L22 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1" fill="currentColor"/><circle cx="18" cy="20" r="1" fill="currentColor"/></svg><span>কার্ট</span><small id="bottomCartCount">0</small></a>
+  <button type="button" id="bottomAccountBtn" aria-label="অ্যাকাউন্ট"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>অ্যাকাউন্ট</span></button>
+</nav>
+
 
 
 <!-- BAZAR_GHOR_MOBILE_SEARCH_FILTER_DOCK_V1 -->
@@ -4891,7 +4663,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <div class="modal" id="accountModal" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true" style="max-width:650px">
     <button type="button" class="modal-close" data-close="accountModal" aria-label="Close">×</button>
-    <h2 id="accountTitle">My Account</h2>
+    <h2 id="accountTitle">আমার অ্যাকাউন্ট</h2>
     <p class="sub" id="accountSub"></p>
     <div class="tabs">
       <button type="button" class="tab active" data-acc="profile">Profile</button>
@@ -4927,7 +4699,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
         <input type="text" id="spSubject" maxlength="200" required>
         <label for="spText">Message *</label>
         <textarea id="spText" maxlength="5000" required></textarea>
-        <button type="submit" class="big-btn">Send to Admin</button>
+        <button type="submit" class="big-btn">অ্যাডমিনকে বার্তা পাঠান</button>
         <p class="form-msg" id="supportMessage"></p>
       </form>
       <h3 style="margin:17px 0 9px;font-size:13px;color:var(--navy)">My Messages</h3>
@@ -4940,7 +4712,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <div class="modal" id="checkoutModal" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true">
     <button type="button" class="modal-close" data-close="checkoutModal" aria-label="Close">×</button>
-    <h2>Complete Your Order</h2>
+    <h2>আপনার অর্ডার সম্পন্ন করুন</h2>
     <p class="sub">Delivery তথ্য দিন। <span id="checkoutLoginHint"></span></p>
     <div class="checkout-summary" id="checkoutSummary"></div>
 
@@ -7217,7 +6989,7 @@ $("searchForm").addEventListener("submit",e=>{
 
       window.scrollTo({
         top:Math.max(0,top),
-        behavior:"smooth"
+        behavior:"auto"
       });
 
     });
@@ -7248,7 +7020,7 @@ $("clearSearchBtn").addEventListener("click",()=>{
 
   window.scrollTo({
     top:0,
-    behavior:"smooth"
+    behavior:"auto"
   });
 
 });
@@ -7267,6 +7039,15 @@ $("checkoutForm").addEventListener("submit",submitOrder);
 $("accountBtn").addEventListener("click",openAccount);
 const mobileAccountButton=$("mobileAccountBtn");
 if(mobileAccountButton)mobileAccountButton.addEventListener("click",openAccount);
+$("bottomAccountBtn")?.addEventListener("click",openAccount);
+$("bottomSearchBtn")?.addEventListener("click",()=>{
+  const input=$("searchInput");
+  if(input){input.focus();input.scrollIntoView({block:"center",behavior:"auto"});}
+});
+$("bottomCategoryBtn")?.addEventListener("click",()=>{
+  const section=$("home-categories");
+  if(section)section.scrollIntoView({block:"start",behavior:"auto"});
+});
 
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -7619,24 +7400,7 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 
 
 <!-- BAZAR_GHOR_WISHLIST_HEART_FEEDBACK_V1 -->
-<script id="bazarWishlistHeartFeedback">
-(function(){
-  "use strict";
-  if(window.__bazarWishlistHeartFeedbackReady)return;
-  window.__bazarWishlistHeartFeedbackReady=true;
-  document.addEventListener("click",function(event){
-    var target=event.target instanceof Element?event.target:null;
-    var button=target&&target.closest(".wishlist-add-btn:not(.compare-add-btn)");
-    if(!button)return;
-    button.classList.remove("bazar-heart-pop");
-    void button.offsetWidth;
-    button.classList.add("bazar-heart-pop");
-    window.setTimeout(function(){
-      if(button.isConnected)button.classList.remove("bazar-heart-pop");
-    },820);
-  });
-})();
-</script>
+
 
 <!-- BAZAR_GHOR_SUBTLE_2D_DEPTH_EFFECT_V1 -->
 
@@ -7645,99 +7409,14 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 
 
 <!-- BAZAR_GHOR_NEO_FUTURISTIC_DESIGN_V1 -->
-<style id="bazarGhorNeoFuturisticDesign">
-:root{
 
 
 
 
-
-}
-body{
-  background-color:#f3f6fc;
-  background-image:
-    radial-gradient(ellipse at 7% 12%,rgba(63,119,226,.095),transparent 29%),
-    radial-gradient(ellipse at 94% 28%,rgba(89,205,232,.075),transparent 25%),
-    radial-gradient(ellipse at 52% 76%,rgba(247,181,98,.045),transparent 34%),
-    linear-gradient(180deg,#f8faff 0%,#f0f4fb 100%);
-}
-.market-header{
-  background:linear-gradient(112deg,#0d1835 0%,#142b50 58%,#183a60 100%);
-  border-bottom:1px solid rgba(158,199,255,.18);
-  box-shadow:0 10px 30px rgba(10,27,59,.19);
-}
-.market-primary-nav{
-  background:rgba(248,250,255,.82);
-  border-bottom:1px solid rgba(47,79,132,.1);
-  box-shadow:0 8px 20px rgba(23,43,79,.055);
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-}
-.market-primary-nav-inner a{
-  border-radius:10px;
-  transition:background .2s ease,color .2s ease,transform .2s ease;
-}
-.market-primary-nav-inner a:hover{
-  background:rgba(56,112,216,.09);
-  color:#174eb5;
-  transform:translateY(-1px);
-}
-.market-main{position:relative}
-#marketHeroCarousel{
-  border:1px solid rgba(255,255,255,.7);
-  border-radius:25px;
-  box-shadow:0 20px 44px rgba(14,36,76,.17),0 4px 12px rgba(14,36,76,.08);
-  isolation:isolate;
-}
-#marketHeroCarousel .hero-slide{
-  border-radius:inherit;
-}
-#marketHeroCarousel .hero-slide-visual{
-  filter:drop-shadow(0 18px 24px rgba(2,12,34,.23));
-}
-#marketHeroCarousel .hero-brand-pill{
-  box-shadow:0 9px 25px rgba(4,15,39,.2),inset 0 1px 0 rgba(255,255,255,.15);
-}
-#marketHeroCarousel .hero-carousel-dots{
-  border-color:rgba(255,255,255,.3);
-  box-shadow:0 5px 18px rgba(3,13,36,.16);
-}
-.market-section-heading{
-  align-items:center;
-}
-.market-section-heading h2{
-  letter-spacing:-.2px;
-}
-.flash-section{
-  border:1px solid rgba(70,112,179,.12);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(242,247,255,.9));
-  box-shadow:0 14px 35px rgba(17,43,84,.06),inset 0 1px 0 rgba(255,255,255,.9);
-}
-.service-card{
-  border:1px solid rgba(56,92,150,.12);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,248,255,.92));
-  box-shadow:0 9px 23px rgba(19,43,83,.06),inset 0 1px 0 rgba(255,255,255,.95);
-}
-.market-cart-box,.market-contact-box{
-  border:1px solid rgba(49,82,139,.13);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,248,255,.92));
-  box-shadow:0 14px 32px rgba(18,43,82,.07),inset 0 1px 0 #fff;
-}
-@media(max-width:650px){
-  .market-primary-nav{background:rgba(245,248,255,.9)}
-  #marketHeroCarousel{
-    border-radius:18px;
-    box-shadow:0 13px 28px rgba(14,36,76,.16),0 3px 9px rgba(14,36,76,.07);
-  }
-}
-</style>
+<script src="/assets/js/mobile-search-dock.js?v=20261212-mobile-batch-1" defer></script>
 
 
-
-<script src="/assets/js/mobile-search-dock.js?v=20261202-search-dock-1" defer></script>
-<script src="/assets/js/page-transitions.js?v=20261202-slide-nav-1" defer></script>
-
-<script src="/assets/js/universal-3d-experience.js?v=20261211-language-only-1" defer></script>
+<script src="/assets/js/universal-3d-experience.js?v=20261212-language-lite-1" defer></script>
   
 <script src="/assets/js/universal-form-experience.js?v=20261208-form-1" defer></script>
 
