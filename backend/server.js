@@ -9519,6 +9519,74 @@ app.put("/api/admin/products/:id", requireAdmin, async (req, res) => {
     }
 });
 
+app.post("/api/admin/products/:id/duplicate", requireAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid product ID.");
+        const rows = await sql`
+            WITH source AS MATERIALIZED (
+                SELECT *
+                FROM products
+                WHERE id = ${req.params.id}
+                LIMIT 1
+            ),
+            new_product AS (
+                INSERT INTO products (
+                    name, description, price, discount_enabled, discount_percent,
+                    stock_quantity, image_url, image_urls, category, is_active, supplier_id,
+                    model_3d_url, view_360_urls
+                )
+                SELECT
+                    LEFT(source.name || ' (Copy)', 200),
+                    source.description,
+                    source.price,
+                    FALSE,
+                    0,
+                    0,
+                    source.image_url,
+                    source.image_urls,
+                    source.category,
+                    FALSE,
+                    NULL,
+                    NULL,
+                    '[]'::jsonb
+                FROM source
+                RETURNING id, name, price, category, is_active, stock_quantity
+            ),
+            copied_links AS (
+                INSERT INTO product_links (
+                    product_id, title, url, platform, visibility, sort_order, created_by_role, created_by_id
+                )
+                SELECT
+                    new_product.id,
+                    original_link.title,
+                    original_link.url,
+                    original_link.platform,
+                    original_link.visibility,
+                    original_link.sort_order,
+                    'admin',
+                    ${req.admin.id}
+                FROM product_links original_link
+                CROSS JOIN new_product
+                WHERE original_link.product_id = ${req.params.id}
+                RETURNING id
+            )
+            SELECT new_product.*,
+                   (SELECT COUNT(*)::INTEGER FROM copied_links) AS copied_link_count
+            FROM new_product
+        `;
+        if (!rows.length) return bad(res, "Product not found.", 404);
+        clearPublicCache("products");
+        return res.status(201).json({
+            success: true,
+            message: "একটি inactive draft copy তৈরি হয়েছে। প্রকাশের আগে stock ও price যাচাই করুন।",
+            product: rows[0]
+        });
+    } catch (error) {
+        console.error("Admin duplicate product error:", error);
+        return bad(res, "Could not duplicate product.", 500);
+    }
+});
+
 app.patch("/api/admin/products/:id/archive", requireAdmin, async (req, res) => {
     try {
         if (!isValidId(req.params.id)) return bad(res, "Invalid product ID.");
