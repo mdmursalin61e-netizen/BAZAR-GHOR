@@ -51,6 +51,7 @@ test("homepage has one static top banner and products immediately after it", () 
     assert.doesNotMatch(html, /data-hero-prev|data-hero-next|<div class="hero-carousel-dots"/);
     assert.match(html, /id="productList"/);
     assert.match(html, /id="productPagination"/);
+    assert.ok(html.indexOf('id="home-categories"') > heroEnd);
 });
 
 test("admin campaign banner loader displays only the first configured image without carousel timers", () => {
@@ -83,14 +84,15 @@ test("product catalogue stays paginated with skeleton and retry", () => {
     assert.match(html, /loading=/);
 });
 
-test("home product and flash sale categories remain connected to real catalog data", () => {
+test("live home category shortcuts appear before the product and flash-sale catalogues", () => {
     const html = read("index.html");
+    const categories = html.indexOf('id="home-categories"');
     const products = html.indexOf('id="products"');
     const flash = html.indexOf('id="flash-sale"');
-    const categories = html.indexOf('id="home-categories"');
-    assert.ok(products >= 0 && flash > products && categories > flash);
+    assert.ok(categories >= 0 && products > categories && flash > products);
     assert.match(html, /id="homeCategoryGrid"/);
     assert.match(html, /renderHomeCategoryDirectory\(allProducts\)/);
+    assert.match(html, /function syncSearchClearButton\(/);
 });
 
 test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
