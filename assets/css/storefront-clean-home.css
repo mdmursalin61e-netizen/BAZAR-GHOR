@@ -699,7 +699,6 @@
 /* BAZAR GHOR mobile scroll: avoid repeated hover/animation paint work. */
 @media (max-width: 760px) {
   html, body { scroll-behavior: auto !important; }
-  .market-main { touch-action: pan-y; }
   #productList, #flashSaleList { contain: layout style; }
   .product { contain: layout paint; content-visibility: auto; contain-intrinsic-size: 280px; transition: none !important; }
   .product:hover { transform: none !important; box-shadow: none !important; }
