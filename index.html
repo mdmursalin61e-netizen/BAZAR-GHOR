@@ -4808,128 +4808,6 @@ body.bazar-image-lightbox-open{overflow:hidden}
 </style>
 
 <!-- BAZAR_GHOR_BAG_ONLY_PACKING_ANIMATION_V3 -->
-<style id="bazarPackingAnimationStyles">
-/* Transparent full-viewport positioning layer: only the bag is visible. */
-.bazar-pack-overlay{
-  position:fixed;inset:0;z-index:10050;
-  display:grid;place-items:center;
-  padding:12px;
-  background:transparent;
-  pointer-events:none;
-  overflow:hidden;
-  opacity:0;
-  animation:bazarPackOverlayIn .18s ease forwards;
-}
-.bazar-pack-bag{
-  position:relative;
-  width:224px;height:242px;
-  flex:0 0 auto;
-  transform:scale(.86);
-  transform-origin:center center;
-  transform-style:preserve-3d;
-  filter:drop-shadow(0 18px 20px rgba(4,44,29,.25));
-  animation:bazarPackBagPop .3s cubic-bezier(.2,.8,.25,1) .02s forwards;
-}
-.bazar-pack-handle{
-  position:absolute;z-index:0;left:69px;top:5px;width:86px;height:73px;
-  border:12px solid #d7ae59;border-bottom:0;border-radius:48px 48px 0 0;
-  filter:drop-shadow(0 2px 1px rgba(80,48,8,.15));
-}
-.bazar-pack-back{
-  position:absolute;z-index:1;left:5px;top:62px;width:214px;height:169px;
-  border:2px solid #d5ab54;border-radius:13px 13px 17px 17px;
-  clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);
-  background:linear-gradient(145deg,#21845c 0%,#0a563a 72%,#08432f 100%);
-}
-.bazar-pack-mouth{
-  position:absolute;z-index:2;left:18px;top:57px;width:188px;height:34px;
-  border:3px solid #d8b15e;border-radius:50%;
-  background:linear-gradient(180deg,#062e25,#0c4732);
-  box-shadow:inset 0 4px 8px rgba(0,0,0,.3);
-}
-.bazar-pack-product{
-  position:absolute;z-index:3;left:66px;top:8px;width:92px;height:92px;
-  padding:5px;display:grid;place-items:center;
-  border:3px solid #dfbd72;border-radius:17px;
-  background:#fff;box-shadow:0 10px 25px rgba(16,36,58,.2);
-  transform-origin:center center;will-change:transform,opacity;
-}
-.bazar-pack-product img{
-  display:block;width:100%;height:100%;object-fit:contain;border-radius:10px;
-}
-.bazar-pack-front{
-  position:absolute;z-index:4;left:5px;top:76px;width:214px;height:155px;
-  border:2px solid #d5ad58;border-radius:12px 12px 17px 17px;
-  clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);
-  background:linear-gradient(125deg,#23865f 0%,#0e6243 54%,#08472f 100%);
-  box-shadow:inset 0 5px 10px rgba(255,255,255,.14);
-}
-.bazar-pack-flap{
-  position:absolute;z-index:5;left:23px;top:58px;width:178px;height:39px;
-  border:2px solid #e4c77e;border-radius:8px 8px 13px 13px;
-  background:linear-gradient(180deg,#247e59,#0c573c);
-  transform-origin:50% 0;
-  transform:perspective(520px) rotateX(-112deg);
-  transition:transform .42s cubic-bezier(.2,.75,.25,1);
-  backface-visibility:hidden;
-  box-shadow:0 4px 8px rgba(0,0,0,.16);
-}
-.bazar-pack-bag.is-closing .bazar-pack-flap{
-  transform:perspective(520px) rotateX(0deg);
-}
-.bazar-pack-brand{
-  position:absolute;z-index:6;left:50%;top:117px;
-  transform:translateX(-50%);
-  width:55px;height:55px;padding:5px;
-  border:2px solid #e5c77c;border-radius:15px;
-  background:#fff;box-shadow:0 5px 12px rgba(0,0,0,.16);
-}
-.bazar-pack-brand img{
-  width:100%;height:100%;object-fit:contain;display:block;
-}
-.bazar-pack-brand-name{
-  position:absolute;z-index:6;left:0;right:0;top:181px;
-  color:#fff;text-align:center;
-  font:900 11px Inter,sans-serif;letter-spacing:1.2px;
-  text-shadow:0 2px 4px rgba(0,0,0,.35);
-}
-.bazar-pack-sparkle{
-  position:absolute;z-index:7;right:22px;top:105px;
-  width:15px;height:15px;border-radius:50%;
-  background:#ffe7a8;
-  box-shadow:0 0 0 7px rgba(255,231,168,.2),0 0 24px #ffe7a8;
-  opacity:0;transform:scale(.2);
-}
-.bazar-pack-bag.is-packed .bazar-pack-sparkle{
-  animation:bazarPackSparkle .55s ease forwards;
-}
-.bazar-cart-arrived{animation:bazarCartArrival .72s ease}
-@keyframes bazarPackOverlayIn{to{opacity:1}}
-@keyframes bazarPackBagPop{to{transform:scale(1)}}
-@keyframes bazarPackSparkle{
-  35%{opacity:1;transform:scale(1.2)}
-  100%{opacity:.8;transform:scale(.85)}
-}
-@keyframes bazarCartArrival{
-  0%,100%{transform:scale(1)}
-  25%{transform:scale(1.17);filter:drop-shadow(0 0 10px rgba(31,151,92,.8))}
-  60%{transform:scale(.96)}
-}
-@media(max-width:420px){
-  .bazar-pack-bag{transform:scale(.78)}
-  @keyframes bazarPackBagPop{to{transform:scale(.9)}}
-}
-@media(prefers-reduced-motion:reduce){
-  .bazar-pack-overlay,.bazar-pack-bag,.bazar-pack-flap,
-  .bazar-pack-bag.is-packed .bazar-pack-sparkle,.bazar-cart-arrived{
-    animation:none!important;transition:none!important;
-  }
-  .bazar-pack-overlay{opacity:1}
-  .bazar-pack-bag{transform:scale(.86)}
-}
-</style>
-
-
 <!-- BAZAR_GHOR_FUTURE_MICRO_INTERACTIONS_V1 -->
 <style id="bazarFutureInteractions">
 /* Product cards: refined lift, edge glow and a restrained light sweep */
@@ -5442,13 +5320,13 @@ body.bazar-cart-open #bazarCartBackdrop{
  .wishlist-add-btn{margin-top:4px;padding:6px 7px}
 }
 </style>
-  <link rel="stylesheet" href="/assets/css/hero-3d-banners.css?v=20261211-desktop-static-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
-  <link rel="stylesheet" href="/assets/css/hero-3d-characters.css?v=20261211-desktop-static-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  
+  
 <link rel="stylesheet" href="/assets/css/page-transitions.css?v=20261202-slide-nav-2">
-<link rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261208-motion-1">
+
   <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
   <link rel="stylesheet" href="/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1">
-  <link rel="stylesheet" href="/assets/css/threejs-hero-scene.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  
 
 <style id="bazar-gallery-swipe-support">
 #bazarPhotoStage{touch-action:pan-y}
@@ -5456,8 +5334,8 @@ body.bazar-cart-open #bazarCartBackdrop{
 #bazarPhotoStage .product-view-image img{user-select:none;-webkit-user-drag:none}
 </style>
   <link rel="stylesheet" href="/assets/css/universal-form-experience.css?v=20261208-form-1">
-  <link rel="stylesheet" href="/assets/css/3d-product-zones.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
-  <link rel="stylesheet" href="/assets/css/immersive-product-story.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  
+  
   <!-- BAZAR_GHOR_FUTURISTIC_3D_VISUAL_LAYER_V1 -->
   <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1">
   <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261202-search-dock-1">
@@ -5523,140 +5401,46 @@ body.bazar-cart-open #bazarCartBackdrop{
 <main class="market-main">
   <div id="categoryButtons" aria-hidden="true" style="display:none!important"></div>
 
-  <section class="market-hero market-hero-carousel" id="marketHeroCarousel" aria-label="বাজার ঘরের প্রচারমূলক ব্যানার" tabindex="0">
-  
-
-  <!-- 01 / BLUE + GOLD: 3D SHOPPING COLLECTION -->
-  <div class="hero-slide hero-slide--gold is-active" data-hero-slide aria-hidden="false">
-    <div class="hero-slide-glow" aria-hidden="true"></div>
-    <div class="hero-slide-copy">
-      <div class="hero-brand-pill">
-        <img class="hero-brand-logo" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4" alt="">
+  <section class="market-hero market-hero-carousel bgh-static-hero" id="marketHeroCarousel" aria-label="বাজার ঘরের প্রধান ব্যানার">
+  <div class="hero-slide hero-slide--gold is-active bgh-static-hero-slide" data-hero-slide aria-hidden="false">
+    <div class="bgh-static-hero-copy">
+      <div class="bgh-static-brand">
+        <img src="/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2" alt="বাজার ঘর">
         <span>BAZAR GHOR</span>
+        <span class="bgh-static-brand-tag">স্মার্ট কেনাকাটা</span>
       </div>
-      <span class="hero-slide-kicker">দৈনন্দিন প্রয়োজন • স্মার্ট কেনাকাটা</span>
-      <h2>আপনার পছন্দের পণ্য<br><strong>এক জায়গাতেই!</strong></h2>
-      <p>ঘরের প্রয়োজন, নতুন পছন্দ ও দৈনন্দিন কেনাকাটা—সবকিছু খুঁজে নিন সহজেই।</p>
-      <a class="hero-slide-cta hero-slide-cta--gold" href="#products">পণ্য দেখুন <span aria-hidden="true">›</span></a>
-      <div class="hero-trust-line"><span>✦</span> সহজ কেনাকাটা <i>•</i> দারুণ পছন্দ <i>•</i> সহজ অর্ডার</div>
+      <span class="bgh-static-kicker">আপনার প্রতিদিনের অনলাইন বাজার</span>
+      <h2>আপনার পছন্দের সব পণ্য <strong>এক জায়গায়!</strong></h2>
+      <p>ঘরের প্রয়োজন, ফ্যাশন ও টেক পণ্য—সহজে খুঁজুন, পছন্দ করুন, অর্ডার করুন।</p>
+      <a class="bgh-static-hero-cta" href="#products">পণ্য দেখুন <span aria-hidden="true">›</span></a>
+      <div class="bgh-static-trust">সহজ অর্ডার <i>•</i> COD সুবিধা <i>•</i> দেশজুড়ে কেনাকাটা</div>
     </div>
-    <div class="bgh-hero-art bgh-hero-art--market" aria-hidden="true">
-      <div class="bgh-art-stage">
-        <div class="bgh-art-glow"></div>
-        <div class="bgh-orbit"></div><div class="bgh-orbit bgh-orbit--second"></div>
-        <span class="bgh-orbit-dot"></span>
-        <span class="bgh-star bgh-star--one">✦</span><span class="bgh-star bgh-star--two">✧</span><span class="bgh-star bgh-star--three">✦</span>
-        <div class="bgh-platform"></div>
-        <div class="bgh-bag-rig">
-          <div class="bgh-bag-object">
-            <div class="bgh-bag-handle"></div>
-            <div class="bgh-bag-side"></div>
-            <div class="bgh-bag-top"></div>
-            <div class="bgh-bag-front">
-              <img class="bgh-bag-logo" src="/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2" alt="">
-              <span class="bgh-bag-wordmark">BAZAR GHOR</span>
-              <span class="bgh-bag-seal"></span>
-            </div>
-          </div>
-        </div>
-        <div class="bgh-float-label bgh-float-label--left">DAILY ESSENTIALS<small>EVERYDAY PICKS</small></div>
-        <div class="bgh-float-label bgh-float-label--right">FRESH DEALS<small>SHOP • SAVE • ENJOY</small></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 02 / CORAL + ORANGE: 3D TECH COLLECTION -->
-  <div class="hero-slide hero-slide--orange" data-hero-slide aria-hidden="true">
-    <div class="hero-slide-copy">
-      <div class="hero-brand-pill hero-brand-pill--orange">
-        <img class="hero-brand-logo" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4" alt="">
-        <span>BAZAR GHOR</span>
-      </div>
-      <span class="hero-slide-kicker">গ্যাজেট • টেক কালেকশন</span>
-      <h2>স্মার্ট প্রযুক্তি<br><strong>স্মার্ট কেনাকাটা!</strong></h2>
-      <p>মোবাইল, কম্পিউটার অ্যাক্সেসরিজ ও প্রয়োজনীয় টেক পণ্য—এক জায়গায়।</p>
-      <a class="hero-slide-cta hero-slide-cta--orange" href="#products">টেক পণ্য দেখুন <span aria-hidden="true">›</span></a>
-      <div class="hero-trust-line hero-trust-line--orange"><span>✦</span> টেক পছন্দ <i>•</i> সহজ অর্ডার</div>
-    </div>
-    <div class="bgh-hero-art bgh-hero-art--tech" aria-hidden="true">
-      <div class="bgh-art-stage">
-        <div class="bgh-art-glow"></div>
-        <div class="bgh-orbit"></div><div class="bgh-orbit bgh-orbit--second"></div>
-        <span class="bgh-orbit-dot"></span>
-        <span class="bgh-star bgh-star--one">✦</span><span class="bgh-star bgh-star--two">✧</span><span class="bgh-star bgh-star--three">✦</span>
-        <div class="bgh-platform"></div>
-        <div class="bgh-gadget-rig">
-          <div class="bgh-laptop">
-            <div class="bgh-laptop-screen"></div>
-            <div class="bgh-laptop-base"></div>
-          </div>
-          <div class="bgh-headphones">
-            <div class="bgh-headband"></div>
-            <div class="bgh-earcup bgh-earcup--left"></div>
-            <div class="bgh-earcup bgh-earcup--right"></div>
-          </div>
-          <div class="bgh-phone">
-            <div class="bgh-phone-screen">SMART<br>DEALS<small>BAZAR GHOR</small></div>
-            <span class="bgh-phone-button"></span>
-          </div>
-          <div class="bgh-gadget-chip">TECH PICKS</div>
-        </div>
-      </div>
+    <div class="bgh-static-hero-art" aria-hidden="true">
+      <div class="bgh-static-art-orbit"></div>
+      <svg viewBox="0 0 320 220" role="presentation" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="172" cy="194" rx="112" ry="13" fill="#071b35" opacity=".16"/>
+        <path d="M96 75h129l-11 115H108L96 75Z" fill="#f4c66f" stroke="#fff2c9" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M126 79V57c0-23 14-39 35-39s35 16 35 39v22" fill="none" stroke="#fff1cd" stroke-width="10" stroke-linecap="round"/>
+        <path d="M112 89h97l-8 91h-81l-8-91Z" fill="#fff9ed"/>
+        <path d="M159 105c-13 0-22 10-22 22 0 20 22 36 22 36s22-16 22-36c0-12-9-22-22-22Z" fill="#eb7a36"/>
+        <path d="M152 127h14M159 120v14" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+        <g transform="translate(216 91) rotate(9)">
+          <rect width="57" height="72" rx="11" fill="#7dd2cf" stroke="#e7ffff" stroke-width="3"/>
+          <rect x="8" y="9" width="41" height="47" rx="6" fill="#f7fff9"/>
+          <circle cx="28.5" cy="63" r="3" fill="#eafffa"/>
+        </g>
+        <g transform="translate(49 120) rotate(-12)">
+          <rect width="53" height="48" rx="9" fill="#f08b54" stroke="#fff0d9" stroke-width="3"/>
+          <path d="M26 1v46M2 23h49" stroke="#fff3d6" stroke-width="5"/>
+          <path d="M25 9c-17-17-25 1 0 11 25-10 17-28 0-11Z" fill="#fff4d6"/>
+        </g>
+        <path d="m69 59 5-12 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#ffe6a1"/>
+        <circle cx="265" cy="47" r="7" fill="#8fe0d1"/>
+        <circle cx="72" cy="93" r="5" fill="#ffd98d"/>
+      </svg>
+      <span class="bgh-static-art-label">SHOP • SAVE • ENJOY</span>
     </div>
   </div>
-
-  <!-- 03 / VIOLET + PINK: 3D FASHION & LIFESTYLE -->
-  <div class="hero-slide hero-slide--lifestyle" data-hero-slide aria-hidden="true">
-    <div class="hero-slide-copy">
-      <div class="hero-brand-pill">
-        <img class="hero-brand-logo" src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4" alt="">
-        <span>BAZAR GHOR</span>
-      </div>
-      <span class="hero-slide-kicker">ফ্যাশন ও লাইফস্টাইল কালেকশন</span>
-      <h2>আপনার লাইফস্টাইল<br><strong>হোক আরও সুন্দর!</strong></h2>
-      <p>নিজের পছন্দের ফ্যাশন, উপহার ও প্রতিদিনের প্রয়োজনীয় পণ্য খুঁজে নিন।</p>
-      <a class="hero-slide-cta hero-slide-cta--gold" href="#products">পছন্দের পণ্য দেখুন <span aria-hidden="true">›</span></a>
-      <div class="hero-trust-line"><span>✦</span> নতুন পছন্দ <i>•</i> সুন্দর আয়োজন <i>•</i> সহজ অর্ডার</div>
-    </div>
-    <div class="bgh-hero-art bgh-hero-art--lifestyle" aria-hidden="true">
-      <div class="bgh-art-stage">
-        <div class="bgh-art-glow"></div>
-        <div class="bgh-orbit"></div><div class="bgh-orbit bgh-orbit--second"></div>
-        <span class="bgh-orbit-dot"></span>
-        <span class="bgh-star bgh-star--one">✦</span><span class="bgh-star bgh-star--two">✧</span><span class="bgh-star bgh-star--three">✦</span>
-        <div class="bgh-platform"></div>
-        <div class="bgh-lifestyle-rig">
-          <div class="bgh-perfume"></div>
-          <div class="bgh-gift">
-            <div class="bgh-gift-side"></div>
-            <div class="bgh-gift-front"></div>
-            <div class="bgh-gift-ribbon-v"></div>
-            <div class="bgh-gift-ribbon-h"></div>
-            <div class="bgh-gift-lid"></div>
-            <div class="bgh-gift-bow"></div>
-          </div>
-          <div class="bgh-boutique-bag"><span class="bgh-boutique-mark">STYLE</span></div>
-          <div class="bgh-lifestyle-bubble">LOVE YOUR STYLE</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="hero-arrow-controls" aria-label="ব্যানার বদলান">
-    <button type="button" data-hero-prev aria-label="আগের ব্যানার">‹</button>
-    <button type="button" data-hero-next aria-label="পরের ব্যানার">›</button>
-  </div>
-  <div class="hero-carousel-dots" role="group" aria-label="ব্যানার নির্বাচন">
-    <button type="button" data-hero-dot="0" class="is-active" aria-label="প্রথম ব্যানার" aria-pressed="true"></button>
-    <button type="button" data-hero-dot="1" aria-label="দ্বিতীয় ব্যানার" aria-pressed="false"></button>
-  </div>
-  <div class="hero-carousel-counter" aria-hidden="true">
-    <strong data-hero-current>01</strong>
-    <span class="hero-carousel-counter-divider">/</span>
-    <span data-hero-total>03</span>
-    <span class="hero-carousel-counter-track"><i data-hero-progress></i></span>
-  </div>
-  <span class="hero-carousel-status" aria-live="polite" aria-atomic="true">প্রথম ব্যানার, মোট তিনটি</span>
 </section>
 
 
@@ -5749,30 +5533,10 @@ body.bazar-cart-open #bazarCartBackdrop{
   <div class="footer-bottom">© 2026 বাজার ঘর (Bazar Ghor)। সর্বস্বত্ব সংরক্ষিত।</div>
 </footer>
 
-<div class="promise-bar" aria-label="আমাদের সেবা">
-  <div><span>🛡️</span> নিরাপদ পেমেন্ট</div><i></i>
-  <div><span>🚚</span> দ্রুত ডেলিভারি</div><i></i>
-  <div><span>↩</span> সহজ রিটার্ন</div>
+
 </div>
 
-<nav class="mobile-nav market-bottom-nav" aria-label="মোবাইল নেভিগেশন">
-  <a href="#home"><span class="nav-icon">⌂</span><span>হোম</span></a>
-  <a href="/pages/store-categories.html"><span class="nav-icon">▦</span><span>ক্যাটাগরি</span></a>
-  <a id="mobileSearchLink" href="/pages/advanced-product-search.html" aria-label="পণ্য খুঁজুন">
-    <span class="nav-icon" aria-hidden="true">⌕</span>
-    <span>সার্চ</span>
-  </a>
-  <a href="#cart"><span class="nav-icon">🛒<b id="mobileCartCount">0</b></span><span>কার্ট</span></a>
-  <button type="button" id="mobileAccountBtn" aria-label="অ্যাকাউন্ট">
-    <span class="nav-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="8" r="4"></circle>
-        <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
-      </svg>
-    </span>
-    <span>অ্যাকাউন্ট</span>
-  </button>
-</nav>
+
 
 <!-- BAZAR_GHOR_MOBILE_SEARCH_FILTER_DOCK_V1 -->
 <div class="bgh-mobile-search-tools" id="bghMobileSearchTools">
@@ -5806,19 +5570,6 @@ body.bazar-cart-open #bazarCartBackdrop{
     <div id="productViewContent"></div>
   </div>
 </div>
-
-<!-- BAZAR_GHOR_PRODUCT_MOBILE_HOME_NAV_V1 -->
-<div class="bgh-product-mobile-nav" id="bghProductMobileNav" hidden aria-label="পণ্য দেখার নেভিগেশন">
-  <button type="button" class="bgh-product-back" id="bghProductBack">
-    <span aria-hidden="true">‹</span> ফিরে যান
-  </button>
-  <button type="button" class="bgh-product-home" id="bghProductHome" aria-label="হোমে ফিরে যান">
-    <span class="bgh-product-home-icon" aria-hidden="true">⌂</span>
-    <span>হোম</span>
-  </button>
-  <span aria-hidden="true"></span>
-</div>
-
 
 <!-- BAZAR_GHOR_PRODUCT_IMAGE_LIGHTBOX_V1 -->
 <div class="bazar-image-lightbox" id="productImageLightbox" role="dialog" aria-modal="true" aria-label="পণ্যের ছবি বড় করে দেখা" aria-hidden="true" hidden>
@@ -8310,7 +8061,8 @@ $("copyBtn").addEventListener("click",async()=>{
 
 $("checkoutForm").addEventListener("submit",submitOrder);
 $("accountBtn").addEventListener("click",openAccount);
-$("mobileAccountBtn").addEventListener("click",openAccount);
+const mobileAccountButton=$("mobileAccountBtn");
+if(mobileAccountButton)mobileAccountButton.addEventListener("click",openAccount);
 
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -8753,148 +8505,7 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 </script>
 
 <!-- BAZAR_GHOR_BAG_ONLY_PACKING_ANIMATION_V3 -->
-<script id="bazarPackingAnimation">
-(function(){
-  "use strict";
-  if(window.__bazarBagOnlyPackingReady)return;
-  window.__bazarBagOnlyPackingReady=true;
-  var logo="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-real-logo4";
-  var currentOverlay=null;
-
-  function getCartTarget(){
-    var mobile=window.matchMedia("(max-width:650px)").matches;
-    var target=mobile
-      ?document.querySelector(".market-bottom-nav a[href='#cart']")
-      :document.querySelector(".market-cart");
-    if(!target||!target.getClientRects().length){
-      target=document.querySelector(".market-cart")||
-        document.querySelector(".market-bottom-nav a[href='#cart']");
-    }
-    return target;
-  }
-
-  function makeOverlay(product){
-    var overlay=document.createElement("div");
-    overlay.className="bazar-pack-overlay";
-    overlay.setAttribute("aria-hidden","true");
-
-    var image="";
-    try{
-      var images=typeof getGalleryList==="function"?getGalleryList(product):[];
-      image=Array.isArray(images)&&images.length?String(images[0]):"";
-    }catch(error){image="";}
-    if(!image)image=logo;
-
-    var safeImage=image.replace(/&/g,"&amp;")
-      .replace(/"/g,"&quot;").replace(/</g,"&lt;");
-    var safeLogo=logo.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
-
-    overlay.innerHTML=
-      '<div class="bazar-pack-bag">'+
-        '<div class="bazar-pack-handle"></div>'+
-        '<div class="bazar-pack-back"></div>'+
-        '<div class="bazar-pack-mouth"></div>'+
-        '<div class="bazar-pack-product"><img src="'+safeImage+'" alt=""></div>'+
-        '<div class="bazar-pack-front"></div>'+
-        '<div class="bazar-pack-brand"><img src="'+safeLogo+'" alt=""></div>'+
-        '<div class="bazar-pack-brand-name">BAZAR GHOR</div>'+
-        '<div class="bazar-pack-flap"></div>'+
-        '<div class="bazar-pack-sparkle"></div>'+
-      '</div>';
-
-    document.body.appendChild(overlay);
-    currentOverlay=overlay;
-    return overlay;
-  }
-
-  function wait(ms){
-    return new Promise(function(resolve){window.setTimeout(resolve,ms);});
-  }
-
-  async function runPacking(product){
-    var target=getCartTarget();
-    if(!target)return;
-    if(currentOverlay&&currentOverlay.isConnected)currentOverlay.remove();
-
-    var overlay=makeOverlay(product);
-    var bag=overlay.querySelector(".bazar-pack-bag");
-    var productImage=overlay.querySelector(".bazar-pack-product");
-    var reduced=window.matchMedia&&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    /* Bag arrives in the middle of the display, already open. */
-    await wait(reduced?20:240);
-    if(!overlay.isConnected)return;
-
-    /* The product drops through the opening and disappears behind the bag front. */
-    if(productImage.animate){
-      var drop=productImage.animate([
-        {transform:"translateY(-12px) scale(1) rotate(-5deg)",opacity:1},
-        {transform:"translateY(18px) scale(.84) rotate(2deg)",opacity:1,offset:.36},
-        {transform:"translateY(88px) scale(.42) rotate(4deg)",opacity:.08}
-      ],{
-        duration:reduced?1:820,
-        easing:"cubic-bezier(.2,.72,.25,1)",
-        fill:"forwards"
-      });
-      try{await drop.finished;}catch(error){}
-    }else{
-      await wait(reduced?1:820);
-      productImage.style.opacity="0";
-      productImage.style.transform="translateY(88px) scale(.42)";
-    }
-    if(!overlay.isConnected)return;
-
-    /* Close the bag only after the product has gone inside. */
-    bag.classList.add("is-closing");
-    await wait(reduced?20:450);
-    if(!overlay.isConnected)return;
-    bag.classList.add("is-packed");
-    await wait(reduced?20:300);
-
-    /* The closed bag travels to the cart icon and gets smaller as it arrives. */
-    var targetRect=target.getBoundingClientRect();
-    var bagRect=bag.getBoundingClientRect();
-    var dx=targetRect.left+targetRect.width/2-
-      (bagRect.left+bagRect.width/2);
-    var dy=targetRect.top+targetRect.height/2-
-      (bagRect.top+bagRect.height/2);
-
-    if(bag.animate){
-      var flight=bag.animate([
-        {transform:"scale(1) translate(0,0)",opacity:1},
-        {transform:"translate("+dx+"px,"+dy+"px) scale(.12)",opacity:.9}
-      ],{
-        duration:reduced?1:640,
-        easing:"cubic-bezier(.2,.72,.2,1)",
-        fill:"forwards"
-      });
-      try{await flight.finished;}catch(error){}
-    }else{
-      await wait(reduced?1:640);
-    }
-
-    if(overlay.isConnected)overlay.remove();
-    if(currentOverlay===overlay)currentOverlay=null;
-
-    target.classList.remove("bazar-cart-arrived");
-    void target.offsetWidth;
-    target.classList.add("bazar-cart-arrived");
-    window.setTimeout(function(){
-      target.classList.remove("bazar-cart-arrived");
-    },800);
-  }
-
-  window.bazarShowPackingAnimation=function(product){
-    if(!product)return;
-    runPacking(product).catch(function(error){
-      console.warn("BAZAR GHOR bag animation skipped:",error);
-      if(currentOverlay&&currentOverlay.isConnected)currentOverlay.remove();
-      currentOverlay=null;
-    });
-  };
-})();
-</script>
+<script>window.bazarShowPackingAnimation=function(){ return; };</script>
 
 
 <!-- BAZAR_GHOR_WISHLIST_HEART_FEEDBACK_V1 -->
@@ -9018,64 +8629,6 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
   }
 }
 </style>
-<script id="bazarGhorDepthPointerController">
-(function(){
-  "use strict";
-  if(window.__bazarGhorDepthPointerReady)return;
-  window.__bazarGhorDepthPointerReady=true;
-  const finePointer=window.matchMedia&&window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-  const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!finePointer||reducedMotion)return;
-  const selector=".product-img-wrap,.product-view-image,.bazar-related-card";
-  let activeSurface=null;
-  function resetSurface(surface){
-    if(!surface)return;
-    surface.classList.remove("bazar-depth-active");
-    surface.style.removeProperty("--bazar-tilt-x");
-    surface.style.removeProperty("--bazar-tilt-y");
-    surface.style.removeProperty("--bazar-shift-x");
-    surface.style.removeProperty("--bazar-shift-y");
-    surface.style.removeProperty("--bazar-light-x");
-    surface.style.removeProperty("--bazar-light-y");
-    if(activeSurface===surface)activeSurface=null;
-  }
-  document.addEventListener("pointermove",function(event){
-    const target=event.target instanceof Element?event.target:null;
-    const surface=target&&target.closest(selector);
-    if(!surface){resetSurface(activeSurface);return;}
-    if(surface!==activeSurface){
-      resetSurface(activeSurface);
-      activeSurface=surface;
-      surface.classList.add("bazar-depth-active");
-    }
-    const rect=surface.getBoundingClientRect();
-    if(!rect.width||!rect.height)return;
-    const x=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
-    const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
-    const tiltX=((x-.5)*7).toFixed(2);
-    const tiltY=((.5-y)*6).toFixed(2);
-    const shiftX=((x-.5)*-5).toFixed(2);
-    const shiftY=((y-.5)*-4).toFixed(2);
-    surface.style.setProperty("--bazar-tilt-x",tiltX+"deg");
-    surface.style.setProperty("--bazar-tilt-y",tiltY+"deg");
-    surface.style.setProperty("--bazar-shift-x",shiftX+"px");
-    surface.style.setProperty("--bazar-shift-y",shiftY+"px");
-    surface.style.setProperty("--bazar-light-x",(x*100).toFixed(1)+"%");
-    surface.style.setProperty("--bazar-light-y",(y*100).toFixed(1)+"%");
-  },{passive:true});
-  document.addEventListener("pointerout",function(event){
-    if(!activeSurface)return;
-    const related=event.relatedTarget;
-    if(related instanceof Node&&activeSurface.contains(related))return;
-    if(event.target instanceof Element&&(event.target===activeSurface||activeSurface.contains(event.target))){
-      resetSurface(activeSurface);
-    }
-  },{passive:true});
-  window.addEventListener("blur",function(){resetSurface(activeSurface);});
-})();
-</script>
-
-
 <!-- BAZAR_GHOR_MOBILE_FIRST_3D_POLISH_V1 -->
 <style id="bazarGhorMobile3DPolish">
 :root{
@@ -9447,6 +9000,7 @@ body{
 
 
 
+<link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
 <script src="/assets/js/mobile-search-dock.js?v=20261202-search-dock-1" defer></script>
 <script src="/assets/js/page-transitions.js?v=20261202-slide-nav-1" defer></script>
 <script src="/assets/js/futuristic-motion-system.js?v=20261208-motion-1" defer></script>
@@ -9455,18 +9009,6 @@ body{
 <script src="/assets/js/universal-form-experience.js?v=20261208-form-1" defer></script>
 
 
-<script>
-(function(){
-  "use strict";
-  const desktop3D=window.matchMedia("(min-width: 761px) and (hover: hover) and (pointer: fine)").matches;
-  if(!desktop3D)return;
-  ["/assets/js/threejs-hero-scene.js?v=20261211-desktop-3d-1","/assets/js/immersive-product-story.js?v=20261211-desktop-3d-1","/assets/js/3d-product-zones.js?v=20261211-desktop-3d-1"].forEach(function(src){
-    const script=document.createElement("script");
-    script.src=src;
-    script.async=false;
-    document.body.appendChild(script);
-  });
-})();
-</script>
+
 </body>
 </html>
