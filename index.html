@@ -5047,6 +5047,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
 <script src="/assets/personalization.js?v=20261211-growth-1"></script>
 <script src="/assets/order-again.js?v=20261211-growth-2"></script>
+<script src="/assets/product-video.js?v=20261211-growth-3"></script>
 <script>
 "use strict";
 
@@ -5903,6 +5904,22 @@ function openProductModal(id){
   const defaultMediaMode=model3DUrl?"3d":(has360View?"360":"photo");
   const hasInteractiveView=Boolean(model3DUrl||has360View);
   const publicLinks=getPublicLinks(p);
+  const productVideos=window.BazarGhorProductVideo
+    ?window.BazarGhorProductVideo.getProductVideos(publicLinks,3):[];
+  const productVideosHtml=productVideos.length
+    ?`<section class="bgh-product-videos" aria-label="পণ্যের ভিডিও">
+        <h3>▶ পণ্যের ভিডিও</h3>
+        <div class="bgh-product-video-list">
+          ${productVideos.map((video,index)=>`
+            <div class="bgh-product-video-card" data-product-video-slot>
+              <strong>${esc(video.title||("ভিডিও "+(index+1)))}</strong>
+              <button type="button" data-product-video data-video-provider="${esc(video.provider)}" data-video-id="${esc(video.id)}">ভিডিও চালান</button>
+            </div>
+          `).join("")}
+        </div>
+        <p>ভিডিও চালাতে চাপ দিলে YouTube বা Vimeo-তে সংযোগ হবে।</p>
+      </section>`
+    :"";
 
   const thumbsHtml = gallery.length > 1
     ? `<div class="gallery-thumbs" id="detailThumbs">
@@ -5961,6 +5978,7 @@ function openProductModal(id){
         ${photoStageHtml}
         ${modelStageHtml}
         ${spinStageHtml}
+        ${productVideosHtml}
       </div>
       <div class="product-view-info">
         ${p.category ? `<span class="badge">${esc(p.category)}</span>`:""}
@@ -7247,6 +7265,26 @@ function renderSearchSuggestions(){
 /* Events */
 
 document.addEventListener("click",e=>{
+  const playVideo=e.target.closest("[data-product-video]");
+  if(playVideo){
+    const provider=playVideo.dataset.videoProvider||"";
+    const videoId=playVideo.dataset.videoId||"";
+    const embedUrl=window.BazarGhorProductVideo?.getEmbedUrl(provider,videoId)||"";
+    const slot=playVideo.closest("[data-product-video-slot]");
+    if(!embedUrl||!slot)return;
+    const iframe=document.createElement("iframe");
+    iframe.src=embedUrl;
+    iframe.title=playVideo.closest(".bgh-product-video-card")?.querySelector("strong")?.textContent||"Product video";
+    iframe.loading="lazy";
+    iframe.referrerPolicy="strict-origin-when-cross-origin";
+    iframe.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen=true;
+    iframe.setAttribute("sandbox","allow-scripts allow-same-origin allow-presentation");
+    iframe.className="bgh-product-video-frame";
+    slot.replaceChildren(iframe);
+    return;
+  }
+
   const reorderId=e.target.closest("[data-reorder-order]")?.dataset.reorderOrder;
   if(reorderId){reorderOrderFromHistory(reorderId);return;}
 
