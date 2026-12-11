@@ -76,3 +76,19 @@
 - Migration `009_platform_foundation.sql` remains unapplied and must not be applied to production without a verified Neon backup.
 - NOT TESTED: browser/mobile manual role-by-role flows, real-world Admin dashboard data review, and COD/bKash/Nagad end-to-end checkout regression. The PR did not modify the existing checkout implementation; CI is not a payment-provider test.
 - No production data was deleted or reset.
+
+## Desktop Homepage / Header Layout Polish — PR preparation (2026-12-11)
+- Branch: `feature/homepage-header-layout-polish`, created from deployed main commit `b635cb946e36d5e62857116daa2d2f04d5dc4bb4`.
+- Updated the homepage header to use one centered 1280px desktop container, a full-width search row, account, notifications and cart controls, plus a single compact navigation row. The language switch is inserted into the existing header actions before account controls; it is no longer appended to `document.body` on pages without a header.
+- Removed the duplicate header category and Help & Service links, and removed product-search/customer-care links from the primary menu. Categories are presented once as a compact, data-driven shortcut row; customer support remains in the footer.
+- Search clear control is hidden while the search input is empty and shown only when the input has content. Native browser search-clear decoration is suppressed to avoid a duplicate clear icon.
+- Moved the existing live-data category shortcut section directly below the hero and before product listings. Category names/icons/counts still come from the current product catalogue.
+- Shortened the static homepage banner and simplified its text/art sizing at mobile, tablet and desktop widths. Kept the banner static and did not add heavy animation.
+- Product cards retain square lazy-loaded catalogue images and existing real prices/discounts. Cards now show ratings only when the live product data has at least one review, remove duplicate old-price/savings rows, and use one clear add-to-cart button. Product detail remains accessible by clicking the image or name.
+- Added a shared design-token stylesheet and load it through the existing universal UI script on pages that include that script. Verified the script is present in the homepage, account page, advanced product search, privacy policy and terms pages. Seller/Admin route coverage still needs a live browser audit.
+- Added Privacy Policy and Terms links to the homepage footer. Existing footer contact details continue to be rendered from the existing settings data; no settings or API behavior was changed.
+- No database schema, records, product images, uploads, checkout APIs, COD/bKash/Nagad payment logic or order flows were modified.
+- PASS (source review): header duplicate links removed; language toggle no longer falls back to appending to body; category shortcuts use live data; product rating display is conditional on real review count; product images remain lazy-loaded except priority images; desktop grid is 5 columns and expands to 6 at 1600px; phone grid is 2 columns.
+- NOT TESTED: visual browser checks at 360, 390, 768, 1366 and 1920px; horizontal-scroll and scroll-freeze checks; before/after browser screenshots; physical Android/iPhone checks; Lighthouse; seller/Admin page visual consistency. No browser automation or screenshot capture tool was available in this run. Do not treat static CSS inspection or CI as proof of these visual checks.
+- Image compression pipeline was not changed; current catalogue images continue to use existing image URLs, dimensions, responsive `sizes`, async decoding and lazy loading.
+- PR checks are pending after opening the pull request. Production main and Render deployment were not changed.
