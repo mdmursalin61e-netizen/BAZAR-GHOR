@@ -66,7 +66,14 @@
         input.setAttribute("aria-label", "আপনার প্রশ্ন");
         const send = element("button", "bgh-assistant-send", "পাঠান");
         send.type = "submit";
-        form.append(input, send);
+        const orderConsent = element("label", "bgh-assistant-order-consent");
+        const useMyOrders = element("input", "bgh-assistant-order-checkbox");
+        useMyOrders.type = "checkbox";
+        const orderConsentText = element("span", "", "আমার নিজের অর্ডারের তথ্য ব্যবহার করুন");
+        orderConsent.append(useMyOrders, orderConsentText);
+        const consentNote = element("small", "bgh-assistant-consent-note",
+            "চালু করলে শুধু নিজের সর্বশেষ ৫টি অর্ডারের নম্বর, অবস্থা ও পণ্যের নাম/পরিমাণ ব্যবহার হবে; ফোন, ঠিকানা বা পেমেন্ট তথ্য নয়।");
+        form.append(orderConsent, consentNote, input, send);
 
         const footer = element("div", "bgh-assistant-footer");
         const support = element("a", "", "মানুষের সহায়তা নিন");
@@ -114,7 +121,7 @@
                     credentials: "same-origin",
                     cache: "no-store",
                     headers,
-                    body: JSON.stringify({ question })
+                    body: JSON.stringify({ question, include_my_orders: useMyOrders.checked === true })
                 });
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok || data.success !== true) {
