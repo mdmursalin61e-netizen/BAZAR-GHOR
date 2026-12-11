@@ -47,7 +47,7 @@ function getConfig(env = process.env) {
 function tokenize(value) {
     const stopWords = new Set([
         "the", "and", "for", "with", "show", "find", "need", "want",
-        "please", "product", "products", "item", "items", "price",
+        "please", "product", "products", "item", "items", "price", "what", "do", "you", "have", "me", "all", "looking", "available", "list", "sell", "recommend", "suggest", "browse", "catalog", "catalogue",
         "দেখাও", "দেখান", "কোন", "কী", "কি", "আমাকে", "একটা", "পণ্য",
         "পণ্যটা", "দাম", "দেখতে", "চাই", "আছে", "হবে", "কিনতে"
     ]);
