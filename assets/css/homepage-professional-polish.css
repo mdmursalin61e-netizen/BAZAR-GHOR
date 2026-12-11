@@ -26,7 +26,8 @@ body{background:var(--bgh-page)!important;color:var(--bgh-ink)!important}
 .market-search-button{flex:0 0 auto!important;min-height:40px!important;padding:9px 17px!important;border:0!important;border-radius:9px!important;background:var(--bgh-brand)!important;color:#fff!important;font-size:12px!important}
 .market-search-clear{display:none!important;flex:0 0 30px!important;width:30px!important;height:30px!important;align-items:center!important;justify-content:center!important;padding:0!important;border:0!important;border-radius:50%!important;background:#e9edf2!important;color:#46576a!important;font-size:20px!important;line-height:1!important}
 .market-search input:not(:placeholder-shown)~.market-search-clear{display:inline-flex!important}
-.market-search-clear[hidden]{display:none!important}\n#searchInput::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
+.market-search-clear[hidden]{display:none!important}
+#searchInput::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;display:none}
 .market-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:7px!important;min-width:0!important}
 .market-actions .bgh-language-toggle,.market-actions .market-account,.market-actions .market-icon-link,.market-actions .market-cart{min-width:40px!important;min-height:40px!important;padding:7px 10px!important;border:1px solid var(--bgh-line)!important;border-radius:10px!important;background:#fff!important;color:var(--bgh-ink)!important;box-shadow:none!important}
 .market-actions .bgh-language-toggle{white-space:nowrap!important;font-size:11px!important}
@@ -206,4 +207,9 @@ body:not(:has(.market-header)) textarea:focus-visible{
 body:not(:has(.market-header)) main{
  width:min(100% - 32px,1200px)!important;max-width:1200px!important;
  margin-left:auto!important;margin-right:auto!important;
+}
+
+/* The clean mobile stylesheet previously hid notification actions; retain the header utility icon. */
+@media(max-width:760px){
+ .market-header .market-actions .market-icon-link{display:inline-flex!important}
 }
