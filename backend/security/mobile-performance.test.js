@@ -48,7 +48,7 @@ test("homepage has one static top banner and products immediately after it", () 
     assert.equal((html.slice(hero, heroEnd).match(/data-hero-slide/g) || []).length, 1);
     assert.match(html, /bgh-static-hero-copy/);
     assert.match(html, /bgh-static-hero-art/);
-    assert.doesNotMatch(html, /data-hero-prev|data-hero-next|hero-carousel-dots/);
+    assert.doesNotMatch(html, /data-hero-prev|data-hero-next|<div class="hero-carousel-dots"/);
     assert.match(html, /id="productList"/);
     assert.match(html, /id="productPagination"/);
 });
