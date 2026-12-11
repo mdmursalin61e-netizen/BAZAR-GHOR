@@ -34,7 +34,7 @@ Working branch: `feature/next-level-growth-master`
 | Part | Status | Current verified position |
 | --- | --- | --- |
 | B. Personalization | PARTLY DONE | This branch adds browser-local recently-viewed history and category-based recommendations from the real loaded catalogue, with an Admin master switch and customer opt-out/clear controls. It is not deployed. Purchase-frequency, “trending near you”, cross-device profile personalization and server ranking are NOT DONE. |
-| C. AI Shopping Assistant | NOT DONE | No verified assistant exists that safely answers from actual product/order/policy data with human handoff. Provider credentials are not available. |
+| C. AI Shopping Assistant | PARTLY DONE | This branch adds a provider-gated read-only assistant for current active products and published FAQ/shipping/return policy text, with Support handoff. Signed-in order context is explicitly opt-in and limited to that customer’s latest five order summaries. No provider key/model was supplied, so the assistant remains disabled and live provider behavior is NOT TESTED. |
 | D. Live and Video Commerce | PARTLY DONE | This branch adds click-to-play YouTube/Vimeo product video embeds sourced from existing public product links, with strict HTTPS host/ID validation and no third-party request before user interaction. Scheduled live-event management, Admin/Seller scheduling, live product pins, live-only vouchers and reminders are NOT DONE. |
 | E. Delivery Promises | PARTLY DONE | Existing delivery status/charge/courier foundations remain. Area-based ETA, next-day eligibility rules, slots, bundled shared shipping and free-delivery progress logic are NOT DONE. |
 | F. Campaign Engine | PARTLY DONE | Existing product discounts/Flash Sale are present. Campaign calendar, slot allocation, seller campaign approval, mystery offers, reward spins/check-ins and campaign reports are NOT DONE. |
@@ -78,3 +78,14 @@ Working branch: `feature/next-level-growth-master`
 - Updated Admin product-link guidance and Privacy Policy to explain on-demand third-party video connections.
 - Latest tested code head before this audit documentation update: `8d556aae70f043f1265d3ffce012ec4260cc5902`. All three GitHub Actions workflows passed, including the security-test step, project/build validation, static/PWA checks and patch formatting.
 - The browser/device/Lighthouse/real provider acceptance list in Part J remains NOT TESTED.
+
+## Shopping Assistant implementation details
+
+- The assistant widget is included on the homepage but renders only when the backend confirms that all provider gates are enabled.
+- The provider integration is OpenAI-compatible and server-side only. It requires `SHOPPING_ASSISTANT_ENABLED=true`, a server secret `SHOPPING_ASSISTANT_API_KEY`, a supported `SHOPPING_ASSISTANT_MODEL`, and an HTTPS `SHOPPING_ASSISTANT_API_URL` (the OpenAI-compatible default endpoint is used when the URL is omitted).
+- The product context uses the same active and approved-seller filters as the public catalogue API. The provider only receives a bounded set of relevant records.
+- Published FAQ, Shipping Policy and Return & Refund Policy page text is read from the repository at request time. The assistant must defer incomplete return/refund rules to Support.
+- Order information is never included by default. A signed-in customer must explicitly opt in via the chat checkbox; only their own latest five order summaries and a maximum of ten item names/quantities per order are sent. No customer name, phone, email, address, tracking number, payment reference or other-customer record is sent.
+- Provider keys stay in Render environment secrets. The frontend receives only a boolean enabled status; provider credentials are never sent to the browser.
+- No order/payment mutation is exposed through the assistant. Requests are rate-limited and bounded; upstream failures return a generic error without exposing provider response bodies.
+- Added 10 service/security unit tests. No live provider integration test has been run because credentials were not supplied.
