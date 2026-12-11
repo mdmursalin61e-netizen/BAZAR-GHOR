@@ -7814,7 +7814,7 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
         }
 
         const rows = await sql`
-            SELECT id, name, email, role, password_hash, is_active
+            SELECT id, name, email, role, password_hash, is_active, updated_at
             FROM admins
             WHERE LOWER(email) = ${cleanEmail}
             LIMIT 1
