@@ -4616,6 +4616,8 @@ body.bazar-image-lightbox-open{overflow:hidden}
   
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
   <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
+<link rel="stylesheet" href="/assets/css/storefront-polish.css?v=20261211-polish-1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"বাজার ঘর (BAZAR GHOR)","url":"https://bazar-ghor.onrender.com/","description":"বাংলাদেশে দৈনন্দিন প্রয়োজনীয় পণ্য অনলাইনে খুঁজুন, তুলনা করুন এবং অর্ডার করুন।"}</script>
 </head>
 
 <body>
@@ -4733,6 +4735,14 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
     </div>
     <nav id="productPagination" class="product-pagination" aria-label="পণ্য পৃষ্ঠা" hidden></nav>
+  </section>
+
+  <section class="market-section recently-viewed-section" id="recently-viewed" hidden>
+    <div class="market-section-heading">
+      <div><h2><span aria-hidden="true">◷</span> সম্প্রতি দেখা পণ্য</h2><p>আপনি আগে যে পণ্যগুলো দেখেছেন</p></div>
+      <a href="#products">সব পণ্য ›</a>
+    </div>
+    <div class="products market-products" id="recentlyViewedList" aria-live="polite"></div>
   </section>
 
   <section class="market-section flash-section" id="flash-sale">
@@ -5459,6 +5469,32 @@ ${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} স
     </article>
   `;
 }
+const RECENTLY_VIEWED_KEY = "bazarGhorRecentlyViewed_v1";
+const RECENTLY_VIEWED_LIMIT = 8;
+
+function readRecentlyViewedIds(){
+  try{
+    const stored=JSON.parse(localStorage.getItem(RECENTLY_VIEWED_KEY)||"[]");
+    return Array.isArray(stored)?stored.filter(id=>/^[1-9][0-9]*$/.test(String(id))).slice(0,RECENTLY_VIEWED_LIMIT):[];
+  }catch(error){return [];}
+}
+function rememberRecentlyViewed(id){
+  const key=String(id||"");
+  if(!/^[1-9][0-9]*$/.test(key))return;
+  const next=[key,...readRecentlyViewedIds().filter(item=>String(item)!==key)].slice(0,RECENTLY_VIEWED_LIMIT);
+  try{localStorage.setItem(RECENTLY_VIEWED_KEY,JSON.stringify(next));}catch(error){}
+  renderRecentlyViewedProducts();
+}
+function renderRecentlyViewedProducts(){
+  const section=$("recently-viewed");
+  const target=$("recentlyViewedList");
+  if(!section||!target)return;
+  const ids=readRecentlyViewedIds();
+  const products=ids.map(id=>allProducts.find(item=>String(item.id)===String(id))).filter(Boolean);
+  section.hidden=products.length===0;
+  target.innerHTML=products.map(product=>productCardHTML(product)).join("");
+}
+
 function renderFlashSaleProducts(){
   const target=$("flashSaleList");if(!target)return;
   const discounted=allProducts.filter(p=>Boolean(p.discount_enabled)&&Number(p.discount_percent)>0&&stockOf(p)>0)
@@ -5681,6 +5717,7 @@ async function loadProducts(){
     renderCategories(allProducts);
     renderHomeCategoryDirectory(allProducts);
     renderProducts();
+    renderRecentlyViewedProducts();
 
     const requestedProductId = new URLSearchParams(window.location.search).get("product");
     if (requestedProductId) {
@@ -5808,6 +5845,7 @@ async function loadSettings(){
 function openProductModal(id){
   const p=findProduct(id);
   if(!p) return;
+  rememberRecentlyViewed(p.id);
   const pr=pricing(p);
   const st=stockOf(p);
   const out=st<=0;
@@ -5885,6 +5923,7 @@ function openProductModal(id){
         ${pr.on ? `<div class="old-price-row"><span class="product-view-old">৳${money(pr.price)}</span><span class="product-view-save">Save ৳${money(pr.saved)} (${pr.pct}% OFF)</span></div>`:""}
         <div class="product-view-stock ${out ? "out":""}">${out ? "Out of Stock":"In Stock ("+st+" available)"}</div>
         <div class="product-view-description">${esc(p.description || "বিস্তারিত তথ্য শীঘ্রই যুক্ত করা হবে।")}</div>
+        <div class="product-policy-links"><a href="/pages/shipping-policy.html">ডেলিভারি তথ্য</a><a href="/pages/return-refund-policy.html">রিটার্ন ও রিফান্ড নীতি</a></div>
         ${linksHtml}
         <div class="product-view-actions">
           <button type="button" class="detail-add-btn" data-detail-add="${p.id}" ${out ? "disabled":""}>Add to Cart</button>
@@ -6528,7 +6567,9 @@ function renderProfessionalCheckoutSummary(){
         <div><span>ডেলিভারি চার্জ</span><strong>৳${money(deliveryCharge)}</strong></div>
         ${codFee>0?`<div class="cod-fee-line"><span>Cash on Delivery চার্জ</span><strong>৳${money(codFee)}</strong></div>`:""}
         <div class="grand"><span>সর্বমোট</span><span>৳${money(grandTotal)}</span></div>
-      </div>`;
+      </div>
+      <div class="checkout-policy-links"><a href="/pages/shipping-policy.html" target="_blank" rel="noopener noreferrer">ডেলিভারি তথ্য</a><a href="/pages/return-refund-policy.html" target="_blank" rel="noopener noreferrer">রিটার্ন ও রিফান্ড নীতি</a></div>
+      <p class="checkout-policy-note">ডেলিভারি চার্জ ও COD চার্জ এখানে আলাদাভাবে দেখানো হয়েছে। রিটার্নের যোগ্যতা ও সময়সীমা অর্ডারের আগে নীতিমালা/সাপোর্টে যাচাই করুন।</p>`;
 }
 
 // ------------------------------------------
@@ -6881,6 +6922,12 @@ const customerName =
             "অর্ডার সফল হয়েছে! Order Number: " + orderNumber + "." + addressSaveWarning,
             true
         );
+
+        const confirmationLink = document.createElement("a");
+        confirmationLink.className = "checkout-confirmation-link";
+        confirmationLink.href = "/pages/order-confirmation.html?order_id=" + encodeURIComponent(order.id || "") + "&order_number=" + encodeURIComponent(orderNumber);
+        confirmationLink.textContent = "অর্ডার কনফার্মেশন দেখুন";
+        $("checkoutMessage").append(" ", confirmationLink);
 
         if(customer){
             loadOrders();
@@ -7710,93 +7757,7 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 
 
 
-<!-- BAZAR_GHOR_NEO_FUTURISTIC_DESIGN_V1 -->
-<style id="bazarGhorNeoFuturisticDesign">
-:root{
 
-
-
-
-
-}
-body{
-  background-color:#f3f6fc;
-  background-image:
-    radial-gradient(ellipse at 7% 12%,rgba(63,119,226,.095),transparent 29%),
-    radial-gradient(ellipse at 94% 28%,rgba(89,205,232,.075),transparent 25%),
-    radial-gradient(ellipse at 52% 76%,rgba(247,181,98,.045),transparent 34%),
-    linear-gradient(180deg,#f8faff 0%,#f0f4fb 100%);
-}
-.market-header{
-  background:linear-gradient(112deg,#0d1835 0%,#142b50 58%,#183a60 100%);
-  border-bottom:1px solid rgba(158,199,255,.18);
-  box-shadow:0 10px 30px rgba(10,27,59,.19);
-}
-.market-primary-nav{
-  background:rgba(248,250,255,.82);
-  border-bottom:1px solid rgba(47,79,132,.1);
-  box-shadow:0 8px 20px rgba(23,43,79,.055);
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-}
-.market-primary-nav-inner a{
-  border-radius:10px;
-  transition:background .2s ease,color .2s ease,transform .2s ease;
-}
-.market-primary-nav-inner a:hover{
-  background:rgba(56,112,216,.09);
-  color:#174eb5;
-  transform:translateY(-1px);
-}
-.market-main{position:relative}
-#marketHeroCarousel{
-  border:1px solid rgba(255,255,255,.7);
-  border-radius:25px;
-  box-shadow:0 20px 44px rgba(14,36,76,.17),0 4px 12px rgba(14,36,76,.08);
-  isolation:isolate;
-}
-#marketHeroCarousel .hero-slide{
-  border-radius:inherit;
-}
-#marketHeroCarousel .hero-slide-visual{
-  filter:drop-shadow(0 18px 24px rgba(2,12,34,.23));
-}
-#marketHeroCarousel .hero-brand-pill{
-  box-shadow:0 9px 25px rgba(4,15,39,.2),inset 0 1px 0 rgba(255,255,255,.15);
-}
-#marketHeroCarousel .hero-carousel-dots{
-  border-color:rgba(255,255,255,.3);
-  box-shadow:0 5px 18px rgba(3,13,36,.16);
-}
-.market-section-heading{
-  align-items:center;
-}
-.market-section-heading h2{
-  letter-spacing:-.2px;
-}
-.flash-section{
-  border:1px solid rgba(70,112,179,.12);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(242,247,255,.9));
-  box-shadow:0 14px 35px rgba(17,43,84,.06),inset 0 1px 0 rgba(255,255,255,.9);
-}
-.service-card{
-  border:1px solid rgba(56,92,150,.12);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,248,255,.92));
-  box-shadow:0 9px 23px rgba(19,43,83,.06),inset 0 1px 0 rgba(255,255,255,.95);
-}
-.market-cart-box,.market-contact-box{
-  border:1px solid rgba(49,82,139,.13);
-  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,248,255,.92));
-  box-shadow:0 14px 32px rgba(18,43,82,.07),inset 0 1px 0 #fff;
-}
-@media(max-width:650px){
-  .market-primary-nav{background:rgba(245,248,255,.9)}
-  #marketHeroCarousel{
-    border-radius:18px;
-    box-shadow:0 13px 28px rgba(14,36,76,.16),0 3px 9px rgba(14,36,76,.07);
-  }
-}
-</style>
 
 
 
