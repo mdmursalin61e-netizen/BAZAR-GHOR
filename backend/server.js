@@ -317,6 +317,13 @@ function setPublicCache(key, data) {
 function clearPublicCache(key) {
     if (key) {
         publicDataCache.delete(key);
+        if (key === "products") {
+            for (const cacheKey of publicDataCache.keys()) {
+                if (cacheKey.startsWith("product-feed:")) {
+                    publicDataCache.delete(cacheKey);
+                }
+            }
+        }
     } else {
         publicDataCache.clear();
     }
@@ -3428,6 +3435,235 @@ app.get("/api/products", async (req, res) => {
         return res.json({ success: true, products });
     } catch (error) {
         console.error("Public products error:", error);
+        return bad(res, "Could not load products.", 500);
+    }
+});
+
+// Compact, server-paginated feed used by the storefront home page.
+// The legacy /api/products contract remains unchanged for Admin and other pages.
+app.get("/api/products/feed", async (req, res) => {
+    try {
+        const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+        const pageSize = Math.max(1, Math.min(30, Number.parseInt(req.query.limit, 10) || 12));
+        const search = String(req.query.q || "").trim().slice(0, 80);
+        const category = String(req.query.category || "").trim().slice(0, 100);
+        const requestedSort = String(req.query.sort || "newest").trim().toLowerCase();
+        const sort = ["newest", "price-low", "price-high", "name-asc", "discount"].includes(requestedSort)
+            ? requestedSort
+            : "newest";
+        const offset = (page - 1) * pageSize;
+        const searchPattern = `%${search}%`;
+        const cacheKey = "product-feed:" + JSON.stringify([
+            page, pageSize, search.toLowerCase(), category.toLowerCase(), sort
+        ]);
+
+        const cached = getPublicCache(cacheKey);
+        if (cached) {
+            setPublicCacheHeaders(res);
+            return res.json(cached);
+        }
+
+        const [rows, meta] = await Promise.all([
+            sql`
+                WITH filtered_products AS (
+                    SELECT
+                        p.id,
+                        p.name,
+                        p.description,
+                        CASE
+                            WHEN p.discount_enabled = TRUE AND p.discount_percent > 0
+                            THEN ROUND(p.price * (1 - p.discount_percent / 100.0), 2)
+                            ELSE p.price
+                        END AS price,
+                        p.price AS old_price,
+                        CASE WHEN p.discount_enabled = TRUE THEN p.discount_percent ELSE 0 END AS discount_percent,
+                        p.discount_enabled,
+                        p.stock_quantity,
+                        p.image_url,
+                        p.image_urls,
+                        COALESCE(NULLIF(BTRIM(p.category), ''), 'অন্যান্য') AS category,
+                        COUNT(*) OVER()::INTEGER AS total_count
+                    FROM products p
+                    WHERE p.is_active = TRUE
+                      AND COALESCE(p.is_archived, FALSE) = FALSE
+                      AND NOT EXISTS (
+                          SELECT 1
+                          FROM suppliers marketplace_supplier
+                          INNER JOIN marketplace_seller_profiles marketplace_profile
+                              ON marketplace_profile.id = marketplace_supplier.marketplace_seller_profile_id
+                          WHERE marketplace_supplier.id = p.supplier_id
+                            AND (
+                                marketplace_profile.status <> 'approved'
+                                OR marketplace_supplier.status <> 'active'
+                            )
+                      )
+                      AND (
+                          ${search} = ''
+                          OR p.name ILIKE ${searchPattern}
+                          OR COALESCE(p.description, '') ILIKE ${searchPattern}
+                          OR COALESCE(p.category, '') ILIKE ${searchPattern}
+                      )
+                      AND (
+                          ${category} = ''
+                          OR COALESCE(NULLIF(BTRIM(p.category), ''), 'অন্যান্য') = ${category}
+                      )
+                ),
+                page_products AS (
+                    SELECT *
+                    FROM filtered_products
+                    ORDER BY
+                        CASE WHEN ${sort} = 'price-low' THEN price END ASC NULLS LAST,
+                        CASE WHEN ${sort} = 'price-high' THEN price END DESC NULLS LAST,
+                        CASE WHEN ${sort} = 'name-asc' THEN LOWER(name) END ASC NULLS LAST,
+                        CASE WHEN ${sort} = 'discount' THEN discount_percent END DESC NULLS LAST,
+                        id DESC
+                    LIMIT ${pageSize}
+                    OFFSET ${offset}
+                )
+                SELECT *
+                FROM page_products
+                ORDER BY
+                    CASE WHEN ${sort} = 'price-low' THEN price END ASC NULLS LAST,
+                    CASE WHEN ${sort} = 'price-high' THEN price END DESC NULLS LAST,
+                    CASE WHEN ${sort} = 'name-asc' THEN LOWER(name) END ASC NULLS LAST,
+                    CASE WHEN ${sort} = 'discount' THEN discount_percent END DESC NULLS LAST,
+                    id DESC
+            `,
+            (async () => {
+                const cachedMeta = getPublicCache("product-feed:meta");
+                if (cachedMeta) return cachedMeta;
+
+                const [categories, flashRows] = await Promise.all([
+                    sql`
+                        SELECT
+                            COALESCE(NULLIF(BTRIM(p.category), ''), 'অন্যান্য') AS name,
+                            COUNT(*)::INTEGER AS count
+                        FROM products p
+                        WHERE p.is_active = TRUE
+                          AND COALESCE(p.is_archived, FALSE) = FALSE
+                          AND NOT EXISTS (
+                              SELECT 1
+                              FROM suppliers marketplace_supplier
+                              INNER JOIN marketplace_seller_profiles marketplace_profile
+                                  ON marketplace_profile.id = marketplace_supplier.marketplace_seller_profile_id
+                              WHERE marketplace_supplier.id = p.supplier_id
+                                AND (
+                                    marketplace_profile.status <> 'approved'
+                                    OR marketplace_supplier.status <> 'active'
+                                )
+                          )
+                        GROUP BY 1
+                        ORDER BY count DESC, name ASC
+                        LIMIT 16
+                    `,
+                    sql`
+                        SELECT
+                            p.id,
+                            p.name,
+                            p.description,
+                            CASE
+                                WHEN p.discount_enabled = TRUE AND p.discount_percent > 0
+                                THEN ROUND(p.price * (1 - p.discount_percent / 100.0), 2)
+                                ELSE p.price
+                            END AS price,
+                            p.price AS old_price,
+                            CASE WHEN p.discount_enabled = TRUE THEN p.discount_percent ELSE 0 END AS discount_percent,
+                            p.discount_enabled,
+                            p.stock_quantity,
+                            p.image_url,
+                            p.image_urls,
+                            COALESCE(NULLIF(BTRIM(p.category), ''), 'অন্যান্য') AS category
+                        FROM products p
+                        WHERE p.is_active = TRUE
+                          AND COALESCE(p.is_archived, FALSE) = FALSE
+                          AND p.discount_enabled = TRUE
+                          AND p.discount_percent > 0
+                          AND p.stock_quantity > 0
+                          AND NOT EXISTS (
+                              SELECT 1
+                              FROM suppliers marketplace_supplier
+                              INNER JOIN marketplace_seller_profiles marketplace_profile
+                                  ON marketplace_profile.id = marketplace_supplier.marketplace_seller_profile_id
+                              WHERE marketplace_supplier.id = p.supplier_id
+                                AND (
+                                    marketplace_profile.status <> 'approved'
+                                    OR marketplace_supplier.status <> 'active'
+                                )
+                          )
+                        ORDER BY p.discount_percent DESC, p.id DESC
+                        LIMIT 6
+                    `
+                ]);
+
+                const result = {
+                    categories,
+                    flashSaleProducts: flashRows.map(product => {
+                        const gallery = normalizeImageGallery(product.image_urls, product.image_url).slice(0, 2);
+                        return {
+                            ...product,
+                            image_url: gallery[0] || "",
+                            image_urls: gallery
+                        };
+                    })
+                };
+                setPublicCache("product-feed:meta", result);
+                return result;
+            })()
+        ]);
+
+        const productIds = rows.map(product => product.id);
+        let ratingsById = new Map();
+        if (productIds.length) {
+            try {
+                const ratings = await sql`
+                    SELECT
+                        product_id,
+                        COUNT(*)::INTEGER AS review_count,
+                        COALESCE(ROUND(AVG(rating)::NUMERIC, 1), 0) AS average_rating
+                    FROM product_reviews
+                    WHERE status = 'approved'
+                      AND product_id = ANY(${productIds}::INTEGER[])
+                    GROUP BY product_id
+                `;
+                ratingsById = new Map(ratings.map(row => [String(row.product_id), row]));
+            } catch (ratingError) {
+                // Product browsing must still work if the optional reviews table is not installed.
+                ratingsById = new Map();
+            }
+        }
+
+        const products = rows.map(product => {
+            const gallery = normalizeImageGallery(product.image_urls, product.image_url).slice(0, 2);
+            const rating = ratingsById.get(String(product.id));
+            return {
+                ...product,
+                image_url: gallery[0] || "",
+                image_urls: gallery,
+                review_count: Number(rating?.review_count || 0),
+                average_rating: Number(rating?.average_rating || 0)
+            };
+        });
+
+        const total = Number(rows[0]?.total_count || 0);
+        const payload = {
+            success: true,
+            products,
+            categories: meta.categories,
+            flashSaleProducts: meta.flashSaleProducts,
+            pagination: {
+                page,
+                pageSize,
+                total,
+                totalPages: Math.max(1, Math.ceil(total / pageSize)),
+                hasMore: offset + products.length < total
+            }
+        };
+
+        setPublicCache(cacheKey, payload);
+        setPublicCacheHeaders(res);
+        return res.json(payload);
+    } catch (error) {
+        console.error("Public product feed error:", error);
         return bad(res, "Could not load products.", 500);
     }
 });
