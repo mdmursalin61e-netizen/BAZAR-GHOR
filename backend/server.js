@@ -15,7 +15,7 @@ const createSupplierProductsRouter = require("./supplier-products");
 const createSupplierAuth = require("./supplier-auth");
 const createMarketplaceSellerRouter = require("./marketplace-sellers");
 const { createPasswordResetRouter } = require("./routes/password-reset");
-const { requirePermission } = require("./security/permissions");
+const { requirePermission, canAccessAdminApi, canAccessAdminPage, normalizeAdminRole, isSuperAdmin, getAdminRoleLabel } = require("./security/permissions");
 const objectStorage = require("./services/object-storage");
 
 const app = express();
@@ -566,7 +566,7 @@ async function requireAdmin(req, res, next) {
 
     try {
         const admins = await sql`
-            SELECT id, name, email, role, is_active
+            SELECT id, name, email, role, is_active, updated_at
             FROM admins
             WHERE id = ${decoded.sub}
             LIMIT 1
@@ -576,12 +576,29 @@ async function requireAdmin(req, res, next) {
             clearAdminCookie(res);
             return bad(res, "Admin account is inactive.", 401);
         }
-        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
-        if (!["admin", "super_admin"].includes(adminRole)) {
-            return bad(res, "This account does not have full administrator access.", 403);
+        const adminRole = normalizeAdminRole(admins[0].role);
+        if (!adminRole) {
+            clearAdminCookie(res);
+            return bad(res, "Administrator role is not configured.", 403);
+        }
+        const sessionIssuedAt = Number(decoded.iat || 0);
+        const accountUpdatedAt = admins[0].updated_at ? Math.floor(new Date(admins[0].updated_at).getTime() / 1000) : 0;
+        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt < accountUpdatedAt) {
+            clearAdminCookie(res);
+            return bad(res, "Administrator session was changed. Please login again.", 401);
         }
 
         req.admin = admins[0];
+        if (!canAccessAdminApi(admins[0].role, req.method, req.path)) {
+            void writeAdminAudit({
+                req,
+                admin: { id: admins[0].id, email: admins[0].email },
+                action: "admin_permission_denied",
+                statusCode: 403,
+                details: { method: req.method, path: req.path, role: adminRole }
+            });
+            return bad(res, "এই কাজটি করার অনুমতি আপনার নেই।", 403);
+        }
 
         // audit:admin-mutation
         if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
@@ -636,7 +653,7 @@ async function requireAdminPage(req, res, next) {
 
     try {
         const admins = await sql`
-            SELECT id, name, email, role, is_active
+            SELECT id, name, email, role, is_active, updated_at
             FROM admins
             WHERE id = ${decoded.sub}
             LIMIT 1
@@ -645,9 +662,27 @@ async function requireAdminPage(req, res, next) {
             clearAdminCookie(res);
             return res.redirect(302, loginPath);
         }
-        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
-        if (!["admin", "super_admin"].includes(adminRole)) {
-            return res.status(403).type("text").send("This account does not have full administrator access.");
+        const adminRole = normalizeAdminRole(admins[0].role);
+        if (!adminRole) {
+            clearAdminCookie(res);
+            return res.status(403).type("text").send("Administrator role is not configured.");
+        }
+        const sessionIssuedAt = Number(decoded.iat || 0);
+        const accountUpdatedAt = admins[0].updated_at ? Math.floor(new Date(admins[0].updated_at).getTime() / 1000) : 0;
+        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt < accountUpdatedAt) {
+            clearAdminCookie(res);
+            return res.redirect(302, loginPath);
+        }
+        const requestedPage = path.basename(req.path || "").toLowerCase();
+        if (!canAccessAdminPage(admins[0].role, requestedPage)) {
+            void writeAdminAudit({
+                req,
+                admin: { id: admins[0].id, email: admins[0].email },
+                action: "admin_page_permission_denied",
+                statusCode: 403,
+                details: { path: req.path, role: adminRole }
+            });
+            return res.status(403).type("text").send("এই Admin পেজটি দেখার অনুমতি আপনার নেই।");
         }
         req.admin = admins[0];
         res.setHeader("Cache-Control", "no-store, private");
@@ -1663,6 +1698,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "admin-audit-demo.html",
     "admin-security-demo.html",
     "admin-security.html",
+    "admin-team.html",
     "analytics.html",
     "banner-editor.html",
     "coupon-management.html",
@@ -1674,6 +1710,12 @@ const ADMIN_ONLY_PAGES = new Set([
     "marketplace-sellers.html",
     "messages.html",
     "notification-management.html",
+    "orders.html",
+    "products.html",
+    "categories.html",
+    "settings.html",
+    "returns.html",
+    "messages-pro.html",
     "order-management.html",
     "payments.html",
     "product-bulk-management.html",
@@ -7757,7 +7799,7 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
         const hashToCheck = admin && admin.password_hash ? admin.password_hash : DUMMY_PASSWORD_HASH;
         const match = await bcrypt.compare(password, hashToCheck);
 
-        if (!admin || !admin.is_active || !match) {
+        if (!admin || !admin.is_active || !match || !normalizeAdminRole(admin.role)) {
 
             // audit:admin-login-failed
             await writeAdminAudit({
@@ -7785,7 +7827,7 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
             statusCode: 200
         });
 const token = jwt.sign(
-            { type: "admin", role: admin.role || "admin" },
+            { type: "admin", role: normalizeAdminRole(admin.role) },
             JWT_SECRET,
             { subject: String(admin.id), expiresIn: COOKIE_MAX_AGE, algorithm: "HS256" }
         );
@@ -7794,7 +7836,7 @@ const token = jwt.sign(
         return res.json({
             success: true,
             message: "Admin login successful.",
-            admin: { id: admin.id, name: admin.name, email: admin.email, role: admin.role }
+            admin: { id: admin.id, name: admin.name, email: admin.email, role: normalizeAdminRole(admin.role), roleLabel: getAdminRoleLabel(admin.role), sessionExpiresInSeconds: COOKIE_MAX_AGE }
         });
     } catch (error) {
         console.error("Admin login error:", error);
@@ -7808,7 +7850,15 @@ app.post("/api/admin/logout", (req, res) => {
 });
 
 app.get("/api/admin/me", requireAdmin, (req, res) => {
-    return res.json({ success: true, admin: req.admin });
+    return res.json({
+        success: true,
+        admin: {
+            ...req.admin,
+            role: normalizeAdminRole(req.admin.role),
+            roleLabel: getAdminRoleLabel(req.admin.role),
+            sessionExpiresInSeconds: COOKIE_MAX_AGE
+        }
+    });
 });
 
 // =====================================
@@ -7889,7 +7939,8 @@ app.post(
 
             await sql`
                 UPDATE admins
-                SET password_hash = ${newHash}
+                SET password_hash = ${newHash},
+                    updated_at = NOW()
                 WHERE id = ${admin.id}
             `;
 
