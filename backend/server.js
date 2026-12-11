@@ -14,6 +14,9 @@ const { sql, testConnection } = require("./db");
 const createSupplierProductsRouter = require("./supplier-products");
 const createSupplierAuth = require("./supplier-auth");
 const createMarketplaceSellerRouter = require("./marketplace-sellers");
+const { createPasswordResetRouter } = require("./routes/password-reset");
+const { requirePermission } = require("./security/permissions");
+const objectStorage = require("./services/object-storage");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -351,6 +354,22 @@ const uploadDirectory = process.env.UPLOAD_DIR
     ? path.resolve(process.env.UPLOAD_DIR)
     : path.join(__dirname, "..", "uploads");
 
+async function persistUploadedFile(key, buffer, contentType) {
+    if (objectStorage.isConfigured()) {
+        return objectStorage.putObject({ key, body: buffer, contentType });
+    }
+    fs.writeFileSync(path.join(uploadDirectory, key), buffer);
+    return { key, url: "/uploads/" + key, provider: "local", bytes: buffer.length };
+}
+
+async function verifyUploadedImage(file) {
+    const { fileTypeFromBuffer } = await import("file-type");
+    const detected = await fileTypeFromBuffer(file.buffer);
+    if (!detected || detected.mime !== file.mimetype) {
+        throw new Error("The uploaded file content does not match its declared image type.");
+    }
+}
+
 if (!fs.existsSync(uploadDirectory)) {
     fs.mkdirSync(uploadDirectory, { recursive: true });
 }
@@ -557,8 +576,12 @@ async function requireAdmin(req, res, next) {
             clearAdminCookie(res);
             return bad(res, "Admin account is inactive.", 401);
         }
+        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
+        if (!["admin", "super_admin"].includes(adminRole)) {
+            return bad(res, "This account does not have full administrator access.", 403);
+        }
 
-                req.admin = admins[0];
+        req.admin = admins[0];
 
         // audit:admin-mutation
         if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
@@ -621,6 +644,10 @@ async function requireAdminPage(req, res, next) {
         if (!admins.length || !admins[0].is_active) {
             clearAdminCookie(res);
             return res.redirect(302, loginPath);
+        }
+        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
+        if (!["admin", "super_admin"].includes(adminRole)) {
+            return res.status(403).type("text").send("This account does not have full administrator access.");
         }
         req.admin = admins[0];
         res.setHeader("Cache-Control", "no-store, private");
@@ -1539,11 +1566,36 @@ app.post(
 // END ADMIN REAL CUSTOMER NOTIFICATION MANAGEMENT
 // =====================================================
 
+// Password reset is disabled until a verified email provider is configured and the additive migration is applied.
+app.use("/api/auth", createPasswordResetRouter({
+    sql,
+    enabled: String(process.env.PASSWORD_RESET_ENABLED || "").toLowerCase() === "true",
+    baseUrl: process.env.APP_BASE_URL || "https://bazar-ghor.onrender.com"
+}));
+
 // SUPPLIER AUTHENTICATION + PRODUCT ROUTER
 // =====================================
 
 const supplierAuth = createSupplierAuth({ sql, requireAdmin, jwtSecret: JWT_SECRET });
 app.use("/api", supplierAuth.router);
+
+app.post("/api/supplier/upload-image", supplierAuth.requireSupplier, requirePermission("products:write-own"), imageUploadLimiter, (req, res) => {
+    imageUpload.single("image")(req, res, async (error) => {
+        if (error) return bad(res, error.message || "Seller image upload failed.");
+        if (!req.file) return bad(res, "Please select an image file.");
+        try {
+            await verifyUploadedImage(req.file);
+            const ext = allowedImageTypes[req.file.mimetype];
+            const fileName = "seller-" + String(req.supplier.id) + "-" +
+                Date.now() + "-" + crypto.randomBytes(6).toString("hex") + "." + ext;
+            const stored = await persistUploadedFile(fileName, req.file.buffer, req.file.mimetype);
+            return res.status(201).json({ success: true, url: stored.url });
+        } catch (uploadError) {
+            console.error("Seller image storage failed:", uploadError);
+            return bad(res, "Seller image could not be saved. Check persistent storage configuration.", 503);
+        }
+    });
+});
 
 const marketplaceSellerRouter = createMarketplaceSellerRouter({
     sql,
@@ -1559,6 +1611,7 @@ app.use(
         sql,
         requireAdmin,
         requireSupplier: supplierAuth.requireSupplier,
+        requirePermission,
         clearPublicCache
     })
 );
@@ -7448,17 +7501,38 @@ app.patch(
 // =====================================
 
 
-app.get("/api/supplier/orders", supplierAuth.requireSupplier, async (req, res) => {
+app.get("/api/supplier/orders", supplierAuth.requireSupplier, requirePermission("orders:read-own"), async (req, res) => {
     try {
         const supplierId = req.supplier.id;
         const orders = await sql`
-            SELECT DISTINCT o.*
+            SELECT
+                o.id, o.order_number, o.customer_name, o.customer_phone,
+                o.shipping_address, o.status, o.approval_status, o.delivery_status,
+                o.tracking_number, o.supplier_progress, o.supplier_note,
+                o.supplier_updated_at, o.created_at,
+                COALESCE(SUM(oi.quantity), 0)::INTEGER AS seller_item_quantity,
+                COALESCE(SUM(oi.line_total), 0)::NUMERIC(12,2) AS seller_subtotal,
+                COALESCE(
+                    JSONB_AGG(JSONB_BUILD_OBJECT(
+                        'id', oi.id,
+                        'product_id', oi.product_id,
+                        'product_name', oi.product_name,
+                        'product_image_url', oi.product_image_url,
+                        'quantity', oi.quantity,
+                        'unit_price', oi.unit_price,
+                        'line_total', oi.line_total
+                    ) ORDER BY oi.id) FILTER (WHERE oi.id IS NOT NULL),
+                    '[]'::jsonb
+                ) AS items
             FROM orders o
-            LEFT JOIN order_items oi ON oi.order_id = o.id
-            LEFT JOIN products p ON p.id = oi.product_id
-            WHERE o.supplier_id = ${supplierId} OR p.supplier_id = ${supplierId}
+            INNER JOIN order_items oi ON oi.order_id = o.id
+            INNER JOIN products p ON p.id = oi.product_id
+            WHERE p.supplier_id = ${supplierId}
+               OR (p.supplier_id IS NULL AND o.supplier_id = ${supplierId})
+            GROUP BY o.id
             ORDER BY o.id DESC
         `;
+        res.setHeader("Cache-Control", "no-store");
         return res.json({ success: true, orders });
     } catch (error) {
         console.error("Supplier orders error:", error);
@@ -7466,7 +7540,7 @@ app.get("/api/supplier/orders", supplierAuth.requireSupplier, async (req, res) =
     }
 });
 
-app.patch("/api/supplier/orders/:id/progress", supplierAuth.requireSupplier, async (req, res) => {
+app.patch("/api/supplier/orders/:id/progress", supplierAuth.requireSupplier, requirePermission("orders:update-own"), async (req, res) => {
     try {
         if (!isValidId(req.params.id)) return bad(res, "Invalid order ID.");
 
@@ -7480,12 +7554,21 @@ app.patch("/api/supplier/orders/:id/progress", supplierAuth.requireSupplier, asy
         }
 
         const rows = await sql`
-            SELECT o.*
+            SELECT
+                o.id, o.order_number, o.customer_id, o.approval_status, o.status,
+                o.delivery_status, o.supplier_progress, o.supplier_note,
+                o.tracking_number, o.delivery_location
             FROM orders o
-            LEFT JOIN order_items oi ON oi.order_id = o.id
-            LEFT JOIN products p ON p.id = oi.product_id
             WHERE o.id = ${req.params.id}
-              AND (o.supplier_id = ${req.supplier.id} OR p.supplier_id = ${req.supplier.id})
+              AND o.supplier_id = ${req.supplier.id}
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM order_items other_item
+                  INNER JOIN products other_product ON other_product.id = other_item.product_id
+                  WHERE other_item.order_id = o.id
+                    AND other_product.supplier_id IS NOT NULL
+                    AND other_product.supplier_id <> ${req.supplier.id}
+              )
             LIMIT 1
         `;
         if (!rows.length) return bad(res, "Order not found or not assigned to you.", 404);
@@ -7510,7 +7593,8 @@ app.patch("/api/supplier/orders/:id/progress", supplierAuth.requireSupplier, asy
                 delivery_updated_at = NOW(),
                 delivered_at = CASE WHEN ${nextProgress} = 'delivered' THEN COALESCE(delivered_at, NOW()) ELSE delivered_at END
             WHERE id = ${order.id}
-            RETURNING *
+            RETURNING id, order_number, status, approval_status, delivery_status,
+                      supplier_progress, supplier_note, supplier_updated_at, tracking_number
         `;
 
         await recordOrderEvent(
@@ -8786,26 +8870,25 @@ app.post(
 // =====================================
 
 app.post("/api/admin/upload", requireAdmin, imageUploadLimiter, (req, res) => {
-    imageUpload.array("images", MAX_PRODUCT_IMAGES)(req, res, (err) => {
-        if (err) {
-            return bad(res, err.message || "Image upload failed.");
-        }
+    imageUpload.array("images", MAX_PRODUCT_IMAGES)(req, res, async (err) => {
+        if (err) return bad(res, err.message || "Image upload failed.");
         const files = req.files || [];
         if (!files.length) return bad(res, "Please select an image file.");
 
-        const urls = [];
-        for (const f of files) {
-            const ext = allowedImageTypes[f.mimetype] || "jpg";
-            const fileName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${ext}`;
-            fs.writeFileSync(path.join(uploadDirectory, fileName), f.buffer);
-            urls.push(`/uploads/${fileName}`);
+        try {
+            const urls = [];
+            for (const file of files) {
+                await verifyUploadedImage(file);
+                const ext = allowedImageTypes[file.mimetype];
+                const fileName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}.${ext}`;
+                const stored = await persistUploadedFile(fileName, file.buffer, file.mimetype);
+                urls.push(stored.url);
+            }
+            return res.json({ success: true, url: urls[0], urls });
+        } catch (error) {
+            console.error("Product image storage failed:", error);
+            return bad(res, "Image upload could not be saved. Check persistent storage configuration.", 503);
         }
-
-        return res.json({
-            success: true,
-            url: urls[0],
-            urls
-        });
     });
 });
 
@@ -8814,7 +8897,7 @@ app.post("/api/admin/upload", requireAdmin, imageUploadLimiter, (req, res) => {
 // =====================================
 
 app.post("/api/admin/products/3d-model/upload", requireAdmin, imageUploadLimiter, (req, res) => {
-    product3DModelUpload.single("model")(req, res, (error) => {
+    product3DModelUpload.single("model")(req, res, async (error) => {
         if (error) return bad(res, error.message || "3D model upload failed.");
         const file = req.file;
         if (!file) return bad(res, "Please select a .glb 3D model file.");
@@ -8823,25 +8906,36 @@ app.post("/api/admin/products/3d-model/upload", requireAdmin, imageUploadLimiter
             file.buffer.readUInt32LE(4) === 2 &&
             file.buffer.readUInt32LE(8) === file.buffer.length;
         if (!isGlb) return bad(res, "The selected file is not a valid GLB 2.0 model.");
-        const fileName = `product-3d-${Date.now()}-${crypto.randomBytes(8).toString("hex")}.glb`;
-        fs.writeFileSync(path.join(uploadDirectory, fileName), file.buffer);
-        return res.json({ success: true, model_3d_url: `/uploads/${fileName}` });
+        try {
+            const fileName = `product-3d-${Date.now()}-${crypto.randomBytes(8).toString("hex")}.glb`;
+            const stored = await persistUploadedFile(fileName, file.buffer, "model/gltf-binary");
+            return res.json({ success: true, model_3d_url: stored.url });
+        } catch (storageError) {
+            console.error("3D model storage failed:", storageError);
+            return bad(res, "3D model could not be saved. Check persistent storage configuration.", 503);
+        }
     });
 });
 
 app.post("/api/admin/products/360-frames/upload", requireAdmin, imageUploadLimiter, (req, res) => {
-    product360FramesUpload.array("frames", MAX_PRODUCT_360_IMAGES)(req, res, (error) => {
+    product360FramesUpload.array("frames", MAX_PRODUCT_360_IMAGES)(req, res, async (error) => {
         if (error) return bad(res, error.message || "360° image upload failed.");
         const files = req.files || [];
         if (!files.length) return bad(res, "Please select 360° product photos.");
-        const urls = [];
-        for (const file of files) {
-            const ext = allowedImageTypes[file.mimetype] || "jpg";
-            const fileName = `product-360-${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${ext}`;
-            fs.writeFileSync(path.join(uploadDirectory, fileName), file.buffer);
-            urls.push(`/uploads/${fileName}`);
+        try {
+            const urls = [];
+            for (const file of files) {
+                await verifyUploadedImage(file);
+                const ext = allowedImageTypes[file.mimetype];
+                const fileName = `product-360-${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${ext}`;
+                const stored = await persistUploadedFile(fileName, file.buffer, file.mimetype);
+                urls.push(stored.url);
+            }
+            return res.json({ success: true, view_360_urls: urls });
+        } catch (storageError) {
+            console.error("360-frame storage failed:", storageError);
+            return bad(res, "360° images could not be saved. Check persistent storage configuration.", 503);
         }
-        return res.json({ success: true, view_360_urls: urls });
     });
 });
 

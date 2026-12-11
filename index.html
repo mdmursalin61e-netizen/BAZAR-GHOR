@@ -5442,13 +5442,13 @@ body.bazar-cart-open #bazarCartBackdrop{
  .wishlist-add-btn{margin-top:4px;padding:6px 7px}
 }
 </style>
-  <link rel="stylesheet" href="/assets/css/hero-3d-banners.css?v=20261202-mobile-3d-light-1">
-  <link rel="stylesheet" href="/assets/css/hero-3d-characters.css?v=20261202-code-models-v1">
+  <link rel="stylesheet" href="/assets/css/hero-3d-banners.css?v=20261211-desktop-static-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  <link rel="stylesheet" href="/assets/css/hero-3d-characters.css?v=20261211-desktop-static-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
 <link rel="stylesheet" href="/assets/css/page-transitions.css?v=20261202-slide-nav-2">
 <link rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261208-motion-1">
   <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
   <link rel="stylesheet" href="/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1">
-  <link rel="stylesheet" href="/assets/css/threejs-hero-scene.css?v=20261208-three-1">
+  <link rel="stylesheet" href="/assets/css/threejs-hero-scene.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
 
 <style id="bazar-gallery-swipe-support">
 #bazarPhotoStage{touch-action:pan-y}
@@ -5456,8 +5456,14 @@ body.bazar-cart-open #bazarCartBackdrop{
 #bazarPhotoStage .product-view-image img{user-select:none;-webkit-user-drag:none}
 </style>
   <link rel="stylesheet" href="/assets/css/universal-form-experience.css?v=20261208-form-1">
-  <link rel="stylesheet" href="/assets/css/3d-product-zones.css?v=20261208-zone-1">
-  <link rel="stylesheet" href="/assets/css/immersive-product-story.css?v=20261209-immersive-1">
+  <link rel="stylesheet" href="/assets/css/3d-product-zones.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  <link rel="stylesheet" href="/assets/css/immersive-product-story.css?v=20261211-desktop-3d-1" media="(min-width: 761px) and (hover: hover) and (pointer: fine)">
+  <!-- BAZAR_GHOR_FUTURISTIC_3D_VISUAL_LAYER_V1 -->
+  <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1">
+  <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261202-search-dock-1">
+  <link rel="stylesheet" href="/assets/css/product-wishlist-layout.css?v=20261202-product-wishlist-layout-1">
+  <link rel="stylesheet" href="/assets/css/full-immersive-commerce.css?v=20261209-full-3d-1">
+  <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
 </head>
 
 <body>
@@ -5662,7 +5668,13 @@ body.bazar-cart-open #bazarCartBackdrop{
       <div><h2><span>🔥</span> আজকের সেরা পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
       <a href="#products">সব দেখুন ›</a>
     </div>
-    <div class="products market-products" id="productList"><div class="msg-box">পণ্য লোড হচ্ছে...</div></div>
+    <div class="products market-products" id="productList" aria-live="polite" aria-busy="true">
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>
+    </div>
+    <nav id="productPagination" class="product-pagination" aria-label="পণ্য পৃষ্ঠা" hidden></nav>
   </section>
 
   <section class="market-section flash-section" id="flash-sale">
@@ -5671,6 +5683,16 @@ body.bazar-cart-open #bazarCartBackdrop{
       <a href="#products">Shop More ›</a>
     </div>
     <div class="products market-products" id="flashSaleList"><div class="msg-box">অফার লোড হচ্ছে...</div></div>
+  </section>
+
+  <section class="market-section home-category-section" id="home-categories">
+    <div class="market-section-heading">
+      <div><h2><span>▦</span> জনপ্রিয় ক্যাটাগরি</h2><p>আপনার প্রয়োজনীয় পণ্য সহজে খুঁজে নিন</p></div>
+      <a href="/pages/store-categories.html">সব ক্যাটাগরি ›</a>
+    </div>
+    <div class="home-category-grid" id="homeCategoryGrid" aria-live="polite">
+      <div class="msg-box">ক্যাটাগরি লোড হচ্ছে...</div>
+    </div>
   </section>
 
   <section id="services" class="market-section services-section">
@@ -5824,6 +5846,7 @@ body.bazar-cart-open #bazarCartBackdrop{
       <input type="text" id="loginId" autocomplete="username" placeholder="name@example.com / 01XXXXXXXXX" required>
       <label for="loginPass">পাসওয়ার্ড</label>
       <input type="password" id="loginPass" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড লিখুন" required>
+      <p class="auth-session-note"><a href="/pages/forgot-password.html">পাসওয়ার্ড ভুলে গেছেন? / Forgot password?</a></p>
       <p class="auth-session-note">এই ডিভাইসে লগইন ৩০ দিন পর্যন্ত থাকবে। পরবর্তীতে ব্যবহার করলে সময় আবার বাড়বে।</p>
       <button type="submit" class="big-btn" id="customerLoginButton">লগইন করুন</button>
     </form>
@@ -6033,6 +6056,8 @@ const MAX_LINKS = 25;
 
 let allProducts = [];
 let selectedCategory = "All Products";
+let productPage = 1;
+let productFilterKey = "";
 let cart = readCart();
 let customer = null;
 let myOrders = [];
@@ -6322,7 +6347,64 @@ function renderCategories(products=allProducts){
   }).join("");
 }
 
-function productCardHTML(p){
+function homeCategoryIcon(name){
+  const value=String(name||"").toLowerCase();
+  if(/food|grocery|খাবার|মুদি|চাল|ডাল|মসলা|rice|spice/.test(value))return "🛒";
+  if(/cloth|fashion|dress|shirt|পোশাক|কাপড়|কাপড়|জামা|জুতা/.test(value))return "👕";
+  if(/light|lamp|electric|lighting|লাইট|বাতি|ইলেকট্রিক/.test(value))return "💡";
+  if(/beauty|care|skin|cosmetic|সৌন্দর্য|প্রসাধন/.test(value))return "🧴";
+  if(/book|stationery|বই|খাতা|কলম/.test(value))return "📚";
+  if(/home|kitchen|ঘর|রান্না|কিচেন/.test(value))return "🏠";
+  if(/mobile|phone|computer|gadget|electronic|মোবাইল|কম্পিউটার|ইলেকট্রনিক/.test(value))return "📱";
+  return "🗂️";
+}
+
+function renderHomeCategoryDirectory(products=allProducts){
+  const grid=$("homeCategoryGrid");
+  if(!grid)return;
+  const map=new Map();
+  (Array.isArray(products)?products:[]).forEach(product=>{
+    const name=String(product.category||"").trim()||"অন্যান্য";
+    const key=name.normalize("NFKC").toLocaleLowerCase();
+    if(!map.has(key))map.set(key,{name,count:0});
+    map.get(key).count++;
+  });
+  const items=[...map.values()]
+    .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"bn"))
+    .slice(0,8);
+  grid.replaceChildren();
+  if(!items.length){
+    const empty=document.createElement("p");
+    empty.className="msg-box";
+    empty.textContent="পণ্য প্রকাশ হলে ক্যাটাগরিগুলো এখানে দেখা যাবে।";
+    grid.appendChild(empty);
+    return;
+  }
+  items.forEach(item=>{
+    const link=document.createElement("a");
+    link.className="home-category-card";
+    link.href="/pages/category-products.html?category="+encodeURIComponent(item.name);
+    const icon=document.createElement("span");
+    icon.className="home-category-icon";
+    icon.setAttribute("aria-hidden","true");
+    icon.textContent=homeCategoryIcon(item.name);
+    const copy=document.createElement("span");
+    copy.className="home-category-copy";
+    const title=document.createElement("strong");
+    title.textContent=item.name;
+    const count=document.createElement("small");
+    count.textContent=item.count+"টি পণ্য";
+    const arrow=document.createElement("span");
+    arrow.className="home-category-arrow";
+    arrow.setAttribute("aria-hidden","true");
+    arrow.textContent="›";
+    copy.append(title,count);
+    link.append(icon,copy,arrow);
+    grid.appendChild(link);
+  });
+}
+
+function productCardHTML(p, priorityImage=false){
   const pr=pricing(p),st=stockOf(p),out=st<=0,gallery=getGalleryList(p),mainImg=gallery[0]||"";
   const ratingCount=Math.max(0,Number(p.review_count)||0);
   const ratingAverage=Math.max(0,Math.min(5,Number(p.average_rating)||0));
@@ -6332,7 +6414,7 @@ function productCardHTML(p){
     <article class="product ${out?"oos":""}" data-id="${p.id}">
       <div class="product-img-wrap" data-view="${p.id}">
         ${pr.on?`<span class="discount-badge">-${pr.pct}%</span>`:""}
-        ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<div class="product-no-img">🛍️</div>`}
+        ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" width="320" height="320" sizes="(max-width: 760px) 50vw, 25vw" loading="${priorityImage?"eager":"lazy"}" fetchpriority="${priorityImage?"high":"low"}" decoding="async">`:`<div class="product-no-img">🛍️</div>`}
         <span class="stock-badge ${out?"out":""}">${out?"Stock Out":"In Stock ("+st+")"}</span>
       </div>
       <div class="product-info">
@@ -6402,6 +6484,18 @@ function renderProducts(){
   }else if(searchSort==="discount"){
     list.sort((a,b)=>Number(pricing(b).pct||0)-Number(pricing(a).pct||0));
   }
+
+  const filterKey=[q,selectedCategory,searchSort].join("|");
+  if(filterKey!==productFilterKey){
+    productFilterKey=filterKey;
+    productPage=1;
+  }
+  const mobileLayout=window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)").matches;
+  const pageSize=mobileLayout?12:30;
+  const totalPages=Math.max(1,Math.ceil(list.length/pageSize));
+  productPage=Math.max(1,Math.min(productPage,totalPages));
+  const pageStart=(productPage-1)*pageSize;
+  const pageItems=list.slice(pageStart,pageStart+pageSize);
 
   if(window.BazarGhorRefreshMobileCategories){
     window.BazarGhorRefreshMobileCategories();
@@ -6517,16 +6611,42 @@ function renderProducts(){
   }
 
 
-  // Render matching products
-  $("productList").innerHTML=list.length
-
-    ?list.map(productCardHTML).join("")
-
+  // Render one bounded page at a time instead of mounting the entire catalog.
+  const productTarget=$("productList");
+  productTarget.setAttribute("aria-busy","false");
+  productTarget.innerHTML=list.length
+    ?pageItems.map((product,index)=>productCardHTML(product,productPage===1&&index<4)).join("")
     :`<div class="msg-box">
         “${esc(rawQuery)}” নামে কোনো পণ্য পাওয়া যায়নি।
         অন্য নামে খুঁজে দেখুন।
       </div>`;
 
+  const pagination=$("productPagination");
+  if(pagination){
+    pagination.hidden=totalPages<=1;
+    if(totalPages>1){
+      pagination.innerHTML=
+        '<button type="button" data-product-page="-1" '+(productPage<=1?'disabled':'')+'>আগের পৃষ্ঠা</button>'+
+        '<span>পৃষ্ঠা '+productPage+' / '+totalPages+'</span>'+
+        '<button type="button" data-product-page="1" '+(productPage>=totalPages?'disabled':'')+'>পরের পৃষ্ঠা</button>';
+      pagination.querySelectorAll("[data-product-page]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const nextPage=productPage+Number(button.dataset.productPage);
+          if(nextPage<1||nextPage>totalPages)return;
+          productPage=nextPage;
+          renderProducts();
+          const section=$("products");
+          const header=$(".market-header");
+          if(section){
+            const top=window.scrollY+section.getBoundingClientRect().top-(header?header.offsetHeight:0)-8;
+            window.scrollTo({top:Math.max(0,top),behavior:"auto"});
+          }
+        });
+      });
+    }else{
+      pagination.innerHTML="";
+    }
+  }
 
   // Flash Sale is hidden during search
   renderFlashSaleProducts();
@@ -6538,6 +6658,7 @@ async function loadProducts(){
     const d=await api("/api/products");
     allProducts=Array.isArray(d.products) ? d.products:[];
     renderCategories(allProducts);
+    renderHomeCategoryDirectory(allProducts);
     renderProducts();
 
     const requestedProductId = new URLSearchParams(window.location.search).get("product");
@@ -6556,7 +6677,17 @@ async function loadProducts(){
 
   }catch(e){
     console.error('[BAZAR GHOR] loadProducts failed:', e);
-    $("productList").innerHTML=`<div class="msg-box">পণ্য লোড করা যায়নি।</div>`;
+    const target=$("productList");
+    target.setAttribute("aria-busy","false");
+    target.innerHTML='<div class="msg-box">পণ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।<br><button type="button" id="retryLoadProducts">আবার চেষ্টা করুন</button></div>';
+    const retry=$("retryLoadProducts");
+    if(retry)retry.addEventListener("click",()=>{
+      target.setAttribute("aria-busy","true");
+      target.innerHTML='<div class="msg-box">পণ্য আবার লোড হচ্ছে...</div>';
+      loadProducts();
+    },{once:true});
+    const pagination=$("productPagination");
+    if(pagination){pagination.hidden=true;pagination.innerHTML="";}
   }
 }
 
@@ -8536,10 +8667,11 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 
     var active=0,touchStartX=null,timer=null,hovering=false,touching=false;
     var reducedMotion=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var mobileStatic=!!(window.matchMedia&&window.matchMedia("(max-width:760px), (hover:none) and (pointer:coarse)").matches);
     function stopAutoplay(){if(timer!==null){window.clearInterval(timer);timer=null;}}
     function startAutoplay(){
       stopAutoplay();
-      if(slides.length<2||hovering||touching||document.hidden||reducedMotion)return;
+      if(mobileStatic||slides.length<2||hovering||touching||document.hidden||reducedMotion)return;
       timer=window.setInterval(function(){showSlide(active+1,false);},5000);
     }
     function showSlide(index,manual){
@@ -9314,19 +9446,27 @@ body{
 </style>
 
 
-<!-- BAZAR_GHOR_FUTURISTIC_3D_VISUAL_LAYER_V1 -->
-<link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1">
-  <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261208-mobile-3d-fast-1">
-  <link rel="stylesheet" href="/assets/css/mobile-search-dock.css?v=20261202-search-dock-1">
-  <link rel="stylesheet" href="/assets/css/product-wishlist-layout.css?v=20261202-product-wishlist-layout-1">
-  <link rel="stylesheet" href="/assets/css/full-immersive-commerce.css?v=20261209-full-3d-1">
+
 <script src="/assets/js/mobile-search-dock.js?v=20261202-search-dock-1" defer></script>
 <script src="/assets/js/page-transitions.js?v=20261202-slide-nav-1" defer></script>
 <script src="/assets/js/futuristic-motion-system.js?v=20261208-motion-1" defer></script>
 <script src="/assets/js/universal-3d-experience.js?v=20261208-mobile-fast-1" defer></script>
-  <script src="/assets/js/threejs-hero-scene.js?v=20261208-mobile-fast-1" defer></script>
+  
 <script src="/assets/js/universal-form-experience.js?v=20261208-form-1" defer></script>
-<script src="/assets/js/3d-product-zones.js?v=20261208-zone-1" defer></script>
-<script src="/assets/js/immersive-product-story.js?v=20261209-immersive-1" defer></script>
+
+
+<script>
+(function(){
+  "use strict";
+  const desktop3D=window.matchMedia("(min-width: 761px) and (hover: hover) and (pointer: fine)").matches;
+  if(!desktop3D)return;
+  ["/assets/js/threejs-hero-scene.js?v=20261211-desktop-3d-1","/assets/js/immersive-product-story.js?v=20261211-desktop-3d-1","/assets/js/3d-product-zones.js?v=20261211-desktop-3d-1"].forEach(function(src){
+    const script=document.createElement("script");
+    script.src=src;
+    script.async=false;
+    document.body.appendChild(script);
+  });
+})();
+</script>
 </body>
 </html>

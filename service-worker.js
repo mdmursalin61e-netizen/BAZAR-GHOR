@@ -2,16 +2,11 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v61-full-immersive-storefront";
+const CACHE_VERSION = "bazar-ghor-pwa-v62-mobile-lite";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
 const APP_SHELL = [
-    "/assets/css/full-immersive-commerce.css?v=20261209-full-3d-1",
-    "/assets/css/immersive-product-story.css?v=20261209-immersive-1",
-    "/assets/js/immersive-product-story.js?v=20261209-immersive-1",
-    "/assets/css/3d-product-zones.css?v=20261208-zone-1",
-    "/assets/js/3d-product-zones.js?v=20261208-zone-1",
     "/assets/css/universal-form-experience.css?v=20261208-form-1",
     "/assets/js/universal-form-experience.js?v=20261208-form-1",
     "/",
@@ -19,13 +14,11 @@ const APP_SHELL = [
     "/manifest.webmanifest",
     "/assets/css/page-transitions.css?v=20261202-slide-nav-2",
     "/assets/css/futuristic-3d-theme.css?v=20261202-mobile-glass-light-1",
-    "/assets/css/hero-3d-banners.css?v=20261202-mobile-3d-light-1",
+    "/assets/css/mobile-performance.css?v=20261211-mobile-lite-1",
     "/assets/css/mobile-performance.css?v=20261208-mobile-3d-fast-1",
     "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
     "/assets/js/mobile-search-dock.js?v=20261202-search-dock-1",
     "/assets/js/page-transitions.js?v=20261202-slide-nav-1",
-    "/assets/css/threejs-hero-scene.css?v=20261208-three-1",
-    "/assets/js/threejs-hero-scene.js?v=20261208-mobile-fast-1",
     "/assets/css/universal-3d-experience.css?v=20261208-ultra-1",
     "/assets/css/futuristic-motion-system.css?v=20261208-motion-1",
     "/assets/js/universal-3d-experience.js?v=20261208-mobile-fast-1",
@@ -54,6 +47,8 @@ const PUBLIC_PAGES = [
 
 const PRIVATE_PATHS = [
     "/api/",
+    "/pages/forgot-password",
+    "/pages/password-reset",
     "/pages/admin",
     "/pages/dashboard",
     "/pages/customers",

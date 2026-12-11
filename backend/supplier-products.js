@@ -2,6 +2,7 @@ function createSupplierProductsRouter({
     sql,
     requireAdmin,
     requireSupplier,
+    requirePermission = () => (req, res, next) => next(),
     clearPublicCache = () => {}
 }) {
     const express = require("express");
@@ -938,7 +939,7 @@ function createSupplierProductsRouter({
     // SUPPLIER: GET OWN NON-DELETED PRODUCTS
     // =========================================================
 
-    router.get("/supplier/my-products", requireSupplier, async (req, res) => {
+    router.get("/supplier/my-products", requireSupplier, requirePermission("products:write-own"), async (req, res) => {
         try {
             const records = await sql`
                 SELECT
@@ -1014,7 +1015,7 @@ function createSupplierProductsRouter({
     // SUPPLIER: DELETE OWN PRODUCT
     // =========================================================
 
-    router.delete("/supplier/my-products/:id", requireSupplier, async (req, res) => {
+    router.delete("/supplier/my-products/:id", requireSupplier, requirePermission("products:write-own"), async (req, res) => {
         try {
             if (!validId(req.params.id)) {
                 return res.status(400).json({
@@ -1054,7 +1055,7 @@ function createSupplierProductsRouter({
     // SUPPLIER: ADD NEW PRODUCT (Gallery max 4 + Links max 25)
     // =========================================================
 
-    router.post("/supplier/my-products", requireSupplier, async (req, res) => {
+    router.post("/supplier/my-products", requireSupplier, requirePermission("products:write-own"), async (req, res) => {
         try {
             const validation = validateSupplierProduct(req.body);
 
@@ -1151,7 +1152,7 @@ function createSupplierProductsRouter({
     // SUPPLIER: UPDATE OWN PRODUCT
     // =========================================================
 
-    router.put("/supplier/my-products/:id", requireSupplier, async (req, res) => {
+    router.put("/supplier/my-products/:id", requireSupplier, requirePermission("products:write-own"), async (req, res) => {
         try {
             if (!validId(req.params.id)) {
                 return res.status(400).json({
@@ -1263,7 +1264,7 @@ function createSupplierProductsRouter({
     // SUPPLIER: UPDATE ORDER DELIVERY PROGRESS
     // =========================================================
 
-    router.patch("/supplier/orders/:orderId/delivery-status", requireSupplier, async (req, res) => {
+    router.patch("/supplier/orders/:orderId/delivery-status", requireSupplier, requirePermission("orders:update-own"), async (req, res) => {
         try {
             if (!validId(req.params.orderId)) {
                 return res.status(400).json({
@@ -1285,12 +1286,19 @@ function createSupplierProductsRouter({
             }
 
             const orders = await sql`
-                SELECT DISTINCT o.id, o.supplier_id, o.approval_status, o.status, o.delivery_status
+                SELECT o.id, o.supplier_id, o.approval_status, o.status,
+                       o.delivery_status, o.supplier_progress
                 FROM orders o
-                LEFT JOIN order_items oi ON oi.order_id = o.id
-                LEFT JOIN products p ON p.id = oi.product_id
                 WHERE o.id = ${req.params.orderId}
-                AND (o.supplier_id = ${req.supplier.id} OR p.supplier_id = ${req.supplier.id})
+                  AND o.supplier_id = ${req.supplier.id}
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM order_items other_item
+                      INNER JOIN products other_product ON other_product.id = other_item.product_id
+                      WHERE other_item.order_id = o.id
+                        AND other_product.supplier_id IS NOT NULL
+                        AND other_product.supplier_id <> ${req.supplier.id}
+                  )
                 LIMIT 1
             `;
 
@@ -1322,7 +1330,7 @@ function createSupplierProductsRouter({
                         ELSE delivered_at
                     END
                 WHERE id = ${order.id}
-                RETURNING *
+                RETURNING id, order_number, status, approval_status, delivery_status, supplier_progress, supplier_note, supplier_updated_at, tracking_number
             `;
 
             await sql`

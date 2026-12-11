@@ -5,7 +5,9 @@
  if(window.__BGH_3D_PRODUCT_ZONES_V1)return;
  window.__BGH_3D_PRODUCT_ZONES_V1=true;
  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- const desktop=window.matchMedia&&window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 651px)").matches;
+ const desktop=window.matchMedia&&window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)").matches;
+ // This helper only decorates desktop hover cards. Do not install observers on phones.
+ if(!desktop)return;
  const roots=["productList","flashSaleList"].map(id=>document.getElementById(id)).filter(Boolean);
  function decorate(root){
   if(!root)return;
