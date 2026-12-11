@@ -112,3 +112,13 @@
 - Validation status for these additions: source changes were committed through GitHub; workflow execution and npm audit result are NOT VERIFIED because this branch does not yet have the consolidated PR run. No CI pass is claimed for these new commits.
 - Still blocked: production schema inspection, verified backup and isolated restore, and implementation/activation of seller sub-orders, commissions, payouts, wallet/refund accounting, dynamic permissions, provider APIs, and migration-dependent features. Neon production access is not connected in this session.
 - Safety: no production database writes, migrations, product-image operations, checkout/payment code changes, or Render deployments were made. The branch remains unmerged and no partial PR was opened.
+
+## FORM 5 additional safe implementation — 2026-12-11
+- Added `backend/services/bounded-ttl-cache.js`, an in-process LRU cache with configurable per-entry TTL and a hard 500-entry cap for public response data. Replaced the unbounded public response Map in `backend/server.js`; it is not used for sessions, orders, payments, inventory, wallet or settlement state.
+- Added `backend/security/bounded-cache.test.js` covering expiry, LRU eviction, replacement/recency, clearing/deleting, and invalid limits. Added the file to the `npm test` command.
+- Updated all three GitHub Actions workflows so pushes to `feature/**` branches run validation; the enterprise branch previously did not match the `feat/**` push filter.
+- Added the production dependency audit gate and enterprise acceptance checklist recorded above.
+- Commits include bounded cache utility/tests/integration and branch CI triggers. The branch is ahead of deployed main; no production deploy was triggered.
+- CI result for the current branch head: NOT YET RETURNED by GitHub Actions at the time of this update. Do not treat source commit success as test success.
+- Still not implemented: seller sub-order financial ledger, commission/payout/wallet/refund accounting, two-person financial approvals, dynamic permission editor, courier/payment gateway integrations, background queue/cache infrastructure, customer lifecycle automations, and full device/browser/Lighthouse acceptance.
+- Neon connection is not available to this session, so production schema read/backup/isolated restore and all migration-dependent financial work remain blocked. No schema migration was applied and checkout/payment behavior remains unchanged.
