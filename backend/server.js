@@ -576,8 +576,12 @@ async function requireAdmin(req, res, next) {
             clearAdminCookie(res);
             return bad(res, "Admin account is inactive.", 401);
         }
+        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
+        if (!["admin", "super_admin"].includes(adminRole)) {
+            return bad(res, "This account does not have full administrator access.", 403);
+        }
 
-                req.admin = admins[0];
+        req.admin = admins[0];
 
         // audit:admin-mutation
         if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
@@ -640,6 +644,10 @@ async function requireAdminPage(req, res, next) {
         if (!admins.length || !admins[0].is_active) {
             clearAdminCookie(res);
             return res.redirect(302, loginPath);
+        }
+        const adminRole = String(admins[0].role || "admin").trim().toLowerCase();
+        if (!["admin", "super_admin"].includes(adminRole)) {
+            return res.status(403).type("text").send("This account does not have full administrator access.");
         }
         req.admin = admins[0];
         res.setHeader("Cache-Control", "no-store, private");
