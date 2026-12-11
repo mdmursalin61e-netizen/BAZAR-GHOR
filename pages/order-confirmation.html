@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f36f21">
+<title>অর্ডার নিশ্চিত | BAZAR GHOR</title>
+<link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+<link rel="stylesheet" href="/assets/css/storefront-polish.css?v=20261211-polish-1">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Hind Siliguri",Arial,sans-serif}
+main{width:min(680px,calc(100% - 24px));margin:48px auto;padding:26px;background:#fff;border:1px solid var(--bgh-border);border-radius:18px;box-shadow:var(--bgh-shadow);text-align:center}
+.confirm-icon{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#e9f7ef;color:#178653;font-size:32px;font-weight:900}
+h1{font-size:26px;margin:0 0 8px}p{color:var(--bgh-muted);line-height:1.7}
+.order-number{margin:18px 0;padding:14px;border:1px dashed #efc9ad;border-radius:12px;background:#fff8f1}
+.order-number small{display:block;color:var(--bgh-muted);font-size:11px}.order-number strong{display:block;font-size:22px;overflow-wrap:anywhere;color:var(--bgh-ink)}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:20px}
+.actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px;border-radius:9px;background:var(--bgh-brand);color:#fff;font-weight:900}
+.actions a.secondary{background:#fff2e6;color:#934417;border:1px solid #f2d5bf}
+footer{text-align:center;color:var(--bgh-muted);font-size:12px;padding:18px}
+@media(max-width:520px){main{margin:22px auto;padding:20px 14px}h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<div class="confirm-icon" aria-hidden="true">✓</div>
+<h1>আপনার অর্ডার গ্রহণ করা হয়েছে</h1>
+<p>BAZAR GHOR-এ অর্ডার করার জন্য ধন্যবাদ। নিচের Order Number সংরক্ষণ করুন। অর্ডারের বর্তমান অবস্থা Order Tracking বা Account-এর Order History থেকে দেখুন।</p>
+<div class="order-number"><small>আপনার Order Number</small><strong id="orderNumber">—</strong></div>
+<div class="actions" id="confirmationActions"><a href="/pages/track-order.html">অর্ডার ট্র্যাক করুন</a><a class="secondary" href="/">আরও কেনাকাটা</a></div>
+<p id="confirmationNote" class="muted"></p>
+</main>
+<footer>© 2026 বাজার ঘর (BAZAR GHOR)</footer>
+<script>
+"use strict";
+(function(){
+ const params=new URLSearchParams(location.search);
+ const orderNumber=params.get("order_number")||"";
+ const orderId=params.get("order_id")||"";
+ if(!orderNumber&&!orderId){
+  document.querySelector("h1").textContent="অর্ডার নম্বর পাওয়া যায়নি";
+  document.querySelector("main>p").textContent="এই পৃষ্ঠাটি সফল অর্ডার জমা দেওয়ার পর পাওয়া লিংক থেকে খুলুন।";
+  document.getElementById("orderNumber").textContent="—";
+  return;
+ }
+ document.getElementById("orderNumber").textContent=orderNumber||("#"+orderId);
+ let token="";
+ try{token=localStorage.getItem("bazarGhorCustomerToken")||"";}catch(error){}
+ if(orderId&&token){
+  const link=document.createElement("a");link.className="secondary";
+  link.href="/pages/order-invoice.html?order_id="+encodeURIComponent(orderId);
+  link.textContent="ইনভয়েস দেখুন";
+  document.getElementById("confirmationActions").prepend(link);
+ }
+ document.getElementById("confirmationNote").textContent=token
+  ?"আপনার Account-এ অর্ডারটি দেখা যাবে।"
+  :"Guest checkout হলে Order Number ও checkout-এ দেওয়া ফোন নম্বর দিয়ে Order Tracking ব্যবহার করুন।";
+})();
+</script>
+<script src="/assets/js/public-footer-contact.js?v=20261211-footer-1" defer></script>
+</body></html>
