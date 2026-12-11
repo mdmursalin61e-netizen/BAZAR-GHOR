@@ -9,8 +9,8 @@
 .bgh-assistant-message{max-width:92%;padding:10px 12px;border-radius:13px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
 .bgh-assistant-message.assistant{align-self:flex-start;background:#fff;border:1px solid #e1e8f0}
 .bgh-assistant-message.customer{align-self:flex-end;background:#e4f1ff;border:1px solid #c5def8}
-.bgh-assistant-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px;border-top:1px solid #e6edf4}
-.bgh-assistant-input{width:100%;min-height:44px;max-height:100px;resize:vertical;padding:10px;border:1px solid #ccd8e5;border-radius:10px;font:13px/1.5 inherit;color:#182b40}
+.bgh-assistant-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:11px;border-top:1px solid #e6edf4}.bgh-assistant-order-consent{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#33465b}.bgh-assistant-order-checkbox{width:16px;height:16px;flex:0 0 auto}.bgh-assistant-consent-note{grid-column:1/-1;color:#6b7788;font-size:10px;line-height:1.5;margin-top:-5px}
+.bgh-assistant-input{width:100%;min-height:44px;max-height:100px;resize:vertical;padding:10px;border:1px solid #ccd8e5;border-radius:10px;font:13px/1.5 Arial,"Hind Siliguri",sans-serif;color:#182b40}
 .bgh-assistant-send{align-self:end;min-height:42px;padding:0 14px;border:0;border-radius:10px;background:#1769aa;color:#fff;font-weight:800;cursor:pointer}
 .bgh-assistant-send:disabled{opacity:.55;cursor:wait}
 .bgh-assistant-footer{display:flex;justify-content:space-between;gap:12px;padding:9px 13px;border-top:1px solid #edf1f6;font-size:11px}
