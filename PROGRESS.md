@@ -1,0 +1,26 @@
+# BAZAR GHOR Project Progress
+
+## Phase 0 — Audit
+- Status: Completed.
+- Audited the repository tree (178 tracked files), core backend, database migrations, authentication, seller modules, key storefront pages, deployment workflows, and recent GitHub Actions runs.
+- Reported findings in chat.
+- No production data or main-branch files were modified.
+
+## Phase 1 — Foundation
+- Status: Implemented in branch; awaiting CI and review.
+- Added shared validation and role/permission modules.
+- Added a feature-flagged password-reset API with single-use hashed tokens.
+- Added a Resend-compatible email adapter.
+- Added an S3-compatible persistent object-storage adapter; upload endpoint integration remains to be completed and verified.
+- Added additive role, reset-token, and media-metadata migration.
+- Added Node.js tests and a password-reset page.
+- Live database migration has NOT been run.
+- Password reset remains disabled until a verified email sender is configured.
+- Persistent object storage has NOT been verified against a real bucket because no provider credentials were supplied.
+- Existing payment and checkout logic has not been changed.
+
+## Next
+- Wait for Phase 1 CI checks and review the pull request.
+- Back up Neon before applying the additive migration.
+- Configure host-only email and object-storage credentials.
+- Continue with Phase 2 only after this phase is reviewed.
