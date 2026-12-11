@@ -21,7 +21,7 @@ function buildSignedRequest(options={}) {
   const body=options.body===undefined?Buffer.alloc(0):Buffer.from(options.body);
   const contentType=String(options.contentType||"application/octet-stream").toLowerCase();
   if(body.length>25*1024*1024) throw new Error("Object exceeds the 25 MB upload limit.");
-  if(!ALLOWED_CONTENT_TYPES.has(contentType)) throw new Error("Unsupported object content type.");
+  if(method==="PUT"&&!ALLOWED_CONTENT_TYPES.has(contentType)) throw new Error("Unsupported object content type.");
   const endpoint=new URL(config.endpoint);
   if(endpoint.protocol!=="https:"&&process.env.NODE_ENV==="production") throw new Error("Object storage endpoint must use HTTPS in production.");
   const prefix=endpoint.pathname.replace(/^\/+|\/+$/g,"");
