@@ -7,7 +7,7 @@
 - No production data or main-branch files were modified.
 
 ## Phase 1 — Foundation
-- Status: Draft PR #38 open; mobile-performance changes and regression tests are in the feature branch. The three PR workflows passed on commit d060a9d before the last two test assertions; those two final assertions have not received a separate CI run.
+- Status: Draft PR #38 open; mobile-performance changes and regression tests are in the feature branch. All three GitHub Actions workflows passed on the latest feature commit 9cb932e.
 - Added shared validation and role/permission modules.
 - Added a feature-flagged password-reset API with single-use hashed tokens.
 - Added a Resend-compatible email adapter and customer-facing forgot/reset password pages; the reset flow is feature-flagged and disabled until configured.
@@ -29,6 +29,7 @@
 - Updated the PWA cache version and removed stale mobile/3D assets from its app shell.
 - Automated regression tests cover the mobile-lite CSS, pagination/retry, desktop-only 3D loading/styles, home-section order, and PWA version/cache policy.
 - NOT TESTED: physical Android/iPhone devices, throttled mobile profiling, Lighthouse/mobile lab scores, and real Render deployment. CI is not proof that a physical phone is now smooth.
+- Latest exact-head CI (9cb932e): BAZAR GHOR CI, Validate BAZAR GHOR, and BAZAR GHOR Futuristic CI all passed; npm test, build validation, static/PWA checks, and git diff --check passed.
 
 ## GitHub housekeeping
 - One isolated test file was inadvertently committed to main (commit 0552153); it contained only automated test code and did not alter storefront code or database data.
