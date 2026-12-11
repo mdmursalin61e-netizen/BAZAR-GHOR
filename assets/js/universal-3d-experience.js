@@ -3,6 +3,15 @@
 (function(){
 "use strict";
 const doc=document,root=doc.documentElement;
+function ensureProfessionalDesignStyles(){
+ if(!doc.head||doc.querySelector('link[href*="homepage-professional-polish.css"]'))return;
+ const link=doc.createElement("link");
+ link.rel="stylesheet";
+ link.href="/assets/css/homepage-professional-polish.css?v=20261211-header-layout-1";
+ link.dataset.bghProfessionalDesign="true";
+ doc.head.appendChild(link);
+}
+ensureProfessionalDesignStyles();
 /* BAZAR GHOR bilingual interface helper — visual/text-only; never changes form values or business data. */
 function addLanguageToggle(){
  if(doc.getElementById("bghLanguageToggle"))return;
