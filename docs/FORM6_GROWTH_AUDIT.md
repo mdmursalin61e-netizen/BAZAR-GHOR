@@ -89,3 +89,9 @@ Working branch: `feature/next-level-growth-master`
 - Provider keys stay in Render environment secrets. The frontend receives only a boolean enabled status; provider credentials are never sent to the browser.
 - No order/payment mutation is exposed through the assistant. Requests are rate-limited and bounded; upstream failures return a generic error without exposing provider response bodies.
 - Added 10 service/security unit tests. No live provider integration test has been run because credentials were not supplied.
+## Shopping Assistant CI verification
+
+- On commit `0822f47971170cf3f1f09d3f5b2d71664cbd26dd`, all three GitHub Actions workflows completed successfully.
+- `npm test` passed 56/56 tests (0 failures); `npm ci` reported 0 vulnerabilities. Project/build validation, PWA/static checks, lint/typecheck (where configured) and patch formatting passed.
+- The first new CI run identified a Bengali tokenizer regression; Unicode NFC normalization and direct Bangla/English generic-query tests were added before the successful final run.
+- This is source/CI validation only. No browser-based live assistant or provider test was possible because provider credentials are not configured. No Render deploy or production DB operation was performed.
