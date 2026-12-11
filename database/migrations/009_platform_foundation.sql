@@ -16,7 +16,7 @@ VALUES
 ON CONFLICT (role_code) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS customer_role_assignments (
-    customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE RESTRICT,
+    customer_id BIGINT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
     role_code VARCHAR(30) NOT NULL REFERENCES platform_roles(role_code) ON DELETE RESTRICT,
     assigned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (customer_id, role_code),
@@ -26,7 +26,7 @@ CREATE INDEX IF NOT EXISTS idx_customer_roles_role
     ON customer_role_assignments (role_code, customer_id);
 
 CREATE TABLE IF NOT EXISTS admin_role_assignments (
-    admin_id BIGINT NOT NULL REFERENCES admins(id) ON DELETE RESTRICT,
+    admin_id BIGINT NOT NULL REFERENCES admins(id) ON DELETE CASCADE,
     role_code VARCHAR(30) NOT NULL REFERENCES platform_roles(role_code) ON DELETE RESTRICT,
     assigned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (admin_id, role_code),
