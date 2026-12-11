@@ -76,6 +76,30 @@ footer{text-align:center;color:var(--muted);padding:15px;font-size:12px}
           <input id="contact_email" name="contact_email" type="email" maxlength="255" placeholder="business@example.com" autocomplete="email">
         </div>
         <div class="field full">
+          <label for="business_address">প্রকাশ্য ব্যবসার ঠিকানা</label>
+          <input id="business_address" name="business_address" type="text" maxlength="500" placeholder="প্রকাশযোগ্য ব্যবসার ঠিকানা">
+        </div>
+        <div class="field full">
+          <label for="business_hours">যোগাযোগের সময়</label>
+          <input id="business_hours" name="business_hours" type="text" maxlength="160" placeholder="ব্যবসার যোগাযোগের সময়">
+        </div>
+        <div class="field">
+          <label for="bkash_number">bKash Merchant নম্বর</label>
+          <input id="bkash_number" name="bkash_number" type="tel" maxlength="30" placeholder="Merchant নম্বর">
+        </div>
+        <div class="field">
+          <label for="bkash_payment_enabled">bKash Manual Payment</label>
+          <select id="bkash_payment_enabled" name="bkash_payment_enabled"><option value="false">বন্ধ</option><option value="true">চালু</option></select>
+        </div>
+        <div class="field">
+          <label for="nagad_number">Nagad Merchant নম্বর</label>
+          <input id="nagad_number" name="nagad_number" type="tel" maxlength="30" placeholder="Merchant নম্বর">
+        </div>
+        <div class="field">
+          <label for="nagad_payment_enabled">Nagad Manual Payment</label>
+          <select id="nagad_payment_enabled" name="nagad_payment_enabled"><option value="false">বন্ধ</option><option value="true">চালু</option></select>
+        </div>
+        <div class="field full">
           <label for="facebook_url">Facebook পেজের লিংক</label>
           <input id="facebook_url" name="facebook_url" type="url" maxlength="1000" placeholder="https://facebook.com/your-page">
         </div>
@@ -121,6 +145,12 @@ async function loadSettings() {
     $("delivery_charge").value = Number(settings.delivery_charge || 0);
     $("whatsapp_number").value = settings.whatsapp_number || "";
     $("contact_email").value = settings.contact_email || "";
+    $("business_address").value = settings.business_address || "";
+    $("business_hours").value = settings.business_hours || "";
+    $("bkash_number").value = settings.bkash_number || "";
+    $("nagad_number").value = settings.nagad_number || "";
+    $("bkash_payment_enabled").value = String(settings.bkash_payment_enabled || "false");
+    $("nagad_payment_enabled").value = String(settings.nagad_payment_enabled || "false");
     $("facebook_url").value = settings.facebook_url || "";
     showStatus("সেটিংস লোড হয়েছে।","ok");
   } catch (error) {
@@ -145,6 +175,20 @@ $("settingsForm").addEventListener("submit",async event=>{
     showStatus("সঠিক Business Email লিখুন।","err");
     return;
   }
+  const merchantNumbers = ["bkash_number","nagad_number"];
+  for (const id of merchantNumbers) {
+    const value=$(id).value.trim(), digits=value.replace(/\D/g,"");
+    if (value && (digits.length < 10 || digits.length > 15)) {
+      showStatus("bKash/Nagad Merchant নম্বর সঠিক নয়।","err");
+      return;
+    }
+  }
+  const businessAddress=$("business_address").value.trim();
+  const businessHours=$("business_hours").value.trim();
+  if (businessAddress.length > 500 || businessHours.length > 160) {
+    showStatus("ব্যবসার ঠিকানা বা যোগাযোগের সময় সীমার চেয়ে বড়।","err");
+    return;
+  }
   const facebook = $("facebook_url").value.trim();
   if (facebook) {
     try {
@@ -166,6 +210,12 @@ $("settingsForm").addEventListener("submit",async event=>{
         delivery_charge:String(charge),
         whatsapp_number:whatsappNumber,
         contact_email:contactEmail,
+        business_address:businessAddress,
+        business_hours:businessHours,
+        bkash_number:$("bkash_number").value.trim(),
+        nagad_number:$("nagad_number").value.trim(),
+        bkash_payment_enabled:$("bkash_payment_enabled").value,
+        nagad_payment_enabled:$("nagad_payment_enabled").value,
         facebook_url:facebook
       })
     });
