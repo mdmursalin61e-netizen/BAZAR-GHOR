@@ -61,3 +61,15 @@
 - Configure and verify S3-compatible object storage before removing local upload fallback.
 - Continue with the remaining marketplace phases after this mobile release.
 - Verify on a real phone when available; do not infer actual frame rate from CI or server status.
+
+## Admin Panel + Website Sync — review branch (2026-12-11)
+- Branch: `feature/admin-panel-roles-sync`; based directly on current `main` (base SHA `7c5c900833815dd52e3ead3234bb62be6a62c33c`). This branch is 27 commits ahead and 0 behind main. Main has not been modified by this work.
+- Implemented in the branch: date-range Admin overview backed by database aggregates; operational role matrix for Super Admin, Manager, Order Staff, and Support Agent; default-deny classification for unknown Admin API routes; Admin page access classification; protected Admin team management UI; support-management page now links to the real Messages inbox instead of prototype content; Admin workspace navigation follows the authenticated role.
+- Backend changes include team management endpoints, role-aware Admin API/page access, session revocation when team permissions/status change, destructive-operation restrictions for limited roles, and audit logging integration. Review the full diff before merge.
+- Regression tests were added/extended for role normalization, role-specific API/page permissions, unknown routes, destructive deletes, and marketplace paths.
+- VERIFIED: GitHub repository metadata confirms the branch is 27 commits ahead of main and 0 behind; the latest branch commit is `8005118fea36b65f1da573767a9cfa2708754ccb`.
+- NOT TESTED: automated test suite and build have not been executed in this environment; no GitHub Actions workflow run is currently associated with the latest branch commit. Browser/mobile role-by-role checks, live database behavior, cache invalidation against the deployed site, and Render deployment are also NOT TESTED.
+- Database migration `009_platform_foundation.sql` remains unapplied. Do not apply it to production until a Neon backup is created and verified. This branch's Admin role management uses the existing Admin role field; do not assume the migration is deployed.
+- Payment/checkout implementation was not intentionally changed in this Admin work. COD, bKash, and Nagad production flows still require regression verification before merge/deploy.
+- Status: implementation branch ready for review, NOT release-ready. Keep the PR as draft until CI, route/permission coverage, and live-environment checks pass. No production deployment or main-branch merge has been performed.
+
