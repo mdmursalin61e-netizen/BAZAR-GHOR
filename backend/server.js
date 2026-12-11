@@ -581,9 +581,8 @@ async function requireAdmin(req, res, next) {
             clearAdminCookie(res);
             return bad(res, "Administrator role is not configured.", 403);
         }
-        const sessionIssuedAt = Number(decoded.iat || 0);
-        const accountUpdatedAt = admins[0].updated_at ? Math.floor(new Date(admins[0].updated_at).getTime() / 1000) : 0;
-        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt <= accountUpdatedAt) {
+        const accountVersion = admins[0].updated_at ? new Date(admins[0].updated_at).getTime() : 0;
+        if (Number(decoded.av || 0) !== accountVersion) {
             clearAdminCookie(res);
             return bad(res, "Administrator session was changed. Please login again.", 401);
         }
@@ -667,9 +666,8 @@ async function requireAdminPage(req, res, next) {
             clearAdminCookie(res);
             return res.status(403).type("text").send("Administrator role is not configured.");
         }
-        const sessionIssuedAt = Number(decoded.iat || 0);
-        const accountUpdatedAt = admins[0].updated_at ? Math.floor(new Date(admins[0].updated_at).getTime() / 1000) : 0;
-        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt <= accountUpdatedAt) {
+        const accountVersion = admins[0].updated_at ? new Date(admins[0].updated_at).getTime() : 0;
+        if (Number(decoded.av || 0) !== accountVersion) {
             clearAdminCookie(res);
             return res.redirect(302, loginPath);
         }
@@ -7828,7 +7826,7 @@ app.post("/api/admin/login", adminLoginLimiter, async (req, res) => {
             statusCode: 200
         });
 const token = jwt.sign(
-            { type: "admin", role: normalizeAdminRole(admin.role) },
+            { type: "admin", role: normalizeAdminRole(admin.role), av: admin.updated_at ? new Date(admin.updated_at).getTime() : 0 },
             JWT_SECRET,
             { subject: String(admin.id), expiresIn: COOKIE_MAX_AGE, algorithm: "HS256" }
         );
@@ -8002,7 +8000,7 @@ app.post("/api/admin/team/:id/reset-password", requireAdmin, requireSuperAdmin, 
         const updated = await sql`
             UPDATE admins
             SET password_hash = ${passwordHash},
-                updated_at = NOW()
+                updated_at = GREATEST(NOW(), updated_at + INTERVAL '1 millisecond')
             WHERE id = ${req.params.id}
             RETURNING id
         `;
@@ -8097,7 +8095,7 @@ app.post(
             await sql`
                 UPDATE admins
                 SET password_hash = ${newHash},
-                    updated_at = NOW()
+                    updated_at = GREATEST(NOW(), updated_at + INTERVAL '1 millisecond')
                 WHERE id = ${admin.id}
             `;
 
