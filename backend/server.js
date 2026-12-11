@@ -583,19 +583,19 @@ async function requireAdmin(req, res, next) {
         }
         const sessionIssuedAt = Number(decoded.iat || 0);
         const accountUpdatedAt = admins[0].updated_at ? Math.floor(new Date(admins[0].updated_at).getTime() / 1000) : 0;
-        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt < accountUpdatedAt) {
+        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt <= accountUpdatedAt) {
             clearAdminCookie(res);
             return bad(res, "Administrator session was changed. Please login again.", 401);
         }
 
         req.admin = admins[0];
-        if (!canAccessAdminApi(admins[0].role, req.method, req.path)) {
+        if (!canAccessAdminApi(admins[0].role, req.method, (req.baseUrl || "") + req.path)) {
             void writeAdminAudit({
                 req,
                 admin: { id: admins[0].id, email: admins[0].email },
                 action: "admin_permission_denied",
                 statusCode: 403,
-                details: { method: req.method, path: req.path, role: adminRole }
+                details: { method: req.method, path: (req.baseUrl || "") + req.path, role: adminRole }
             });
             return bad(res, "এই কাজটি করার অনুমতি আপনার নেই।", 403);
         }
@@ -669,7 +669,7 @@ async function requireAdminPage(req, res, next) {
         }
         const sessionIssuedAt = Number(decoded.iat || 0);
         const accountUpdatedAt = admins[0].updated_at ? Math.floor(new Date(admins[0].updated_at).getTime() / 1000) : 0;
-        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt < accountUpdatedAt) {
+        if (sessionIssuedAt && accountUpdatedAt && sessionIssuedAt <= accountUpdatedAt) {
             clearAdminCookie(res);
             return res.redirect(302, loginPath);
         }
@@ -1725,6 +1725,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "returns-management.html",
     "review-management.html",
     "security-center.html",
+    "services.html",
     "shipping-management.html",
     "stock-movements.html",
     "suppliers.html",
