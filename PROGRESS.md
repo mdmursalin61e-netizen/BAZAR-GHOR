@@ -98,3 +98,4 @@
 - VERIFIED on PR head `e384aaebc0fc6db13c6a13e8b2d9e42b5e09e4d8`: all three GitHub Actions workflows passed — BAZAR GHOR CI run `48814709940`, Validate BAZAR GHOR run `48814709759`, and BAZAR GHOR Futuristic CI run `48814710055`. Install, tests, project validation/build, PWA validation, and patch-format checks completed successfully.
 
 - VERIFIED on latest code commit `4d04afee78fed2649b3abf7f6d8747f732c8eaf8`: recently viewed products stores only up to eight product IDs in local storage and displays only products still returned by the live catalog. Automated workflows are being rerun for this update.
+- VERIFIED on latest PR head `0b3552e1fcdf1b6c136b490d39b479ac8e36f228`: all three GitHub Actions passed after the recently-viewed update — BAZAR GHOR CI run `48815447849`, BAZAR GHOR Futuristic CI run `48815447868`, and Validate BAZAR GHOR run `48815447832`.
