@@ -4616,6 +4616,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
   <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
+  <link rel="stylesheet" href="/assets/css/personalization.css?v=20261211-growth-1">
 </head>
 
 <body>
@@ -4720,6 +4721,26 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
 
 
+
+<section class="market-section bgh-personalization-section" id="personalizationSection" hidden aria-labelledby="personalizationTitle">
+    <div class="market-section-heading">
+      <div>
+        <h2 id="personalizationTitle"><span>✨</span> আপনার জন্য সাজেশন</h2>
+        <p>এই ব্রাউজারে আপনার দেখা পণ্যের ক্যাটাগরি থেকে বাস্তব পণ্য সাজেস্ট করা হবে।</p>
+      </div>
+    </div>
+    <div class="bgh-personalization-toolbar">
+      <span class="bgh-personalization-note" id="personalizationNote">আপনার সাজেশন কেবল এই ব্রাউজারে রাখা পণ্যের দেখা-ইতিহাসের উপর নির্ভর করে।</span>
+      <div class="bgh-personalization-actions">
+        <button type="button" id="personalizationToggle" aria-pressed="false">বন্ধ করুন</button>
+        <button type="button" id="personalizationClear">ইতিহাস মুছুন</button>
+      </div>
+    </div>
+    <h3 style="font-size:13px;color:#243b59;margin:16px 0 9px">সম্প্রতি দেখা পণ্য</h3>
+    <div class="products market-products" id="personalizationRecentlyViewed"></div>
+    <h3 style="font-size:13px;color:#243b59;margin:18px 0 9px">আপনার দেখা ক্যাটাগরি থেকে সাজেশন</h3>
+    <div class="products market-products" id="personalizationRecommendations"></div>
+  </section>
 
 <section class="market-section" id="products">
     <div class="market-section-heading">
@@ -5024,6 +5045,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 </div>
 
 
+<script src="/assets/personalization.js?v=20261211-growth-1"></script>
 <script>
 "use strict";
 
@@ -5089,7 +5111,8 @@ let settings = {
   bkash_number: "",
   nagad_number: "",
   whatsapp_number: "",
-  contact_email: ""
+  contact_email: "",
+  personalization_enabled: false
 };
 
 /* Helpers */
@@ -5681,6 +5704,7 @@ async function loadProducts(){
     renderCategories(allProducts);
     renderHomeCategoryDirectory(allProducts);
     renderProducts();
+    renderPersonalizationSection();
 
     const requestedProductId = new URLSearchParams(window.location.search).get("product");
     if (requestedProductId) {
@@ -5801,13 +5825,71 @@ async function loadSettings(){
   if(!$("payCod").checked && !bkashAvailable && !nagadAvailable) $("payCod").checked=true;
   updatePaymentBox();
   renderFooterContact();
+  renderPersonalizationSection();
 }
+
+/* Browser-local personalization: no account identity or browsing data leaves this device. */
+function renderPersonalizationSection(){
+  const section=$("personalizationSection");
+  if(!section||!window.BazarGhorPersonalization)return;
+  const enabled=String(settings.personalization_enabled)==="true";
+  section.hidden=!enabled;
+  if(!enabled)return;
+
+  const engine=window.BazarGhorPersonalization;
+  const optedOut=engine.isOptedOut();
+  const toggle=$("personalizationToggle");
+  const clear=$("personalizationClear");
+  const recentTarget=$("personalizationRecentlyViewed");
+  const recommendationTarget=$("personalizationRecommendations");
+  const note=$("personalizationNote");
+  if(!toggle||!clear||!recentTarget||!recommendationTarget||!note)return;
+
+  toggle.textContent=optedOut?"আবার চালু করুন":"ব্যক্তিগত সাজেশন বন্ধ করুন";
+  toggle.setAttribute("aria-pressed",optedOut?"true":"false");
+  const history=engine.readHistory();
+  clear.disabled=history.length===0;
+  note.textContent=optedOut
+    ?"আপনি এই ব্রাউজারে ব্যক্তিগত সাজেশন বন্ধ করেছেন। চালু করলে নতুন দেখা পণ্যের তালিকা আবার স্থানীয়ভাবে তৈরি হবে।"
+    :"শুধু এই ব্রাউজারে পণ্যের ID ও দেখার সময় রাখা হয়। নাম, ফোন, অর্ডার বা পরিচয় সংগ্রহ করা হয় না।";
+
+  if(optedOut){
+    recentTarget.innerHTML='<div class="bgh-personalization-empty">ব্যক্তিগত সাজেশন বন্ধ আছে।</div>';
+    recommendationTarget.innerHTML='<div class="bgh-personalization-empty">চালু করলে আপনার দেখা ক্যাটাগরি থেকে সাজেশন দেখানো হবে।</div>';
+    return;
+  }
+
+  const recent=engine.getRecentlyViewed(allProducts);
+  const recommendations=engine.getRecommendations(allProducts);
+  recentTarget.innerHTML=recent.length
+    ?recent.map(productCardHTML).join("")
+    :'<div class="bgh-personalization-empty">পণ্য দেখলে এখানে আপনার সাম্প্রতিক দেখা পণ্য আসবে।</div>';
+  recommendationTarget.innerHTML=recommendations.length
+    ?recommendations.map(productCardHTML).join("")
+    :'<div class="bgh-personalization-empty">আপনার দেখা ক্যাটাগরির আরও পণ্য সাজেস্ট করার মতো তথ্য এখনো নেই। কয়েকটি পণ্য দেখুন।</div>';
+}
+
+$("personalizationToggle")?.addEventListener("click",()=>{
+  const engine=window.BazarGhorPersonalization;
+  if(!engine)return;
+  engine.setOptOut(!engine.isOptedOut());
+  renderPersonalizationSection();
+});
+
+$("personalizationClear")?.addEventListener("click",()=>{
+  window.BazarGhorPersonalization?.clearHistory();
+  renderPersonalizationSection();
+});
 
 /* Product details modal with Gallery (max 4) & Public Links (max 25) */
 
 function openProductModal(id){
   const p=findProduct(id);
   if(!p) return;
+  if(String(settings.personalization_enabled)==="true" && window.BazarGhorPersonalization){
+    window.BazarGhorPersonalization.trackProductView(p.id,{enabled:true});
+    renderPersonalizationSection();
+  }
   const pr=pricing(p);
   const st=stockOf(p);
   const out=st<=0;
