@@ -60,7 +60,7 @@
 
     sort.addEventListener("change", () => {
       window.BazarGhorSearchSort = sort.value;
-      if (typeof window.renderProducts === "function") window.renderProducts();
+      if (typeof window.loadProducts === "function") window.loadProducts(1, false);
     });
 
     document.addEventListener("click", (event) => {
@@ -158,7 +158,7 @@
       const clearSearch = $("clearSearchBtn");
       if (clearSearch) clearSearch.click();
       if (window.BazarGhorRefreshMobileCategories) window.BazarGhorRefreshMobileCategories();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     });
   }
 
