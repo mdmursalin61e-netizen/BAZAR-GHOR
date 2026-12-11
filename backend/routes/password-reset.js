@@ -71,7 +71,8 @@ function createPasswordResetRouter(options = {}) {
                     await sql`UPDATE password_reset_tokens SET used_at = NOW()
                         WHERE token_hash = ${tokenHash} AND used_at IS NULL`;
                     console.error("Password reset email delivery failed:", emailError.code || emailError.message);
-                    return res.status(503).json({ success: false, message: "Password reset email could not be sent. Please try again later." });
+                    // Keep the response identical for existing and unknown accounts.
+
                 }
             }
 
