@@ -66,7 +66,7 @@
             super_admin: ["dashboard","products","inventory","orders","delivery-management","payments","order-management","customers","review-management","services","messages","security-center","categories","banner-editor","settings","admin-team"],
             manager: ["dashboard","products","inventory","orders","delivery-management","payments","order-management","customers","review-management","services","messages","categories","banner-editor","settings"],
             order_staff: ["dashboard","orders","delivery-management","payments","order-management","customers"],
-            support_agent: ["dashboard","messages"]
+            support_agent: ["messages"]
         }[role] || ["dashboard"];
         document.querySelectorAll(".menu a").forEach(link => {
             const page = (link.getAttribute("href") || "").split("/").pop().replace(".html", "");
