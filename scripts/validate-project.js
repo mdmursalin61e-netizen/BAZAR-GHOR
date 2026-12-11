@@ -196,10 +196,17 @@ function run() {
         !serverSource.includes('app.use("/pages", (req, res, next) =>')) {
         reportFailure("Admin HTML pages are not protected by a server-side session guard");
     }
-    if (!serverSource.includes("BKASH_MERCHANT_NUMBER") ||
-        !serverSource.includes("NAGAD_MERCHANT_NUMBER") ||
-        !serverSource.includes("ONLINE_PAYMENT_NUMBERS[paymentMethod]")) {
-        reportFailure("Online payment must require official Merchant destination configuration");
+    const envBasedMerchantGuard =
+        serverSource.includes("BKASH_MERCHANT_NUMBER") &&
+        serverSource.includes("NAGAD_MERCHANT_NUMBER") &&
+        serverSource.includes("ONLINE_PAYMENT_NUMBERS[paymentMethod]");
+    const settingsBasedMerchantGuard =
+        serverSource.includes("async function getSettings") &&
+        serverSource.includes('paymentSettings[paymentMethod + "_number"]') &&
+        serverSource.includes('paymentSettings[paymentMethod + "_payment_enabled"]') &&
+        serverSource.includes("Boolean(merchantNumber)");
+    if (!envBasedMerchantGuard && !settingsBasedMerchantGuard) {
+        reportFailure("Online payment must require an enabled official Merchant destination configuration");
     }
     if (/Personal Send Money/.test(indexSource)) {
         reportFailure("Storefront still contains a Personal Send Money instruction");
