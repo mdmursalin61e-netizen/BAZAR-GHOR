@@ -5047,7 +5047,7 @@ document.querySelectorAll('a[href="#home"]').forEach(link=>{
       button.classList.toggle("active",button.dataset.category==="All Products");
     });
 
-    renderProducts();
+    loadProducts(1,false);
 
     const root=document.documentElement;
     const previousBehavior=root.style.scrollBehavior;
@@ -5076,9 +5076,18 @@ const MAX_GALLERY = 4;
 const MAX_LINKS = 25;
 
 let allProducts = [];
+let currentProductResults = [];
+let currentCategories = [];
+let currentFlashSaleProducts = [];
 let selectedCategory = "All Products";
 let productPage = 1;
-let productFilterKey = "";
+let productPageSize = 12;
+let productTotalCount = 0;
+let productHasMore = false;
+let productLoadController = null;
+let productLoadSequence = 0;
+let productSearchTimer = null;
+let productLoadTimeout = null;
 let cart = readCart();
 let customer = null;
 let myOrders = [];
@@ -5119,7 +5128,7 @@ function fmtDate(v){
   return isNaN(d) ? "" : d.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
 }
 
-async function api(path,{method="GET",body}={}){
+async function api(path,{method="GET",body,signal}={}){
   const headers={"Content-Type":"application/json"};
   const t=getToken();
   if(t) headers.Authorization="Bearer "+t;
@@ -5129,7 +5138,8 @@ async function api(path,{method="GET",body}={}){
     headers,
     credentials:"include",
     body:body ? JSON.stringify(body):undefined,
-    cache:"no-store"
+    cache:path.startsWith("/api/products/feed") ? "default":"no-store",
+    signal
   });
 
   let data={};
@@ -5299,7 +5309,7 @@ function saveCart(){
 
 function updateCartCount(animate=false){
   const total=cart.reduce((s,i)=>s+Number(i.qty||0),0);
-  ["desktopCartCount","mobileCartCount"].forEach(id=>{
+  ["desktopCartCount","mobileCartCount","bottomCartCount"].forEach(id=>{
     const el=$(id);
     if(!el) return;
     el.textContent=total;
@@ -5343,61 +5353,45 @@ function bazarDisplayCategory(product){
   return category||"অন্যান্য";
 }
 
-function renderCategories(products=allProducts){
-  const liveCategories=[...new Set(
-    products
-      .map(bazarDisplayCategory)
-      .filter(category=>category&&category.toLowerCase()!=="all products"&&category!=="সব পণ্য")
-  )].sort((a,b)=>a.localeCompare(b,"bn"));
+function rememberProductBatch(products){
+  if(!Array.isArray(products)||!products.length)return;
+  const byId=new Map(allProducts.map(product=>[String(product.id),product]));
+  products.forEach(product=>{
+    if(product&&product.id!==undefined&&product.id!==null){
+      byId.set(String(product.id),{...(byId.get(String(product.id))||{}),...product});
+    }
+  });
+  allProducts=Array.from(byId.values());
+}
 
-  const categories=["All Products",...liveCategories];
-
-  if(!categories.includes(selectedCategory)){
-    selectedCategory="All Products";
-  }
-
-  $("categoryButtons").innerHTML=categories.map(category=>{
+function renderCategories(categories=currentCategories){
+  currentCategories=Array.isArray(categories)?categories:[];
+  const names=currentCategories
+    .map(item=>typeof item==="string"?item:String(item?.name||"").trim())
+    .filter(name=>name&&name.toLowerCase()!=="all products"&&name!=="সব পণ্য");
+  const unique=[...new Set(names)].sort((a,b)=>a.localeCompare(b,"bn"));
+  const list=["All Products",...unique];
+  if(!list.includes(selectedCategory))selectedCategory="All Products";
+  const target=$("categoryButtons");
+  if(!target)return;
+  target.innerHTML=list.map(category=>{
     const label=category==="All Products"?"সব পণ্য":category;
-    return `
-      <button
-        type="button"
-        class="category ${category===selectedCategory ? "active":""}"
-        data-category="${esc(category)}"
-      >${esc(label)}</button>
-    `;
+    return '<button type="button" class="category '+(category===selectedCategory?"active":"")+'" data-category="'+esc(category)+'">'+esc(label)+'</button>';
   }).join("");
+  if(window.BazarGhorRefreshMobileCategories)window.BazarGhorRefreshMobileCategories();
 }
 
-function homeCategoryIcon(name){
-  const value=String(name||"").toLowerCase();
-  if(/food|grocery|খাবার|মুদি|চাল|ডাল|মসলা|rice|spice/.test(value))return "🛒";
-  if(/cloth|fashion|dress|shirt|পোশাক|কাপড়|কাপড়|জামা|জুতা/.test(value))return "👕";
-  if(/light|lamp|electric|lighting|লাইট|বাতি|ইলেকট্রিক/.test(value))return "💡";
-  if(/beauty|care|skin|cosmetic|সৌন্দর্য|প্রসাধন/.test(value))return "🧴";
-  if(/book|stationery|বই|খাতা|কলম/.test(value))return "📚";
-  if(/home|kitchen|ঘর|রান্না|কিচেন/.test(value))return "🏠";
-  if(/mobile|phone|computer|gadget|electronic|মোবাইল|কম্পিউটার|ইলেকট্রনিক/.test(value))return "📱";
-  return "🗂️";
-}
-
-function renderHomeCategoryDirectory(products=allProducts){
+function renderHomeCategoryDirectory(categories=currentCategories){
   const grid=$("homeCategoryGrid");
   if(!grid)return;
-  const map=new Map();
-  (Array.isArray(products)?products:[]).forEach(product=>{
-    const name=String(product.category||"").trim()||"অন্যান্য";
-    const key=name.normalize("NFKC").toLocaleLowerCase();
-    if(!map.has(key))map.set(key,{name,count:0});
-    map.get(key).count++;
-  });
-  const items=[...map.values()]
-    .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,"bn"))
+  const items=(Array.isArray(categories)?categories:[])
+    .filter(item=>item&&item.name)
     .slice(0,8);
   grid.replaceChildren();
   if(!items.length){
     const empty=document.createElement("p");
     empty.className="msg-box";
-    empty.textContent="পণ্য প্রকাশ হলে ক্যাটাগরিগুলো এখানে দেখা যাবে।";
+    empty.textContent="ক্যাটাগরির তথ্য পাওয়া যায়নি।";
     grid.appendChild(empty);
     return;
   }
@@ -5405,313 +5399,236 @@ function renderHomeCategoryDirectory(products=allProducts){
     const link=document.createElement("a");
     link.className="home-category-card";
     link.href="/pages/category-products.html?category="+encodeURIComponent(item.name);
-    const icon=document.createElement("span");
-    icon.className="home-category-icon";
-    icon.setAttribute("aria-hidden","true");
-    icon.textContent=homeCategoryIcon(item.name);
     const copy=document.createElement("span");
     copy.className="home-category-copy";
     const title=document.createElement("strong");
     title.textContent=item.name;
     const count=document.createElement("small");
-    count.textContent=item.count+"টি পণ্য";
+    count.textContent=Number(item.count||0)+"টি পণ্য";
     const arrow=document.createElement("span");
     arrow.className="home-category-arrow";
     arrow.setAttribute("aria-hidden","true");
     arrow.textContent="›";
     copy.append(title,count);
-    link.append(icon,copy,arrow);
+    link.append(copy,arrow);
     grid.appendChild(link);
   });
 }
 
-function productCardHTML(p, priorityImage=false){
+function productCardHTML(p,priorityImage=false){
   const pr=pricing(p),st=stockOf(p),out=st<=0,gallery=getGalleryList(p),mainImg=gallery[0]||"";
   const ratingCount=Math.max(0,Number(p.review_count)||0);
   const ratingAverage=Math.max(0,Math.min(5,Number(p.average_rating)||0));
   const filledStars=ratingCount?Math.max(0,Math.min(5,Math.round(ratingAverage))):0;
   const ratingStars="★".repeat(filledStars)+"☆".repeat(5-filledStars);
-  return `
-    <article class="product ${out?"oos":""}" data-id="${p.id}">
-      <div class="product-img-wrap" data-view="${p.id}">
-        ${pr.on?`<span class="discount-badge">-${pr.pct}%</span>`:""}
-        ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" width="320" height="320" sizes="(max-width: 760px) 50vw, 25vw" loading="${priorityImage?"eager":"lazy"}" fetchpriority="${priorityImage?"high":"low"}" decoding="async">`:`<div class="product-no-img">🛍️</div>`}
-        <span class="stock-badge ${out?"out":""}">${out?"Stock Out":"In Stock ("+st+")"}</span>
-      </div>
-      <div class="product-info">
-        <h3 data-view="${p.id}">${esc(p.name)}</h3>
-        <div class="bazar-price-row">
-  ${pr.on ? `<del class="bazar-old-price">৳${money(pr.price)}</del>` : ""}
-  <strong class="price">৳${money(pr.final)}</strong>
-  ${pr.on ? `<span class="bazar-discount-badge">${Math.round(pr.pct)}% OFF</span>` : ""}
-</div>
-${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} সাশ্রয় করছেন · ${Math.round(pr.pct)}% SAVE</div>` : ""}
-        <div class="product-rating" aria-label="পণ্যের রেটিং">
-          <span class="product-rating-stars">${ratingStars}</span>
-          ${ratingCount>0?`<strong>${ratingAverage.toFixed(1)}</strong><small>${ratingCount}টি রিভিউ</small>`:`<small>নতুন · এখনো রিভিউ নেই</small>`}
-        </div>
-        <div class="old-price-row">${pr.on?`<span class="old-price">৳${money(pr.price)}</span><span class="save-text">Save ৳${money(pr.saved)}</span>`:""}</div>
-        <div class="product-actions">
-          <button type="button" class="view-btn" data-view="${p.id}">বিস্তারিত</button>
-          <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ"}</button>
-        </div>
-      </div>
-    </article>
-  `;
+  return '<article class="product '+(out?"oos":"")+'" data-id="'+esc(p.id)+'">'+
+    '<div class="product-img-wrap" data-view="'+esc(p.id)+'">'+
+      (pr.on?'<span class="discount-badge">-'+Math.round(pr.pct)+'%</span>':"")+
+      (mainImg?'<img src="'+esc(mainImg)+'" alt="'+esc(p.name)+'" width="320" height="320" sizes="(max-width: 760px) 50vw, 25vw" loading="'+(priorityImage?"eager":"lazy")+'" fetchpriority="'+(priorityImage?"high":"low")+'" decoding="async">':'<div class="product-no-img" aria-label="ছবি নেই">ছবি নেই</div>')+
+      '<span class="stock-badge '+(out?"out":"")+'">'+(out?"স্টক শেষ":"স্টকে আছে")+'</span>'+
+    '</div><div class="product-info">'+
+      '<h3 data-view="'+esc(p.id)+'">'+esc(p.name)+'</h3>'+
+      '<div class="bazar-price-row">'+(pr.on?'<del class="bazar-old-price">৳'+money(pr.price)+'</del>':"")+
+      '<strong class="price">৳'+money(pr.final)+'</strong>'+
+      (pr.on?'<span class="bazar-discount-badge">'+Math.round(pr.pct)+'% ছাড়</span>':"")+'</div>'+
+      (pr.on?'<div class="bazar-saving-line">৳'+money(pr.saved)+' সাশ্রয়</div>':"")+
+      '<div class="product-rating" aria-label="পণ্যের রেটিং">'+
+      (ratingCount?'<span class="product-rating-stars">'+ratingStars+'</span><strong>'+ratingAverage.toFixed(1)+'</strong><small>'+ratingCount+'টি রিভিউ</small>':'<small>এখনো কোনো অনুমোদিত রিভিউ নেই</small>')+
+      '</div><div class="product-actions">'+
+      '<button type="button" class="view-btn" data-view="'+esc(p.id)+'">বিস্তারিত</button>'+
+      '<button type="button" class="add-btn" data-add="'+esc(p.id)+'" '+(out?"disabled":"")+'>'+(out?"স্টক শেষ":"কার্টে যোগ")+'</button>'+
+      '</div></div></article>';
 }
+
 function renderFlashSaleProducts(){
-  const target=$("flashSaleList");if(!target)return;
-  const discounted=allProducts.filter(p=>Boolean(p.discount_enabled)&&Number(p.discount_percent)>0&&stockOf(p)>0)
-    .sort((a,b)=>Number(b.discount_percent||0)-Number(a.discount_percent||0)).slice(0,6);
-  const list=discounted;
-  const flashSection=target.closest("section");
-  if(flashSection) flashSection.hidden=list.length===0;
-  target.innerHTML=list.length?list.map(productCardHTML).join(""):`<div class="msg-box">এখন কোনো অফার পণ্য নেই।</div>`;
+  const target=$("flashSaleList");
+  if(!target)return;
+  const list=Array.isArray(currentFlashSaleProducts)?currentFlashSaleProducts:[];
+  const section=target.closest("section");
+  if(section)section.hidden=list.length===0;
+  target.innerHTML=list.length?list.map(product=>productCardHTML(product,false)).join(""):'<div class="msg-box">এখন কোনো অফার পণ্য নেই।</div>';
 }
+
+function setProductLoadingState(message="পণ্য লোড হচ্ছে..."){
+  const target=$("productList");
+  if(!target)return;
+  target.setAttribute("aria-busy","true");
+  target.innerHTML='<div class="product-loading-state" role="status" aria-live="polite">'+
+    '<span class="product-loading-mark" aria-hidden="true"></span><span>'+esc(message)+'</span></div>'+
+    Array.from({length:4},()=>'<div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>').join("");
+}
+
 function renderProducts(){
-
-  const rawQuery=$("searchInput").value.trim();
-
-  const q=rawQuery.toLowerCase();
-
-  const searching=Boolean(q);
-
-  const list=allProducts.filter(p=>{
-
-    const catOk=
-      selectedCategory==="All Products" ||
-      bazarDisplayCategory(p)===selectedCategory;
-
-    const searchable=`
-      ${p.name||""}
-      ${p.category||""}
-      ${p.description||""}
-    `.toLowerCase();
-
-    return catOk && (!searching || searchable.includes(q));
-
-  });
-
-  // Mobile search sort is applied to the same filtered products, not a separate demo list.
-  const searchSort=window.BazarGhorSearchSort||"relevance";
-  if(searchSort==="newest"){
-    list.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
-  }else if(searchSort==="price-low"){
-    list.sort((a,b)=>pricing(a).final-pricing(b).final);
-  }else if(searchSort==="price-high"){
-    list.sort((a,b)=>pricing(b).final-pricing(a).final);
-  }else if(searchSort==="name-asc"){
-    list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"bn"));
-  }else if(searchSort==="discount"){
-    list.sort((a,b)=>Number(pricing(b).pct||0)-Number(pricing(a).pct||0));
-  }
-
-  const filterKey=[q,selectedCategory,searchSort].join("|");
-  if(filterKey!==productFilterKey){
-    productFilterKey=filterKey;
-    productPage=1;
-  }
-  const mobileLayout=window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)").matches;
-  const pageSize=mobileLayout?12:30;
-  const totalPages=Math.max(1,Math.ceil(list.length/pageSize));
-  productPage=Math.max(1,Math.min(productPage,totalPages));
-  const pageStart=(productPage-1)*pageSize;
-  const pageItems=list.slice(pageStart,pageStart+pageSize);
-
-  if(window.BazarGhorRefreshMobileCategories){
-    window.BazarGhorRefreshMobileCategories();
-  }
-
-
-  // Main search state
+  const rawQuery=$("searchInput")?.value.trim()||"";
+  const searching=Boolean(rawQuery);
   const main=$(".market-main");
+  if(main)main.classList.toggle("search-mode",searching);
+  document.body.classList.toggle("search-results-mode",searching);
 
-  if(main){
-    main.classList.toggle("search-mode",searching);
-  }
-
-  document.body.classList.toggle(
-    "search-results-mode",
-    searching
-  );
-
-
-  // Hide every main section except product results
-  document.querySelectorAll(
-    ".market-main > section"
-  ).forEach(section=>{
-
-    section.hidden =
-      searching && section.id!=="products";
-
+  document.querySelectorAll(".market-main > section").forEach(section=>{
+    section.hidden=searching&&section.id!=="products";
   });
-
-
-  // Hide promise bar
   const promiseBar=document.querySelector(".promise-bar");
-
-  if(promiseBar){
-    promiseBar.hidden=searching;
-  }
-
-
-  // Hide top notification invitation
-  const notificationLink=document.querySelector(
-    'a[href="/pages/push-notification-settings.html"]'
-  );
-
-  const notificationBanner=
-    notificationLink ? notificationLink.closest("div") : null;
-
-  if(
-    notificationBanner &&
-    notificationBanner.parentElement===document.body
-  ){
-    notificationBanner.hidden=searching;
-  }
-
-
-  // Hide footer
+  if(promiseBar)promiseBar.hidden=searching;
+  const notificationLink=document.querySelector('a[href="/pages/push-notification-settings.html"]');
+  const notificationBanner=notificationLink?notificationLink.closest("div"):null;
+  if(notificationBanner&&notificationBanner.parentElement===document.body)notificationBanner.hidden=searching;
   const footer=$(".market-footer");
-
-  if(footer){
-    footer.hidden=searching;
-  }
-
-
-  // Hide mobile bottom navigation
-  const bottomNav=$(".market-bottom-nav");
-
-  if(bottomNav){
-    bottomNav.hidden=searching;
-  }
-
-
-  // Hide PWA installation invitation during search
+  if(footer)footer.hidden=searching;
   const installBanner=$("bazarGhorPwaBanner");
+  if(installBanner)installBanner.hidden=searching;
 
-  if(installBanner){
-    installBanner.hidden=searching;
-  }
+  const heading=$("products")?.querySelector(".market-section-heading h2");
+  const subtitle=$("products")?.querySelector(".market-section-heading p");
+  const moreLink=$("products")?.querySelector(".market-section-heading a");
+  if(heading)heading.textContent=searching?"সার্চের ফলাফল":"সকল পণ্য";
+  if(subtitle)subtitle.textContent=searching
+    ?productTotalCount+"টি পণ্য পাওয়া গেছে: “"+rawQuery+"”"
+    :productTotalCount+"টি পণ্য";
+  if(moreLink)moreLink.hidden=searching;
 
-
-  // Search heading
-  const heading=$("products").querySelector(
-    ".market-section-heading h2"
-  );
-
-  const subtitle=$("products").querySelector(
-    ".market-section-heading p"
-  );
-
-  const moreLink=$("products").querySelector(
-    ".market-section-heading a"
-  );
-
-
-  if(heading){
-
-    heading.textContent=searching
-      ?"🔎 সার্চের ফলাফল"
-      :"🔥 আজকের সেরা পণ্য";
-
-  }
-
-
-  if(subtitle){
-
-    subtitle.textContent=searching
-      ?`${list.length}টি পণ্য পাওয়া গেছে: “${rawQuery}”`
-      :"আপনার জন্য বাছাই করা পণ্য";
-
-  }
-
-
-  if(moreLink){
-    moreLink.hidden=searching;
-  }
-
-
-  // Render one bounded page at a time instead of mounting the entire catalog.
-  const productTarget=$("productList");
-  productTarget.setAttribute("aria-busy","false");
-  productTarget.innerHTML=list.length
-    ?pageItems.map((product,index)=>productCardHTML(product,productPage===1&&index<4)).join("")
-    :`<div class="msg-box">
-        “${esc(rawQuery)}” নামে কোনো পণ্য পাওয়া যায়নি।
-        অন্য নামে খুঁজে দেখুন।
-      </div>`;
+  const target=$("productList");
+  if(!target)return;
+  target.setAttribute("aria-busy","false");
+  target.innerHTML=currentProductResults.length
+    ?currentProductResults.map((product,index)=>productCardHTML(product,index<2)).join("")
+    :'<div class="msg-box product-empty-state">'+(searching?"এই নামে কোনো পণ্য পাওয়া যায়নি।":"এখন কোনো পণ্য পাওয়া যায়নি।")+'</div>';
 
   const pagination=$("productPagination");
   if(pagination){
-    pagination.hidden=totalPages<=1;
-    if(totalPages>1){
+    pagination.hidden=productTotalCount<=productPageSize;
+    if(productTotalCount>productPageSize){
       pagination.innerHTML=
-        '<button type="button" data-product-page="-1" '+(productPage<=1?'disabled':'')+'>আগের পৃষ্ঠা</button>'+
-        '<span>পৃষ্ঠা '+productPage+' / '+totalPages+'</span>'+
-        '<button type="button" data-product-page="1" '+(productPage>=totalPages?'disabled':'')+'>পরের পৃষ্ঠা</button>';
-      pagination.querySelectorAll("[data-product-page]").forEach(button=>{
-        button.addEventListener("click",()=>{
-          const nextPage=productPage+Number(button.dataset.productPage);
-          if(nextPage<1||nextPage>totalPages)return;
-          productPage=nextPage;
-          renderProducts();
-          const section=$("products");
-          const header=$(".market-header");
-          if(section){
-            const top=window.scrollY+section.getBoundingClientRect().top-(header?header.offsetHeight:0)-8;
-            window.scrollTo({top:Math.max(0,top),behavior:"auto"});
-          }
-        });
-      });
+        '<button type="button" data-product-page="previous" '+(productPage<=1?'disabled':'')+'>আগের পৃষ্ঠা</button>'+
+        '<span>পৃষ্ঠা '+productPage+' / '+Math.max(1,Math.ceil(productTotalCount/productPageSize))+'</span>'+
+        '<button type="button" data-product-page="next" '+(!productHasMore?'disabled':'')+'>পরের পৃষ্ঠা</button>';
     }else{
       pagination.innerHTML="";
     }
   }
-
-  // Flash Sale is hidden during search
-  renderFlashSaleProducts();
-
 }
 
-async function loadProducts(){
-  try{
-    const d=await api("/api/products");
-    allProducts=Array.isArray(d.products) ? d.products:[];
-    renderCategories(allProducts);
-    renderHomeCategoryDirectory(allProducts);
-    renderProducts();
+async function hydrateCartProducts(){
+  const missing=[...new Set(cart.map(item=>String(item.id)))]
+    .filter(id=>!allProducts.some(product=>String(product.id)===id));
+  for(let index=0;index<missing.length;index+=4){
+    const batch=missing.slice(index,index+4);
+    const responses=await Promise.all(batch.map(async id=>{
+      try{
+        const result=await api("/api/products/"+encodeURIComponent(id));
+        return result.product||null;
+      }catch(error){return null;}
+    }));
+    rememberProductBatch(responses.filter(Boolean));
+  }
+  renderCart();
+}
 
-    const requestedProductId = new URLSearchParams(window.location.search).get("product");
-    if (requestedProductId) {
-      const matchingProduct = allProducts.find(item => String(item.id) === String(requestedProductId));
-      if (matchingProduct) {
-        openProductModal(matchingProduct.id);
-        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-      }
-    }
-
-    // Load ratings after products are already visible.
-    if(typeof loadProductRatingSummaries === "function"){
-      loadProductRatingSummaries();
-    }
-
-  }catch(e){
-    console.error('[BAZAR GHOR] loadProducts failed:', e);
-    const target=$("productList");
-    target.setAttribute("aria-busy","false");
-    target.innerHTML='<div class="msg-box">পণ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।<br><button type="button" id="retryLoadProducts">আবার চেষ্টা করুন</button></div>';
-    const retry=$("retryLoadProducts");
-    if(retry)retry.addEventListener("click",()=>{
-      target.setAttribute("aria-busy","true");
-      target.innerHTML='<div class="msg-box">পণ্য আবার লোড হচ্ছে...</div>';
-      loadProducts();
-    },{once:true});
+async function loadProducts(page=1,append=false){
+  const target=$("productList");
+  if(!target)return;
+  const nextPage=Math.max(1,Number(page)||1);
+  if(productLoadController)productLoadController.abort();
+  const controller=new AbortController();
+  productLoadController=controller;
+  const sequence=++productLoadSequence;
+  const mobileLayout=window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)").matches;
+  productPageSize=mobileLayout?12:30;
+  const query=$("searchInput")?.value.trim()||"";
+  const category=selectedCategory==="All Products"?"":selectedCategory;
+  const sort=window.BazarGhorSearchSort||"newest";
+  const params=new URLSearchParams({
+    page:String(nextPage),
+    limit:String(productPageSize),
+    q:query,
+    category,
+    sort
+  });
+  const timeoutId=window.setTimeout(()=>controller.abort(),18000);
+  if(!append){
+    currentProductResults=[];
+    productTotalCount=0;
+    productHasMore=false;
+    setProductLoadingState("পণ্য লোড হচ্ছে...");
+  }else{
     const pagination=$("productPagination");
-    if(pagination){pagination.hidden=true;pagination.innerHTML="";}
+    if(pagination){
+      pagination.innerHTML='<span class="product-page-loading" role="status">পরের পৃষ্ঠা লোড হচ্ছে...</span>';
+      pagination.hidden=false;
+    }
+  }
+
+  try{
+    const data=await api("/api/products/feed?"+params.toString(),{signal:controller.signal});
+    if(sequence!==productLoadSequence)return;
+    const products=Array.isArray(data.products)?data.products:[];
+    rememberProductBatch(products);
+    currentProductResults=append
+      ?currentProductResults.concat(products)
+      :products;
+    productPage=nextPage;
+    productTotalCount=Math.max(0,Number(data.pagination?.total)||0);
+    productHasMore=Boolean(data.pagination?.hasMore);
+    productPageSize=Math.max(1,Number(data.pagination?.pageSize)||productPageSize);
+
+    if(!append){
+      currentCategories=Array.isArray(data.categories)?data.categories:[];
+      currentFlashSaleProducts=Array.isArray(data.flashSaleProducts)?data.flashSaleProducts:[];
+      rememberProductBatch(currentFlashSaleProducts);
+      renderCategories(currentCategories);
+      renderHomeCategoryDirectory(currentCategories);
+      renderFlashSaleProducts();
+    }
+    renderProducts();
+    renderSearchSuggestions();
+
+    if(!append){
+      const requestedId=new URLSearchParams(window.location.search).get("product");
+      if(requestedId){
+        let requestedProduct=findProduct(requestedId);
+        if(!requestedProduct){
+          try{
+            const detail=await api("/api/products/"+encodeURIComponent(requestedId),{signal:controller.signal});
+            if(sequence===productLoadSequence&&detail.product){
+              requestedProduct=detail.product;
+              rememberProductBatch([requestedProduct]);
+            }
+          }catch(error){}
+        }
+        if(sequence===productLoadSequence&&requestedProduct){
+          openProductModal(requestedProduct.id);
+          window.history.replaceState({},document.title,window.location.pathname+window.location.hash);
+        }
+      }
+      // Rehydrate items saved in the cart before checkout; product cards stay visible while this runs.
+      hydrateCartProducts();
+    }
+  }catch(error){
+    if(sequence!==productLoadSequence)return;
+    console.error("[BAZAR GHOR] Product feed failed:",error);
+    if(append){
+      const pagination=$("productPagination");
+      if(pagination){
+        pagination.innerHTML='<div class="product-load-error" role="alert">পরের পৃষ্ঠা লোড করা যায়নি। <button type="button" id="retryLoadMoreProducts">আবার চেষ্টা করুন</button></div>';
+        const retry=$("retryLoadMoreProducts");
+        if(retry)retry.addEventListener("click",()=>loadProducts(nextPage,true),{once:true});
+      }
+    }else{
+      target.setAttribute("aria-busy","false");
+      target.innerHTML='<div class="msg-box product-load-error" role="alert">'+
+        (controller.signal.aborted?"পণ্য লোড হতে বেশি সময় লাগছে। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।":"পণ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।")+
+        '<br><button type="button" id="retryLoadProducts">আবার চেষ্টা করুন</button></div>';
+      const retry=$("retryLoadProducts");
+      if(retry)retry.addEventListener("click",()=>loadProducts(1,false),{once:true});
+      const pagination=$("productPagination");
+      if(pagination){pagination.hidden=true;pagination.innerHTML="";}
+    }
+  }finally{
+    window.clearTimeout(timeoutId);
+    if(productLoadController===controller)productLoadController=null;
   }
 }
-
+window.loadProducts=loadProducts;
 /* Services & Settings */
 
 async function loadServices(){
@@ -6544,7 +6461,8 @@ async function openCheckout(){
         return;
     }
 
-    // Make sure the current account profile is available before auto-filling checkout.
+    // Ensure the selected products are available before validating stock and totals.
+    await hydrateCartProducts();
     if(getToken() && !customer) await checkCustomer();
 
     renderProfessionalCheckoutSummary();
@@ -7138,11 +7056,15 @@ document.addEventListener("click",e=>{
   if(closeId) closeModal(closeId);
   if(e.target.classList.contains("modal")) closeModal(e.target.id);
 
+  const pageAction=e.target.closest("[data-product-page]")?.dataset.productPage;
+  if(pageAction==="next"&&productHasMore){loadProducts(productPage+1,false);return;}
+  if(pageAction==="previous"&&productPage>1){loadProducts(productPage-1,false);return;}
+
   const cat=e.target.closest("[data-category]")?.dataset.category;
   if(cat){
     selectedCategory=cat;
     document.querySelectorAll("#categoryButtons .category").forEach(b=>b.classList.toggle("active",b.dataset.category===cat));
-    renderProducts();
+    loadProducts(1,false);
   }
 
   const viewId=e.target.closest("[data-view]")?.dataset.view;
@@ -7220,8 +7142,9 @@ searchInput.addEventListener("blur",()=>{
 });
 
 searchInput.addEventListener("input",()=>{
-  renderProducts();
+  if(productSearchTimer)window.clearTimeout(productSearchTimer);
   renderSearchSuggestions();
+  productSearchTimer=window.setTimeout(()=>loadProducts(1,false),320);
 });
 
 $("searchSuggestions").addEventListener("mousedown",event=>{
@@ -7259,7 +7182,8 @@ $("searchForm").addEventListener("submit",e=>{
   e.preventDefault();
 
   hideSearchSuggestions();
-  renderProducts();
+  if(productSearchTimer)window.clearTimeout(productSearchTimer);
+  loadProducts(1,false);
 
   // Close the mobile keyboard after Search is submitted.
   searchInput.blur();
