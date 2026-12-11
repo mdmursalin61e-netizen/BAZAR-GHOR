@@ -16,7 +16,7 @@ Only after a provider key, endpoint and model have been configured and tested sh
 ## Data boundaries
 
 - Public, active catalogue records are loaded from the current database at request time. Product price, discount and stock are supplied from the live product rows.
-- When a customer is signed in, only that same customer's latest five order summaries and up to ten item names/quantities per order are passed to the provider.
+- Order context is NOT sent by default. Only when a signed-in customer explicitly checks “আমার নিজের অর্ডারের তথ্য ব্যবহার করুন” are that customer's latest five order summaries and up to ten item names/quantities per order passed to the provider.
 - Customer name, email, phone, delivery address, payment reference, tracking number, other customers' records and credentials are not sent.
 - Published FAQ, Shipping Policy and Return & Refund Policy page text is provided as context.
 - The assistant is read-only. It cannot create or change an order, payment, refund, stock or customer account.
@@ -29,7 +29,7 @@ Only after a provider key, endpoint and model have been configured and tested sh
 2. Configure the exact provider endpoint and model.
 3. Test a product question against a real active product and confirm current price/stock.
 4. Sign in as a test customer and verify only that account's order summary is referenced.
-5. Verify a guest cannot retrieve any order information.
+5. Verify a guest cannot retrieve any order information and that order context is omitted unless the signed-in customer checks the explicit consent box.
 6. Ask about return eligibility and confirm the assistant directs the customer to Support because the published policy does not define all final terms.
 7. Confirm rate limits and provider timeouts behave as expected.
 8. Only then set \`SHOPPING_ASSISTANT_ENABLED=true\`.
