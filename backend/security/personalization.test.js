@@ -58,13 +58,14 @@ test("opt-in after opting out starts with a fresh local history", () => {
 
 test("expired, future and malformed history entries are ignored", () => {
     const storage = createStorage();
+    const now = personalization.MAX_AGE_MS + 1_000_000;
     storage.setItem(personalization.HISTORY_KEY, JSON.stringify([
-        { id: "1", viewedAt: 1 },
-        { id: "2", viewedAt: 1_000_100 },
-        { id: "bad-id", viewedAt: 1_000_000 },
+        { id: "1", viewedAt: now - personalization.MAX_AGE_MS - 1 },
+        { id: "2", viewedAt: now + 60_001 },
+        { id: "bad-id", viewedAt: now },
         { id: "3", viewedAt: "invalid" }
     ]));
-    assert.deepEqual(personalization.readHistory({ storage, now: 1_000_000 }), []);
+    assert.deepEqual(personalization.readHistory({ storage, now }), []);
 });
 
 test("recommendations use only real viewed categories and in-stock catalog products", () => {
