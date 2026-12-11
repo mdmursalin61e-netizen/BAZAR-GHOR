@@ -7478,13 +7478,34 @@ app.get("/api/supplier/orders", supplierAuth.requireSupplier, requirePermission(
     try {
         const supplierId = req.supplier.id;
         const orders = await sql`
-            SELECT DISTINCT o.*
+            SELECT
+                o.id, o.order_number, o.customer_name, o.customer_phone,
+                o.shipping_address, o.status, o.approval_status, o.delivery_status,
+                o.tracking_number, o.supplier_progress, o.supplier_note,
+                o.supplier_updated_at, o.created_at,
+                COALESCE(SUM(oi.quantity), 0)::INTEGER AS seller_item_quantity,
+                COALESCE(SUM(oi.line_total), 0)::NUMERIC(12,2) AS seller_subtotal,
+                COALESCE(
+                    JSONB_AGG(JSONB_BUILD_OBJECT(
+                        'id', oi.id,
+                        'product_id', oi.product_id,
+                        'product_name', oi.product_name,
+                        'product_image_url', oi.product_image_url,
+                        'quantity', oi.quantity,
+                        'unit_price', oi.unit_price,
+                        'line_total', oi.line_total
+                    ) ORDER BY oi.id) FILTER (WHERE oi.id IS NOT NULL),
+                    '[]'::jsonb
+                ) AS items
             FROM orders o
-            LEFT JOIN order_items oi ON oi.order_id = o.id
-            LEFT JOIN products p ON p.id = oi.product_id
-            WHERE o.supplier_id = ${supplierId} OR p.supplier_id = ${supplierId}
+            INNER JOIN order_items oi ON oi.order_id = o.id
+            INNER JOIN products p ON p.id = oi.product_id
+            WHERE p.supplier_id = ${supplierId}
+               OR (p.supplier_id IS NULL AND o.supplier_id = ${supplierId})
+            GROUP BY o.id
             ORDER BY o.id DESC
         `;
+        res.setHeader("Cache-Control", "no-store");
         return res.json({ success: true, orders });
     } catch (error) {
         console.error("Supplier orders error:", error);
@@ -7506,12 +7527,21 @@ app.patch("/api/supplier/orders/:id/progress", supplierAuth.requireSupplier, req
         }
 
         const rows = await sql`
-            SELECT o.*
+            SELECT
+                o.id, o.order_number, o.customer_id, o.approval_status, o.status,
+                o.delivery_status, o.supplier_progress, o.supplier_note,
+                o.tracking_number, o.delivery_location
             FROM orders o
-            LEFT JOIN order_items oi ON oi.order_id = o.id
-            LEFT JOIN products p ON p.id = oi.product_id
             WHERE o.id = ${req.params.id}
-              AND (o.supplier_id = ${req.supplier.id} OR p.supplier_id = ${req.supplier.id})
+              AND o.supplier_id = ${req.supplier.id}
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM order_items other_item
+                  INNER JOIN products other_product ON other_product.id = other_item.product_id
+                  WHERE other_item.order_id = o.id
+                    AND other_product.supplier_id IS NOT NULL
+                    AND other_product.supplier_id <> ${req.supplier.id}
+              )
             LIMIT 1
         `;
         if (!rows.length) return bad(res, "Order not found or not assigned to you.", 404);
@@ -7536,7 +7566,8 @@ app.patch("/api/supplier/orders/:id/progress", supplierAuth.requireSupplier, req
                 delivery_updated_at = NOW(),
                 delivered_at = CASE WHEN ${nextProgress} = 'delivered' THEN COALESCE(delivered_at, NOW()) ELSE delivered_at END
             WHERE id = ${order.id}
-            RETURNING *
+            RETURNING id, order_number, status, approval_status, delivery_status,
+                      supplier_progress, supplier_note, supplier_updated_at, tracking_number
         `;
 
         await recordOrderEvent(
