@@ -53,7 +53,7 @@ function tokenize(value) {
     ]);
     return cleanText(value, MAX_QUESTION_LENGTH)
         .toLocaleLowerCase()
-        .match(/[\p{L}\p{N}]+/gu) || []
+        .match(/[\p{L}\p{M}\p{N}]+/gu) || []
         .filter(token => token.length > 1 && !stopWords.has(token))
         .slice(0, 30);
 }
