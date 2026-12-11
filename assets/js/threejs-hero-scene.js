@@ -5,7 +5,9 @@
  window.__BGH_THREE_HERO_V1=true;
  const hero=document.getElementById("marketHeroCarousel");
  if(!hero||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
- const mobile=matchMedia("(max-width:650px)").matches;
+ const mobile=matchMedia("(max-width:760px), (hover:none) and (pointer:coarse)").matches;
+ // Decorative WebGL hero is desktop-only. Phones keep the static 2D banner.
+ if(mobile)return;
  const memory=Number(navigator.deviceMemory||4),cores=Number(navigator.hardwareConcurrency||4);
  const tier=mobile?"low":(memory<=2||cores<=4)?"low":(memory<=4||cores<=6)?"medium":"high";
  const cfg={low:{dpr:mobile?.85:1,particles:mobile?8:14,segments:mobile?10:12,fps:mobile?20:24},medium:{dpr:1.1,particles:22,segments:16,fps:26},high:{dpr:1.5,particles:54,segments:28,fps:45}}[tier];
