@@ -3211,7 +3211,13 @@ const SETTING_KEYS = [
     "courier_api_enabled",
     "courier_provider",
     "courier_api_url",
-    "contact_email"
+    "contact_email",
+    "business_address",
+    "business_hours",
+    "bkash_number",
+    "nagad_number",
+    "bkash_payment_enabled",
+    "nagad_payment_enabled"
 ];
 
 async function getSettings(fresh = false) {
@@ -3223,8 +3229,12 @@ async function getSettings(fresh = false) {
     const rows = await sql`SELECT key, value FROM app_settings`;
     const settings = {
         delivery_charge: 0,
-        bkash_number: "",
-        nagad_number: "",
+        bkash_number: ONLINE_PAYMENT_NUMBERS.bkash,
+        nagad_number: ONLINE_PAYMENT_NUMBERS.nagad,
+        bkash_payment_enabled: ONLINE_PAYMENT_NUMBERS.bkash ? "true" : "false",
+        nagad_payment_enabled: ONLINE_PAYMENT_NUMBERS.nagad ? "true" : "false",
+        business_address: "",
+        business_hours: "",
         whatsapp_number: "",
         contact_email: "",
         facebook_url: "",
@@ -3258,12 +3268,14 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
             success: true,
             settings: {
                 delivery_charge: settings.delivery_charge,
-                nagad_number: ONLINE_PAYMENT_NUMBERS.nagad,
-                bkash_number: ONLINE_PAYMENT_NUMBERS.bkash,
-                bkash_payment_enabled: Boolean(ONLINE_PAYMENT_NUMBERS.bkash),
-                nagad_payment_enabled: Boolean(ONLINE_PAYMENT_NUMBERS.nagad),
+                nagad_number: settings.nagad_number,
+                bkash_number: settings.bkash_number,
+                bkash_payment_enabled: String(settings.bkash_payment_enabled) === "true" && Boolean(settings.bkash_number),
+                nagad_payment_enabled: String(settings.nagad_payment_enabled) === "true" && Boolean(settings.nagad_number),
                 whatsapp_number: settings.whatsapp_number,
                 contact_email: settings.contact_email,
+                business_address: settings.business_address,
+                business_hours: settings.business_hours,
                 facebook_url: settings.facebook_url
             }
         });
@@ -4992,8 +5004,11 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             return bad(res, "Unsupported payment method.");
         }
 
+        const paymentSettings = await getSettings();
         if (ONLINE_METHODS.includes(paymentMethod)) {
-            if (!ONLINE_PAYMENT_NUMBERS[paymentMethod]) {
+            const merchantNumber = str(paymentSettings[paymentMethod + "_number"]);
+            const paymentEnabled = String(paymentSettings[paymentMethod + "_payment_enabled"]) === "true" && Boolean(merchantNumber);
+            if (!paymentEnabled) {
                 return bad(
                     res,
                     "এই পেমেন্ট পদ্ধতি এখন বন্ধ আছে। অফিসিয়াল Merchant নম্বর কনফিগার করা হয়নি। Cash on Delivery ব্যবহার করুন।",
@@ -5005,6 +5020,17 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
                     res,
                     "Please enter a valid transaction reference (3-100 characters)."
                 );
+            }
+            const duplicateReference = await sql`
+                SELECT id
+                FROM orders
+                WHERE payment_method = ${paymentMethod}
+                  AND LOWER(BTRIM(payment_reference)) = LOWER(BTRIM(${paymentReference}))
+                  AND payment_status IN ('pending_verification', 'paid')
+                LIMIT 1
+            `;
+            if (duplicateReference.length) {
+                return bad(res, "এই Transaction Reference অন্য অর্ডারে ব্যবহার করা হয়েছে। সঠিক Transaction ID দিন।", 409);
             }
         } else if (paymentReference) {
             return bad(
@@ -5080,7 +5106,7 @@ app.post("/api/orders", orderLimiter, optionalCustomer, async (req, res) => {
             }
         }
 
-        const settings = await getSettings();
+        const settings = paymentSettings;
         const deliveryCharge = Number(settings.delivery_charge) || 0;
 
         if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
@@ -10622,6 +10648,19 @@ app.post(
                     );
                 }
 
+                const duplicateReference = await sql`
+                    SELECT id
+                    FROM orders
+                    WHERE id <> ${id}
+                      AND payment_method = ${order.payment_method}
+                      AND LOWER(BTRIM(payment_reference)) = LOWER(BTRIM(${order.payment_reference}))
+                      AND payment_status IN ('pending_verification', 'paid')
+                    LIMIT 1
+                `;
+                if (duplicateReference.length) {
+                    return bad(res, "এই Transaction Reference অন্য অর্ডারে ব্যবহৃত হয়েছে। Payment approve করা যাবে না।", 409);
+                }
+
                 if (
                     action === "verify_online" &&
                     req.body?.manual_confirmation !== true
@@ -11159,6 +11198,24 @@ app.put("/api/admin/settings", requireAdmin, async (req, res) => {
             (publicEmail.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(publicEmail))
         ) {
             return bad(res, "Please enter a valid public business email.");
+        }
+        const address = String(body.business_address ?? "").trim();
+        if (body.business_address !== undefined && address.length > 500) return bad(res, "Business address must be 500 characters or fewer.");
+        const hours = String(body.business_hours ?? "").trim();
+        if (body.business_hours !== undefined && hours.length > 160) return bad(res, "Business hours must be 160 characters or fewer.");
+        for (const field of ["bkash_number", "nagad_number"]) {
+            if (body[field] !== undefined) {
+                const value = String(body[field] || "").trim();
+                const digits = value.replace(/\D/g, "");
+                if (value && (digits.length < 10 || digits.length > 15)) {
+                    return bad(res, "সঠিক "+field+" merchant number লিখুন।");
+                }
+            }
+        }
+        for (const field of ["bkash_payment_enabled", "nagad_payment_enabled"]) {
+            if (body[field] !== undefined && !["true", "false"].includes(String(body[field]))) {
+                return bad(res, "Payment method toggle value must be true or false.");
+            }
         }
         for (const key of SETTING_KEYS) {
             if (body[key] !== undefined) {
