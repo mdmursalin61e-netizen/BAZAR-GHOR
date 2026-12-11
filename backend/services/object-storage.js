@@ -23,7 +23,9 @@ function buildSignedRequest(options={}) {
   if(body.length>25*1024*1024) throw new Error("Object exceeds the 25 MB upload limit.");
   if(method==="PUT"&&!ALLOWED_CONTENT_TYPES.has(contentType)) throw new Error("Unsupported object content type.");
   const endpoint=new URL(config.endpoint);
-  if(endpoint.protocol!=="https:"&&process.env.NODE_ENV==="production") throw new Error("Object storage endpoint must use HTTPS in production.");
+  const publicBase=new URL(config.publicBaseUrl);
+  if(endpoint.username||endpoint.password||endpoint.search||endpoint.hash) throw new Error("Object storage endpoint must not contain credentials or query parameters.");
+  if(process.env.NODE_ENV==="production"&&(endpoint.protocol!=="https:"||publicBase.protocol!=="https:")) throw new Error("Object storage endpoint and public URL must use HTTPS in production.");
   const prefix=endpoint.pathname.replace(/^\/+|\/+$/g,"");
   const objectPath=[prefix,rfc3986(config.bucket)].concat(key.split("/").map(rfc3986)).filter(Boolean).join("/");
   const url=new URL(endpoint.origin+"/"+objectPath), payloadHash=sha256(body);
