@@ -680,3 +680,17 @@
     gap: 5px !important;
   }
 }
+
+#marketHeroCarousel.has-custom-banners .hero-slide--custom > a {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+#marketHeroCarousel.bgh-static-hero,
+#marketHeroCarousel.bgh-static-hero * {
+  transform-style: flat !important;
+  perspective: none !important;
+}
