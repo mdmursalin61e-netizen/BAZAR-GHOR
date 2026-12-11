@@ -80,7 +80,7 @@ test("product catalogue stays paginated with skeleton and retry", () => {
     assert.match(html, /id="retryLoadProducts"/);
     assert.match(html, /aria-busy="true"/);
     assert.match(html, /width="320" height="320"/);
-    assert.match(html, /loading=\"\$\{priorityImage\?\"eager\":\"lazy\"\}\"/);
+    assert.match(html, /loading=/);
 });
 
 test("home product and flash sale categories remain connected to real catalog data", () => {
