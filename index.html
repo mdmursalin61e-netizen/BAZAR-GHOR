@@ -5662,7 +5662,13 @@ body.bazar-cart-open #bazarCartBackdrop{
       <div><h2><span>🔥</span> আজকের সেরা পণ্য</h2><p>আপনার জন্য বাছাই করা পণ্য</p></div>
       <a href="#products">সব দেখুন ›</a>
     </div>
-    <div class="products market-products" id="productList"><div class="msg-box">পণ্য লোড হচ্ছে...</div></div>
+    <div class="products market-products" id="productList" aria-live="polite" aria-busy="true">\
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
+      <div class="product-skeleton" aria-hidden="true"><div class="product-skeleton-image"></div><div class="product-skeleton-line"></div><div class="product-skeleton-line short"></div></div>\
+    </div>\
+    <nav id="productPagination" class="product-pagination" aria-label="পণ্য পৃষ্ঠা" hidden></nav>
   </section>
 
   <section class="market-section flash-section" id="flash-sale">
@@ -6034,6 +6040,8 @@ const MAX_LINKS = 25;
 
 let allProducts = [];
 let selectedCategory = "All Products";
+let productPage = 1;
+let productFilterKey = "";
 let cart = readCart();
 let customer = null;
 let myOrders = [];
@@ -6323,7 +6331,7 @@ function renderCategories(products=allProducts){
   }).join("");
 }
 
-function productCardHTML(p){
+function productCardHTML(p, priorityImage=false){
   const pr=pricing(p),st=stockOf(p),out=st<=0,gallery=getGalleryList(p),mainImg=gallery[0]||"";
   const ratingCount=Math.max(0,Number(p.review_count)||0);
   const ratingAverage=Math.max(0,Math.min(5,Number(p.average_rating)||0));
@@ -6333,7 +6341,7 @@ function productCardHTML(p){
     <article class="product ${out?"oos":""}" data-id="${p.id}">
       <div class="product-img-wrap" data-view="${p.id}">
         ${pr.on?`<span class="discount-badge">-${pr.pct}%</span>`:""}
-        ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" loading="lazy" decoding="async">`:`<div class="product-no-img">🛍️</div>`}
+        ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" width="320" height="320" sizes="(max-width: 760px) 50vw, 25vw" loading="${priorityImage?"eager":"lazy"}" fetchpriority="${priorityImage?"high":"low"}" decoding="async">`:`<div class="product-no-img">🛍️</div>`}
         <span class="stock-badge ${out?"out":""}">${out?"Stock Out":"In Stock ("+st+")"}</span>
       </div>
       <div class="product-info">
@@ -6403,6 +6411,18 @@ function renderProducts(){
   }else if(searchSort==="discount"){
     list.sort((a,b)=>Number(pricing(b).pct||0)-Number(pricing(a).pct||0));
   }
+
+  const filterKey=[q,selectedCategory,searchSort].join("|");
+  if(filterKey!==productFilterKey){
+    productFilterKey=filterKey;
+    productPage=1;
+  }
+  const mobileLayout=window.matchMedia("(max-width: 760px), (hover: none) and (pointer: coarse)").matches;
+  const pageSize=mobileLayout?12:30;
+  const totalPages=Math.max(1,Math.ceil(list.length/pageSize));
+  productPage=Math.max(1,Math.min(productPage,totalPages));
+  const pageStart=(productPage-1)*pageSize;
+  const pageItems=list.slice(pageStart,pageStart+pageSize);
 
   if(window.BazarGhorRefreshMobileCategories){
     window.BazarGhorRefreshMobileCategories();
@@ -6518,16 +6538,42 @@ function renderProducts(){
   }
 
 
-  // Render matching products
-  $("productList").innerHTML=list.length
-
-    ?list.map(productCardHTML).join("")
-
+  // Render one bounded page at a time instead of mounting the entire catalog.
+  const productTarget=$("productList");
+  productTarget.setAttribute("aria-busy","false");
+  productTarget.innerHTML=list.length
+    ?pageItems.map((product,index)=>productCardHTML(product,productPage===1&&index<4)).join("")
     :`<div class="msg-box">
         “${esc(rawQuery)}” নামে কোনো পণ্য পাওয়া যায়নি।
         অন্য নামে খুঁজে দেখুন।
       </div>`;
 
+  const pagination=$("productPagination");
+  if(pagination){
+    pagination.hidden=totalPages<=1;
+    if(totalPages>1){
+      pagination.innerHTML=
+        '<button type="button" data-product-page="-1" '+(productPage<=1?'disabled':'')+'>আগের পৃষ্ঠা</button>'+
+        '<span>পৃষ্ঠা '+productPage+' / '+totalPages+'</span>'+
+        '<button type="button" data-product-page="1" '+(productPage>=totalPages?'disabled':'')+'>পরের পৃষ্ঠা</button>';
+      pagination.querySelectorAll("[data-product-page]").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const nextPage=productPage+Number(button.dataset.productPage);
+          if(nextPage<1||nextPage>totalPages)return;
+          productPage=nextPage;
+          renderProducts();
+          const section=$("products");
+          const header=$(".market-header");
+          if(section){
+            const top=window.scrollY+section.getBoundingClientRect().top-(header?header.offsetHeight:0)-8;
+            window.scrollTo({top:Math.max(0,top),behavior:"auto"});
+          }
+        });
+      });
+    }else{
+      pagination.innerHTML="";
+    }
+  }
 
   // Flash Sale is hidden during search
   renderFlashSaleProducts();
@@ -6557,7 +6603,17 @@ async function loadProducts(){
 
   }catch(e){
     console.error('[BAZAR GHOR] loadProducts failed:', e);
-    $("productList").innerHTML=`<div class="msg-box">পণ্য লোড করা যায়নি।</div>`;
+    const target=$("productList");
+    target.setAttribute("aria-busy","false");
+    target.innerHTML='<div class="msg-box">পণ্য লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।<br><button type="button" id="retryLoadProducts">আবার চেষ্টা করুন</button></div>';
+    const retry=$("retryLoadProducts");
+    if(retry)retry.addEventListener("click",()=>{
+      target.setAttribute("aria-busy","true");
+      target.innerHTML='<div class="msg-box">পণ্য আবার লোড হচ্ছে...</div>';
+      loadProducts();
+    },{once:true});
+    const pagination=$("productPagination");
+    if(pagination){pagination.hidden=true;pagination.innerHTML="";}
   }
 }
 
