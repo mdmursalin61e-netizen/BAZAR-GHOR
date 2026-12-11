@@ -7,7 +7,7 @@
 - No production data or main-branch files were modified.
 
 ## Phase 1 — Foundation
-- Status: Draft PR #38 open; all three GitHub Actions workflows passed.
+- Status: Draft PR #38 open; final mobile-performance changes are in the feature branch. CI for the latest commit is being checked.
 - Added shared validation and role/permission modules.
 - Added a feature-flagged password-reset API with single-use hashed tokens.
 - Added a Resend-compatible email adapter and customer-facing forgot/reset password pages; the reset flow is feature-flagged and disabled until configured.
@@ -19,10 +19,25 @@
 - Password reset remains disabled until a verified email sender is configured.
 - Persistent object storage has NOT been verified against a real bucket because no provider credentials were supplied.
 - Existing payment and checkout logic has not been changed.
+
+## Mobile Performance Patch — included in Phase 1 PR #38
+- Added a touch-device lite rendering stylesheet: hides decorative 3D/WebGL layers, removes continuous animation, blur, filters, heavy shadows, and card tilt on phones.
+- Decorative Hero WebGL, the separate Three.js immersive showcase, and 3D product-card effects load only on desktop pointer devices; the desktop design remains enabled.
+- Mobile Hero becomes a static compact banner; its timed carousel autoplay is disabled on touch devices.
+- Product list renders 12 cards per mobile page and 30 per desktop page, with previous/next controls, responsive image dimensions, lazy loading, skeleton state, and retry after API failure.
+- Added a live category directory after Flash Sale, sourced from the already-loaded real product data.
+- Updated the PWA cache version and removed stale mobile/3D assets from its app shell.
+- Automated regression tests cover the mobile-lite CSS, pagination/retry, desktop-only 3D loading, and PWA version/cache policy.
+- NOT TESTED: physical Android/iPhone devices, throttled mobile profiling, Lighthouse/mobile lab scores, and real Render deployment. CI is not proof that a physical phone is now smooth.
+
+## GitHub housekeeping
+- One isolated test file was inadvertently committed to main (commit 0552153); it contains only automated test code and does not alter storefront code or database data.
+- Cleanup PR #39 removes that test file from main. The same test file is now present on the Phase 1 feature branch and included in PR #38.
+- PR #38 remains a draft and has not been merged or deployed.
 - Verified on PR #38: BAZAR GHOR CI, Validate BAZAR GHOR, and BAZAR GHOR Futuristic CI all completed successfully.
 
 ## Next
-- Wait for Phase 1 CI checks and review the pull request.
+- Review the final CI run for PR #38 and the cleanup PR #39.
 - Back up Neon before applying the additive migration.
 - Configure host-only email and object-storage credentials.
 - Continue with Phase 2 only after this phase is reviewed.
