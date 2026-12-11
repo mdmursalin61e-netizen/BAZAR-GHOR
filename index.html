@@ -5046,6 +5046,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 
 
 <script src="/assets/personalization.js?v=20261211-growth-1"></script>
+<script src="/assets/order-again.js?v=20261211-growth-2"></script>
 <script>
 "use strict";
 
@@ -7071,6 +7072,38 @@ async function fetchTrackingEvents(orderId){
   }
 }
 
+function reorderOrderFromHistory(orderId){
+  const order=myOrders.find(item=>String(item.id)===String(orderId));
+  if(!order || !Array.isArray(order.items)){
+    showCartToast("এই অর্ডারের পণ্য পাওয়া যায়নি।");
+    return;
+  }
+  if(!allProducts.length || !window.BazarGhorOrderAgain){
+    showCartToast("বর্তমান পণ্যের তালিকা এখনো প্রস্তুত নয়। আবার চেষ্টা করুন।");
+    return;
+  }
+
+  const plan=window.BazarGhorOrderAgain.buildReorderPlan(order.items,allProducts,cart);
+  if(!plan.items.length){
+    showCartToast("এই অর্ডারের কোনো পণ্য এখন স্টকে নেই বা পাওয়া যাচ্ছে না।");
+    return;
+  }
+
+  for(const line of plan.items){
+    const existing=cart.find(item=>Number(item.id)===Number(line.id));
+    if(existing) existing.qty+=line.qty;
+    else cart.push({id:Number(line.id),qty:line.qty});
+  }
+  saveCart();
+  renderCart();
+  updateCartCount(true);
+
+  const skipped=plan.skipped.reduce((total,item)=>total+item.quantity,0);
+  showCartToast(skipped
+    ?plan.items.reduce((total,item)=>total+item.qty,0)+"টি পণ্য কার্টে যোগ হয়েছে; "+skipped+"টি বর্তমান stock/availability অনুযায়ী বাদ গেছে।"
+    :plan.items.reduce((total,item)=>total+item.qty,0)+"টি পণ্য বর্তমান দামে কার্টে যোগ হয়েছে।");
+}
+
 async function loadOrders(){
   $("accOrders").innerHTML=`<p class="sub">Loading orders...</p>`;
   try{
@@ -7119,6 +7152,10 @@ async function loadOrders(){
             <span class="badge ${pCls}">Payment: ${esc(o.payment_status)}</span>
             <span class="badge">${esc((o.payment_method||"").toUpperCase())}</span>
           </div>
+          ${Array.isArray(o.items) && o.items.some(item=>item.product_id) ? `
+            <div class="order-reorder-action">
+              <button type="button" class="btn-sm btn-blue" data-reorder-order="${esc(o.id)}">↻ এই অর্ডার আবার কার্টে নিন</button>
+            </div>`: ""}
           <div class="track-box">
             <strong>Order Tracking Timeline</strong>
             ${o.courier_name || o.tracking_code ? `<div style="margin-top:4px">Courier: <strong>${esc(o.courier_name || "-")}</strong> · Tracking: <strong>${esc(o.tracking_code || "-")}</strong></div>` : ""}
@@ -7210,6 +7247,9 @@ function renderSearchSuggestions(){
 /* Events */
 
 document.addEventListener("click",e=>{
+  const reorderId=e.target.closest("[data-reorder-order]")?.dataset.reorderOrder;
+  if(reorderId){reorderOrderFromHistory(reorderId);return;}
+
   const closeImage=e.target.closest("[data-close-product-image]");
   if(closeImage){closeProductImageLightbox();return;}
   if(e.target.id==="productImageLightbox"){closeProductImageLightbox();return;}
