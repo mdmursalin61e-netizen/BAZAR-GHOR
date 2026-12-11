@@ -76,7 +76,7 @@ function getAdminApiPermission(method, requestPath) {
     if (/^\/api\/admin\/(?:security-summary|audit-logs)(?:\/|$)/.test(path)) return "security:read";
 
     if (/^\/api\/admin\/(?:payments|payment-methods)(?:\/|$)/.test(path) ||
-        /^\/api\/admin\/orders\/[^/]+\/payment-history(?:\/|$)/.test(path)) {
+        /^\/api\/admin\/orders\/[^/]+\/(?:payment-history|payment-verification)(?:\/|$)/.test(path)) {
         return verb === "GET" || verb === "HEAD" ? "payments:read" : "payments:verify";
     }
     if (/^\/api\/admin\/(?:orders|supplier-order-handoffs|inventory\/order-stock-ledger)(?:\/|$)/.test(path) ||
@@ -104,7 +104,7 @@ function getAdminApiPermission(method, requestPath) {
     if (/^\/api\/admin\/(?:product-reviews|product-qa|reviews)(?:\/|$)/.test(path)) {
         return "reviews:moderate";
     }
-    if (/^\/api\/admin\/(?:settings|services|banners|banner-settings|coupons|notifications|push)(?:\/|$)/.test(path)) {
+    if (/^\/api\/admin\/(?:settings|services|banners|banner-settings|coupons|notifications|push|customer-notifications)(?:\/|$)/.test(path)) {
         return verb === "GET" || verb === "HEAD" ? "settings:read" : "settings:write";
     }
     if (/^\/api\/admin\/(?:reports|analytics)(?:\/|$)/.test(path)) {
@@ -136,6 +136,7 @@ function getAdminPagePermission(fileName) {
     if (["marketplace-sellers.html", "suppliers.html", "supplier-center.html"].includes(page)) return "sellers:manage";
     if (["review-management.html", "product-reviews.html", "product-qa-admin-demo.html"].includes(page)) return "reviews:moderate";
     if (["settings.html"].includes(page)) return "settings:read";
+    if (["services.html"].includes(page)) return "settings:write";
     if (["banner-editor.html", "coupon-management.html", "notification-management.html",
         "push-notification-settings.html", "shipping-management.html"].includes(page)) return "settings:write";
     if (["analytics.html", "reports.html"].includes(page)) return "reports:read";
