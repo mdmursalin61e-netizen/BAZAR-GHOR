@@ -100,3 +100,13 @@
 - Part D is now PARTLY DONE (existing product video links can play on product detail pages); scheduled live-selling events, event scheduling UI, product pins for live events, live-only vouchers and reminders remain NOT DONE.
 - Part H is now PARTLY DONE (Order Again added using verified current products/stock); real loyalty/referral rewards, birthday/win-back vouchers, back-in-stock/price-drop alert automation, SMS/email preferences and review rewards remain NOT DONE.
 - No database schema migration or production data operation was performed. Product links reuse the existing table. Order creation, payment, COD, manual bKash/Nagad and order status logic were not changed.
+## FORM 6 — Provider-gated Shopping Assistant (2026-12-11)
+- Added a read-only Shopping Assistant service and storefront chat widget on the FORM 6 branch. The widget appears only when a server-side provider is explicitly enabled and fully configured.
+- The backend uses current active product catalogue rows (including current price/discount/stock) and reads the current FAQ, Shipping Policy and Return & Refund Policy page text as policy context.
+- The assistant cannot place or modify orders, change payment/refund/stock status, or promise delivery. It is instructed to disclose unclear policy terms and hand off to Support.
+- Customer order context is OFF by default. A signed-in customer must explicitly check the “আমার নিজের অর্ডারের তথ্য ব্যবহার করুন” checkbox. If checked, only that customer's latest five order summaries and up to ten product names/quantities per order are sent. Customer name, phone, email, address, tracking number, payment reference and other customers' records are excluded.
+- Added rate limiting, question size limits, HTTPS-only provider endpoint validation, bounded product/order/policy context, provider timeout handling, generic upstream errors and no-store responses.
+- Added Privacy Policy disclosure and `docs/SHOPPING_ASSISTANT_SETUP.md` with environment setup and test steps. Provider configuration uses `SHOPPING_ASSISTANT_ENABLED`, `SHOPPING_ASSISTANT_API_KEY`, `SHOPPING_ASSISTANT_API_URL` and `SHOPPING_ASSISTANT_MODEL`; no secret is stored in Git.
+- Provider stays DISABLED by default. No provider key/model was supplied, so the live assistant response is NOT TESTED and the widget will remain hidden until the owner configures and tests the provider.
+- Added 10 focused unit tests for enablement gates, HTTPS URL checks, catalogue ranking, unmatched products, generic discovery, order-data minimization, provider request, disabled-provider behavior, upstream failure handling and question limits.
+- No database schema changes/migrations, customer/order writes, product-image changes, payment/checkout changes or Render deployment were made.
