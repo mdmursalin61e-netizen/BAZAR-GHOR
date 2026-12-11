@@ -57,3 +57,26 @@
 @media(prefers-reduced-motion:reduce){
   .bgh-personalization-section *{scroll-behavior:auto!important;transition:none!important}
 }
+
+.order-reorder-action{
+  display:flex;
+  justify-content:flex-start;
+  margin:10px 0 4px;
+}
+.order-reorder-action button{
+  min-height:36px;
+  border:0;
+  border-radius:8px;
+  padding:8px 12px;
+  background:#1769aa;
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+}
+.order-reorder-action button:focus-visible{
+  outline:3px solid rgba(23,105,170,.28);
+  outline-offset:2px;
+}
+@media(max-width:650px){
+  .order-reorder-action button{width:100%;min-height:42px}
+}
