@@ -7861,6 +7861,162 @@ app.get("/api/admin/me", requireAdmin, (req, res) => {
     });
 });
 
+
+function requireSuperAdmin(req, res, next) {
+    if (!req.admin || !isSuperAdmin(req.admin.role)) {
+        return bad(res, "Only a Super Admin can manage administrator accounts.", 403);
+    }
+    return next();
+}
+
+const ADMIN_MANAGED_ROLES = new Set(["super_admin", "manager", "order_staff", "support_agent"]);
+
+// Administrator records use the existing admins table. Password hashes are never returned.
+app.get("/api/admin/team", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        const admins = await sql`
+            SELECT id, name, email, role, is_active, created_at, updated_at
+            FROM admins
+            ORDER BY is_active DESC, created_at ASC, id ASC
+        `;
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({
+            success: true,
+            admins: admins.map(item => ({
+                ...item,
+                role: normalizeAdminRole(item.role),
+                roleLabel: getAdminRoleLabel(item.role)
+            }))
+        });
+    } catch (error) {
+        console.error("Admin team list error:", error);
+        return bad(res, "Could not load administrator accounts.", 500);
+    }
+});
+
+app.post("/api/admin/team", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        const name = str(req.body?.name);
+        const email = str(req.body?.email).toLowerCase();
+        const role = normalizeAdminRole(req.body?.role);
+        const password = req.body?.password;
+        const confirmPassword = req.body?.confirmPassword;
+        const confirmSuperAdmin = req.body?.confirmSuperAdmin === true;
+
+        if (name.length < 2 || name.length > 120) return bad(res, "নাম ২ থেকে ১২০ অক্ষরের মধ্যে লিখুন।");
+        if (!EMAIL_REGEX.test(email) || email.length > 255) return bad(res, "সঠিক ইমেইল ঠিকানা লিখুন।");
+        if (!role || !ADMIN_MANAGED_ROLES.has(role)) return bad(res, "সঠিক Admin role নির্বাচন করুন।");
+        if (role === "super_admin" && !confirmSuperAdmin) return bad(res, "Super Admin account তৈরির জন্য আলাদা confirmation প্রয়োজন।");
+        if (typeof password !== "string" || password.length < 12 || password.length > 128) {
+            return bad(res, "পাসওয়ার্ড ১২ থেকে ১২৮ অক্ষরের মধ্যে হতে হবে।");
+        }
+        if (password !== confirmPassword) return bad(res, "দুইটি পাসওয়ার্ড মিলছে না।");
+
+        const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const created = await sql`
+            INSERT INTO admins (name, email, password_hash, role, is_active, updated_at)
+            VALUES (${name}, ${email}, ${passwordHash}, ${role}, TRUE, NOW())
+            RETURNING id, name, email, role, is_active, created_at, updated_at
+        `;
+        return res.status(201).json({
+            success: true,
+            message: "নতুন Admin account তৈরি হয়েছে।",
+            admin: {
+                ...created[0],
+                role: normalizeAdminRole(created[0].role),
+                roleLabel: getAdminRoleLabel(created[0].role)
+            }
+        });
+    } catch (error) {
+        if (error && error.code === "23505") return bad(res, "এই ইমেইল দিয়ে Admin account আগে থেকেই আছে।", 409);
+        console.error("Admin team create error:", error);
+        return bad(res, "Admin account তৈরি করা যায়নি।", 500);
+    }
+});
+
+app.patch("/api/admin/team/:id", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid administrator ID.");
+        const rows = await sql`
+            SELECT id, name, email, role, is_active
+            FROM admins
+            WHERE id = ${req.params.id}
+            LIMIT 1
+        `;
+        if (!rows.length) return bad(res, "Administrator account not found.", 404);
+
+        const existing = rows[0];
+        const name = req.body?.name === undefined ? existing.name : str(req.body.name);
+        const email = req.body?.email === undefined ? existing.email : str(req.body.email).toLowerCase();
+        const role = req.body?.role === undefined ? normalizeAdminRole(existing.role) : normalizeAdminRole(req.body.role);
+        const isActive = req.body?.is_active === undefined ? Boolean(existing.is_active) : req.body.is_active;
+
+        if (name.length < 2 || name.length > 120) return bad(res, "নাম ২ থেকে ১২০ অক্ষরের মধ্যে লিখুন।");
+        if (!EMAIL_REGEX.test(email) || email.length > 255) return bad(res, "সঠিক ইমেইল ঠিকানা লিখুন।");
+        if (!role || !ADMIN_MANAGED_ROLES.has(role)) return bad(res, "সঠিক Admin role নির্বাচন করুন।");
+        if (typeof isActive !== "boolean") return bad(res, "Account status must be true or false.");
+        if (Number(existing.id) === Number(req.admin.id) && (!isActive || role !== normalizeAdminRole(existing.role))) {
+            return bad(res, "নিজের Super Admin role বা active status এখান থেকে পরিবর্তন করা যাবে না।", 409);
+        }
+        if (isSuperAdmin(existing.role) && (role !== "super_admin" || !isActive)) {
+            return bad(res, "Super Admin account এই পেজ থেকে demote বা deactivate করা যাবে না।", 409);
+        }
+
+        const updated = await sql`
+            UPDATE admins
+            SET name = ${name},
+                email = ${email},
+                role = ${role},
+                is_active = ${isActive},
+                updated_at = NOW()
+            WHERE id = ${req.params.id}
+            RETURNING id, name, email, role, is_active, created_at, updated_at
+        `;
+        return res.json({
+            success: true,
+            message: "Admin account update হয়েছে।",
+            admin: {
+                ...updated[0],
+                role: normalizeAdminRole(updated[0].role),
+                roleLabel: getAdminRoleLabel(updated[0].role)
+            }
+        });
+    } catch (error) {
+        if (error && error.code === "23505") return bad(res, "এই ইমেইল দিয়ে অন্য Admin account আছে।", 409);
+        console.error("Admin team update error:", error);
+        return bad(res, "Admin account update করা যায়নি।", 500);
+    }
+});
+
+app.post("/api/admin/team/:id/reset-password", requireAdmin, requireSuperAdmin, async (req, res) => {
+    try {
+        if (!isValidId(String(req.params.id))) return bad(res, "Invalid administrator ID.");
+        const password = req.body?.newPassword;
+        const confirmPassword = req.body?.confirmPassword;
+        if (typeof password !== "string" || password.length < 12 || password.length > 128) {
+            return bad(res, "নতুন পাসওয়ার্ড ১২ থেকে ১২৮ অক্ষরের মধ্যে হতে হবে।");
+        }
+        if (password !== confirmPassword) return bad(res, "দুইটি পাসওয়ার্ড মিলছে না।");
+        const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        const updated = await sql`
+            UPDATE admins
+            SET password_hash = ${passwordHash},
+                updated_at = NOW()
+            WHERE id = ${req.params.id}
+            RETURNING id
+        `;
+        if (!updated.length) return bad(res, "Administrator account not found.", 404);
+        return res.json({
+            success: true,
+            message: "পাসওয়ার্ড পরিবর্তন হয়েছে। আগের session মেয়াদ শেষ হলে বা পরবর্তী request-এ invalid হবে।"
+        });
+    } catch (error) {
+        console.error("Admin team password reset error:", error);
+        return bad(res, "Admin password reset করা যায়নি।", 500);
+    }
+});
+
+
 // =====================================
 // ADMIN CHANGE PASSWORD API
 // =====================================
