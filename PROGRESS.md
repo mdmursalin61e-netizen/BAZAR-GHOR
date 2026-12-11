@@ -63,12 +63,16 @@
 - Verify on a real phone when available; do not infer actual frame rate from CI or server status.
 
 ## Admin Panel + Website Sync — PR #45 (2026-12-11)
-- Branch: `feature/admin-panel-roles-sync`; base is `main` at `7c5c900833815dd52e3ead3234bb62be6a62c33c`. Branch is 29 commits ahead and 0 behind main. Main has not been modified by this work.
-- Implemented: date-range Admin dashboard with database-backed aggregates; role matrix for Super Admin, Manager, Order Staff, and Support Agent; default-deny access for unknown Admin API routes; server-side Admin page access; Admin team management; role-aware navigation; Support Management now directs staff to the real Messages Inbox.
+- Status: Merged and deployed to the BAZAR-GHOR Render web service.
+- PR #45: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/pull/45
+- Merge commit: `3e0df1cab14cb7a120cd967d064be2f03c97e048`.
+- Render deploy: `dep-dce0ps0ae00c73fr7dcg`; Render reports status `live`.
+- Implemented: date-range Admin dashboard with database-backed aggregates; role matrix for Super Admin, Manager, Order Staff, and Support Agent; default-deny handling for unknown Admin API routes; server-side Admin page access; Admin team management; role-aware navigation; Support Management now directs staff to the real Messages Inbox.
 - Added regression tests for role normalization, route/page permissions, unknown routes, destructive operations, and marketplace paths.
-- Fixed the static payment-safety validator to accept the branch's settings-driven Merchant guard (payment must be enabled and a Merchant destination must be configured). This changes validation only; the existing checkout implementation was not modified by this validator fix.
-- VERIFIED on exact PR head `4608a523b41b498d150a644a687b5f53c8544b81`: all three GitHub Actions workflows passed. `npm ci` completed with 0 reported vulnerabilities; `npm test` passed 27/27 tests; `npm run build`, static project validation, PWA manifest validation, lint/typecheck optional steps, and `git diff --check` passed.
-- NOT TESTED: browser/mobile manual role-by-role flows, live Neon database sync/cache behavior, COD/bKash/Nagad real checkout regression, and Render deployment.
-- Migration `009_platform_foundation.sql` remains unapplied and is not part of this Admin PR's required runtime path. Do not apply it to production without a verified Neon backup.
-- PR #45 remains open. No production merge or Render deployment has been performed. Keep deployment separate until live database and payment regression checks are completed.
-- Current branch head: `4608a523b41b498d150a644a687b5f53c8544b81`.
+- VERIFIED on PR head `4e2408a424feee9f1ad5961d237b153c6ffaebfd`: all three GitHub Actions workflows passed. `npm ci` reported 0 vulnerabilities; `npm test` passed 27/27; build/static validation, PWA validation, optional lint/typecheck steps, and `git diff --check` passed.
+- VERIFIED on merge commit `3e0df1cab14cb7a120cd967d064be2f03c97e048`: all three GitHub Actions workflows passed.
+- Render build succeeded; runtime logs report `Database migrations finished.`, `BAZAR GHOR server running on port 10000`, and `Your service is live`.
+- The existing `admins` table already contains the `role` and `is_active` columns used by this feature. No new production schema migration was required for PR #45.
+- Migration `009_platform_foundation.sql` remains unapplied and must not be applied to production without a verified Neon backup.
+- NOT TESTED: browser/mobile manual role-by-role flows, real-world Admin dashboard data review, and COD/bKash/Nagad end-to-end checkout regression. The PR did not modify the existing checkout implementation; CI is not a payment-provider test.
+- No production data was deleted or reset.
