@@ -22,9 +22,9 @@
 
 ## Mobile Performance Patch — included in Phase 1 PR #38
 - Added a touch-device lite rendering stylesheet: hides decorative 3D/WebGL layers, removes continuous animation, blur, filters, heavy shadows, and card tilt on phones.
-- The homepage no longer loads Hero WebGL, the immersive Three.js showcase, 3D card tilt, pointer cursor/ripple, or scroll-reveal motion on either desktop or phone.
-- The homepage uses a single static illustrated banner; admin-managed banners, when enabled, display only the first configured image. Banner records are not deleted.
-- The homepage 5-button mobile bottom navigation and lower blue assurance strip have been removed; account, cart, search, and language controls remain in the top header or normal page flow.
+- The homepage no longer loads Hero WebGL, the immersive Three.js showcase, 3D card tilt, pointer cursor/ripple, scroll-reveal motion, or the heavy 3D theme styles on either desktop or phone.
+- The homepage uses a single static illustrated banner; if Admin custom banners are enabled, only the first configured image is displayed. Banner records are not deleted.
+- The fixed five-button mobile bottom navigation, product-detail bottom dock, and lower blue assurance strip are removed; account, cart and language controls remain in the top appbar, while search stays directly below the brand.
 - Product list renders 12 cards per mobile page and 30 per desktop page, with previous/next controls, responsive image dimensions, lazy loading, skeleton state, and retry after API failure.
 - Added a live category directory after Flash Sale, sourced from the already-loaded real product data.
 - Updated the PWA cache to v63 and removed stale 3D theme/motion assets from its app shell.
@@ -42,12 +42,16 @@
 - Simplified the shared interaction engine to the bilingual language toggle only; no WebGL renderer, requestAnimationFrame loop, cursor, tilt, ripple, or decorative scroll observer is started by it.
 - PWA shell now uses `bazar-ghor-pwa-v63-clean-home` and precaches the new clean-home stylesheet.
 - No production database migration or data mutation is part of this patch. COD/bKash/Nagad checkout and order processing code are untouched.
-- Status: code committed to the feature branch; CI and Render deployment are pending.
+- All three GitHub Actions workflows passed on the feature branch and again on the final main commit 5b9655f.
+- Render reports deploy dep-dcdt12c9v7es73agicc0 as `live`; startup log reports the existing runtime migrations finished and server running on port 10000.
+- NOT TESTED: physical Android/iPhone verification, network/GPU throttling, Lighthouse mobile metrics and measured scroll frame rate.
+- Status: merged through PR #41 and deployed to Render. Main commit: 5b9655f337599306abac518bfb7f80a1b6922507; Render deploy: dep-dcdt12c9v7es73agicc0.
 
 ## GitHub housekeeping
 - One isolated test file was inadvertently committed to main (commit 0552153); it contained only automated test code and did not alter storefront code or database data.
 - Cleanup PR #39 was merged as commit c80c0b9, removing that test file from main and restoring the prior application tree. All three Actions workflows passed on the cleanup merge commit.
 - The same regression tests were included in Phase 1 PR #38.
+- PR #41 added focused regression tests for no bottom bar/promise strip, a single static hero, admin-banner fallback, no 3D/motion loading, retained product pagination, and PWA v63.
 - Phase 1 PR #38 was merged as a3e64baf67ac42367c3c986e3e04d887ee77f84a and deployed successfully to Render.
 - All three GitHub Actions workflows passed on the final pre-merge feature commit and again on the production main merge commit.
 
@@ -56,3 +60,4 @@
 - Configure host-only email credentials to enable password reset.
 - Configure and verify S3-compatible object storage before removing local upload fallback.
 - Continue with the remaining marketplace phases after this mobile release.
+- Verify on a real phone when available; do not infer actual frame rate from CI or server status.

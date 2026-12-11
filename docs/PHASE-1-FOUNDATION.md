@@ -89,3 +89,20 @@ The current feature branch simplifies the homepage and removes decorative 3D wor
 ### Safety and verification
 
 No database migration, product/order/payment record mutation, or checkout logic change is included. COD, bKash, Nagad and order processing remain untouched. CI and Render deployment for this feature branch are pending. Physical Android/iPhone performance profiling and actual scrolling frame-rate measurement remain NOT TESTED until a real device can be exercised.
+## Latest homepage cleanup — PR #41
+
+PR #41 was merged to main as commit `5b9655f337599306abac518bfb7f80a1b6922507` and Render deployment `dep-dcdt12c9v7es73agicc0` reached `live`.
+
+- The homepage now shows one static hero. The admin banner API is still used; only the first configured banner image is displayed. Existing banner records are not deleted.
+- The fixed five-item mobile app navigation, product-detail bottom navigation dock, and lower payment/delivery/returns assurance strip are removed.
+- Account, cart and language controls are in the top appbar; the search field remains immediately below. Search filters are kept near the top rather than as a floating bottom button.
+- Product catalogue is immediately below the hero. Real products, pagination, skeleton/retry, Flash Sale, categories, and normal add-to-cart/checkout handlers remain.
+- Homepage three.js hero/showcase, 3D theme styles, depth/tilt effects, scroll-motion script, ripple/cursor effects and bag-flight animation have been removed from the homepage path.
+- Add-to-cart still calls the original cart handler; only the decorative bag animation is disabled.
+- The shared 3D interaction script was reduced to the bilingual language toggle. PWA cache moved to v63 clean-home and stopped precaching the unused 3D/motion styles.
+
+### Verification
+
+All three GitHub Actions workflows passed on the latest feature branch and the final main commit. Render deploy `dep-dcdt12c9v7es73agicc0` is `live`; logs show the server running on port 10000 and Render reported the service live. No production database migration or data mutation was part of PR #41. COD, bKash, Nagad and checkout code were not changed.
+
+Physical Android/iPhone testing, throttled network/GPU profiling, Lighthouse measurements and actual scroll frame-rate checks remain NOT TESTED. CI success and a live server do not guarantee a specific phone's observed smoothness.
