@@ -3217,7 +3217,8 @@ const SETTING_KEYS = [
     "bkash_number",
     "nagad_number",
     "bkash_payment_enabled",
-    "nagad_payment_enabled"
+    "nagad_payment_enabled",
+    "personalization_enabled"
 ];
 
 async function getSettings(fresh = false) {
@@ -3240,7 +3241,9 @@ async function getSettings(fresh = false) {
         facebook_url: "",
         courier_api_enabled: "false",
         courier_provider: "custom",
-        courier_api_url: ""
+        courier_api_url: "",
+        // Disabled unless an Admin explicitly enables browser-local personalization.
+        personalization_enabled: "false"
     };
 
     for (const row of rows) {
@@ -3276,7 +3279,8 @@ app.get(["/api/settings/public", "/api/settings"], async (req, res) => {
                 contact_email: settings.contact_email,
                 business_address: settings.business_address,
                 business_hours: settings.business_hours,
-                facebook_url: settings.facebook_url
+                facebook_url: settings.facebook_url,
+                personalization_enabled: String(settings.personalization_enabled) === "true"
             }
         });
     } catch (error) {
@@ -11286,6 +11290,12 @@ app.put("/api/admin/settings", requireAdmin, async (req, res) => {
             if (body[field] !== undefined && !["true", "false"].includes(String(body[field]))) {
                 return bad(res, "Payment method toggle value must be true or false.");
             }
+        }
+        if (
+            body.personalization_enabled !== undefined &&
+            !["true", "false"].includes(String(body.personalization_enabled))
+        ) {
+            return bad(res, "Personalization toggle value must be true or false.");
         }
         for (const key of SETTING_KEYS) {
             if (body[key] !== undefined) {
