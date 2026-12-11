@@ -110,3 +110,10 @@
 - Provider stays DISABLED by default. No provider key/model was supplied, so the live assistant response is NOT TESTED and the widget will remain hidden until the owner configures and tests the provider.
 - Added 10 focused unit tests for enablement gates, HTTPS URL checks, catalogue ranking, unmatched products, generic discovery, order-data minimization, provider request, disabled-provider behavior, upstream failure handling and question limits.
 - No database schema changes/migrations, customer/order writes, product-image changes, payment/checkout changes or Render deployment were made.
+## FORM 6 — Shopping Assistant CI verification (2026-12-11)
+- Fixed the initial generic-search regression caused by Bengali Unicode mark tokenization: the assistant tokenizer now normalizes NFC text and removes Unicode format controls before matching tokens.
+- Added regression assertions for generic Bangla and English shopping questions.
+- VERIFIED on branch commit `0822f47971170cf3f1f09d3f5b2d71664cbd26dd`: all three GitHub Actions workflows passed (`BAZAR GHOR CI`, `BAZAR GHOR Futuristic CI`, and `Validate BAZAR GHOR`).
+- `npm test`: 56 tests passed, 0 failed. `npm ci`: 0 vulnerabilities. Production build/project validation, static/PWA checks and lint/typecheck checks passed.
+- Provider remains disabled because no API key/model was supplied. The assistant has not been tested against a live provider. All live browser/device/Lighthouse and role-based E2E checks remain NOT TESTED.
+- The feature branch is still draft PR #49; it has not been merged or deployed. Production remains on `main`.
