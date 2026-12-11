@@ -59,7 +59,7 @@ The mobile storefront now uses a lightweight presentation path on touch devices:
 
 ### Verification limits
 
-CI runs source/static validation and Node regression tests. It does NOT simulate a real Android/iPhone device, throttle a physical network/GPU, or measure real scrolling frame rates. Physical-device testing, mobile Lighthouse profiling, and Render deployment verification remain NOT TESTED. This pull request must be merged and deployed before the live website changes.
+CI runs source/static validation and Node regression tests. It does NOT simulate a real Android/iPhone device, throttle a physical network/GPU, or measure real scrolling frame rates. Render deployment has been verified: deploy `dep-dcdsc3btqb8s739l7dag` for commit `a3e64baf67ac42367c3c986e3e04d887ee77f84a` reached `live`, and the service startup log reported `Your service is live`. Physical-device testing, mobile Lighthouse profiling, and actual mobile frame-rate measurements remain NOT TESTED.
 
 ### Main-branch housekeeping
 
@@ -68,3 +68,8 @@ A single automated-test file was accidentally committed to main in commit 055215
 ## Final Phase 1 CI result
 
 All three GitHub Actions workflows passed on the final mobile-performance feature commit `9cb932e`: foundation Node regression tests, production build/source validation, PWA manifest validation, and patch-format validation all passed. This remains source/CI verification only; physical Android/iPhone tests, throttled-device profiling, real Render deployment, and measured mobile frame rates remain NOT TESTED.
+
+
+## Production deployment
+
+Phase 1 PR #38 was merged into `main` as commit `a3e64baf67ac42367c3c986e3e04d887ee77f84a`. Render deployment `dep-dcdsc3btqb8s739l7dag` reached `live`; startup logs showed the server listening on port 10000, the existing runtime migrations completed, and Render announced that the service was live. The new additive migration `009_platform_foundation.sql` was not applied. The password-reset feature remains disabled until a verified sender is configured; persistent object storage is not configured. No production product/order/customer/payment rows were intentionally deleted or reset.
