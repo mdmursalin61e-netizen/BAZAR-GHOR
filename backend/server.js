@@ -6375,7 +6375,7 @@ app.post("/api/customer/push/test", requireCustomer, async (req, res) => {
              `;
 
              let customerOrders = [];
-             if (req.customer) {
+             if (req.customer && req.body?.include_my_orders === true) {
                  const orders = await sql`
                      SELECT id, order_number, status, payment_status, delivery_status, created_at
                      FROM orders
