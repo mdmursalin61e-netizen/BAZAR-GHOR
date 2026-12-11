@@ -694,3 +694,21 @@
   transform-style: flat !important;
   perspective: none !important;
 }
+
+
+/* BAZAR GHOR mobile scroll: avoid repeated hover/animation paint work. */
+@media (max-width: 760px) {
+  html, body { scroll-behavior: auto !important; }
+  #productList, #flashSaleList { contain: layout style; }
+  .product { contain: layout paint; content-visibility: auto; contain-intrinsic-size: 280px; transition: none !important; }
+  .product:hover { transform: none !important; box-shadow: none !important; }
+  .product-img-wrap img, .product-actions button { transition: none !important; animation: none !important; }
+  .product-img-wrap img { transform: none !important; }
+  .cart-count-animate, .cart-bounce, .add-btn.added { animation: none !important; }
+  .market-section-heading span, .service-icon, .home-category-icon { display: none !important; }
+  .product-loading-state { grid-column: 1 / -1; display:flex; align-items:center; justify-content:center; gap:10px; min-height:48px; color:#526078; font-size:13px; }
+  .product-loading-spinner { width:17px; height:17px; border:2px solid #d8e1ea; border-top-color:#1769aa; border-radius:50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -61,3 +61,13 @@
 - Configure and verify S3-compatible object storage before removing local upload fallback.
 - Continue with the remaining marketplace phases after this mobile release.
 - Verify on a real phone when available; do not infer actual frame rate from CI or server status.
+
+
+## Mobile storefront, language and trust review — branch work (2026-12-11)
+- Branch: `feature/bazar-ghor-mobile-language-trust`, based on current `main` commit `7c5c900833815dd52e3ead3234bb62be6a62c33c`.
+- Already present before this branch: one static hero banner, 2-column mobile product grid, skeleton/error/retry markup, paginated DOM rendering, approved-review-only rating query, search-first header, policy pages, public contact WhatsApp/email fields, and customer account/order flows.
+- Identified mobile risks: public product responses included unused 3D model and 360-frame metadata; search rebuilt the full product grid and Flash Sale cards on every keystroke; product fetching had no timeout or cancellation path.
+- Branch changes: remove unused 3D/360 media metadata from product-list payloads (photo gallery and public product links remain); add cancellable 15-second product loading with explicit loading/error/retry states; debounce product search and avoid rebuilding Flash Sale cards during search; disable mobile card hover/animation work and add layout/paint containment; add owner-editable public business address and hours using existing app_settings key/value storage; link the existing policy pages from the footer; normalize logo cache URLs; add Bangla labels for the requested storefront actions; update regression tests and PWA cache version.
+- No database rows are deleted, no schema migration is added, and COD/bKash/Nagad checkout code is not changed.
+- Policy pages are drafts for owner review; no phone, address or opening hours have been invented. Contact fields remain blank unless the owner enters them in Admin Settings.
+- NOT TESTED: real Android/iPhone devices, Chrome DevTools CPU-throttled profiling, network-throttled browsing, measured scroll frame rate, and full live register/login/search/cart/checkout/tracking/support/supplier/admin journeys. CI/static regression checks do not replace these tests.
