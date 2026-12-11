@@ -1585,6 +1585,7 @@ app.use(
         sql,
         requireAdmin,
         requireSupplier: supplierAuth.requireSupplier,
+        requirePermission,
         clearPublicCache
     })
 );
