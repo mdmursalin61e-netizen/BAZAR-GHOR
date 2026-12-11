@@ -65,3 +65,50 @@ test("object storage stays disabled until all settings exist", () => {
     OBJECT_STORAGE_PUBLIC_BASE_URL: "https://cdn.example.test"
   }), true);
 });
+
+
+test("legacy admin role remains backward-compatible Super Admin access", () => {
+  assert.equal(permissions.normalizeAdminRole("admin"), "super_admin");
+  assert.equal(permissions.normalizeAdminRole("super_admin"), "super_admin");
+  assert.equal(permissions.canAccessAdminApi("admin", "DELETE", "/api/admin/products/1"), true);
+  assert.equal(permissions.canAccessAdminPage("admin", "admin-team.html"), true);
+});
+
+test("Manager role has operational permissions but cannot manage accounts or security", () => {
+  assert.equal(permissions.normalizeAdminRole("manager"), "manager");
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/dashboard-overview"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "PATCH", "/api/admin/products/10"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/audit-logs"), false);
+  assert.equal(permissions.canAccessAdminApi("manager", "POST", "/api/admin/team"), false);
+  assert.equal(permissions.canAccessAdminPage("manager", "settings.html"), true);
+  assert.equal(permissions.canAccessAdminPage("manager", "admin-team.html"), false);
+});
+
+test("Order Staff can handle orders and payment checks but cannot edit the catalogue", () => {
+  assert.equal(permissions.canAccessAdminApi("order_staff", "GET", "/api/admin/orders"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/orders/42/status"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/orders/42/payment-verification"), true);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/products/10"), false);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/settings"), false);
+  assert.equal(permissions.canAccessAdminPage("order_staff", "payments.html"), true);
+  assert.equal(permissions.canAccessAdminPage("order_staff", "products.html"), false);
+});
+
+test("Support Agent can manage support messages but cannot view payments or customer exports", () => {
+  assert.equal(permissions.normalizeAdminRole("support"), "support_agent");
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/messages"), true);
+  assert.equal(permissions.canAccessAdminApi("support_agent", "PATCH", "/api/admin/messages/8/status"), true);
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/payments"), false);
+  assert.equal(permissions.canAccessAdminApi("support_agent", "GET", "/api/admin/customers/export.csv"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "messages.html"), true);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "orders.html"), false);
+});
+
+test("unknown restricted-role endpoints are denied by default and sensitive routes are mapped", () => {
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/unmapped-secret"), false);
+  assert.equal(permissions.canAccessAdminApi("manager", "PATCH", "/api/admin/orders/4/payment-history/archive"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "PATCH", "/api/admin/orders/4/payment-verification"), true);
+  assert.equal(permissions.canAccessAdminApi("manager", "GET", "/api/admin/security-summary"), false);
+  assert.equal(permissions.canAccessAdminApi("order_staff", "PATCH", "/api/admin/team/5"), false);
+  assert.equal(permissions.canAccessAdminPage("support_agent", "admin-team.html"), false);
+});
