@@ -46,3 +46,19 @@ test("PWA refreshes mobile assets and does not cache reset pages", () => {
     assert.match(worker, /\/pages\/forgot-password/);
     assert.match(worker, /\/pages\/password-reset/);
 });
+
+test("home storefront order is products, flash sale, then live categories", () => {
+    const html = read("index.html");
+    const products = html.indexOf('id="products"');
+    const flash = html.indexOf('id="flash-sale"');
+    const categories = html.indexOf('id="home-categories"');
+    assert.ok(products >= 0 && flash > products && categories > flash);
+    assert.match(html, /id="homeCategoryGrid"/);
+    assert.match(html, /renderHomeCategoryDirectory\(allProducts\)/);
+});
+test("desktop-only visual styles do not download on touch devices", () => {
+    const html = read("index.html");
+    assert.match(html, /hero-3d-banners\.css[^>]+media="\(min-width: 761px\)[^"]*pointer: fine"/);
+    assert.match(html, /immersive-product-story\.css[^>]+media="\(min-width: 761px\)[^"]*pointer: fine"/);
+    assert.match(html, /if\(mobileStatic\|\|slides\.length<2/);
+});
