@@ -47,15 +47,21 @@ function getConfig(env = process.env) {
 function tokenize(value) {
     const stopWords = new Set([
         "the", "and", "for", "with", "show", "find", "need", "want",
-        "please", "product", "products", "item", "items", "price", "what", "do", "you", "have", "me", "all", "looking", "available", "list", "sell", "recommend", "suggest", "browse", "catalog", "catalogue",
+        "please", "product", "products", "item", "items", "price", "what", "do", "you", "have", "me", "all", "looking", "available", "list", "sell", "recommend", "suggest", "browse", "catalog", "catalogue", "in", "is", "are", "which", "can", "stock",
         "দেখাও", "দেখান", "কোন", "কী", "কি", "আমাকে", "একটা", "পণ্য",
-        "পণ্যটা", "দাম", "দেখতে", "চাই", "আছে", "হবে", "কিনতে"
+        "পণ্যটা", "দাম", "দেখতে", "চাই", "আছে", "হবে", "কিনতে", "কত", "কীভাবে", "কিভাবে", "আমার", "সব"
     ]);
     return cleanText(value, MAX_QUESTION_LENGTH)
         .toLocaleLowerCase()
         .match(/[\p{L}\p{N}]+/gu) || []
         .filter(token => token.length > 1 && !stopWords.has(token))
         .slice(0, 30);
+}
+
+function finiteNumberOrNull(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
 }
 
 function selectRelevantProducts(products, question, limit = MAX_PRODUCTS) {
@@ -85,11 +91,9 @@ function selectRelevantProducts(products, question, limit = MAX_PRODUCTS) {
                     name,
                     category,
                     description,
-                    price: Number.isFinite(Number(product.price)) ? Number(product.price) : null,
-                    old_price: Number.isFinite(Number(product.old_price)) ? Number(product.old_price) : null,
-                    discount_percent: Number.isFinite(Number(product.discount_percent))
-                        ? Number(product.discount_percent)
-                        : 0,
+                    price: finiteNumberOrNull(product.price),
+                    old_price: finiteNumberOrNull(product.old_price),
+                    discount_percent: finiteNumberOrNull(product.discount_percent) ?? 0,
                     stock_quantity: Number.isFinite(Number(product.stock_quantity))
                         ? Math.max(0, Number(product.stock_quantity))
                         : 0
