@@ -8296,6 +8296,135 @@ app.get("/api/admin/dashboard-stats", requireAdmin, async (req, res) => {
 
 // =====================================
 
+
+app.get("/api/admin/dashboard-overview", requireAdmin, async (req, res) => {
+    try {
+        const isDate = value => typeof value === "string" &&
+            /^\\d{4}-\\d{2}-\\d{2}$/.test(value) &&
+            !Number.isNaN(Date.parse(value + "T00:00:00Z")) &&
+            new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka" }).format(new Date());
+        const from = req.query.from === undefined ? today : String(req.query.from);
+        const to = req.query.to === undefined ? today : String(req.query.to);
+        if (!isDate(from) || !isDate(to) || from > to) {
+            return bad(res, "সঠিক তারিখের সীমা নির্বাচন করুন।");
+        }
+        const daySpan = (Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000;
+        if (daySpan > 366) return bad(res, "একবারে সর্বোচ্চ ৩৬৭ দিনের রিপোর্ট দেখা যাবে।");
+
+        const [summaryRows, dailySales, recentOrders, bestSellers, counts, returnCounts, openMessages] = await Promise.all([
+            sql`
+                SELECT
+                    COUNT(*)::INTEGER AS orders_count,
+                    COALESCE(SUM(total_amount) FILTER (WHERE status NOT IN ('cancelled', 'rejected')), 0)::NUMERIC(14,2) AS sales_amount,
+                    COUNT(*) FILTER (WHERE status = 'pending')::INTEGER AS pending_orders,
+                    COUNT(*) FILTER (WHERE payment_status = 'pending_verification')::INTEGER AS pending_payments,
+                    COUNT(*) FILTER (WHERE status = 'delivered')::INTEGER AS delivered_orders,
+                    COUNT(*) FILTER (WHERE payment_status = 'paid')::INTEGER AS paid_orders
+                FROM orders
+                WHERE COALESCE(is_archived, FALSE) = FALSE
+                  AND COALESCE(is_deleted, FALSE) = FALSE
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+            `,
+            sql`
+                SELECT TO_CHAR(created_at::date, 'YYYY-MM-DD') AS date,
+                       COUNT(*)::INTEGER AS orders,
+                       COALESCE(SUM(total_amount) FILTER (WHERE status NOT IN ('cancelled', 'rejected')), 0)::NUMERIC(14,2) AS sales
+                FROM orders
+                WHERE COALESCE(is_archived, FALSE) = FALSE
+                  AND COALESCE(is_deleted, FALSE) = FALSE
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+                GROUP BY created_at::date
+                ORDER BY created_at::date ASC
+            `,
+            sql`
+                SELECT id, order_number, customer_name, customer_phone, total_amount,
+                       status, payment_status, created_at
+                FROM orders
+                WHERE COALESCE(is_archived, FALSE) = FALSE
+                  AND COALESCE(is_deleted, FALSE) = FALSE
+                  AND created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+                ORDER BY created_at DESC, id DESC
+                LIMIT 10
+            `,
+            sql`
+                SELECT oi.product_id,
+                       COALESCE(oi.product_name, p.name, 'Unknown product') AS product_name,
+                       SUM(oi.quantity)::INTEGER AS quantity_sold,
+                       COALESCE(SUM(oi.line_total), 0)::NUMERIC(14,2) AS sales_amount
+                FROM order_items oi
+                INNER JOIN orders o ON o.id = oi.order_id
+                LEFT JOIN products p ON p.id = oi.product_id
+                WHERE COALESCE(o.is_archived, FALSE) = FALSE
+                  AND COALESCE(o.is_deleted, FALSE) = FALSE
+                  AND o.status NOT IN ('cancelled', 'rejected')
+                  AND o.created_at >= ${from}::date
+                  AND o.created_at < (${to}::date + INTERVAL '1 day')
+                GROUP BY oi.product_id, COALESCE(oi.product_name, p.name, 'Unknown product')
+                ORDER BY quantity_sold DESC, sales_amount DESC
+                LIMIT 5
+            `,
+            sql`
+                SELECT
+                    (SELECT COUNT(*)::INTEGER FROM products
+                        WHERE is_active = TRUE AND COALESCE(is_archived, FALSE) = FALSE) AS active_products,
+                    (SELECT COUNT(*)::INTEGER FROM products p
+                        LEFT JOIN product_stock_thresholds t ON t.product_id = p.id
+                        WHERE p.is_active = TRUE AND COALESCE(p.is_archived, FALSE) = FALSE
+                          AND p.stock_quantity <= COALESCE(t.low_stock_threshold, 5)) AS low_stock_products,
+                    (SELECT COUNT(*)::INTEGER FROM customers
+                        WHERE COALESCE(is_archived, FALSE) = FALSE
+                          AND created_at >= ${from}::date
+                          AND created_at < (${to}::date + INTERVAL '1 day')) AS new_customers
+            `,
+            sql`
+                SELECT
+                    COUNT(*) FILTER (WHERE status NOT IN ('rejected', 'refunded'))::INTEGER AS open_returns,
+                    COUNT(*) FILTER (WHERE status = 'requested')::INTEGER AS requested_returns
+                FROM return_requests
+                WHERE created_at >= ${from}::date
+                  AND created_at < (${to}::date + INTERVAL '1 day')
+            `,
+            sql`
+                SELECT COUNT(*)::INTEGER AS open_messages
+                FROM messages
+                WHERE LOWER(COALESCE(status, 'new')) IN ('new', 'unread', 'open', 'in_progress')
+            `
+        ]);
+
+        const summary = summaryRows[0] || {};
+        const extra = counts[0] || {};
+        const returns = returnCounts[0] || {};
+        const overview = {
+            range: { from, to },
+            orders: Number(summary.orders_count || 0),
+            sales: Number(summary.sales_amount || 0),
+            pendingOrders: Number(summary.pending_orders || 0),
+            pendingPayments: Number(summary.pending_payments || 0),
+            deliveredOrders: Number(summary.delivered_orders || 0),
+            paidOrders: Number(summary.paid_orders || 0),
+            returnsOpen: Number(returns.open_returns || 0),
+            returnsRequested: Number(returns.requested_returns || 0),
+            newCustomers: Number(extra.new_customers || 0),
+            activeProducts: Number(extra.active_products || 0),
+            lowStockProducts: Number(extra.low_stock_products || 0),
+            openMessages: Number(openMessages[0]?.open_messages || 0),
+            dailySales,
+            recentOrders,
+            bestSellers
+        };
+        res.setHeader("Cache-Control", "no-store");
+        return res.json({ success: true, overview });
+    } catch (error) {
+        console.error("Admin dashboard overview error:", error);
+        return bad(res, "ড্যাশবোর্ডের রিপোর্ট লোড করা যায়নি।", 500);
+    }
+});
+
+
 // =====================================================
 // ADMIN CUSTOMERS MANAGEMENT API
 // =====================================================
