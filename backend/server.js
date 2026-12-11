@@ -317,7 +317,7 @@ function setPublicCache(key, data) {
 function clearPublicCache(key) {
     if (key) {
         publicDataCache.delete(key);
-        if (key === "products") {
+        if (key === "products" || key === "categories") {
             for (const cacheKey of publicDataCache.keys()) {
                 if (cacheKey.startsWith("product-feed:")) {
                     publicDataCache.delete(cacheKey);
