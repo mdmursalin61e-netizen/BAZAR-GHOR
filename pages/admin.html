@@ -154,6 +154,9 @@
         const loginForm = document.getElementById("loginForm");
         const loginButton = document.getElementById("loginButton");
         const messageBox = document.getElementById("message");
+        function adminLandingPage(role) {
+            return role === "support_agent" ? "/pages/messages.html" : "/pages/dashboard.html";
+        }
 
         (async function checkExistingSession() {
             try {
@@ -164,7 +167,7 @@
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.success) {
-                        window.location.replace("/pages/dashboard.html");
+                        window.location.replace(adminLandingPage(data.admin?.role));
                     }
                 }
             } catch {
