@@ -9453,14 +9453,14 @@ body{
 <script src="/assets/js/universal-3d-experience.js?v=20261208-mobile-fast-1" defer></script>
   
 <script src="/assets/js/universal-form-experience.js?v=20261208-form-1" defer></script>
-<script src="/assets/js/3d-product-zones.js?v=20261208-zone-1" defer></script>
+
 
 <script>
 (function(){
   "use strict";
   const desktop3D=window.matchMedia("(min-width: 761px) and (hover: hover) and (pointer: fine)").matches;
   if(!desktop3D)return;
-  ["/assets/js/threejs-hero-scene.js?v=20261211-desktop-3d-1","/assets/js/immersive-product-story.js?v=20261211-desktop-3d-1"].forEach(function(src){
+  ["/assets/js/threejs-hero-scene.js?v=20261211-desktop-3d-1","/assets/js/immersive-product-story.js?v=20261211-desktop-3d-1","/assets/js/3d-product-zones.js?v=20261211-desktop-3d-1"].forEach(function(src){
     const script=document.createElement("script");
     script.src=src;
     script.async=false;
