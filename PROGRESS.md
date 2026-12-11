@@ -7,7 +7,7 @@
 - No production data or main-branch files were modified.
 
 ## Phase 1 — Foundation
-- Status: Draft PR #38 open; final mobile-performance changes are in the feature branch. CI for the latest commit is being checked.
+- Status: Draft PR #38 open; mobile-performance changes and regression tests are in the feature branch. The three PR workflows passed on commit d060a9d before the last two test assertions; those two final assertions have not received a separate CI run.
 - Added shared validation and role/permission modules.
 - Added a feature-flagged password-reset API with single-use hashed tokens.
 - Added a Resend-compatible email adapter and customer-facing forgot/reset password pages; the reset flow is feature-flagged and disabled until configured.
@@ -31,8 +31,9 @@
 - NOT TESTED: physical Android/iPhone devices, throttled mobile profiling, Lighthouse/mobile lab scores, and real Render deployment. CI is not proof that a physical phone is now smooth.
 
 ## GitHub housekeeping
-- One isolated test file was inadvertently committed to main (commit 0552153); it contains only automated test code and does not alter storefront code or database data.
-- Cleanup PR #39 removes that test file from main. The same test file is now present on the Phase 1 feature branch and included in PR #38.
+- One isolated test file was inadvertently committed to main (commit 0552153); it contained only automated test code and did not alter storefront code or database data.
+- Cleanup PR #39 was merged as commit c80c0b9, removing that test file from main and restoring the prior application tree. All three Actions workflows passed on the cleanup merge commit.
+- The same test file is now present on the Phase 1 feature branch and included in PR #38.
 - PR #38 remains a draft and has not been merged or deployed.
 - Verified on PR #38: BAZAR GHOR CI, Validate BAZAR GHOR, and BAZAR GHOR Futuristic CI all completed successfully.
 
