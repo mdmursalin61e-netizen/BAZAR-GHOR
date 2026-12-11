@@ -1571,6 +1571,24 @@ app.use("/api/auth", createPasswordResetRouter({
 const supplierAuth = createSupplierAuth({ sql, requireAdmin, jwtSecret: JWT_SECRET });
 app.use("/api", supplierAuth.router);
 
+app.post("/api/supplier/upload-image", supplierAuth.requireSupplier, requirePermission("products:write-own"), imageUploadLimiter, (req, res) => {
+    imageUpload.single("image")(req, res, async (error) => {
+        if (error) return bad(res, error.message || "Seller image upload failed.");
+        if (!req.file) return bad(res, "Please select an image file.");
+        try {
+            await verifyUploadedImage(req.file);
+            const ext = allowedImageTypes[req.file.mimetype];
+            const fileName = "seller-" + String(req.supplier.id) + "-" +
+                Date.now() + "-" + crypto.randomBytes(6).toString("hex") + "." + ext;
+            const stored = await persistUploadedFile(fileName, req.file.buffer, req.file.mimetype);
+            return res.status(201).json({ success: true, url: stored.url });
+        } catch (uploadError) {
+            console.error("Seller image storage failed:", uploadError);
+            return bad(res, "Seller image could not be saved. Check persistent storage configuration.", 503);
+        }
+    });
+});
+
 const marketplaceSellerRouter = createMarketplaceSellerRouter({
     sql,
     requireCustomer,
