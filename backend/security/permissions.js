@@ -16,12 +16,12 @@ const ROLE_PERMISSIONS = Object.freeze({
     ]),
     support_agent: Object.freeze([
         "support:read", "support:reply", "messages:read", "messages:reply",
-        "account:password"
+        "account:password", "account:read"
     ]),
     order_staff: Object.freeze([
         "dashboard:read", "orders:read", "orders:write",
         "payments:read", "payments:verify", "returns:read", "returns:write",
-        "customers:read", "account:password"
+        "customers:read", "account:password", "account:read"
     ]),
     manager: Object.freeze([
         "dashboard:read", "catalog:read", "catalog:write",
@@ -30,7 +30,7 @@ const ROLE_PERMISSIONS = Object.freeze({
         "support:read", "support:write", "messages:read", "messages:reply",
         "sellers:manage", "reviews:moderate", "marketing:manage",
         "settings:read", "settings:write", "reports:read", "reports:export",
-        "account:password"
+        "account:password", "account:read"
     ]),
     admin: Object.freeze(["*"]),
     super_admin: Object.freeze(["*"])
@@ -69,7 +69,8 @@ function getAdminApiPermission(method, requestPath) {
     const verb = String(method || "GET").toUpperCase();
     const path = String(requestPath || "").split("?")[0].replace(/\/+$/, "") || "/";
 
-    if (path === "/api/admin/me" || path === "/api/admin/dashboard-stats" ||
+    if (path === "/api/admin/me") return "account:read";
+    if (path === "/api/admin/dashboard-stats" ||
         path === "/api/admin/dashboard-overview") return "dashboard:read";
     if (path === "/api/admin/change-password") return "account:password";
     if (/^\/api\/admin\/team(?:\/|$)/.test(path)) return "team:manage";
