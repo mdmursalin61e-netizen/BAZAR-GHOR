@@ -147,3 +147,58 @@ body{background:var(--bgh-page)!important;color:var(--bgh-ink)!important}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* Shared design tokens for product, account, seller and Admin surfaces. */
+:root{
+ --bgh-ink:#172b43;--bgh-brand:#f36f21;--bgh-brand-dark:#d95d17;
+ --bgh-surface:#fff;--bgh-page:#f6f7f9;--bgh-line:#e7ebf0;--bgh-muted:#687789;
+ --bgh-radius:12px;--bgh-control-height:42px;
+}
+body:not(:has(.market-header)){
+ font-family:Inter,"Hind Siliguri",Arial,sans-serif!important;
+ background:var(--bgh-page)!important;color:var(--bgh-ink)!important;
+ -webkit-font-smoothing:antialiased;
+}
+body:not(:has(.market-header)) header{
+ background:#fff!important;color:var(--bgh-ink)!important;
+ border-bottom:1px solid var(--bgh-line)!important;
+ box-shadow:0 2px 10px rgba(23,43,67,.055)!important;
+}
+body:not(:has(.market-header)) .container,
+body:not(:has(.market-header)) .page-container,
+body:not(:has(.market-header)) .admin-container{
+ width:min(100% - 32px,1200px)!important;max-width:1200px!important;
+ margin-inline:auto!important;
+}
+body:not(:has(.market-header)) .sidebar,
+body:not(:has(.market-header)) .panel,
+body:not(:has(.market-header)) .card,
+body:not(:has(.market-header)) .content,
+body:not(:has(.market-header)) .form-card,
+body:not(:has(.market-header)) .stat-card,
+body:not(:has(.market-header)) .dashboard-card{
+ border:1px solid var(--bgh-line)!important;border-radius:var(--bgh-radius)!important;
+ box-shadow:0 2px 9px rgba(23,43,67,.035);
+}
+body:not(:has(.market-header)) input:not([type=checkbox]):not([type=radio]),
+body:not(:has(.market-header)) select,
+body:not(:has(.market-header)) textarea{
+ max-width:100%;border:1px solid #dce3eb;border-radius:9px;
+}
+body:not(:has(.market-header)) button,
+body:not(:has(.market-header)) .btn,
+body:not(:has(.market-header)) [role=button]{
+ border-radius:9px;
+}
+body:not(:has(.market-header)) a:focus-visible,
+body:not(:has(.market-header)) button:focus-visible,
+body:not(:has(.market-header)) input:focus-visible,
+body:not(:has(.market-header)) select:focus-visible,
+body:not(:has(.market-header)) textarea:focus-visible{
+ outline:3px solid rgba(243,111,33,.2);outline-offset:2px;
+}
+@media(max-width:650px){
+ body:not(:has(.market-header)) .container,
+ body:not(:has(.market-header)) .page-container,
+ body:not(:has(.market-header)) .admin-container{width:calc(100% - 20px)!important}
+}
