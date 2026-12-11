@@ -51,9 +51,13 @@ function tokenize(value) {
         "দেখাও", "দেখান", "কোন", "কী", "কি", "আমাকে", "একটা", "পণ্য",
         "পণ্যটা", "দাম", "দেখতে", "চাই", "আছে", "হবে", "কিনতে", "কত", "কীভাবে", "কিভাবে", "আমার", "সব"
     ]);
-    return cleanText(value, MAX_QUESTION_LENGTH)
-        .toLocaleLowerCase()
-        .match(/[\p{L}\p{M}\p{N}]+/gu) || []
+    const normalized = cleanText(value, MAX_QUESTION_LENGTH)
+        .normalize("NFC")
+        .replace(/\p{Cf}/gu, "")
+        .toLocaleLowerCase();
+    const tokens = normalized.match(/[\p{L}\p{M}\p{N}]+/gu) || [];
+    return tokens
+        .map(token => token.normalize("NFC"))
         .filter(token => token.length > 1 && !stopWords.has(token))
         .slice(0, 30);
 }
