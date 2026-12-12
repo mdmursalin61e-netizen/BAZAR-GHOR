@@ -82,7 +82,7 @@
 - Added shared `motion-lite.css` / `motion-lite.js` with 220–520 ms timing tokens and transform/opacity-only effects.
 - Motion disables for reduced-motion, Save-Data, device memory at/below 4 GB, CPU cores at/below 4, a finite initial frame sample with a gap over 45 ms, repeated long tasks, and active/recent scrolling.
 - Cart thumbnail flight is attempted only after the existing cart save/render and only when the product image and header cart are visible. Otherwise flight is skipped. Cart count, button feedback and View Cart toast are optional; Buy Now can skip animation.
-- Wishlist and quantity feedback run after successful local state updates. Product reveal is once per card identity when it first intersects the viewport.
+- Wishlist and quantity feedback run after successful local state updates in the homepage drawer and standalone Cart page. Product reveal is once per card identity when it first intersects the viewport.
 - Order success panel and tracking link appear only after the existing `/api/orders` endpoint succeeds; order number comes from its response.
 - Admin Orders compares IDs from successive successful active-order API responses; initial load and archived/hidden views do not trigger false alerts.
 - Added v64 PWA cache assets and source-contract tests. No database writes/migrations, data deletion, image deletion, secrets, dependencies or payment-flow edits.

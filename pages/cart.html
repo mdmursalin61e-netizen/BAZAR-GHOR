@@ -323,6 +323,7 @@
         }
     </style>
 <link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh">
+<link rel="stylesheet" href="/assets/css/motion-lite.css?v=20261212-motion-lite-1>
 <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-crystal-glass-2">
 <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
 <link rel="stylesheet" href="/assets/css/cart-timeline-motion.css?v=20261208-cart-timeline-1">
@@ -537,7 +538,7 @@
                                     −
                                 </button>
 
-                                <strong>${quantity}</strong>
+                                <strong class="bgh-quantity-value" data-bgh-quantity="${escapeHTML(item.id)}">${quantity}</strong>
 
                                 <button
                                     type="button"
@@ -609,6 +610,7 @@
 
             saveCart(cart);
             renderCart();
+            try{window.BazarGhorMotion?.quantityChanged(item.id);}catch(error){/* Optional feedback. */}
         }
 
         function removeItem(index) {
@@ -648,5 +650,6 @@
 
 <script src="/assets/seo.js" defer></script>
 <script src="/assets/js/universal-3d-experience.js?v=20261208-ultra-1" defer></script>
+<script src="/assets/js/motion-lite.js?v=20261212-motion-lite-1" defer></script>
 </body>
 </html>

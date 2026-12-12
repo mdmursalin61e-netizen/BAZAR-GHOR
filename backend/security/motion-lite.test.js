@@ -22,6 +22,9 @@ test("Admin toast is based on newly returned active order IDs",()=>{
 test("PWA v64 precaches versioned motion assets",()=>{
  const worker=read("service-worker.js");assert.match(worker,/bazar-ghor-pwa-v64-motion-lite/);assert.match(worker,/motion-lite\.css\?v=20261212-motion-lite-1/);assert.match(worker,/motion-lite\.js\?v=20261212-motion-lite-1/);
 });
+test("standalone cart quantity control calls optional feedback after render",()=>{
+ const page=read("pages/cart.html");assert.match(page,/class="bgh-quantity-value"/);assert.match(page,/BazarGhorMotion\?\.quantityChanged\(item\.id\)/);assert.match(page,/motion-lite\.js\?v=20261212-motion-lite-1/);
+});
 test("frame sampler is finite and there is no setInterval polling",()=>{
  const js=read("assets/js/motion-lite.js");assert.match(js,/duration:520/);assert.match(js,/frames<5/);assert.doesNotMatch(js,/setInterval\s*\(/);
 });
