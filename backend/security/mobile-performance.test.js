@@ -28,6 +28,20 @@ test("clean storefront removes the fixed bottom app navigation and lower promise
     assert.match(css, /\.promise-bar[\s\S]*?display:\s*none\s*!important/);
 });
 
+test("homepage and all page pipelines use current design and navigation cache keys", () => {
+    const home = read("index.html");
+    const worker = read("service-worker.js");
+    const server = read("backend/server.js");
+    assert.ok(home.includes("responsive-nav.css?v=20261213-form13-nav-2"));
+    assert.ok(home.includes("responsive-primary-nav.js?v=20261213-form13-nav-2"));
+    assert.ok(worker.includes("responsive-nav.css?v=20261213-form13-nav-2"));
+    assert.ok(worker.includes("responsive-primary-nav.js?v=20261213-form13-nav-2"));
+    assert.ok(server.includes("responsive-nav.css?v=20261213-form13-nav-2"));
+    assert.ok(server.includes("responsive-primary-nav.js?v=20261213-form13-nav-2"));
+    assert.ok(home.includes("brand-system.css?v=20261213-form13-theme-1"));
+    assert.ok(home.includes("futuristic-motion-system.css?v=20261213-form13-motion-1"));
+});
+
 test("storefront uses one five-item navigation DOM with a 768px responsive switch", () => {
     const html = read("index.html");
     const css = read("assets/css/responsive-nav.css");
