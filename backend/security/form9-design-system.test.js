@@ -60,6 +60,8 @@ test("customer middleware uses shared responsive nav rather than the old five-bu
     assert.match(server, /BAZAR_GHOR_RESPONSIVE_NAV_V2/);
     assert.match(server, /responsive-primary-nav\.js/);
     assert.match(server, /responsive-nav\.css/);
+    assert.match(server, /injectBazarGhorAdminBrandSystem/);
+    assert.match(read("index.html"), /name="bgh-responsive-nav"/);
     assert.doesNotMatch(server, /data-bazar-nav.*categories/);
     const nav = read("assets/js/responsive-primary-nav.js");
     assert.match(nav, /data-bgh-nav/);
@@ -73,7 +75,7 @@ test("existing order and payment flow handlers remain present", () => {
     assert.match(home, /function submitOrder/);
     assert.match(home, /paymentMethod/);
     assert.match(home, /bKash|Nagad|COD/);
-    assert.match(home, /class="[^"]*\\bmarket-cart\\b/);
+    assert.ok(home.includes('class="bgh-nav-item cart-link market-cart"'));
     assert.match(home, /id="accountBtn"/);
     assert.match(nav, /\/api\/customer\/notifications\/unread-count/);
     assert.doesNotMatch(read("assets/css/brand-system.css"), /prefers-color-scheme/);
