@@ -109,4 +109,7 @@
 - Added targeted logo/name contrast and Admin dashboard identity/status styling. Banner editor now explains the first-three display rule and that extra records are retained.
 - PWA app-shell cache bumped to v65 and includes the new CSS/JS assets.
 - No database migrations, order changes, product image changes, banner record deletions, or COD/bKash/Nagad handler changes are part of this patch.
-- VERIFIED on head `3de495ea`: GitHub Actions workflows passed; `npm test` passed 41/41 (0 failures); `npm ci` reported 0 vulnerabilities; static validation and build checks passed. Full production browser screenshots/physical-device verification and authenticated live API behavior remain to be confirmed before merge/deploy. Render PR preview generation remains disabled.
+- VERIFIED on final current head `b104bf75a61ddb3566d8f1ccd6d30293f7dcd82f`: all three GitHub Actions workflows passed; `npm test` passed 41/41 (0 failures); `npm ci` reported 0 vulnerabilities; production build, static validation and patch-format checks passed. Full production browser screenshots/physical-device verification and authenticated live API behavior remain to be confirmed before merge/deploy. Render PR preview generation remains disabled.
+  - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205628
+  - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205636
+  - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205639
