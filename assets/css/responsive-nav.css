@@ -17,6 +17,7 @@ header:has(.bgh-primary-nav){position:relative;display:flex;align-items:center;g
 header:has(.bgh-primary-nav) .bgh-primary-nav{margin-left:auto}
 header:has(.bgh-primary-nav) .back{display:none!important}
 @media(max-width:768px){
+  .cart-header .header-links{display:none!important}
   html{scroll-padding-top:105px}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;overflow-x:clip}
   .market-header-inner{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:7px!important;padding:7px 10px!important;min-height:0!important}
