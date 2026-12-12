@@ -145,7 +145,8 @@ function providerKey(provider,environment){
 function modelMatchesProvider(provider,model){
  const value=String(model||"");
  if(provider==="gemini")return /^gemini-[A-Za-z0-9._-]+$/i.test(value);
- if(provider==="anthropic")return /^claude-[A-Za-z0-9._-]+$/i.test(value);
+ if(provider==="anthropic")return /^claude-[A-Za-z0-9._-]+$/i.test(value)&&
+  !/^claude-(?:3-5-haiku|3-haiku)(?:-|$)/i.test(value);
  if(provider==="openai")return /^(gpt-|o[1-9])/i.test(value);
  return false;
 }
