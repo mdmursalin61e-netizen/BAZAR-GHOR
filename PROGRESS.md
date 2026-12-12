@@ -120,3 +120,6 @@
 - Bumped shared brand stylesheet URL and PWA cache to v66 to avoid stale cached font/design CSS.
 - Made cart-animation target lookup explicit and ensured the product modal image is used for detail-page Add to Cart. Card Add to Cart keeps using the selected product image. Added desktop-only product-card lift/image zoom and preserved reduced-motion support.
 - The bag animation still only runs after the existing cart is saved and rendered. Direct Buy Now, order submission and COD/bKash/Nagad handlers are unchanged.
+
+- Font cascade check: the final shared stylesheet now marks the Inter/Hind Siliguri font stack `!important` so earlier page-level font declarations do not override the downloaded font family.
+- Final branch head `ffb318c8` passed 44/44 tests, all three GitHub workflows, and the production/static validation checks. No live Render deploy has been run yet.

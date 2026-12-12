@@ -11,7 +11,7 @@
   --bg:var(--bgh-bg);--text:var(--bgh-heading);--muted:var(--bgh-muted);--border:var(--bgh-border);--bgh-tint:#edf6f5;
 }
 html{scroll-behavior:smooth}
-body{color:var(--bgh-heading);background:var(--bgh-bg);font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif;line-height:1.7}
+body{color:var(--bgh-heading);background:var(--bgh-bg);font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif!important;line-height:1.7}
 h1,h2,h3,h4,h5,h6{color:var(--bgh-heading)}
 p,li,td,th,label{color:var(--bgh-body)}
 a{color:var(--bgh-primary)}a:hover{color:var(--bgh-primary-hover)}
