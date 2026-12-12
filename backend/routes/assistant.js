@@ -77,15 +77,30 @@ function extractBudget(message){
  return null;
 }
 function tokenizeProductSearch(message){
- const text=normalizeDigits(message).toLowerCase()
-  .replace(/(?:under|below|less than|within|টাকার মধ্যে|এর মধ্যে|বাজেট)\s*[:：]?\s*\d+/gi," ")
+ const text=normalizeWebsiteQuestion(message)
+  .replace(/(?:under|below|less than|within|টাকার মধ্যে|এর মধ্যে|বাজেট|takar moddhe|takar modhye)\s*[:：]?\s*\d+/gi," ")
   .replace(/\d+\s*(?:টাকার\s*মধ্যে|টাকা|taka|tk)/gi," ")
   .replace(/[৳০-৯0-9]/g," ").replace(/[^\p{L}\p{M}\p{N}\s-]/gu," ");
- const stop=new Set(["আমি","আমার","আমাকে","দিয়ে","দিন","দেখান","দেখাও","দেখতে","একটা","কিছু","খুঁজে","খুঁজুন","পণ্য","জিনিস","মাল","product","products","need","want","under","below","for","the","with","টাকা","টাকার","taka","এর","মধ্যে","কত","কি","কী","এখানে","কোন","কোনটা","কোনটি","ধরনের","আছে","পাওয়া","পাওয়া","যায়","যায়","show","me","what","which","do","you","your","my","is","are","can","available","here","all","any","some","on","in","at","of","and","website","site","sell","selling","offer","please"]);
+ const stop=new Set([
+  "আমি","আমার","আমাকে","আপনি","আপনার","আপনাদের","আমাদের","তোমাদের","এখানে","এখানকার","এই","ওই","এটা","ওটা",
+  "দিয়ে","দিন","দেখান","দেখাও","দেখতে","একটা","কিছু","খুঁজে","খুঁজুন","পণ্য","প্রোডাক্ট","জিনিস","মাল",
+  "product","products","item","items","goods","kind","kinds","type","types","need","want","looking","under","below",
+  "less","than","within","for","the","with","টাকা","টাকার","taka","এর","মধ্যে","কত","কি","কী","কোন","কোনটা","কোনটি",
+  "ধরনের","কেমন","কিরকম","আছে","পাওয়া","পাব","পাবে","পাবেন","যায়","যাবে","করে","করব","করতে","কিনব","কিনতে",
+  "দাম","দামে","price","prices","cost","rate","show","find","search","what","which","who","where","when","why","how",
+  "do","does","you","your","my","is","are","can","available","here","all","any","some","on","in","at","of","and",
+  "website","site","sell","selling","offer","have","has","got","buy","buying","please","this","that","from","there"
+ ]);
  return Array.from(new Set(text.split(/\s+/).filter(function(w){return w.length>1&&!stop.has(w);}))).slice(0,5);
 }
-function wantsProducts(message){return /(পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|খুঁজে|খুঁজুন|দেখান|product|products|gift|গিফট|উপহার|দাম|price|বাজেট|ক্যাটাগরি|ক্যাটালগ|category|catalog|catalogue|sell|selling|offer|কি বিক্রি করেন|কী বিক্রি করেন|কী পাওয়া যায়|কি পাওয়া যায়|টাকার মধ্যে)/i.test(message);}
-function wantsOrderLookup(message){return /(আমার.{0,20}(অর্ডার|পার্সেল|প্যাকেজ|ডেলিভারি)|অর্ডার কোথায়|অর্ডার কোথায়|পার্সেল কোথায়|পার্সেল কোথায়|where.{0,20}(my\\s+)?(order|parcel|package)|my\\s+order|track.*(order|parcel|package)|order.*(status|track)|ট্র্যাক|tracking|অর্ডারের অবস্থা)/i.test(message);}
+function wantsProducts(message){
+ const t=normalizeWebsiteQuestion(message);
+ return /(পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|খুঁজে|খুঁজুন|দেখান|product|products|item|items|goods|gift|গিফট|উপহার|দাম|price|prices|cost|বাজেট|ক্যাটাগরি|ক্যাটালগ|category|catalog|catalogue|brand|brands|ব্র্যান্ড|sell|selling|offer|what.*(sell|product|item|available|buy)|which.*(product|item)|in stock|out of stock|availability|ki bikri|ki pawa|কী.*(পাওয়া|পাব|পাবে|আছে)|কি.*(পাওয়া|পাব|পাবে|আছে)|কী ধরনের|কি ধরনের|কিরকম.*(পণ্য|জিনিস)|টাকার মধ্যে)/i.test(t);
+}
+function wantsOrderLookup(message){
+ const t=normalizeWebsiteQuestion(message);
+ return /(আমার.{0,24}(অর্ডার|পার্সেল|প্যাকেজ|ডেলিভারি)|অর্ডার.*(কোথায়|অবস্থা|স্ট্যাটাস)|পার্সেল.*(কোথায়|কই)|where.{0,24}(my\s+)?(order|parcel|package)|my\s+order|track.*(order|parcel|package)|order.*(status|track)|ট্র্যাক|tracking|অর্ডারের অবস্থা|amar order koi|amar parcel koi)/i.test(t);
+}
 function containsSensitiveData(value){
  const text=String(value||"");
  const passwordValue=/(?:password|passcode|পাসওয়ার্ড|পাসওয়ার্ড)\s*(?:is|:|=|হচ্ছে|হলো|হয়)\s*[^\s,;]{3,}/i.test(text);
@@ -170,9 +185,14 @@ function htmlToText(input){
 }
 
 const SITE_KNOWLEDGE_FILES=[
+ ["index.html","BAZAR GHOR homepage and store overview","/"],
  ["pages/about.html","About BAZAR GHOR","/pages/about.html"],["pages/faq.html","Frequently Asked Questions","/pages/faq.html"],
- ["pages/shop.html","Shop and product catalogue","/pages/shop.html"],["pages/cart.html","Shopping cart and checkout","/pages/cart.html"],
+ ["pages/shop.html","Shop and product catalogue","/pages/shop.html"],["pages/category-products.html","Category product listings","/pages/category-products.html"],
+ ["pages/advanced-product-search.html","Advanced product search and filters","/pages/advanced-product-search.html"],
+ ["pages/cart.html","Shopping cart and checkout","/pages/cart.html"],["pages/apply-coupon.html","Promotional coupons and coupon validation","/pages/apply-coupon.html"],
  ["pages/register.html","Customer and business registration","/pages/register.html"],["pages/my-account.html","Customer account, orders and wishlist","/pages/my-account.html"],
+ ["pages/wishlist.html","Wishlist and saved products","/pages/wishlist.html"],["pages/compare-products.html","Product comparison","/pages/compare-products.html"],
+ ["pages/seller-store.html","Public seller store and followed stores","/pages/seller-store.html"],
  ["pages/track-order.html","Order tracking","/pages/track-order.html"],["pages/customer-support.html","Customer support","/pages/customer-support.html"],
  ["pages/shipping-policy.html","Shipping and delivery information","/pages/shipping-policy.html"],["pages/return-refund-policy.html","Return and refund policy","/pages/return-refund-policy.html"],
  ["pages/privacy-policy.html","Privacy policy","/pages/privacy-policy.html"],["pages/terms.html","Terms and conditions","/pages/terms.html"]
