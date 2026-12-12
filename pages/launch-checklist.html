@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#10243a">
+  <meta name="description" content="BAZAR GHOR launch readiness checklist for administrators.">
+  <title>Launch Readiness | বাজার ঘর Admin</title>
+  <link rel="stylesheet" href="/assets/css/admin-theme.css">
+  <style>
+    :root{--lr-bg:#f3f6fa;--lr-card:#fff;--lr-ink:#1b2d40;--lr-muted:#64758a;--lr-line:#e0e7ef;--lr-green:#176b47;--lr-amber:#895400;--lr-red:#9f3030}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--lr-bg);color:var(--lr-ink);font-family:Inter,'Hind Siliguri',Arial,sans-serif;line-height:1.65}
+    main{width:min(1120px,100% - 28px);margin:28px auto 54px}
+    h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px}
+    h2{font-size:19px;margin:0 0 12px}
+    p{margin:7px 0}
+    .lead{color:var(--lr-muted);margin-bottom:18px}
+    .notice{padding:14px 16px;background:#fff7e7;border:1px solid #efd7a7;border-radius:12px;margin:18px 0}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    article{background:var(--lr-card);border:1px solid var(--lr-line);border-radius:14px;padding:18px;min-width:0}
+    .status{display:inline-flex;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:800;margin-bottom:8px}
+    .partial{color:var(--lr-amber);background:#fff3d7}
+    .notdone{color:var(--lr-red);background:#fde9e9}
+    .done{color:var(--lr-green);background:#e4f4ec}
+    ul{margin:8px 0 0;padding-left:20px}
+    li{margin:5px 0}
+    a{color:#125d93;overflow-wrap:anywhere}
+    .wide{grid-column:1/-1}
+    .foot{font-size:13px;color:var(--lr-muted);margin-top:20px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+    .actions a{display:inline-block;background:#10243a;color:#fff;padding:9px 14px;border-radius:9px;text-decoration:none;font-weight:700}
+    .actions a.secondary{background:#e6edf5;color:#10243a}
+    @media(max-width:700px){main{margin-top:16px}.grid{grid-template-columns:1fr}article{padding:15px}.wide{grid-column:auto}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>BAZAR GHOR — Launch Readiness</h1>
+  <p class="lead">অ্যাডমিনের জন্য লঞ্চ-প্রস্তুতি তালিকা • সর্বশেষ repository audit: ১২ ডিসেম্বর ২০২৬</p>
+  <div class="notice">
+    <strong>গুরুত্বপূর্ণ:</strong> এটি code/repository audit-এর সারাংশ, live launch approval নয়। Production browser-এ সব screen চালিয়ে, বাস্তব ফোনে এবং test payment account দিয়ে প্রতিটি flow যাচাই করা হয়নি। ফাঁকা তথ্য বা অসম্পন্ন পরীক্ষা পূরণ না করে সাইটকে সম্পূর্ণ launch-ready ধরে নেবেন না।
+  </div>
+  <div class="actions">
+    <a href="/pages/dashboard.html">Admin Dashboard</a>
+    <a class="secondary" href="/pages/settings.html">Store Settings</a>
+    <a class="secondary" href="/pages/assistant-management.html">Assistant Settings</a>
+  </div>
+  <section class="grid">
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Storefront ও catalogue</h2>
+      <ul>
+        <li>Homepage, live catalogue, category browsing, cart, account এবং order API code আছে।</li>
+        <li>লাইভ browser-এ link, product detail, cart ও checkout পুরোপুরি পরীক্ষা হয়নি।</li>
+        <li>বর্তমান sitemap-এ মাত্র ৭টি URL আছে; product-specific crawlable URL যাচাই হয়নি।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Mobile performance ও responsive layout</h2>
+      <ul>
+        <li>Mobile pagination, responsive image layout এবং heavy homepage 3D load কমানোর code আছে।</li>
+        <li>360, 390, 768, 1366 ও 1920px-এ final live screenshots, Lighthouse এবং Core Web Vitals রিপোর্ট নেই।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Admin ও role security</h2>
+      <ul>
+        <li>Admin/Super Admin, Manager, Order Staff ও Support Agent role checks এবং protected Admin pages আছে।</li>
+        <li>প্রতিটি role দিয়ে live login/API permission test এবং 2FA পরীক্ষা বাকি।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Design ও cart animation</h2>
+      <ul>
+        <li>Shared brand colors/fonts এবং centre-stage bag animation-এর implementation ও regression tests আছে।</li>
+        <li>বাস্তব browser-এ animation timing, reduced motion, touch ও visual quality পরীক্ষা বাকি। Homepage 3D hero বর্তমানে ইচ্ছাকৃতভাবে disabled।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Alexa assistant</h2>
+      <ul>
+        <li>Bangla/English text assistant, website FAQ/knowledge fallback, catalogue context, own-order verification এবং support handoff code আছে।</li>
+        <li>General AI provider credentials নেই; তাই free-form general AI উত্তর চালু নয়। Browser microphone ও female voice device অনুযায়ী বদলায় এবং phone test বাকি।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Domain, hosting ও reliability</h2>
+      <ul>
+        <li>Render production service deploy হয়েছে; health endpoint আগে থেকেই আছে, এই release-এ /healthz যোগ হয়েছে।</li>
+        <li>নিজস্ব domain নেই; service Free plan-এ Ohio-তে। Render Settings-এ Health Check Path সেট করা বাকি।</li>
+        <li>Free filesystem-এ upload persist করার নিশ্চয়তা নেই; object storage credentials কনফিগার করা হয়নি।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>SEO ও sharing</h2>
+      <ul>
+        <li>Homepage metadata, dynamic product URL (/product/ID), canonical ও Product schema, OG/Twitter product image tags এবং live product sitemap এই branch-এ যোগ হয়েছে।</li>
+        <li>Google XML ও Facebook CSV catalogue feed যোগ হয়েছে; External Merchant/Catalog account-এ feed জমা ও validation এখনো বাকি।</li>
+        <li>Organization schema, custom-domain canonical, Search Console indexing এবং full Rich Results validation মালিকের তথ্য/পরীক্ষার অপেক্ষায়।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status notdone">NOT DONE</span>
+      <h2>Analytics ও paid marketing integrations</h2>
+      <ul>
+        <li>GA4 measurement ID hookup, Meta Pixel/Conversions API, consent workflow এবং source-attributed orders audit করে সক্রিয় করা হয়নি।</li>
+        <li>সব tracking integration credential ও adult owner review ছাড়া disabled রাখতে হবে।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Bangladesh checkout ও payments</h2>
+      <ul>
+        <li>COD order path এবং bKash/Nagad manual transaction verification code আছে।</li>
+        <li>Render-এ merchant number variables পাওয়া যায়নি; official Merchant credentials ছাড়া online payment enable করবেন না।</li>
+        <li>Zone-based division/district/upazila delivery fee, SMS/courier adapter এবং fraud review live-tested নয়।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Security, backup ও monitoring</h2>
+      <ul>
+        <li>Helmet security headers, rate limits, role checks, upload type/size validation এবং database health monitor আছে।</li>
+        <li>নিয়মিত verified off-site backup, restore drill, error monitoring, alerting এবং Admin backup-date dashboard নেই/যাচাই হয়নি।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status partial">PARTLY DONE</span>
+      <h2>Legal ও trust information</h2>
+      <ul>
+        <li>About, FAQ, Privacy, Terms, Delivery এবং Return/Refund pages আছে।</li>
+        <li>Seller policy, verified business contact/address, trade-license details এবং policy text owner/legal review বাকি।</li>
+        <li>বিক্রেতা নীতিমালার noindex খসড়া Admin Dashboard ও storefront footer থেকে পাওয়া যাবে; অনুমোদন না হওয়া পর্যন্ত এটি কার্যকর নীতি নয়।</li>
+        <li>কোনো license number, address বা certification অনুমান করে পূরণ করবেন না।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="status notdone">NOT TESTED</span>
+      <h2>End-to-end launch tests</h2>
+      <ul>
+        <li>Customer, seller ও admin real flows, last-stock concurrency, payment failure, return/refund এবং backup restore এই audit-এ চালানো হয়নি।</li>
+        <li>Live purchase/payment-এ real money ব্যবহার না করে provider sandbox/test account প্রয়োজন।</li>
+      </ul>
+    </article>
+    <article class="wide">
+      <h2>লঞ্চের আগে owner checklist</h2>
+      <ul>
+        <li>নিজস্ব domain যুক্ত করে HTTPS, www/root redirect এবং canonical hostname যাচাই করুন।</li>
+        <li>Render service-এর Health Check Path-এ /healthz দিন (code branch merge/deploy হওয়ার পরে)।</li>
+        <li>Neon backup নিয়ে আলাদা test database-এ restore করে যাচাই করুন; production database-এ trial restore করবেন না।</li>
+        <li>Official Merchant bKash/Nagad account, delivery charge, return rules ও contact details যাচাই না হওয়া পর্যন্ত সংশ্লিষ্ট payment/offer প্রকাশ করবেন না।</li>
+        <li>নিজের ফোনে guest checkout, order tracking, account, customer support, product stock এবং বাংলা typography পরীক্ষা করুন।</li>
+        <li>Customer review চাইবেন শুধু বাস্তব fulfilled order-এর পরে; কখনো fake review, fake stock বা ভুয়া discount দেখাবেন না।</li>
+      </ul>
+    </article>
+  </section>
+  <p class="foot">বিস্তারিত domain, hosting, environment, backup, SEO এবং ৩০ দিনের marketing নির্দেশনা repository-র docs/LAUNCH_READINESS_BN.md ফাইলে আছে। এটি Admin-only page এবং search engine indexing বন্ধ।</p>
+</main>
+</body>
+</html>

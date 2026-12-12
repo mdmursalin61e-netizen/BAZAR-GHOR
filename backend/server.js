@@ -1660,7 +1660,7 @@ app.use(
     })
 );
 
-const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","privacy-policy.html","terms.html","shipping-policy.html","return-refund-policy.html","store-categories.html","category-products.html","cart.html","notifications.html","my-account.html","wishlist.html","track-order.html","register.html","advanced-product-search.html","customer-support.html","my-support-messages.html","order-invoice.html","product-reviews.html","returns.html","compare-products.html","shop.html","apply-coupon.html","push-notification-settings.html"]);
+const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","seller-policy.html","privacy-policy.html","terms.html","shipping-policy.html","return-refund-policy.html","store-categories.html","category-products.html","cart.html","notifications.html","my-account.html","wishlist.html","track-order.html","register.html","advanced-product-search.html","customer-support.html","my-support-messages.html","order-invoice.html","product-reviews.html","returns.html","compare-products.html","shop.html","apply-coupon.html","push-notification-settings.html"]);
 function injectBazarGhorCustomerNavigation(html) {
     if (!html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) {
         const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261212-form9-1">' +
@@ -1713,6 +1713,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "delivery-management.html",
     "inventory-management.html",
     "inventory.html",
+    "launch-checklist.html",
     "marketplace-sellers.html",
     "messages.html",
     "notification-management.html",
@@ -1814,6 +1815,286 @@ app.get("/offline.html", (req, res) => {
     return res.sendFile(path.join(__dirname, "..", "offline.html"));
 });
 
+// Public SEO product pages and merchant feeds. All fields are sourced from active catalogue rows.
+function getPublicBaseUrl() {
+    const raw = str(process.env.APP_BASE_URL) || "https://bazar-ghor.onrender.com";
+    try {
+        const parsed = new URL(raw);
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+            return "https://bazar-ghor.onrender.com";
+        }
+        return parsed.origin;
+    } catch {
+        return "https://bazar-ghor.onrender.com";
+    }
+}
+
+function escapeSeoHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+}
+
+function escapeFeedXml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
+    })[character]);
+}
+
+function absolutePublicAssetUrl(value, baseUrl) {
+    const clean = str(value);
+    if (!clean) return "";
+    try {
+        const parsed = new URL(clean, baseUrl + "/");
+        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+        return parsed.href;
+    } catch {
+        return "";
+    }
+}
+
+async function getPublishedCatalogForFeeds() {
+    const rows = await sql`
+        SELECT
+            p.id,
+            p.name,
+            p.description,
+            CASE
+                WHEN p.discount_enabled = TRUE AND p.discount_percent > 0
+                THEN ROUND(p.price * (1 - p.discount_percent / 100.0), 2)
+                ELSE p.price
+            END AS price,
+            p.stock_quantity,
+            p.image_url,
+            p.image_urls
+        FROM products p
+        WHERE p.is_active = TRUE
+          AND COALESCE(p.is_archived, FALSE) = FALSE
+          AND NOT EXISTS (
+              SELECT 1
+              FROM suppliers marketplace_supplier
+              INNER JOIN marketplace_seller_profiles marketplace_profile
+                  ON marketplace_profile.id = marketplace_supplier.marketplace_seller_profile_id
+              WHERE marketplace_supplier.id = p.supplier_id
+                AND (
+                    marketplace_profile.status <> 'approved'
+                    OR marketplace_supplier.status <> 'active'
+                )
+          )
+        ORDER BY p.id DESC
+    `;
+    const baseUrl = getPublicBaseUrl();
+    return rows.map(row => {
+        const gallery = normalizeImageGallery(row.image_urls, row.image_url);
+        return {
+            id: String(row.id),
+            name: str(row.name),
+            description: String(row.description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
+            price: Number(row.price),
+            stock: Math.max(0, Number(row.stock_quantity) || 0),
+            imageUrl: absolutePublicAssetUrl(gallery[0] || row.image_url, baseUrl),
+            link: baseUrl + "/product/" + encodeURIComponent(String(row.id))
+        };
+    }).filter(product => product.id && product.name && Number.isFinite(product.price) && product.price >= 0 && product.imageUrl);
+}
+
+app.get("/product/:id", async (req, res, next) => {
+    if (!isValidId(String(req.params.id || ""))) return res.status(404).type("text").send("Product not found.");
+    try {
+        const rows = await sql`
+            SELECT
+                p.id,
+                p.name,
+                p.description,
+                CASE
+                    WHEN p.discount_enabled = TRUE AND p.discount_percent > 0
+                    THEN ROUND(p.price * (1 - p.discount_percent / 100.0), 2)
+                    ELSE p.price
+                END AS price,
+                p.stock_quantity,
+                p.image_url,
+                p.image_urls
+            FROM products p
+            WHERE p.id = ${req.params.id}
+              AND p.is_active = TRUE
+              AND COALESCE(p.is_archived, FALSE) = FALSE
+              AND NOT EXISTS (
+                  SELECT 1
+                  FROM suppliers marketplace_supplier
+                  INNER JOIN marketplace_seller_profiles marketplace_profile
+                      ON marketplace_profile.id = marketplace_supplier.marketplace_seller_profile_id
+                  WHERE marketplace_supplier.id = p.supplier_id
+                    AND (
+                        marketplace_profile.status <> 'approved'
+                        OR marketplace_supplier.status <> 'active'
+                    )
+              )
+            LIMIT 1
+        `;
+        if (!rows.length) {
+            res.setHeader("X-Robots-Tag", "noindex, nofollow");
+            return res.status(404).type("text").send("Product not found.");
+        }
+        const product = rows[0];
+        const baseUrl = getPublicBaseUrl();
+        const canonicalUrl = baseUrl + "/product/" + encodeURIComponent(String(product.id));
+        const gallery = normalizeImageGallery(product.image_urls, product.image_url);
+        const imageUrl = absolutePublicAssetUrl(gallery[0] || product.image_url, baseUrl);
+        const productName = str(product.name) || "BAZAR GHOR product";
+        const description = String(product.description || productName).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500);
+        const price = Number(product.price);
+        const inStock = Number(product.stock_quantity) > 0;
+        const title = productName + " | BAZAR GHOR";
+        const jsonLd = {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: productName,
+            description: description,
+            sku: String(product.id),
+            ...(imageUrl ? { image: [imageUrl] } : {}),
+            offers: {
+                "@type": "Offer",
+                url: canonicalUrl,
+                priceCurrency: "BDT",
+                price: Number.isFinite(price) ? price.toFixed(2) : "0.00",
+                availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
+            }
+        };
+        const safeJsonLd = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+        const htmlPath = path.join(__dirname, "..", "index.html");
+        let html = await fs.promises.readFile(htmlPath, "utf8");
+        const replacements = [
+            [/<meta name="description"[^>]*>/i, '<meta name="description" content="' + escapeSeoHtml(description) + '">'],
+            [/<title>[\s\S]*?<\/title>/i, "<title>" + escapeSeoHtml(title) + "</title>"],
+            [/<meta property="og:type"[^>]*>/i, '<meta property="og:type" content="product">'],
+            [/<meta property="og:title"[^>]*>/i, '<meta property="og:title" content="' + escapeSeoHtml(title) + '">'],
+            [/<meta property="og:description"[^>]*>/i, '<meta property="og:description" content="' + escapeSeoHtml(description) + '">'],
+            [/<meta property="og:url"[^>]*>/i, '<meta property="og:url" content="' + escapeSeoHtml(canonicalUrl) + '">'],
+            [/<meta name="twitter:card"[^>]*>/i, '<meta name="twitter:card" content="' + (imageUrl ? "summary_large_image" : "summary") + '">'],
+            [/<meta name="twitter:title"[^>]*>/i, '<meta name="twitter:title" content="' + escapeSeoHtml(title) + '">'],
+            [/<meta name="twitter:description"[^>]*>/i, '<meta name="twitter:description" content="' + escapeSeoHtml(description) + '">'],
+            [/<link rel="canonical"[^>]*>/i, '<link rel="canonical" href="' + escapeSeoHtml(canonicalUrl) + '">']
+        ];
+        for (const [pattern, replacement] of replacements) html = html.replace(pattern, replacement);
+        const imageTags = imageUrl
+            ? '<meta property="og:image" content="' + escapeSeoHtml(imageUrl) + '">' +
+              '<meta name="twitter:image" content="' + escapeSeoHtml(imageUrl) + '">'
+            : "";
+        html = html.replace(/<meta property="og:url"[^>]*>/i, match => match + imageTags);
+        html = html.replace("</head>", '<script id="bazar-product-jsonld" type="application/ld+json">' + safeJsonLd + '</script>\n</head>');
+        res.setHeader("Cache-Control", "no-cache");
+        return res.type("html").send(injectBazarGhorCustomerNavigation(html));
+    } catch (error) {
+        console.error("Public SEO product page error:", error.message);
+        return next(error);
+    }
+});
+
+app.get("/feeds/google-products.xml", async (req, res) => {
+    try {
+        const products = await getPublishedCatalogForFeeds();
+        const baseUrl = getPublicBaseUrl();
+        const items = products.map(product => {
+            const availability = product.stock > 0 ? "in_stock" : "out_of_stock";
+            return "<item>" +
+                "<g:id>" + escapeFeedXml(product.id) + "</g:id>" +
+                "<g:title>" + escapeFeedXml(product.name) + "</g:title>" +
+                "<g:description>" + escapeFeedXml(product.description || product.name) + "</g:description>" +
+                "<g:link>" + escapeFeedXml(product.link) + "</g:link>" +
+                "<g:image_link>" + escapeFeedXml(product.imageUrl) + "</g:image_link>" +
+                "<g:availability>" + availability + "</g:availability>" +
+                "<g:price>" + product.price.toFixed(2) + " BDT</g:price>" +
+                "</item>";
+        }).join("");
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+            '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>' +
+            "<title>BAZAR GHOR Products</title>" +
+            "<link>" + escapeFeedXml(baseUrl) + "</link>" +
+            "<description>Live published products from BAZAR GHOR.</description>" +
+            items + "</channel></rss>";
+        res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+        return res.type("application/rss+xml; charset=utf-8").send(xml);
+    } catch (error) {
+        console.error("Google product feed error:", error.message);
+        return res.status(503).type("text").send("Product feed temporarily unavailable.");
+    }
+});
+
+app.get("/feeds/facebook-products.csv", async (req, res) => {
+    try {
+        const products = await getPublishedCatalogForFeeds();
+        const csvValue = value => '"' + String(value ?? "").replace(/"/g, '""') + '"';
+        const rows = [["id", "title", "description", "availability", "price", "link", "image_link"]];
+        for (const product of products) {
+            rows.push([
+                product.id,
+                product.name,
+                product.description || product.name,
+                product.stock > 0 ? "in stock" : "out of stock",
+                product.price.toFixed(2) + " BDT",
+                product.link,
+                product.imageUrl
+            ]);
+        }
+        const csv = "\uFEFF" + rows.map(row => row.map(csvValue).join(",")).join("\r\n");
+        res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+        res.setHeader("Content-Disposition", 'inline; filename="bazar-ghor-facebook-products.csv"');
+        return res.type("text/csv; charset=utf-8").send(csv);
+    } catch (error) {
+        console.error("Facebook product feed error:", error.message);
+        return res.status(503).type("text").send("Product feed temporarily unavailable.");
+    }
+});
+
+app.get("/sitemap.xml", async (req, res) => {
+    try {
+        const baseUrl = getPublicBaseUrl();
+        const staticPaths = [
+            "/", "/pages/about.html", "/pages/faq.html", "/pages/shop.html",
+            "/pages/shipping-policy.html", "/pages/return-refund-policy.html",
+            "/pages/privacy-policy.html", "/pages/terms.html", "/pages/store-categories.html"
+        ];
+        const products = await getPublishedCatalogForFeeds();
+        const locations = [...new Set([
+            ...staticPaths.map(route => baseUrl + route),
+            ...products.map(product => product.link)
+        ])];
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+            locations.map(location => "<url><loc>" + escapeFeedXml(location) + "</loc></url>").join("") +
+            "</urlset>";
+        res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+        return res.type("application/xml; charset=utf-8").send(xml);
+    } catch (error) {
+        console.error("Sitemap generation error:", error.message);
+        return res.status(503).type("text").send("Sitemap temporarily unavailable.");
+    }
+});
+
+app.get("/robots.txt", (req, res) => {
+    const baseUrl = getPublicBaseUrl();
+    const body = [
+        "User-agent: *",
+        "Allow: /",
+        "",
+        "# Private administration and customer account pages",
+        "Disallow: /pages/admin.html",
+        "Disallow: /pages/admin-security.html",
+        "Disallow: /pages/dashboard.html",
+        "Disallow: /pages/customers.html",
+        "Disallow: /pages/messages.html",
+        "Disallow: /pages/orders.html",
+        "Disallow: /pages/supplier-login.html",
+        "Disallow: /pages/supplier-dashboard.html",
+        "Disallow: /api/",
+        "",
+        "Sitemap: " + baseUrl + "/sitemap.xml",
+        ""
+    ].join("\n");
+    res.setHeader("Cache-Control", "public, max-age=300");
+    return res.type("text/plain; charset=utf-8").send(body);
+});
+
 app.get("/", (req, res, next) => {
     res.setHeader("Cache-Control", "no-cache");
     const homePage = path.join(__dirname, "..", "index.html");
@@ -1827,6 +2108,12 @@ app.get("/", (req, res, next) => {
 // =====================================
 // HEALTH CHECK
 // =====================================
+
+// Lightweight liveness endpoint for Render. It deliberately does not query Neon.
+app.get("/healthz", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ status: "ok" });
+});
 
 app.get("/api/health", (req, res) => {
     res.json({ success: true, message: "Backend is running." });

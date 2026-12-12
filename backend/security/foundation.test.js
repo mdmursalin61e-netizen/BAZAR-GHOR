@@ -2,6 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const validation = require("./validation");
 const permissions = require("./permissions");
 const { hashResetToken } = require("../routes/password-reset");
@@ -139,4 +141,34 @@ test("marketplace router paths are classified for manager seller permissions", (
 test("unknown Admin roles cannot reach the Admin API or pages", () => {
   assert.equal(permissions.canAccessAdminApi("unknown", "GET", "/api/admin/dashboard-stats"), false);
   assert.equal(permissions.canAccessAdminPage("unknown", "dashboard.html"), false);
+});
+
+
+test("launch checklist page is protected behind Admin authorization", () => {
+  const serverSource = fs.readFileSync(path.resolve(__dirname, "../server.js"), "utf8");
+  assert.match(serverSource, /app\.get\(["']\/healthz["']/);
+  assert.match(serverSource, /ADMIN_ONLY_PAGES[\s\S]*?["']launch-checklist\.html["']/);
+  assert.match(serverSource, /app\.use\(["']\/pages["'], \(req, res, next\) => \{[\s\S]*?requireAdminPage\(req, res, next\)/);
+});
+
+
+test("SEO product routes and live merchant feed endpoints exist", () => {
+  const serverSource = fs.readFileSync(path.resolve(__dirname, "../server.js"), "utf8");
+  const homeSource = fs.readFileSync(path.resolve(__dirname, "../../index.html"), "utf8");
+  assert.match(serverSource, /app\.get\(["']\/product\/:id["']/);
+  assert.match(serverSource, /app\.get\(["']\/feeds\/google-products\.xml["']/);
+  assert.match(serverSource, /app\.get\(["']\/feeds\/facebook-products\.csv["']/);
+  assert.match(serverSource, /marketplace_profile\.status <> 'approved'/);
+  assert.ok(serverSource.includes('"@type": "Product"'));
+  assert.ok(homeSource.includes("window.location.pathname.match(/^\\/product\\/(\\d+)\\/?$/)"));
+  assert.ok(homeSource.includes("product-share-actions"));
+  assert.ok(homeSource.includes("https://wa.me/"));
+  assert.ok(homeSource.includes("facebook.com/sharer/sharer.php"));
+  assert.ok(homeSource.includes("navigator.share"));
+  assert.match(serverSource, /app\.get\(["']\/sitemap\.xml["']/);
+  assert.match(serverSource, /app\.get\(["']\/robots\.txt["']/);
+  const sellerPolicy = fs.readFileSync(path.resolve(__dirname, "../../pages/seller-policy.html"), "utf8");
+  assert.match(sellerPolicy, /name="robots" content="noindex,nofollow"/);
+  assert.match(sellerPolicy, /পর্যালোচনাধীন খসড়া/);
+  assert.ok(homeSource.includes("/pages/seller-policy.html"));
 });
