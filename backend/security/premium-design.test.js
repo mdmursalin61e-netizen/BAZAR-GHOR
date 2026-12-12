@@ -128,7 +128,7 @@ test("legacy public and seller HTML pages receive the same premium theme after a
     assert.ok(adminGuard >= 0 && adminRenderer > adminGuard);
     assert.ok(genericRenderer > adminRenderer && staticPages > genericRenderer);
     assert.ok(server.includes("if (!fileName.endsWith('.html')) return next();"));
-    assert.ok(server.includes('return res.type("html").send(injectBazarGhorPremiumDesignSystem(html));'));
+    assert.ok(server.includes("return res.type('html').send(injectBazarGhorPremiumDesignSystem(html));"));
     assert.ok(server.includes("if (error.code === 'ENOENT') return next();"));
 });
 
