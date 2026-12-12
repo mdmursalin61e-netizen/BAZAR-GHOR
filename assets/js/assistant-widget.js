@@ -239,6 +239,7 @@
   setBusy(true);
   try{
    const result=await api("/",{message:message,sessionId:sessionId,history:history.slice(-6),language:language});
+   if(result.sensitiveInput){addTextMessage("assistant",result.reply);setBusy(false);return;}
    history.push({role:"user",content:message},{role:"assistant",content:result.reply});
    history=history.slice(-8);
    addTextMessage("assistant",result.reply);
