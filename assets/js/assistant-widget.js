@@ -248,6 +248,7 @@
  }
  function configureVoice(){
   const Mic=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!config||!config.voiceEnabled){$("bghAssistantMic").hidden=true;$("bghAssistantMicInfo").textContent="Voice বন্ধ আছে; লিখে প্রশ্ন করুন।";return;}
   const premium=Boolean(config&&config.premiumVoiceAvailable);
   if(!Mic){$("bghAssistantMic").hidden=true;$("bghAssistantMicInfo").textContent="এই ব্রাউজারে voice input নেই; লিখে প্রশ্ন করুন।";return;}
   const hasBanglaVoice=premium||Boolean(selectBanglaVoice());
@@ -281,14 +282,30 @@
   const fab=$("bghAssistantFab"),panel=$("bghAssistantPanel");
   const important=document.querySelectorAll(".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar");
   if(!("IntersectionObserver" in window)||!important.length)return;
-  let count=0;
+  const visibleNodes=new Set();
   const observer=new IntersectionObserver(function(entries){
-   entries.forEach(function(entry){count+=entry.isIntersecting?1:-1;});
-   const visible=count>0;
+   entries.forEach(function(entry){if(entry.isIntersecting)visibleNodes.add(entry.target);else visibleNodes.delete(entry.target);});
+   const visible=visibleNodes.size>0;
    fab.hidden=visible;
    if(visible&&panelOpen)togglePanel(false);
   },{threshold:.08});
-  important.forEach(function(node){observer.observe(node);});
+  const observed=new WeakSet();
+  function observeNode(node){
+   if(!(node instanceof Element)||observed.has(node))return;
+   if(node.matches(".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar")){
+    observed.add(node);observer.observe(node);
+   }
+   node.querySelectorAll&&node.querySelectorAll(".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar").forEach(function(child){
+    if(!observed.has(child)){observed.add(child);observer.observe(child);}
+   });
+  }
+  important.forEach(observeNode);
+  if("MutationObserver" in window){
+   const mutations=new MutationObserver(function(records){
+    records.forEach(function(record){record.addedNodes.forEach(observeNode);});
+   });
+   mutations.observe(document.body,{childList:true,subtree:true});
+  }
  }
  function setupEvents(root){
   $("bghAssistantFab").addEventListener("click",function(){togglePanel();});
@@ -345,7 +362,8 @@
   if(tokenPresent){$("bghAssistantHuman").textContent="মানুষের সঙ্গে কথা বলুন · Support Ticket";}
   keyButtonsObserver();
   if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){
-   if(!config.premiumVoiceAvailable&&!selectBanglaVoice())$("bghAssistantMic").hidden=true;
+   if(!config.voiceEnabled||(!config.premiumVoiceAvailable&&!selectBanglaVoice()))$("bghAssistantMic").hidden=true;
+   else if(window.SpeechRecognition||window.webkitSpeechRecognition)$("bghAssistantMic").hidden=false;
   };
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
