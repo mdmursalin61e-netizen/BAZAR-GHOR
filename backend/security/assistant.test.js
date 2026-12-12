@@ -59,6 +59,13 @@ test("budget parsing recognises English and Bangla amounts", () => {
     assert.equal(assistant.extractBudget("show me a gift"), null);
 });
 
+test("product discovery ignores question phrasing so broad catalogue questions show live items", () => {
+    assert.deepEqual(assistant.tokenizeProductSearch("এখানে কী কী ধরনের পণ্য পাওয়া যায়?"), []);
+    assert.deepEqual(assistant.tokenizeProductSearch("Show me products available here"), []);
+    assert.equal(assistant.classifyWebsiteIntent("What can I do here?"), "overview");
+    assert.equal(assistant.classifyWebsiteIntent("How do I order from here?"), "checkout");
+});
+
 test("product query tokenization removes budget words and numeric amounts", () => {
     const tokens = assistant.tokenizeProductSearch("৫০০ টাকার মধ্যে উপহার খুঁজে দিন");
     assert.ok(tokens.includes("উপহার"));
