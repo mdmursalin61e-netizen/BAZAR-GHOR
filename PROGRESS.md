@@ -184,3 +184,11 @@
 - No database migration, database data, product image, cart, checkout, order, account, seller or COD/bKash/Nagad payment logic was changed.
 - **Provider blocker remains:** Render has no AI or Azure Speech provider credentials. Browser speech recognition plus text API requests are not a WebRTC real-time voice service. No real-time provider session, premium neural female voice, or generalized AI answer is claimed as working until an eligible provider is approved/configured by the responsible adult site owner.
 - **Not physically verified:** Android Chrome/iPhone Safari microphone, mute behaviour, audio playback, and the live minimized dock on an actual phone. Automated regression checks and production smoke checks are required before claiming those devices work.
+
+
+## FORM 17 — Public mixed-age AI provider safety gate
+- Removed Gemini and Anthropic from provider selection and automatic fallback for this public mixed-age shopping site. The backend now only considers OpenAI and requires both a server-side `OPENAI_API_KEY` and `PUBLIC_ASSISTANT_AI_APPROVED=true`; the gate defaults off when absent.
+- Updated the Assistant Admin panel to make the disabled approval gate visible and to explain that the responsible adult site owner must first verify parental/guardian consent, appropriate under-18 safeguards, privacy and applicable law. No browser-visible key or database change was made.
+- Current Render environment does not contain the OpenAI key or approval flag; therefore public general AI remains off and verified website/catalogue fallback remains available. The code does not activate AI by itself.
+- Provider terms checked: Gemini's API terms prohibit API clients likely to be accessed by under-18s; OpenAI's Services Agreement prohibits allowing minors without parent/guardian consent and its developer guidance requires additional under-18 safeguards. These are reasons to leave the gate closed until compliance is genuinely implemented and reviewed.
+- Hardened mute handling by aborting recognition where supported, ignoring late recognition results while muted/ended, and refreshing the visible call status when recognition ends.
