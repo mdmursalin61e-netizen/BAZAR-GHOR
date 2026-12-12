@@ -504,3 +504,31 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-female-bargein-1/);
     assert.match(worker, /bazar-ghor-pwa-v77-alexa-female-bargein/);
 });
+
+
+test("Alexa recognizes natural Bangla and English greetings without treating them as site follow-ups", () => {
+    assert.equal(assistant.isConversationalGreeting("Hi, how are you?"), true);
+    assert.equal(assistant.isConversationalGreeting("হাই, কেমন আছেন?"), true);
+    assert.equal(assistant.isConversationalGreeting("আসসালামু আলাইকুম"), true);
+    assert.equal(assistant.isConversationalGreeting("How do I order?"), false);
+    assert.match(assistant.sanitizeConfig({}).greeting, /Alexa/);
+    assert.equal(
+        assistant.contextualizeAssistantQuestion({
+            message: "হাই, কেমন আছেন?",
+            history: [{ role: "user", content: "How do I order from BAZAR GHOR?" }]
+        }),
+        "হাই, কেমন আছেন?"
+    );
+});
+
+test("Alexa answers product-count questions from supplied live totals rather than sample product results", () => {
+    const result = assistant.buildWebsiteKnowledgeReply(
+        "এই ওয়েবসাইটে মোট কত প্রোডাক্ট আছে?",
+        { productCount: 247, inStockProductCount: 196, categoryCount: 12, products: [], categories: [], websiteKnowledge: [] },
+        "bn"
+    );
+    assert.match(result.text, /২৪৭টি সক্রিয় ও প্রকাশিত পণ্য/);
+    assert.match(result.text, /১৯৬টি পণ্য বর্তমানে স্টকে/);
+    assert.match(result.text, /১২টি সক্রিয় ক্যাটাগরি/);
+    assert.equal(result.unanswered, false);
+});
