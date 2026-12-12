@@ -149,3 +149,12 @@
 - Updated the Admin connection-key guidance and provider resolver regression tests.
 - Existing store, checkout, order, payment, database and support-ticket business logic is unchanged.
 - **Not verified:** real external provider requests and spoken female voice. Render currently has no OpenAI, Anthropic, Gemini or Azure Speech credentials, so real AI/TTS calls cannot be exercised until the responsible site owner provisions credentials.
+
+
+## FORM 14 — Website-aware assistant knowledge fallback
+- Added a cached public-page knowledge index for About, FAQ, Shop, Cart, Registration, Customer Account, Order Tracking, Customer Support, Shipping, Return/Refund, Privacy and Terms pages. Admin/private pages are excluded.
+- Added recognition for alternate Bangla/English questions about site overview, catalogue, checkout, account, tracking, wishlist, business stores, support, delivery, payment, returns, privacy and terms.
+- When no AI Provider key is configured, website-specific questions now use published pages and verified live catalogue/category/payment/delivery data rather than the generic AI-not-connected response.
+- Open-ended questions outside the website knowledge base still require a real AI Provider credential; unknown facts are not fabricated. Existing order, purchase, payment and support flows are unchanged.
+- Added tests for alternate phrasings, website fallback without provider credentials and public-page retrieval.
+- Real production browser/database end-to-end tests are not claimed as passed.
