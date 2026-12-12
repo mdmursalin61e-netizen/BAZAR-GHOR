@@ -287,9 +287,9 @@ Known existing setting:
 | Repository tree, PROGRESS.md and merged PR history review | PASS |
 | Render service plan/region/deploy and direct env-name audit | PASS |
 | /api/health and /api/health/db source check | PASS |
-| New /healthz code regression test | PENDING CI |
-| Admin-only launch-checklist route regression test | PENDING CI |
-| npm test / npm run build on this branch | PENDING CI |
+| New /healthz code regression test | PASS (99/99 automated tests) |
+| Admin-only launch-checklist route regression test | PASS (99/99 automated tests) |
+| npm test / npm run build on final branch head | PASS (npm test 99/99; build/static validation passed) |
 | Live homepage/browser console/external link crawl | NOT TESTED |
 | 360/390/768/1366/1920 live responsive screenshots | NOT TESTED |
 | Customer/seller/admin end-to-end role tests | NOT TESTED |
@@ -299,4 +299,4 @@ Known existing setting:
 | Core Web Vitals before/after and staging load test | NOT TESTED |
 | Real device microphone/voice test | NOT TESTED |
 
-This is a staged release proposal. Keep the PR unmerged until CI passes and account-dependent checks have been completed by the responsible site owner.
+Final head automated checks: PASS — BAZAR GHOR CI run 48985429161, BAZAR GHOR Futuristic CI run 48985429219, and Validate BAZAR GHOR run 48985429183. npm ci found 0 vulnerabilities; 99/99 tests passed; 78 HTML pages and 111 JavaScript files/inline scripts passed static validation. These checks do not replace real-device, customer-role, payment-sandbox, backup-restore or load tests. Keep the PR unmerged until the responsible adult site owner completes the account-dependent/legal/device checks.
