@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BAZAR GHOR — AI Assistant Management</title>
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
+<link rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form11-fonts-1">
+<style>
+*{box-sizing:border-box}body{background:#f2f6fa;color:#173347;font-family:Inter,"Hind Siliguri",Arial,sans-serif}
+.asst-admin{max-width:1240px;margin:0 auto;padding:22px}
+.asst-admin-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.asst-admin-head h1{margin:0;font:800 25px "Hind Siliguri",Inter,sans-serif;color:#123d55}
+.asst-admin-head p{margin:5px 0 0;color:#617687;font-size:12px}
+.asst-actions{display:flex;gap:8px;flex-wrap:wrap}
+.asst-btn{border:0;border-radius:10px;padding:10px 14px;background:#145d68;color:#fff;font-weight:800;cursor:pointer}
+.asst-btn.secondary{background:#e7eff2;color:#194a5b;border:1px solid #d3e1e6}
+.asst-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.asst-card{min-width:0;padding:17px;border:1px solid #dce6eb;border-radius:16px;background:#fff;box-shadow:0 7px 20px rgba(12,43,65,.055)}
+.asst-card.full{grid-column:1/-1}
+.asst-card h2{margin:0 0 12px;font:800 17px "Hind Siliguri",Inter,sans-serif;color:#15485b}
+.asst-card p,.asst-hint{font:500 12px/1.55 "Hind Siliguri",Inter,sans-serif;color:#607582}
+.asst-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.asst-field{min-width:0}
+.asst-field.full{grid-column:1/-1}
+.asst-field label{display:block;margin:0 0 5px;color:#314f60;font:700 12px "Hind Siliguri",Inter,sans-serif}
+.asst-field input,.asst-field select,.asst-field textarea{width:100%;min-height:40px;border:1px solid #cbdbe1;border-radius:9px;background:#fbfdfe;padding:9px 10px;color:#17394c;font:500 13px Inter,"Hind Siliguri",sans-serif}
+.asst-field textarea{min-height:110px;resize:vertical;line-height:1.5}
+.asst-toggle-list{display:grid;gap:10px}
+.asst-toggle{display:flex;align-items:center;gap:9px;font:700 13px "Hind Siliguri",Inter,sans-serif;color:#315363}
+.asst-toggle input{width:18px;height:18px;accent-color:#126a68}
+.asst-status-row{display:flex;gap:8px;flex-wrap:wrap}
+.asst-state{border:1px solid #dce5e9;border-radius:99px;background:#f7fafb;padding:6px 10px;font:700 11px "Hind Siliguri",Inter,sans-serif;color:#47616e}
+.asst-state.ok{background:#eaf7ef;border-color:#bfe0c9;color:#17653b}
+.asst-state.off{background:#fff3e9;border-color:#f2d6bd;color:#8a4d18}
+.asst-usage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.asst-metric{padding:11px;border:1px solid #e0eaed;border-radius:12px;background:#f8fbfc}
+.asst-metric small{display:block;color:#647b86;font:600 11px "Hind Siliguri",Inter,sans-serif}
+.asst-metric strong{display:block;margin-top:4px;color:#173e53;font:800 21px Inter,"Hind Siliguri",sans-serif}
+.asst-note{margin:10px 0 0;padding:10px 12px;border-left:3px solid #d69a46;border-radius:8px;background:#fff7ec;color:#76532a;font:500 12px/1.5 "Hind Siliguri",Inter,sans-serif}
+.asst-result{margin-top:10px;min-height:24px;white-space:pre-wrap;color:#1b5c48;font:600 12px/1.6 "Hind Siliguri",Inter,sans-serif}
+.asst-log-table{width:100%;border-collapse:collapse;font-size:12px}
+.asst-log-table th,.asst-log-table td{padding:9px;border-bottom:1px solid #e5edf0;text-align:left;vertical-align:top}
+.asst-log-table th{color:#365563;background:#f7fafb}
+.asst-log-table td{color:#465e6a;max-width:420px;white-space:pre-wrap;overflow-wrap:anywhere}
+.asst-scroll{overflow:auto;max-height:460px}
+.asst-columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.asst-list{margin:0;padding-left:20px;color:#526a77;font:500 12px/1.65 "Hind Siliguri",Inter,sans-serif}
+@media(max-width:800px){.asst-grid{grid-template-columns:1fr}.asst-card.full{grid-column:auto}.asst-usage{grid-template-columns:repeat(2,minmax(0,1fr))}.asst-admin{padding:14px}.asst-columns{grid-template-columns:1fr}}
+@media(max-width:520px){.asst-admin-head{align-items:flex-start;flex-direction:column}.asst-form-grid{grid-template-columns:1fr}.asst-field.full{grid-column:auto}.asst-log-table{min-width:720px}}
+</style>
+</head>
+<body>
+<main class="asst-admin">
+ <header class="asst-admin-head">
+  <div><h1>🧠 AI Shopping Assistant</h1><p>বাংলা ও English · Voice + Text · FAQ fallback · Support handoff</p></div>
+  <div class="asst-actions"><a class="asst-btn secondary" href="/pages/dashboard.html">← Dashboard</a><button class="asst-btn" id="asstReload" type="button">Refresh</button></div>
+ </header>
+ <div id="asstGlobalStatus" class="asst-result" role="status">Assistant settings লোড হচ্ছে…</div>
+ <section class="asst-grid">
+  <article class="asst-card">
+   <h2>Assistant Controls</h2>
+   <div class="asst-toggle-list">
+    <label class="asst-toggle"><input type="checkbox" id="assistant_enabled"> Assistant চালু</label>
+    <label class="asst-toggle"><input type="checkbox" id="voice_enabled"> Browser voice চালু</label>
+    <label class="asst-toggle"><input type="checkbox" id="premium_voice_enabled"> Azure Premium voice চালু</label>
+   </div>
+   <div class="asst-field" style="margin-top:14px"><label for="greeting">Greeting</label><input id="greeting" maxlength="300"></div>
+   <div class="asst-field" style="margin-top:11px"><label for="quick_replies">Quick replies (প্রতি লাইনে একটি)</label><textarea id="quick_replies" rows="5"></textarea></div>
+   <div class="asst-field" style="margin-top:11px"><label for="tone">Assistant tone</label><select id="tone"><option value="warm">Warm</option><option value="friendly">Friendly</option><option value="formal">Formal</option><option value="concise">Concise</option></select></div>
+   <div class="asst-field" style="margin-top:11px"><label for="human_working_hours">Human Support working hours</label><input id="human_working_hours" maxlength="200"></div>
+  </article>
+  <article class="asst-card">
+   <h2>AI Provider</h2>
+   <div class="asst-field"><label for="provider">Provider</label><select id="provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option></select></div>
+   <div class="asst-field" style="margin-top:11px"><label for="model">Model name</label><input id="model" maxlength="100" placeholder="gpt-4o-mini"></div>
+   <div class="asst-note">API key এই Admin পেজে দেওয়া যাবে না। Render → Environment-এ key যোগ করতে হবে। Browser-এ key পাঠানো হয় না। Key না থাকলে FAQ matcher চালু থাকবে।</div>
+   <h2 style="margin-top:16px">Server credential status</h2>
+   <div class="asst-status-row" id="providerStatuses">লোড হচ্ছে…</div>
+   <h2 style="margin-top:16px">Optional Azure Voice</h2>
+   <div class="asst-form-grid">
+    <div class="asst-field full"><label for="voice_name">Bangla Neural voice</label><select id="voice_name"><option value="bn-BD-NabanitaNeural">bn-BD-NabanitaNeural (Bangladesh female)</option><option value="bn-BD-PradeepNeural">bn-BD-PradeepNeural</option><option value="bn-IN-TanishaaNeural">bn-IN-TanishaaNeural (India female)</option><option value="bn-IN-BashkarNeural">bn-IN-BashkarNeural</option></select></div>
+    <div class="asst-field"><label for="voice_rate">Voice speed (%)</label><input type="number" id="voice_rate" min="-20" max="20"></div>
+    <div class="asst-field"><label for="voice_pitch">Voice pitch (st)</label><input type="number" id="voice_pitch" min="-10" max="10"></div>
+   </div>
+   <p class="asst-hint">Azure voice শুধু AZURE_SPEECH_KEY ও AZURE_SPEECH_REGION Render-এ থাকলে এবং উপরের toggle চালু করলে ব্যবহার হবে।</p>
+  </article>
+  <article class="asst-card full">
+   <h2>Privacy, limits and usage caps</h2>
+   <div class="asst-form-grid">
+    <div class="asst-field"><label for="retention_days">Conversation retention (days)</label><input type="number" id="retention_days" min="1" max="365"></div>
+    <div class="asst-field"><label for="monthly_ai_cap">Maximum AI requests / month (0 = disable paid AI)</label><input type="number" id="monthly_ai_cap" min="0" max="100000"></div>
+    <div class="asst-field"><label for="monthly_voice_char_cap">Maximum Azure voice characters / month</label><input type="number" id="monthly_voice_char_cap" min="0" max="10000000"></div>
+    <div class="asst-field"><label for="monthly_spend_limit_usd">Monthly spend cap (USD; based on reported cost)</label><input type="number" id="monthly_spend_limit_usd" min="0" step="0.01"></div>
+    <div class="asst-field full"><label for="banned_topics">Banned topics/keywords (প্রতি লাইনে একটি)</label><textarea id="banned_topics" rows="3"></textarea></div>
+   </div>
+   <div class="asst-note">AI request cap ও Azure character cap server-side hard limit। Provider-এর প্রকৃত বিল স্বয়ংক্রিয়ভাবে পড়া হয় না; নিচে provider billing থেকে পাওয়া USD cost হাতে update করতে হবে। Conversation retention সীমা পেরোলে সার্ভার দৈনিক cleanup করে।</div>
+  </article>
+  <article class="asst-card full">
+   <h2>Knowledge editor — Admin FAQs</h2>
+   <p>FAQ JSON-এ question, answer এবং keywords রাখুন। Custom FAQ-এর উত্তরেও বাস্তব পলিসি/স্টোর তথ্য ব্যবহার করুন।</p>
+   <div class="asst-field"><label for="faqs">FAQ JSON</label><textarea id="faqs" rows="13" spellcheck="false"></textarea></div>
+   <div class="asst-note">কোনো price, stock বা delivery fee এখানে hardcode করবেন না; live product/stock, app_settings, coupon ও policy data সরাসরি server থেকে নেওয়া হয়।</div>
+  </article>
+  <article class="asst-card">
+   <h2>Test console</h2>
+   <div class="asst-field"><label for="asstTestQuestion">প্রশ্ন লিখে পরীক্ষা করুন</label><textarea id="asstTestQuestion" rows="3" maxlength="500" placeholder="যেমন: ৫০০ টাকার মধ্যে একটা গিফট দেখাও"></textarea></div>
+   <button class="asst-btn" id="asstTest" type="button">Test Assistant</button>
+   <div id="asstTestResult" class="asst-result" role="status"></div>
+  </article>
+  <article class="asst-card">
+   <h2>Monthly usage</h2>
+   <div class="asst-usage">
+    <div class="asst-metric"><small>AI requests</small><strong id="usageAi">0</strong></div>
+    <div class="asst-metric"><small>Voice characters</small><strong id="usageVoice">0</strong></div>
+    <div class="asst-metric"><small>Prompt tokens</small><strong id="usagePrompt">0</strong></div>
+    <div class="asst-metric"><small>Completion tokens</small><strong id="usageCompletion">0</strong></div>
+   </div>
+   <div class="asst-field" style="margin-top:12px"><label for="reportedCostUsd">Provider-এর actual bill (USD)</label><input id="reportedCostUsd" type="number" min="0" step="0.01"></div>
+   <button class="asst-btn secondary" id="asstSaveCost" type="button" style="margin-top:9px">Save reported cost</button>
+   <p class="asst-hint">এই cost number Provider billing থেকে নিয়ে Admin হাতে আপডেট করবেন। Prompt/completion token usage server থেকে গণনা হয়।</p>
+  </article>
+  <article class="asst-card full">
+   <h2>Conversation report & handoff</h2>
+   <div class="asst-usage">
+    <div class="asst-metric"><small>Total conversations</small><strong id="metricTotal">0</strong></div>
+    <div class="asst-metric"><small>Unanswered</small><strong id="metricUnanswered">0</strong></div>
+    <div class="asst-metric"><small>Support handoffs</small><strong id="metricHandoffs">0</strong></div>
+    <div class="asst-metric"><small>Helpful / Not helpful</small><strong id="metricRatings">0 / 0</strong></div>
+   </div>
+   <div class="asst-columns" style="margin-top:14px">
+    <div><strong>Most asked questions</strong><ol class="asst-list" id="asstPopular"></ol></div>
+    <div><strong>Unanswered questions</strong><ol class="asst-list" id="asstUnanswered"></ol></div>
+   </div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px">
+    <strong>Recent conversation log (private)</strong><button class="asst-btn secondary" type="button" id="asstReloadLogs">Reload logs</button>
+   </div>
+   <div class="asst-scroll" style="margin-top:8px">
+    <table class="asst-log-table"><thead><tr><th>Time</th><th>Customer ID</th><th>Question</th><th>Assistant reply</th><th>Tags</th><th>Rating</th></tr></thead><tbody id="asstLogRows"><tr><td colspan="6">Loading…</td></tr></tbody></table>
+   </div>
+  </article>
+  <article class="asst-card full">
+   <h2>Environment keys to add on Render — only when enabling paid providers</h2>
+   <ul class="asst-list">
+    <li><code>OPENAI_API_KEY</code> — OpenAI model provider.</li>
+    <li><code>ANTHROPIC_API_KEY</code> — Claude model provider.</li>
+    <li><code>GEMINI_API_KEY</code> — Google Gemini model provider.</li>
+    <li><code>AZURE_SPEECH_KEY</code> and <code>AZURE_SPEECH_REGION</code> — optional Azure Neural TTS.</li>
+   </ul>
+   <p class="asst-hint">সবগুলো optional এবং key browser বা code repository-তে থাকবে না। API key না থাকলে free FAQ fallback ও browser voice ব্যবহার করা যাবে।</p>
+  </article>
+ </section>
+ <div class="asst-actions" style="margin:16px 0 30px"><button class="asst-btn" id="asstSave" type="button">Save Assistant Settings</button><a class="asst-btn secondary" href="/pages/dashboard.html">Back to Dashboard</a></div>
+</main>
+<script>
+"use strict";
+(function(){
+ const $=id=>document.getElementById(id);
+ let loaded=null;
+ async function api(url,options){
+  const response=await fetch(url,{method:options&&options.method||"GET",credentials:"include",cache:"no-store",
+   headers:{"Content-Type":"application/json",...(options&&options.headers||{})},
+   body:options&&options.body?JSON.stringify(options.body):undefined});
+  const data=await response.json().catch(()=>({}));
+  if(response.status===401){window.location.replace("/pages/admin.html");throw new Error("Admin session expired.");}
+  if(!response.ok||data.success!==true)throw new Error(data.message||"Request failed.");
+  return data;
+ }
+ function status(message,error){$("asstGlobalStatus").textContent=message;$("asstGlobalStatus").style.color=error?"#a43728":"#17603e";}
+ function setValue(id,value){$(id).value=value==null?"":String(value);}
+ function check(id,value){$(id).checked=Boolean(value);}
+ function statusPill(name,ready){const span=document.createElement("span");span.className="asst-state "+(ready?"ok":"off");span.textContent=name+": "+(ready?"Configured":"Not configured");return span;}
+ function renderProviders(data){
+  const box=$("providerStatuses");box.replaceChildren();
+  box.append(statusPill("OpenAI",data.providers.openai),statusPill("Anthropic",data.providers.anthropic),
+   statusPill("Gemini",data.providers.gemini),statusPill("Azure TTS",data.providers.azure));
+  $("premium_voice_enabled").disabled=!data.providers.azure;
+  if(!data.providers.azure)$("premium_voice_enabled").title="Render Environment-এ Azure key না থাকায় এটি এখন চালু করা যাবে না।";
+ }
+ function renderUsage(data){
+  const u=data.usage||{};
+  setValue("usageAi",u.ai_requests||0);setValue("usageVoice",u.voice_characters||0);
+  setValue("usagePrompt",u.prompt_tokens||0);setValue("usageCompletion",u.completion_tokens||0);
+  setValue("reportedCostUsd",u.reported_cost_usd||0);
+ }
+ function fill(data){
+  loaded=data;const c=data.config||{};
+  check("assistant_enabled",c.assistant_enabled);check("voice_enabled",c.voice_enabled);check("premium_voice_enabled",c.premium_voice_enabled);
+  setValue("greeting",c.greeting);setValue("quick_replies",(c.quick_replies||[]).join("\n"));
+  setValue("tone",c.tone);setValue("human_working_hours",c.human_working_hours);
+  setValue("provider",c.provider);setValue("model",c.model);
+  setValue("voice_name",c.voice_name);setValue("voice_rate",c.voice_rate);setValue("voice_pitch",c.voice_pitch);
+  setValue("retention_days",c.retention_days);setValue("monthly_ai_cap",c.monthly_ai_cap);
+  setValue("monthly_voice_char_cap",c.monthly_voice_char_cap);setValue("monthly_spend_limit_usd",c.monthly_spend_limit_usd);
+  setValue("banned_topics",(c.banned_topics||[]).join("\n"));
+  $("faqs").value=JSON.stringify(data.faqs||[],null,2);
+  renderProviders(data);renderUsage(data);
+ }
+ async function reloadAll(){
+  try{status("Assistant settings লোড হচ্ছে…");const data=await api("/api/admin/assistant/config");fill(data);await reloadAnalytics();await reloadLogs();status("Settings ও analytics লোড হয়েছে।");}
+  catch(error){status(error.message,true);}
+ }
+ async function save(){
+  try{
+   let faqs;try{faqs=JSON.parse($("faqs").value||"[]");}catch{throw new Error("FAQ JSON সঠিক নয়।");}
+   if(!Array.isArray(faqs))throw new Error("FAQ JSON অবশ্যই একটি Array হতে হবে।");
+   const config={
+    assistant_enabled:$("assistant_enabled").checked,voice_enabled:$("voice_enabled").checked,
+    premium_voice_enabled:$("premium_voice_enabled").checked,provider:$("provider").value,model:$("model").value,
+    voice_name:$("voice_name").value,voice_rate:Number($("voice_rate").value),voice_pitch:Number($("voice_pitch").value),
+    greeting:$("greeting").value,quick_replies:$("quick_replies").value.split("\n").map(x=>x.trim()).filter(Boolean),
+    tone:$("tone").value,human_working_hours:$("human_working_hours").value,
+    retention_days:Number($("retention_days").value),monthly_ai_cap:Number($("monthly_ai_cap").value),
+    monthly_voice_char_cap:Number($("monthly_voice_char_cap").value),
+    monthly_spend_limit_usd:Number($("monthly_spend_limit_usd").value),
+    banned_topics:$("banned_topics").value.split("\n").map(x=>x.trim()).filter(Boolean)
+   };
+   const data=await api("/api/admin/assistant/config",{method:"PUT",body:{config:config,faqs:faqs}});
+   status("Assistant settings সংরক্ষিত হয়েছে।");await reloadAll();
+  }catch(error){status(error.message,true);}
+ }
+ async function runTest(){
+  const message=$("asstTestQuestion").value.trim();if(!message){$("asstTestResult").textContent="প্রথমে প্রশ্ন লিখুন।";return;}
+  $("asstTestResult").textContent="উত্তর তৈরি হচ্ছে…";
+  try{const data=await api("/api/admin/assistant/test",{method:"POST",body:{message:message}});
+   $("asstTestResult").textContent=data.reply||"No answer.";
+  }catch(error){$("asstTestResult").textContent=error.message;}
+ }
+ async function reloadAnalytics(){
+  try{
+   const data=await api("/api/admin/assistant/analytics");
+   const m=data.summary||{};
+   setValue("metricTotal",m.total_conversations||0);setValue("metricUnanswered",m.unanswered||0);
+   setValue("metricHandoffs",m.handoffs||0);setValue("metricRatings",(m.helpful||0)+" / "+(m.not_helpful||0));
+   const popular=$("asstPopular");popular.replaceChildren();
+   (data.popular||[]).forEach(function(x){const li=document.createElement("li");li.textContent=x.question+" ("+x.count+")";popular.appendChild(li);});
+   const unanswered=$("asstUnanswered");unanswered.replaceChildren();
+   (data.unanswered||[]).forEach(function(x){const li=document.createElement("li");li.textContent=x.question;unanswered.appendChild(li);});
+  }catch(error){status(error.message,true);}
+ }
+ async function reloadLogs(){
+  const body=$("asstLogRows");body.replaceChildren();
+  try{
+   const data=await api("/api/admin/assistant/conversations?limit=80");
+   (data.conversations||[]).forEach(function(row){
+    const tr=document.createElement("tr"),time=document.createElement("td"),customer=document.createElement("td"),
+     question=document.createElement("td"),reply=document.createElement("td"),tags=document.createElement("td"),rating=document.createElement("td");
+    time.textContent=new Date(row.created_at).toLocaleString("bn-BD",{timeZone:"Asia/Dhaka"});
+    customer.textContent=row.customer_id||"Guest";question.textContent=row.user_message;reply.textContent=row.assistant_message;
+    const flags=[];if(row.is_unanswered)flags.push("Unanswered");if(row.is_handoff)flags.push("Handoff "+(row.handoff_ticket_number||""));
+    tags.textContent=flags.join(" · ")||"—";rating.textContent=row.helpful===true?"👍":row.helpful===false?"👎":"—";
+    tr.append(time,customer,question,reply,tags,rating);body.appendChild(tr);
+   });
+   if(!body.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="এখনো কোনো কথোপকথন নেই।";tr.appendChild(td);body.appendChild(tr);}
+  }catch(error){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent=error.message;tr.appendChild(td);body.appendChild(tr);}
+ }
+ async function saveCost(){
+  try{await api("/api/admin/assistant/usage-cost",{method:"PUT",body:{reportedCostUsd:Number($("reportedCostUsd").value)}});
+   status("Reported cost সংরক্ষিত হয়েছে।");await reloadAll();
+  }catch(error){status(error.message,true);}
+ }
+ $("asstSave").addEventListener("click",save);
+ $("asstReload").addEventListener("click",reloadAll);
+ $("asstTest").addEventListener("click",runTest);
+ $("asstReloadLogs").addEventListener("click",reloadLogs);
+ $("asstSaveCost").addEventListener("click",saveCost);
+ reloadAll();
+})();
+</script>
+</body>
+</html>
