@@ -132,13 +132,38 @@
   isSpeaking=false;
   updateLiveButton();
  }
- function selectBanglaVoice(){
-  if(!window.speechSynthesis)return null;
-  const voices=window.speechSynthesis.getVoices()||[];
-  const bangla=voices.filter(function(v){return /^bn(-|_)/i.test(v.lang||"");});
-  const preferred=String(config&&config.voiceName||"bn-BD-NabanitaNeural").toLowerCase();
-  return bangla.find(function(v){return String(v.name||"").toLowerCase()===preferred;})||
-   bangla.find(function(v){return /nabanita|tanishaa|female|woman/i.test(v.name||"");})||bangla[0]||null;
+ const FEMALE_VOICE_NAMES=/female|woman|girl|nabanita|tanishaa|priya|samantha|susan|aria|jenny|zira|hazel|sonia|libby|eva|sara|siri|jaya|sadia|ayesha|tania|kajal|maya|shreya/i;
+ async function getBrowserVoices(){
+  if(!window.speechSynthesis)return[];
+  let voices=window.speechSynthesis.getVoices()||[];
+  if(voices.length)return voices;
+  await new Promise(function(resolve){
+   let finished=false;
+   const finish=function(){
+    if(finished)return;finished=true;
+    try{window.speechSynthesis.removeEventListener("voiceschanged",finish);}catch{}
+    resolve();
+   };
+   try{window.speechSynthesis.addEventListener("voiceschanged",finish,{once:true});}catch{}
+   window.setTimeout(finish,850);
+  });
+  return window.speechSynthesis.getVoices()||[];
+ }
+ function chooseFemaleVoice(voices,locale,preferredName){
+  const prefix=locale==="en"?/^en(-|_)/i:/^bn(-|_)/i;
+  const localized=(voices||[]).filter(function(v){return prefix.test(v.lang||"");});
+  const preferred=String(preferredName||"").toLowerCase().replace(/neural$/,"").replace(/^bn-[a-z]+-/,"");
+  const exact=preferred?localized.find(function(v){return String(v.name||"").toLowerCase().includes(preferred)||preferred.includes(String(v.name||"").toLowerCase());}):null;
+  if(exact&&FEMALE_VOICE_NAMES.test(exact.name||""))return exact;
+  return localized.find(function(v){return FEMALE_VOICE_NAMES.test(v.name||"");})||null;
+ }
+ async function selectBanglaVoice(){
+  const voices=await getBrowserVoices();
+  return chooseFemaleVoice(voices,"bn",config&&config.voiceName||"bn-BD-NabanitaNeural");
+ }
+ async function selectEnglishVoice(){
+  const voices=await getBrowserVoices();
+  return chooseFemaleVoice(voices,"en","");
  }
  async function speakReply(text){
   if(!speakerOn||!config||!config.voiceEnabled||!text)return;
@@ -165,12 +190,10 @@
    if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined")return;
    const utterance=new SpeechSynthesisUtterance(text);
    utterance.lang=language==="en"?"en-US":"bn-BD";
-   const voice=language==="en"
-    ?(window.speechSynthesis.getVoices()||[]).find(function(v){return /^en(-|_)/i.test(v.lang||"");})
-    :selectBanglaVoice();
+   const voice=language==="en"?await selectEnglishVoice():await selectBanglaVoice();
    if(voice)utterance.voice=voice;
    utterance.rate=language==="en"?0.98:0.91;
-   utterance.pitch=language==="en"?1.0:1.18;
+   utterance.pitch=language==="en"?1.08:1.22;
    utterance.volume=1;
    await new Promise(function(resolve){
     let finished=false;
