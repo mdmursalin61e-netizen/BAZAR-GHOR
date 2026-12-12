@@ -2,7 +2,7 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,"../.."),read=file=>fs.readFileSync(path.join(root,file),"utf8");
 test("shared motion timings are bounded and reduced motion is respected",()=>{
- const css=read("assets/css/motion-lite.css");assert.match(css,/--bgh-motion-fast:220ms/);assert.match(css,/--bgh-motion-slow:520ms/);assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);assert.match(css,/\.product-skeleton/);
+ const css=read("assets/css/motion-lite.css");assert.match(css,/--bgh-motion-fast:220ms/);assert.match(css,/--bgh-motion-slow:520ms/);assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);assert.match(css,/\.product-skeleton/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.product-skeleton[\s\S]*?animation:none!important/);
  for(const m of css.matchAll(/animation:\s*[^;]+/g))assert.doesNotMatch(m[0],/infinite/i);
 });
 test("motion gates cover Save-Data, low memory, few cores, slow frames and scroll",()=>{
