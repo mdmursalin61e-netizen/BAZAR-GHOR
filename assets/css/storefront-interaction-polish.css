@@ -85,3 +85,12 @@ html body .product-actions button:active,html body .bgh-primary-nav .bgh-nav-ite
  html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
  html body .market-footer{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 }
+
+/* Brief illustration entrance on each autoplay/manual slide change. */
+#marketHeroCarousel.bgh-static-hero .bgh-default-slide.is-active .bgh-static-hero-art svg{
+ animation:bghHeroArtIn .58s cubic-bezier(.2,.8,.2,1)!important;
+}
+@keyframes bghHeroArtIn{
+ from{opacity:.3;transform:translateY(10px) scale(.92) rotate(3deg)}
+ to{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}

@@ -61,3 +61,59 @@ test("shared typography and desktop product hover feedback are explicitly styled
  assert.match(bag,/getCartTarget/);
  assert.match(bag,/bgh-flight-bag/);
 });
+
+
+test("bag animation builds an opening bag and flies it toward the cart target",async()=>{
+ const vm=require("node:vm");
+ const source=read("assets/js/cart-bag-animation.js");
+ const timers=[];
+ class FakeElement{
+  constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.style={};this.dataset={};this.attributes={};this.className="";this.isConnected=false;this.currentSrc="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";this.src=this.currentSrc;}
+  get classList(){const self=this;return{
+   add(...names){const set=new Set(self.className.split(/\\s+/).filter(Boolean));names.forEach(n=>set.add(n));self.className=[...set].join(" ");},
+   remove(...names){const set=new Set(self.className.split(/\\s+/).filter(Boolean));names.forEach(n=>set.delete(n));self.className=[...set].join(" ");},
+   contains(name){return self.className.split(/\\s+/).includes(name);}
+  };}
+  appendChild(child){child.parentNode=this;child.isConnected=true;this.children.push(child);return child;}
+  append(...children){children.forEach(child=>this.appendChild(child));}
+  setAttribute(key,value){this.attributes[key]=value;}
+  getBoundingClientRect(){return this.rect||{left:20,top:30,width:100,height:80};}
+  closest(selector){return this.closestMap&&this.closestMap[selector]||null;}
+  querySelector(selector){
+   if(this.queryMap&&this.queryMap[selector])return this.queryMap[selector];
+   for(const child of this.children){if(selector[0]==="."&&child.classList.contains(selector.slice(1)))return child;const found=child.querySelector(selector);if(found)return found;}
+   return null;
+  }
+  remove(){this.isConnected=false;if(this.parentNode)this.parentNode.children=this.parentNode.children.filter(x=>x!==this);}
+  animate(frames,options){this.animation={frames,options};return{finished:Promise.resolve()};}
+ }
+ const cartIcon=new FakeElement("span");cartIcon.rect={left:300,top:560,width:26,height:26};
+ const badge=new FakeElement("b");badge.attributes["data-bgh-cart-count"]="";cartIcon.appendChild(badge);
+ const image=new FakeElement("img");
+ const imageWrap=new FakeElement("div");imageWrap.rect={left:40,top:150,width:160,height:150};imageWrap.queryMap={".product-img-wrap img":image};
+ const card=new FakeElement("article");card.queryMap={".product-img-wrap":imageWrap,".product-img-wrap img":image};
+ const button={closest(selector){return selector===".product"?card:null;},getBoundingClientRect(){return{left:50,top:300,width:80,height:35};}};
+ const body=new FakeElement("body");
+ const document={
+  body,
+  querySelector(selector){if(selector==="#bghPrimaryNav [data-bgh-nav='cart'] .bgh-nav-icon")return cartIcon;return null;},
+  getElementById(){return null;},
+  createElement(tag){return new FakeElement(tag);}
+ };
+ const window={__BGH_BAG_ANIMATION_READY:false,matchMedia(){return{matches:false};}};
+ const context={window,document,setTimeout(fn){timers.push(fn);return timers.length;},Promise,console};
+ vm.runInNewContext(source,context);
+ window.bazarShowPackingAnimation({id:7},button);
+ const layer=body.children.find(x=>x.classList.contains("bgh-bag-animation-layer"));
+ assert.ok(layer,"animation layer appended");
+ const bag=layer.querySelector(".bgh-flight-bag");
+ assert.ok(bag,"shopping bag created");
+ assert.ok(bag.classList.contains("is-opening"),"bag begins opening");
+ const first=timers.shift();first();
+ assert.ok(bag.querySelector(".bgh-flight-item").classList.contains("is-inside"),"product enters the bag");
+ const flight=timers.shift();flight();
+ assert.ok(bag.animation,"bag flight animation starts toward cart");
+ await Promise.resolve();await Promise.resolve();
+ assert.equal(layer.isConnected,false,"animation layer is removed after the flight");
+ assert.ok(cartIcon.classList.contains("bgh-cart-arrive"),"cart icon reacts when the bag arrives");
+});
