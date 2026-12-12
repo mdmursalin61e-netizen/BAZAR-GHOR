@@ -20,7 +20,7 @@ const DEFAULT_CONFIG = {
  provider:"openai", model:"gpt-4o-mini", voice_name:"bn-BD-NabanitaNeural",
  voice_rate:0, voice_pitch:0,
  greeting:"আসসালামু আলাইকুম! আমি বাজার ঘরের সহকারী। কীভাবে সাহায্য করতে পারি?",
- quick_replies:DEFAULT_FAQS.slice(0,6).map(function(x){return x.question;}),
+ quick_replies:["অর্ডার কীভাবে করব?","আমার অর্ডার কোথায়?","রিটার্ন ও রিফান্ড","পেমেন্ট সমস্যা","ডেলিভারি চার্জ","পণ্য খুঁজে দিন"],
  tone:"warm", human_working_hours:"Support-এর সময়সূচি Admin Settings-এ নিশ্চিত করুন।",
  retention_days:30, monthly_ai_cap:1000, monthly_voice_char_cap:20000,
  monthly_spend_limit_usd:0, banned_topics:[]
@@ -366,7 +366,7 @@ function systemPrompt(data,config,language,faqs){
    RETURNING id`;
   return Number(rows[0].id);
  }
- async function respond(req,res,input){
+ async function respond(req,res,input,options){
   const stored=await readSettings(),config=stored.config;
   if(!config.assistant_enabled)return res.status(503).json({success:false,message:"BAZAR GHOR Assistant is temporarily off."});
   if(input.tooLong)return res.status(413).json({success:false,message:"প্রশ্ন ৫০০ অক্ষরের মধ্যে লিখুন।"});
@@ -391,7 +391,7 @@ function systemPrompt(data,config,language,faqs){
     }catch(error){console.error("Assistant provider fallback:",error.message);}
    }
   }
-  const conversationId=await saveConversation(input.sessionId,req.customer&&req.customer.id,input.message,reply,
+  const conversationId=options&&options.skipPersist?null:await saveConversation(input.sessionId,req.customer&&req.customer.id,input.message,reply,
    {unanswered:rule.unanswered,handoff:rule.handoffRecommended});
   res.setHeader("Cache-Control","no-store");
   return res.json({success:true,reply:reply,products:rule.products||[],action:rule.action||null,
@@ -551,7 +551,7 @@ function systemPrompt(data,config,language,faqs){
   try{
    const input=normalizeAssistantInput(req.body),fakeReq={customer:null};
    const fakeRes={setHeader:function(){},status:function(code){this.statusCode=code;return this;},json:function(body){this.body=body;return body;}};
-   await respond(fakeReq,fakeRes,input);
+   await respond(fakeReq,fakeRes,input,{skipPersist:true});
    return res.json({success:true,reply:fakeRes.body&&fakeRes.body.reply||"No reply."});
   }catch(error){console.error("Assistant Admin test error:",error.message);return res.status(500).json({success:false,message:"Test failed."});}
  });
