@@ -241,6 +241,7 @@ function classifyWebsiteIntent(message){
  if(/(অর্ডার.*(কোথায়|অবস্থা|স্ট্যাটাস)|আমার অর্ডার|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার|where.*(order|parcel|package)|my order)/i.test(t))return"tracking";
  if(/(ডেলিভারি|delivery|shipping|কুরিয়ার|কুরিয়ার|পার্সেল|পৌঁছ|পৌছ|ভাড়া|ভাড়া|চার্জ|কবে পাব|delivery time|shipping fee|delivery fee|courier)/i.test(t))return"delivery";
  if(/(বিকাশ|bkash|নগদ|nagad|পেমেন্ট|payment|টাকা দিব|টাকা দেব|pay|ক্যাশ অন|cash on delivery|cod|transaction id|payment method|pay by)/i.test(t))return"payment";
+ if(/(কুপন|coupon|promo|promotion|discount|ছাড়|ডিসকাউন্ট|voucher|ভাউচার)/i.test(t))return"coupon";
  if(/(ব্যবসা|business account|ব্যবসায়িক|ব্যবসায়িক|বিক্রেতা|বিক্রি করতে|seller|supplier|সাপ্লায়ার|সাপ্লায়ার|দোকান খুল|নিজের দোকান|নিজের store|sell on|become a seller|open a store)/i.test(t))return"business";
  if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|অর্ডার দিতে|কিনব|কিনতে হলে|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন|how to order|how do i order|place an order|order from here|buy from here|how can i buy|purchase here|order.*(কিভাবে|কীভাবে|how)|kivabe.*order)/i.test(t))return"checkout";
  if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ|password reset|forgot password|sign up|register|create account|log in)/i.test(t))return"account";
@@ -352,13 +353,13 @@ function buildWebsiteKnowledgeReply(message,data,language){
   ?"For order, payment, delivery, product, return or account help, use /pages/customer-support.html. General messages can be sent without login; viewing support tickets requires customer login."
   :"অর্ডার, পেমেন্ট, ডেলিভারি, পণ্য, রিটার্ন বা Account-এর সমস্যায় Help & Support পেজ ব্যবহার করুন: /pages/customer-support.html । সাধারণ Message লগইন ছাড়াও পাঠানো যায়; নিজের Support Ticket দেখতে Customer Login প্রয়োজন।",unanswered:false};
  if(intent==="delivery"){
-  const fee=d.deliveryCharge===null||d.deliveryCharge===undefined?"ঠিকানাভিত্তিক চূড়ান্ত চার্জ Checkout-এ দেখানো হয়":"বর্তমান সাধারণ Delivery Charge সেটিং ৳"+d.deliveryCharge+"; ঠিকানাভিত্তিক চূড়ান্ত চার্জ Checkout-এ দেখানো হয়";
-  return{text:en?"Delivery depends on destination, stock and courier operations. Checkout estimates are not guarantees. "+fee+". Details: /pages/shipping-policy.html."
-   :"ডেলিভারি আপনার ঠিকানা, পণ্যের প্রাপ্যতা ও কুরিয়ার কার্যক্রমের ওপর নির্ভর করে। Checkout-এ দেখানো সময় আনুমানিক, নিশ্চয়তা নয়। "+fee+"। বিস্তারিত: /pages/shipping-policy.html",unanswered:false};
+  const fee=d.deliveryCharge===null||d.deliveryCharge===undefined
+   ?(en?"The active store-wide default delivery charge is shown in Checkout. ":"বর্তমান Store-wide সাধারণ Delivery Charge Checkout-এ দেখানো হয়। ")
+   :(en?"The current store-wide default delivery charge is ৳"+d.deliveryCharge+". ":"বর্তমান Store-wide সাধারণ Delivery Charge ৳"+d.deliveryCharge+"। ");
+  const zone=en?"District- or area-specific rates are not currently configured. Any COD fee is displayed separately. ":"জেলা বা এলাকাভিত্তিক আলাদা Delivery Rate বর্তমানে সেট করা নেই। COD Fee আলাদাভাবে দেখানো হয়। ";
+  const timing=en?"Estimated delivery depends on destination, product availability and courier operations; it is not a guarantee. ":"ডেলিভারির আনুমানিক সময় ঠিকানা, পণ্যের প্রাপ্যতা ও কুরিয়ার কার্যক্রমের ওপর নির্ভর করে; এটি নিশ্চয়তা নয়। ";
+  return{text:fee+zone+timing+"Details: /pages/shipping-policy.html",unanswered:false};
  }
- if(intent==="payment")return{text:en
-  ?"Payment methods currently configured for checkout: "+methods.join(", ")+". bKash/Nagad are treated as paid only after Admin verifies the Transaction ID. COD adds the separate ৳10 fee shown at checkout. Never share a PIN or OTP."
-  :"Checkout-এ বর্তমানে চালু Payment Method: "+methods.join(", ")+ "। bKash/Nagad-এর Transaction ID Admin যাচাই না করা পর্যন্ত Paid ধরা হয় না। COD নিলে Checkout-এ দেখানো আলাদা ৳১০ COD Fee যোগ হয়। PIN বা OTP কাউকে দেবেন না।",unanswered:false};
  if(intent==="returns")return{text:en
   ?"For a return or refund, submit your order number and explain the problem through /pages/customer-support.html. The published policy does not define a confirmed return window or automatic refund; eligibility and method require review: /pages/return-refund-policy.html."
   :"রিটার্ন বা Refund চাইলে Order Number এবং সমস্যার বিবরণ দিয়ে Help & Support-এ জানান: /pages/customer-support.html । প্রকাশিত Policy-তে নিশ্চিত Return Window বা স্বয়ংক্রিয় Refund-এর প্রতিশ্রুতি নেই; প্রতিটি অনুরোধ পর্যালোচনা করতে হবে: /pages/return-refund-policy.html",unanswered:false};
@@ -522,14 +523,20 @@ function createAssistantRouters(deps){
      products:data.products,unanswered:false};
    return{text:english?"I could not find an active product matching that search. Try another product name, category or budget.":"আপনার কথার সঙ্গে মেলে এমন সক্রিয় পণ্য এখন খুঁজে পেলাম না। পণ্যের নাম, ধরন বা বাজেট একটু বদলে আবার লিখুন।",products:[],unanswered:true};
   }
-  if(/(ডেলিভারি|delivery|shipping|চার্জ|ভাড়া)/i.test(message)&&data.deliveryCharge!==null){
-   const fee=data.deliveryCharge===0?"The store's current standard delivery-charge setting is ৳0. Your final address-based charge is shown at checkout.":
-    "The store's current standard delivery charge is ৳"+data.deliveryCharge+". Any area-specific final charge is shown at checkout.";
-   return{text:english?fee+" Cash on Delivery currently adds a ৳10 COD fee.":(data.deliveryCharge===0?"সাইটের বর্তমান সাধারণ ডেলিভারি চার্জ সেটিং ৳০। আপনার ঠিকানার জন্য Checkout-এ দেখানো চূড়ান্ত চার্জ অনুসরণ করুন।":"সাইটের বর্তমান সাধারণ ডেলিভারি চার্জ ৳"+data.deliveryCharge+"। এলাকার জন্য আলাদা চার্জ থাকলে Checkout-এ দেখানো চূড়ান্ত চার্জ অনুসরণ করুন।")+" Cash on Delivery নিলে বর্তমান সিস্টেমে অতিরিক্ত ৳১০ COD fee যোগ হয়।",unanswered:false};
+  if(/(ডেলিভারি|delivery|shipping|চার্জ|ভাড়া|courier|কুরিয়ার|কুরিয়ার)/i.test(message)){
+   const fee=data.deliveryCharge===null||data.deliveryCharge===undefined
+    ?(english?"The active store-wide default delivery charge is shown in Checkout. ":"বর্তমান Store-wide সাধারণ Delivery Charge Checkout-এ দেখানো হয়। ")
+    :(english?"The current store-wide default delivery charge is ৳"+data.deliveryCharge+". ":"বর্তমান Store-wide সাধারণ Delivery Charge ৳"+data.deliveryCharge+"। ");
+   const details=english?"District- or area-specific rates are not currently configured. Any COD fee is shown separately. ":"জেলা বা এলাকাভিত্তিক আলাদা Delivery Rate বর্তমানে সেট করা নেই। COD Fee আলাদাভাবে দেখানো হয়। ";
+   return{text:fee+details+(english?"Estimated delivery depends on destination, product availability and courier operations; it is not guaranteed.":"ডেলিভারির আনুমানিক সময় ঠিকানা, পণ্যের প্রাপ্যতা ও কুরিয়ার কার্যক্রমের ওপর নির্ভর করে; এটি নিশ্চয়তা নয়।")+" /pages/shipping-policy.html",unanswered:false};
   }
   if(/(bkash|বিকাশ|nagad|নগদ|পেমেন্ট|payment|cod|cash on delivery)/i.test(message)){
    const methods=["Cash on Delivery"];if(data.payment.bkash)methods.push("bKash");if(data.payment.nagad)methods.push("Nagad");
    return{text:english?"Payment methods currently available at checkout: "+methods.join(", ")+". bKash/Nagad payments are not marked Paid until an admin verifies the transaction ID. Never share your PIN or OTP.":"Checkout-এ বর্তমানে চালু পদ্ধতি: "+methods.join(", ")+ "। bKash/Nagad-এর Transaction ID Admin যাচাই না করা পর্যন্ত Paid ধরা হয় না। PIN বা OTP কখনো শেয়ার করবেন না।",unanswered:false};
+  }
+  const currentIntent=classifyWebsiteIntent(message);
+  if(currentIntent==="business"||currentIntent==="coupon"){
+   return buildWebsiteKnowledgeReply(message,data,language);
   }
   const faq=matchFaq(message,faqs);
   if(faq){
