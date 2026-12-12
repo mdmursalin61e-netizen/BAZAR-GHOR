@@ -46,7 +46,7 @@ test("storefront uses one five-item navigation DOM with a 768px responsive switc
     assert.match(css, /\\.market-primary-nav\\{display:none!important\\}/);
     assert.match(script, /\\/api\\/customer\\/notifications\\/unread-count/);
     assert.match(script, /aria-current/);
-    assert.match(script, /bazarGhorCart/);
+    assert.match(script, /bazarGhorCart/);\n    assert.match(script, /categories/);\n    assert.match(script, /createElementNS/);\n    assert.match(script, /responsive-primary-nav\\.js/);
     assert.match(script, /categories/);
     assert.match(script, /createElementNS/);
     assert.match(html, /accountButton\\)accountButton\\.addEventListener/);
@@ -124,7 +124,7 @@ test("home product and flash sale categories remain connected to real catalog da
 
 test("PWA refreshes the clean-home app shell and new Form 13 design assets", () => {
     const worker = read("service-worker.js");
-    assert.match(worker, /bazar-ghor-pwa-v83-form13-premium-mobile/);
+    assert.match(worker, /bazar-ghor-pwa-v84-form13-five-nav/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
     assert.match(worker, /universal-3d-experience\.js\?v=20261213-form13-lite-1/);
     assert.match(worker, /brand-system\.css\?v=20261213-form13-theme-1/);
