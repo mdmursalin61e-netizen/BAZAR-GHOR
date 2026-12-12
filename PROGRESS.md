@@ -78,14 +78,20 @@
 - No production data was deleted or reset.
 
 
+
 ## FORM 9 — Mobile Navigation + Readable Color System
-- Branch: \`feature/mobile-nav-readable-theme-form9\`.
-- Replaced the home header's duplicate Account/Notifications/Cart controls with one four-destination navigation DOM (Home, Notifications, Cart, Account): inline in the desktop header above 768px and fixed four-column bottom bar at 768px and below.
-- Customer pages receive the same shared navigation through the existing HTML middleware. Active route is marked with \`aria-current\`; cart count uses existing local cart state; unread count is fetched from the authenticated customer unread-count API.
-- Added \`assets/css/brand-system.css\`, based on the actual orange/blue logo and refined into deep teal + contrast-safe dark orange with readable heading/body/muted/placeholder tokens and success/warning/error/info badge pairs. Integrated storefront, account/notifications, seller and Admin entry pages.
-- Mobile readability baseline: 14px content text and 16px form inputs; compact bottom-nav labels are 12–13px.
-- Added WCAG contrast calculator tests and \`docs/FORM9_COLOR_CONTRAST_AUDIT.md\` with representative before/after ratios and the boundaries of token-only verification.
-- PWA app-shell cache incremented from v63 to v64 and precaches the new navigation/theme assets.
-- No database migrations, records, product images, uploads, COD/bKash/Nagad payment handlers or checkout logic were changed.
-- NOT TESTED: real browser screenshots of home/product/cart/account/Admin/mobile navigation; viewport sweeps at 360/390/768/1366/1920; full computed-style contrast inspection of every inherited inline/dynamic pair; authenticated unread badge in a browser.
-- Status: waiting for CI and manual browser QA; keep this pull request unmerged until viewport, clipping, active/unread badge and full rendered-contrast checks pass.
+- Branch: feature/mobile-nav-readable-theme-form9.
+- PR #52: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/pull/52 (open draft; not merged).
+- Implemented one four-destination navigation DOM (Home, Notifications, Cart, Account): inline in desktop header above 768px and fixed four-column bottom bar at 768px and below. Removed the duplicate mobile Account control and duplicate header Account/Notifications/Cart controls.
+- Customer pages use the same responsive navigation through the existing HTML middleware. Active route uses aria-current; cart count reads existing local cart state; unread count comes from the authenticated customer notification-count API.
+- Added assets/css/brand-system.css using the actual orange/blue logo as source, refined into deep teal + contrast-safe dark orange with heading/body/muted/placeholder tokens and success/warning/error/info badge pairs. Shared theme is integrated into storefront, customer Account/Notifications, seller and Admin entry points.
+- Mobile readability baseline: 14px content text and 16px form inputs; bottom-nav labels are 12–13px.
+- Added a WCAG contrast calculator regression test and docs/FORM9_COLOR_CONTRAST_AUDIT.md with representative before/after ratios and token-level limitations.
+- PWA app-shell cache is v64 and precaches responsive nav/theme assets.
+- VERIFIED on final feature head 67ac755e5a340c3a14499ae9a3e6325d29d1ecaf: all three GitHub Actions workflows passed. npm ci found 0 vulnerabilities; npm test passed 32/32 (0 failures); static validation and build checks passed.
+  - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696505
+  - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696332
+  - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696406
+- NOT TESTED: browser screenshots of home/product/cart/account/Admin/mobile navigation; physical/emulated viewport sweeps at 360/390/768/1366/1920; full computed-style contrast audit of every inherited inline/dynamic state; authenticated unread badge browser rendering.
+- No database migrations, records, product images, uploads or COD/bKash/Nagad checkout/payment handlers were changed. No production deployment was made.
+- Keep PR unmerged and in draft until manual browser/device viewport, clipping, badge and full rendered-contrast checks pass.
