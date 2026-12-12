@@ -162,9 +162,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-form10-3"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-form10-3"));
-    assert.match(worker, /bazar-ghor-pwa-v69-fab-visible/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-live-voice-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-live-voice-1"));
+    assert.match(worker, /bazar-ghor-pwa-v70-live-female-voice/);
 });
 
 
@@ -177,4 +177,37 @@ test("assistant launcher stays visible unless a purchase control overlaps its po
     assert.ok(observer.includes("targetRect.right>fabRect.left-padding"));
     assert.ok(observer.includes('fab.style.visibility=overlaps?"hidden":"visible"'));
     assert.ok(!observer.includes("fab.hidden=visible"));
+});
+
+test("assistant live voice uses continuous Bangla recognition and resumes after spoken replies", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const css = read("assets/css/assistant-widget.css");
+    const worker = read("service-worker.js");
+    assert.match(widget, /recognition\.continuous=true/);
+    assert.match(widget, /recognition\.interimResults=true/);
+    assert.match(widget, /startLiveConversation/);
+    assert.match(widget, /resumeLiveListening/);
+    assert.match(widget, /voiceSilenceTimer/);
+    assert.match(widget, /utterance\.onend=finish/);
+    assert.match(widget, /utterance\.pitch=language==="en"\?1\.0:1\.18/);
+    assert.match(widget, /assistant-avatar-128\.webp/);
+    assert.match(widget, /সাধারণ জ্ঞান/);
+    assert.match(css, /\.bgh-asst-live\.is-live/);
+    assert.match(css, /\.bgh-asst-prompt/);
+    assert.match(worker, /bazar-ghor-pwa-v70-live-female-voice/);
+    assert.match(worker, /assistant-avatar-128\.webp/);
+});
+
+test("assistant config exposes only safe voice and AI availability flags", () => {
+    const route = read("backend/routes/assistant.js");
+    assert.match(route, /voiceName:s\.config\.voice_name/);
+    assert.match(route, /generalAiAvailable:Boolean\(providerKey\(s\.config\.provider\)\)/);
+    assert.doesNotMatch(route, /res\.json\(\{[^}]*OPENAI_API_KEY/);
+});
+
+test("assistant AI prompt answers general knowledge but protects live store facts", () => {
+    const route = read("backend/routes/assistant.js");
+    assert.match(route, /general knowledge, education, language, technology and everyday questions/);
+    assert.match(route, /use only supplied verified store context/);
+    assert.match(route, /This restriction does not apply to general knowledge questions/);
 });
