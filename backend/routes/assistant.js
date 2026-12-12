@@ -268,6 +268,7 @@ function isConversationalGreeting(message){
  const value=normalizeWebsiteQuestion(message).replace(/[!?.,।]+/g," ").replace(/\s+/g," ").trim();
  const greeting=/^(hi|hello|hey|হাই|হ্যালো|হেলো|আসসালামু(?: আলাইকুম)?|সালাম|good morning|good afternoon|good evening)$/i;
  if(greeting.test(value))return true;
+ if(/^(how are you|how do you do|how is it going|how are things|কেমন আছো?|কেমন আছেন|কেমন আছ|কি অবস্থা|কী অবস্থা|অবস্থা কী|অবস্থা কি|কি খবর|কী খবর|সব ভালো|সব ঠিক|কেমন চলছে)$/i.test(value))return true;
  const match=value.match(/^(hi|hello|hey|হাই|হ্যালো|হেলো|আসসালামু(?: আলাইকুম)?|সালাম|good morning|good afternoon|good evening)\s+(.+)$/i);
  if(!match)return false;
  return /^(how are you|how do you do|how is it going|how's it going|what's up|what is up|what is going on|how are things|কেমন আছো?|কেমন আছেন|কেমন আছ|কি অবস্থা|কী অবস্থা|অবস্থা কী|অবস্থা কি|কি খবর|কী খবর|ভালো আছো?|ভালো আছেন|সব ভালো|সব ঠিক|কেমন চলছে)$/i.test(match[2].trim());
