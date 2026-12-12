@@ -223,12 +223,14 @@ test("assistant config exposes only safe voice and AI availability flags", () =>
 
 test("assistant AI prompt answers general knowledge but protects live store facts", () => {
     const route = read("backend/routes/assistant.js");
-    assert.match(route, /general knowledge, education, language, technology and everyday questions/);
-    assert.match(route, /স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী/);\n    assert.match(route, /Never invent facts, dates, statistics, quotations, sources, links or calculations/);\n    assert.match(route, /gemini-3.8-flash/);
+    assert.match(route, /general knowledge, school and college study, English practice, translation, maths, science/);
+    assert.match(route, /স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী/);
+    assert.match(route, /Never invent facts, dates, statistics, quotations, sources, links or calculations/);
+    assert.match(route, /gemini-3.8-flash/);
     assert.match(route, /maxOutputTokens:1800/);
     assert.match(route, /max_tokens:1800/);
     assert.match(route, /use only supplied verified store context/);
-    assert.match(route, /This restriction does not apply to general knowledge questions/);
+    assert.match(route, /You do not have live web search in this request/);
 });
 
 

@@ -175,7 +175,7 @@
  function renderProviders(data){
   const box=$("providerStatuses");box.replaceChildren();
   box.append(statusPill("OpenAI",data.providers.openai),statusPill("Anthropic",data.providers.anthropic),
-   statusPill("Gemini",data.providers.gemini),statusPill("Azure TTS",data.providers.azure));
+   statusPill("Gemini",data.providers.gemini),statusPill("Azure TTS",data.providers.azure),statusPill("Active AI: "+(data.provider&&data.provider.activeProvider||"None"),Boolean(data.provider&&data.provider.configured)));
   $("premium_voice_enabled").disabled=!data.providers.azure;
   if(!data.providers.azure)$("premium_voice_enabled").title="Render Environment-এ Azure key না থাকায় এটি এখন চালু করা যাবে না।";
  }
