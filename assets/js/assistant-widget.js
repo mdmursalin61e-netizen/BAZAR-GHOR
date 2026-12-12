@@ -519,7 +519,7 @@
    voiceBuffer="";if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
    if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
    if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}
-   recognitionStarting=false;if(recognition){try{recognition.stop();}catch{}}
+   recognitionStarting=false;if(recognition){try{if(typeof recognition.abort==="function")recognition.abort();else recognition.stop();}catch{try{recognition.stop();}catch{}}}
    $("bghAssistantMicInfo").textContent="মাইক মিউট। Alexa আপনার কথা শুনছে না।";
   }else{$("bghAssistantMicInfo").textContent="মাইক চালু। বলুন, আমি শুনছি…";resumeLiveListening();}
   updateLiveButton();
@@ -631,8 +631,9 @@
    $("bghAssistantMicInfo").textContent="এই ব্রাউজারে live voice input নেই। Chrome বা Android Chrome-এ চেষ্টা করুন।";return;
   }
   recognition=new Mic();recognition.lang="bn-BD";recognition.interimResults=true;recognition.continuous=true;
-  recognition.onstart=function(){recognitionStarting=false;recognitionRetryCount=0;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}recognitionActive=true;if(isSpeaking)stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
+  recognition.onstart=function(){recognitionStarting=false;recognitionRetryCount=0;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}if(!liveMode||microphoneMuted){try{recognition.abort();}catch{try{recognition.stop();}catch{}}return;}recognitionActive=true;if(isSpeaking)stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
   recognition.onresult=function(event){
+   if(!liveMode||microphoneMuted){voiceBuffer="";return;}
    let interim="";
    for(let i=event.resultIndex;i<event.results.length;i++){
     const item=event.results[i],spoken=String(item[0]&&item[0].transcript||"").trim();if(!spoken)continue;
@@ -665,6 +666,7 @@
   };
   recognition.onend=function(){
    recognitionActive=false;recognitionStarting=false;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}$("bghAssistantMic").setAttribute("aria-pressed","false");
+   updateLiveButton();
    if(liveMode&&!voiceProcessing&&!microphoneMuted){$("bghAssistantMicInfo").textContent="আবার শুনছি… বাংলায় বলুন";resumeLiveListening();}
   };
   $("bghAssistantMicInfo").textContent="লাইভ কথা চালু করতে নীল বাটন চাপুন।";
