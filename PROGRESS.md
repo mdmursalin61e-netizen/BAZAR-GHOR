@@ -249,3 +249,12 @@
 5. Rollback option A: Render Dashboard → BAZAR GHOR service → Deploys → select the last known-good deployment → redeploy that deployment.
 6. Rollback option B: GitHub → PR #73 → revert the merge commit, then inspect the resulting Render deployment. Revert is code-only; no database rollback is expected because this FORM 13 change contains no database migration.
 7. Keep existing environment variables and database settings unchanged during deploy/rollback.
+
+
+## Ultimate Marketplace Master Prompt — acceptance audit (2026-12-12)
+- Added `docs/MASTER_PROMPT_ACCEPTANCE.md` with a conservative Phase 0–12 status matrix, production/PR evidence, credential gates and explicit acceptance blockers.
+- The audit confirms Phase 0 repository/static audit is complete, but Phases 1–12 remain partially complete until all listed code, provider, browser, device, backup/restore and end-to-end checks pass. Existing source code or CI alone is not treated as proof of full acceptance.
+- On the existing Draft PR #73 branch, added `GET /healthz` as a lightweight process-only health endpoint. It returns HTTP 200 JSON with `Cache-Control: no-store` and does not query PostgreSQL. Existing `/api/health` and `/api/health/db` endpoints remain intact.
+- Updated static project validation to require the Render process health endpoint. New CI must pass before this branch is eligible for merge.
+- Render service healthCheckPath itself remains unconfigured because the connected Render actions do not expose service configuration updates. No Render configuration, database, customer, order, product, image, payment or environment value was changed.
+- No claim is made that the full Master Prompt is complete or that PR #73 is deployed.
