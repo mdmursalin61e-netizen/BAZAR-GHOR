@@ -387,3 +387,71 @@ test("browser voice selection prioritizes named female Bangla and English voices
     assert.match(widget, /await selectBanglaVoice\(\)/);
     assert.match(widget, /bn-BD-NabanitaNeural/);
 });
+
+
+test("website intent detection recognizes casual Banglish and separates dedicated site features", () => {
+    assert.equal(assistant.classifyWebsiteIntent("apnader ekhane ki dhoroner jinis pawa jay?"), "catalog");
+    assert.equal(assistant.classifyWebsiteIntent("ei site e product kivabe tulona korbo"), "comparison");
+    assert.equal(assistant.classifyWebsiteIntent("tomader website e review kivabe dibo?"), "reviews");
+    assert.equal(assistant.classifyWebsiteIntent("ei website e sob category kothay pabo"), "categories");
+});
+
+test("website knowledge retrieval distinguishes reviews, comparison and category pages", () => {
+    const docs = [
+        { title: "Customer product reviews and ratings", url: "/pages/product-reviews.html", text: "Sign in with your customer account before submitting a review. Approved customer reviews will appear after the review API is connected." },
+        { title: "Product comparison", url: "/pages/compare-products.html", text: "Compare selected products side by side and review the product details." },
+        { title: "Public product categories directory", url: "/pages/store-categories.html", text: "Choose a category to view products in that category. The directory lists categories only." },
+        { title: "Shipping and delivery information", url: "/pages/shipping-policy.html", text: "Delivery depends on destination and courier operations." }
+    ];
+    assert.equal(assistant.searchWebsiteKnowledge("tomader website e review kivabe dibo", docs).url, "/pages/product-reviews.html");
+    assert.equal(assistant.searchWebsiteKnowledge("ei site e product kivabe tulona korbo", docs).url, "/pages/compare-products.html");
+    assert.equal(assistant.searchWebsiteKnowledge("ei website e sob category kothay pabo", docs).url, "/pages/store-categories.html");
+    assert.equal(assistant.searchWebsiteKnowledge("who owns this website", docs), null);
+});
+
+test("website-specific review intent beats a loosely matching unrelated FAQ", () => {
+    const reply = assistant.buildRuleReply(
+        "How do I write a product review on this site?",
+        [{ question: "How do I order?", answer: "WRONG FAQ ANSWER", keywords: ["order", "product", "items"] }],
+        { products: [], categories: [], coupons: [], payment: { bkash: false, nagad: false }, deliveryCharge: null, websiteKnowledge: [] },
+        assistant.sanitizeConfig({}),
+        "en"
+    );
+    assert.match(reply.text, /Customer Reviews page/);
+    assert.match(reply.text, /review API is connected/);
+    assert.doesNotMatch(reply.text, /WRONG FAQ ANSWER/);
+});
+
+test("uncertain site questions can use a configured grounded AI provider but grounded page answers do not", () => {
+    assert.equal(assistant.shouldUseGeneralAiFallback(
+        { unanswered: true },
+        { text: "No verified page match", unanswered: true },
+        "How does this site handle an unusual feature?",
+        {}
+    ), true);
+    assert.equal(assistant.shouldUseGeneralAiFallback(
+        { unanswered: true },
+        { text: "Verified page answer", unanswered: false },
+        "Tell me about this website",
+        {}
+    ), false);
+});
+
+test("assistant voice settings accept female Bangla voices only", () => {
+    assert.equal(assistant.sanitizeConfig({ voice_name: "bn-BD-PradeepNeural" }).voice_name, "bn-BD-NabanitaNeural");
+    assert.equal(assistant.sanitizeConfig({ voice_name: "bn-IN-BashkarNeural" }).voice_name, "bn-BD-NabanitaNeural");
+    assert.equal(assistant.sanitizeConfig({ voice_name: "bn-IN-TanishaaNeural" }).voice_name, "bn-IN-TanishaaNeural");
+    const admin = read("pages/assistant-management.html");
+    const voiceSelect = admin.match(/<select id="voice_name">[\s\S]*?<\/select>/)?.[0] || "";
+    assert.match(voiceSelect, /bn-BD-NabanitaNeural/);
+    assert.match(voiceSelect, /bn-IN-TanishaaNeural/);
+    assert.doesNotMatch(voiceSelect, /Pradeep|Bashkar/);
+});
+
+test("public assistant index includes more customer-facing knowledge but excludes private admin pages", () => {
+    const route = read("backend/routes/assistant.js");
+    const index = route.slice(route.indexOf("const SITE_KNOWLEDGE_FILES"), route.indexOf("let websiteKnowledgeCache"));
+    assert.match(index, /pages\/store-categories\.html/);
+    assert.match(index, /pages\/product-reviews\.html/);
+    assert.doesNotMatch(index, /pages\/(assistant-management|services|returns|payments)\.html/);
+});
