@@ -1,95 +1,25 @@
-/* BAZAR GHOR premium centre-stage packing animation */
-.bgh-pack-stage{
- position:fixed;inset:0;z-index:10020;pointer-events:none;overflow:hidden;
- background:radial-gradient(ellipse at 50% 48%,rgba(11,33,52,.18),rgba(11,33,52,.08) 38%,rgba(11,33,52,0) 72%);
-}
-.bgh-pack-bag{
- position:absolute;width:184px;height:208px;left:0;top:0;transform:translate(-50%,-50%) scale(.3);
- transform-origin:center;filter:drop-shadow(0 22px 26px rgba(5,20,34,.34));
-}
-.bgh-pack-handle{
- position:absolute;z-index:1;left:57px;top:0;width:70px;height:56px;
- border:9px solid #d8b46d;border-bottom:0;border-radius:42px 42px 0 0;
- background:transparent;transform-origin:50% 100%;
- filter:drop-shadow(0 2px 2px rgba(9,22,34,.3));
- transition:transform .28s cubic-bezier(.2,.8,.2,1);
-}
-.bgh-pack-body{
- position:absolute;z-index:2;left:8px;right:8px;top:44px;bottom:0;
- overflow:hidden;border:2px solid rgba(237,207,145,.96);
- border-radius:18px 18px 28px 28px;
- background:linear-gradient(148deg,#1b7880 0%,#13525f 33%,#0c3347 72%,#092538 100%);
- box-shadow:inset 0 2px 0 rgba(255,255,255,.44),inset 0 -12px 24px rgba(1,12,24,.24),0 8px 18px rgba(1,13,27,.2);
- transform-origin:50% 0;transition:transform .28s cubic-bezier(.2,.8,.2,1);
-}
-.bgh-pack-body:before{
- content:"";position:absolute;inset:0 0 auto;height:44%;
- background:linear-gradient(115deg,rgba(255,255,255,.25),rgba(255,255,255,.035) 48%,transparent 70%);
- clip-path:polygon(0 0,100% 0,78% 100%,0 72%);
-}
-.bgh-pack-body:after{
- content:"";position:absolute;left:0;right:0;bottom:0;height:23%;
- background:linear-gradient(180deg,transparent,rgba(0,12,24,.22));
-}
-.bgh-pack-rim{
- position:absolute;z-index:4;left:13px;right:13px;top:39px;height:20px;
- border:2px solid #f4d79b;border-radius:50%;
- background:linear-gradient(180deg,#e8c57d,#b88a43);
- box-shadow:0 4px 8px rgba(4,18,31,.24),inset 0 2px 0 rgba(255,255,255,.55);
- transform-origin:center;transition:transform .24s ease,height .24s ease;
-}
-.bgh-pack-handle.is-hidden{opacity:0}
-.bgh-pack-brand{
- position:absolute;z-index:5;left:50%;top:114px;display:flex;flex-direction:column;align-items:center;gap:3px;
- transform:translateX(-50%);color:#fff;text-align:center;white-space:nowrap;
- text-shadow:0 1px 3px rgba(0,0,0,.38);
-}
-.bgh-pack-mark{
- display:grid;place-items:center;width:45px;height:45px;border:2px solid #f5d694;border-radius:15px;
- background:linear-gradient(145deg,#f4d994,#b77d36);color:#143849;
- font:900 25px/1 "Hind Siliguri",sans-serif;box-shadow:0 5px 12px rgba(0,0,0,.25),inset 0 1px 0 #fff;
-}
-.bgh-pack-name{font:900 10px/1.15 Inter,Arial,sans-serif;letter-spacing:1.35px}
-.bgh-pack-tag{font:700 9px/1.2 "Hind Siliguri",sans-serif;color:#f5daa0}
-.bgh-pack-inset{
- position:absolute;z-index:3;left:50%;top:12px;width:58px;height:58px;padding:4px;
- transform:translateX(-50%) translateY(-12px) scale(.25);opacity:0;
- border:2px solid rgba(255,255,255,.92);border-radius:13px;background:#fff;
- box-shadow:0 4px 12px rgba(0,0,0,.28);overflow:hidden;
- transition:transform .26s cubic-bezier(.2,.75,.2,1),opacity .2s ease;
-}
-.bgh-pack-inset img{display:block;width:100%;height:100%;object-fit:contain}
-.bgh-pack-item{
- position:absolute;z-index:6;left:0;top:0;width:58px;height:58px;padding:4px;
- border:2px solid #fff;border-radius:14px;background:#fff;box-shadow:0 12px 24px rgba(2,14,27,.3);
- overflow:hidden;transform:translate(-50%,-50%);will-change:transform,opacity;
-}
-.bgh-pack-item img{width:100%;height:100%;display:block;object-fit:contain}
-.bgh-pack-bag.is-opening .bgh-pack-handle{transform:translateY(-12px) rotate(-9deg)}
-.bgh-pack-bag.is-opening .bgh-pack-rim{height:25px;transform:rotateX(28deg) scaleX(1.04)}
-.bgh-pack-bag.is-opening .bgh-pack-body{transform:perspective(500px) rotateX(-7deg) scaleY(.98)}
+/* FORM 13 — flat 2D centre-stage bag. Cart state is saved before this visual runs. */
+.bgh-pack-stage{position:fixed;inset:0;z-index:10020;pointer-events:none;overflow:hidden;background:rgba(9,23,40,.08)}
+.bgh-pack-bag{position:absolute;width:176px;height:196px;left:0;top:0;transform:translate(-50%,-50%) scale(.3);transform-origin:center}
+.bgh-pack-handle{position:absolute;z-index:1;left:54px;top:0;width:66px;height:52px;border:8px solid #b88743;border-bottom:0;border-radius:38px 38px 0 0;transform-origin:50% 100%}
+.bgh-pack-body{position:absolute;z-index:2;left:8px;right:8px;top:42px;bottom:0;overflow:hidden;border:2px solid #d4ae6f;border-radius:16px 16px 24px 24px;background:linear-gradient(145deg,#176a68 0%,#0f4c4a 52%,#102d42 100%);transform-origin:50% 0}
+.bgh-pack-body:before{content:"";position:absolute;inset:0 0 auto;height:40%;background:linear-gradient(110deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 60%,transparent);pointer-events:none}
+.bgh-pack-rim{position:absolute;z-index:4;left:13px;right:13px;top:37px;height:18px;border:2px solid #ead09b;border-radius:50%;background:#c89b59;transform-origin:center}
+.bgh-pack-brand{position:absolute;z-index:5;left:50%;top:108px;display:flex;flex-direction:column;align-items:center;gap:3px;transform:translateX(-50%);color:#fff;text-align:center;white-space:nowrap}
+.bgh-pack-mark{display:grid;place-items:center;width:42px;height:42px;border:2px solid #f0d79f;border-radius:12px;background:#d8b36e;color:#143849;font:700 23px/1 "Segoe UI","Nirmala UI",Arial,sans-serif}
+.bgh-pack-name{font:700 10px/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:1px}
+.bgh-pack-tag{font:600 9px/1.2 "Hind Siliguri","Nirmala UI",sans-serif;color:#f5daa0}
+.bgh-pack-inset{position:absolute;z-index:3;left:50%;top:12px;width:56px;height:56px;padding:4px;transform:translateX(-50%) translateY(-8px) scale(.25);opacity:0;border:2px solid #fff;border-radius:10px;background:#fff;overflow:hidden}
+.bgh-pack-inset img,.bgh-pack-item img{display:block;width:100%;height:100%;object-fit:contain}
+.bgh-pack-item{position:absolute;z-index:6;left:0;top:0;width:56px;height:56px;padding:4px;border:2px solid #fff;border-radius:11px;background:#fff;overflow:hidden;transform:translate(-50%,-50%)}
+.bgh-pack-bag.is-opening .bgh-pack-handle{transform:translateY(-9px) rotate(-7deg)}
+.bgh-pack-bag.is-opening .bgh-pack-rim{transform:translateY(-4px) scaleY(.75)}
+.bgh-pack-bag.is-opening .bgh-pack-body{transform:scaleY(.97)}
 .bgh-pack-bag.has-product .bgh-pack-inset{opacity:1;transform:translateX(-50%) translateY(2px) scale(1)}
 .bgh-pack-bag.is-closing .bgh-pack-handle{transform:translateY(0) rotate(0)}
-.bgh-pack-bag.is-closing .bgh-pack-rim{height:12px;transform:rotateX(0) scaleX(.98)}
-.bgh-pack-bag.is-closing .bgh-pack-body{transform:perspective(500px) rotateX(0) scaleY(.96)}
-.bgh-pack-arrival{animation:bghPackCartArrival .68s cubic-bezier(.2,.8,.2,1)!important}
-@keyframes bghPackCartArrival{
- 0%,100%{transform:scale(1)}
- 32%{transform:translateY(-7px) scale(1.2)}
- 65%{transform:translateY(1px) scale(.96)}
-}
-@media(max-width:600px){
- .bgh-pack-bag{width:150px;height:172px}
- .bgh-pack-handle{left:47px;width:56px;height:46px;border-width:7px}
- .bgh-pack-body{left:6px;right:6px;top:36px;border-radius:15px 15px 23px 23px}
- .bgh-pack-rim{left:11px;right:11px;top:32px;height:17px}
- .bgh-pack-brand{top:99px}
- .bgh-pack-mark{width:38px;height:38px;font-size:22px;border-radius:13px}
- .bgh-pack-name{font-size:8px}
- .bgh-pack-tag{font-size:8px}
- .bgh-pack-inset{width:49px;height:49px}
- .bgh-pack-item{width:50px;height:50px;border-radius:12px}
-}
-@media(prefers-reduced-motion:reduce){
- .bgh-pack-stage,.bgh-pack-bag,.bgh-pack-item{animation:none!important;transition:none!important}
-}
+.bgh-pack-bag.is-closing .bgh-pack-rim{transform:translateY(0) scaleY(1)}
+.bgh-pack-bag.is-closing .bgh-pack-body{transform:scaleY(.98)}
+.bgh-pack-arrival{animation:bghPackCartArrival 420ms ease!important}
+@keyframes bghPackCartArrival{0%,100%{transform:scale(1)}38%{transform:translateY(-4px) scale(1.12)}70%{transform:translateY(1px) scale(.98)}}
+@media(max-width:600px){.bgh-pack-bag{width:146px;height:164px}.bgh-pack-handle{left:45px;width:54px;height:43px;border-width:7px}.bgh-pack-body{left:6px;right:6px;top:35px;border-radius:14px 14px 20px 20px}.bgh-pack-rim{left:10px;right:10px;top:31px;height:16px}.bgh-pack-brand{top:93px}.bgh-pack-mark{width:36px;height:36px;font-size:21px;border-radius:11px}.bgh-pack-name{font-size:8px}.bgh-pack-tag{font-size:8px}.bgh-pack-inset{width:47px;height:47px}.bgh-pack-item{width:48px;height:48px}}
+@media(prefers-reduced-motion:reduce){.bgh-pack-stage{display:none!important}.bgh-pack-bag,.bgh-pack-item{animation:none!important;transition:none!important}}
