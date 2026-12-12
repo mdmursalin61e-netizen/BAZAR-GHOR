@@ -43,5 +43,5 @@ header:has(.bgh-primary-nav) .back{display:none!important}
   header:has(.bgh-primary-nav) #bghPrimaryNav{position:fixed!important}
 }
 @media(max-width:380px){#bghPrimaryNav .bgh-nav-item{gap:2px!important;padding:3px 1px!important}#bghPrimaryNav .bgh-nav-label{font-size:12px!important}}
-@media(min-width:769px){body{padding-bottom:0!important}#bghPrimaryNav{position:static!important;display:flex!important}}
+@media(min-width:769px){body{padding-bottom:0!important}#bghPrimaryNav{position:static!important;display:flex!important}#bghPrimaryNav [data-bgh-nav="categories"]{display:none!important}}
 @media(prefers-reduced-motion:reduce){.bgh-primary-nav *,#bghPrimaryNav *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
