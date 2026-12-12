@@ -477,19 +477,20 @@ test("Alexa reports current active product and in-stock counts from live catalog
     assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে মোট কত প্রোডাক্ট আছে?"), "stats");
 });
 
-test("browser voice prefers a named female voice and keeps speech audible with a localized fallback", () => {
+test("browser voice uses a verified female voice or keeps the written reply available", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /const MALE_VOICE_NAMES/);
     assert.match(widget, /if\(!voice\)/);
     assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
     assert.match(widget, /utterance\.voice=voice/);
+    assert.doesNotMatch(widget, /utterance\.voice=null/);
     assert.match(widget, /bghAssistantVoiceTest/);
     assert.match(widget, /নারী কণ্ঠ পরীক্ষা করুন/);
-    assert.match(widget, /if\(voice\)utterance\.voice=voice/);
     assert.match(widget, /function speakFromUserGesture/);
     assert.match(widget, /function addSpeechControl/);
     assert.match(widget, /primeSpeechOutput\(\)/);
     assert.match(widget, /bgh-asst-speak-button/);
+
 });
 
 test("live voice supports interrupting Alexa and pauses before finalizing a spoken question", () => {
@@ -545,7 +546,8 @@ test("Alexa mobile voice chunks long answers and guards speech-recognition start
     assert.match(widget, /recognitionStarting=false;recognitionRetryCount=0;if\(recognitionStartTimer\)/);
     assert.match(widget, /recognitionActive\|\|recognitionStarting/);
     assert.match(widget, /recognitionStartTimer=window\.setTimeout/);
-    assert.match(widget, /recognitionRetryCount=Math\.min\(recognitionRetryCount\+1,4\)/);
+    assert.match(widget, /function scheduleRecognitionRetry\(baseDelay\)/);
+    assert.match(widget, /recognitionRetryCount>=4/);
 });
 
 test("Alexa retries transient configuration failures and loads earlier on mobile", () => {
@@ -593,4 +595,12 @@ test("Alexa does not use an unverified system voice when a named female voice is
     assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
     assert.match(widget, /utterance\.voice=voice/);
     assert.doesNotMatch(widget, /utterance\.voice=null/);
+});
+
+
+test("Alexa recognition retries stop after a fixed number of attempts", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /recognitionRetryCount>=4/);
+    assert.match(widget, /if\(!liveMode\|\|microphoneMuted\)return/);
+    assert.match(widget, /মাইক্রোফোন স্বয়ংক্রিয়ভাবে চালু করা যায়নি/);
 });
