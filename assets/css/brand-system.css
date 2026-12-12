@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap");
 /* BAZAR GHOR unified accessible theme — logo-derived blue/orange, refined for readable UI. */
 :root{
   --bgh-primary:#0f4c4a;--bgh-primary-hover:#0b3937;--bgh-primary-tint:#eaf4f3;
@@ -10,7 +11,7 @@
   --bg:var(--bgh-bg);--text:var(--bgh-heading);--muted:var(--bgh-muted);--border:var(--bgh-border);--bgh-tint:#edf6f5;
 }
 html{scroll-behavior:smooth}
-body{color:var(--bgh-heading);background:var(--bgh-bg);font-family:"Hind Siliguri","Noto Sans Bengali",Inter,Arial,sans-serif;line-height:1.7}
+body{color:var(--bgh-heading);background:var(--bgh-bg);font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif;line-height:1.7}
 h1,h2,h3,h4,h5,h6{color:var(--bgh-heading)}
 p,li,td,th,label{color:var(--bgh-body)}
 a{color:var(--bgh-primary)}a:hover{color:var(--bgh-primary-hover)}
@@ -19,6 +20,10 @@ input::placeholder,textarea::placeholder,select::placeholder{color:var(--bgh-pla
 input,textarea,select{color:var(--bgh-heading)}
 input:disabled,textarea:disabled,select:disabled,button:disabled,[aria-disabled="true"]{color:#4b5563!important}
 :focus-visible{outline:3px solid #0f4c4a!important;outline-offset:2px}
+body,button,input,textarea,select{font-synthesis:weight;font-kerning:normal}
+h1,h2,h3,h4,h5,h6{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif;font-weight:800;line-height:1.3;letter-spacing:-.015em}
+button,input,textarea,select{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif}
+strong,b{font-weight:700}
 button,.btn,.primary,.primary-btn,.btn-primary,.save-btn,.add-btn,.buy-now-btn,.detail-add-btn,.checkout-button,.big-btn,button[type=submit],input[type=submit]{background:var(--bgh-accent)!important;border-color:var(--bgh-accent)!important;color:#fff!important}
 button:hover,.btn:hover,.primary:hover,.primary-btn:hover,.btn-primary:hover,.save-btn:hover,.add-btn:hover,.buy-now-btn:hover,.detail-add-btn:hover,.checkout-button:hover,.big-btn:hover,button[type=submit]:hover,input[type=submit]:hover{background:var(--bgh-accent-hover)!important;border-color:var(--bgh-accent-hover)!important;color:#fff!important}
 button:disabled,.btn:disabled,.primary:disabled,.primary-btn:disabled,.add-btn:disabled{background:#e5e7eb!important;border-color:#d1d5db!important;color:#4b5563!important;opacity:1!important;cursor:not-allowed!important}
@@ -116,3 +121,21 @@ html body .account-hero .hero-copy .eyebrow{color:#ffe6b3!important}
 html body .overview-profile strong,html body .profile-details strong,html body #profileViewName,html body #overviewName{color:#111827!important;font-weight:800!important}
 html body .overview-profile span,html body .profile-details span{color:#4b5563!important}
 html body #marketHeroCarousel .bgh-hero-brand-badge{color:#fff!important;background:rgba(8,25,43,.91)!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+
+/* FORM 11 — bilingual font loading and consistent hierarchy. Inter renders Latin; Hind Siliguri supplies Bengali glyphs. */
+html body .market-header .market-brand-copy strong{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-size:25px!important;font-weight:900!important;line-height:1.16}
+html body .market-brand-copy small{font-size:10px!important;line-height:1.35}
+html body .market-section-heading h2,html body .account-hero h2,html body .panel h2,html body .section-heading h2{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-weight:800!important;line-height:1.35}
+html body .bgh-primary-nav .bgh-nav-label{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-weight:700!important}
+html body .account-hero #accountDisplayName{font-size:clamp(21px,3vw,29px)!important;line-height:1.35!important}
+html body .admin-info #adminName{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-weight:800!important}
+@media(max-width:768px){
+ html body{font-size:14px!important;line-height:1.7!important}
+ html body .market-section-heading h2{font-size:18px!important}
+ html body #productList .product h3,html body #flashSaleList .product h3{font-size:13px!important;line-height:1.45!important;min-height:2.7em}
+ html body #productList .price,html body #flashSaleList .price{font-size:17px!important}
+ html body .product-actions .view-btn,html body .product-actions .add-btn{font-size:12px!important;line-height:1.3!important}
+ html body .market-brand-copy strong{font-size:18px!important}
+ html body .market-brand-copy small{font-size:9px!important}
+ html body .bgh-primary-nav .bgh-nav-label{font-size:12px!important}
+}

@@ -106,3 +106,16 @@ test("existing order and payment flow handlers remain present", () => {
     assert.match(nav, /badge\.hidden=total<=0 && !homePath/);
     assert.doesNotMatch(read("assets/css/brand-system.css"), /prefers-color-scheme/);
 });
+
+
+test("bilingual web fonts are loaded and applied across shared storefront and Admin styles", () => {
+    const css = read("assets/css/brand-system.css");
+    assert.ok(css.includes("fonts.googleapis.com/css2?family=Hind+Siliguri"));
+    assert.ok(css.includes("family=Inter:wght@400;500;600;700;800;900"));
+    assert.match(css, /font-family:"Inter","Hind Siliguri","Noto Sans Bengali"/);
+    assert.match(css, /h1,h2,h3,h4,h5,h6/);
+    for (const file of ["assets/css/storefront-theme.css","assets/css/admin-theme.css","assets/supplier-portal.css"]) {
+        assert.match(read(file), /brand-system\.css\?v=20261212-form11-fonts-1/);
+    }
+    assert.match(read("backend/server.js"), /brand-system\.css\?v=20261212-form11-fonts-1/);
+});

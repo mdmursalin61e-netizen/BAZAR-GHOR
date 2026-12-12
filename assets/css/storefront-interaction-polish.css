@@ -62,3 +62,26 @@ html body .product-actions .wishlist-add-btn:active,html body .quick-card:active
 #marketHeroCarousel.bgh-static-hero .bgh-static-hero-slide[data-hero-slide].bgh-default-slide-3{
  background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.17),transparent 32%),linear-gradient(118deg,#713b22,#9b4b21 56%,#173b54)!important;
 }
+
+/* FORM 11 — intentional user-triggered interaction polish; no constant motion. */
+@media(hover:hover) and (min-width:769px){
+ html body #productList .product,html body #flashSaleList .product{
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+ }
+ html body #productList .product:hover,html body #flashSaleList .product:hover{
+  transform:translateY(-4px)!important;
+  box-shadow:0 12px 26px rgba(15,45,112,.13)!important;
+  border-color:#c5d7eb!important;
+ }
+ html body #productList .product .product-img-wrap img,html body #flashSaleList .product .product-img-wrap img{
+  transition:transform .24s ease!important;
+ }
+ html body #productList .product:hover .product-img-wrap img,html body #flashSaleList .product:hover .product-img-wrap img{
+  transform:scale(1.035)!important;
+ }
+}
+html body .product-actions button:active,html body .bgh-primary-nav .bgh-nav-item:active{transform:scale(.96)!important}
+@media(max-width:768px){
+ html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ html body .market-footer{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+}

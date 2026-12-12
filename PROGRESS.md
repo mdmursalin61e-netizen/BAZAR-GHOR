@@ -113,3 +113,10 @@
   - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205628
   - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205636
   - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205639
+
+
+## FORM 11 — Bilingual fonts and visible interaction feedback
+- Added an actual Google Fonts stylesheet load for Hind Siliguri (Bengali glyphs) and Inter (Latin), rather than only naming unloaded font families. Unified the font stack and headings/buttons across storefront, customer, seller and Admin styles; adjusted mobile product/title sizes for readability.
+- Bumped shared brand stylesheet URL and PWA cache to v66 to avoid stale cached font/design CSS.
+- Made cart-animation target lookup explicit and ensured the product modal image is used for detail-page Add to Cart. Card Add to Cart keeps using the selected product image. Added desktop-only product-card lift/image zoom and preserved reduced-motion support.
+- The bag animation still only runs after the existing cart is saved and rendered. Direct Buy Now, order submission and COD/bKash/Nagad handlers are unchanged.
