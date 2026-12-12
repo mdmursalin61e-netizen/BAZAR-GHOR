@@ -204,3 +204,10 @@ test("assistant config exposes only safe voice and AI availability flags", () =>
     assert.match(route, /generalAiAvailable:Boolean\(providerKey\(s\.config\.provider\)\)/);
     assert.doesNotMatch(route, /res\.json\(\{[^}]*OPENAI_API_KEY/);
 });
+
+test("assistant AI prompt answers general knowledge but protects live store facts", () => {
+    const route = read("backend/routes/assistant.js");
+    assert.match(route, /general knowledge, education, language, technology and everyday questions/);
+    assert.match(route, /use only supplied verified store context/);
+    assert.match(route, /This restriction does not apply to general knowledge questions/);
+});
