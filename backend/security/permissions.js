@@ -108,7 +108,7 @@ function getAdminApiPermission(method, requestPath) {
     if (/^\/api\/admin\/(?:product-reviews|product-qa|reviews)(?:\/|$)/.test(path)) {
         return "reviews:moderate";
     }
-    if (/^\/api\/admin\/(?:settings|services|banners|banner-settings|coupons|notifications|push|customer-notifications)(?:\/|$)/.test(path)) {
+    if (/^\/api\/admin\/(?:settings|services|banners|banner-settings|coupons|notifications|push|customer-notifications|assistant)(?:\/|$)/.test(path)) {
         return verb === "GET" || verb === "HEAD" ? "settings:read" : "settings:write";
     }
     if (/^\/api\/admin\/(?:reports|analytics)(?:\/|$)/.test(path)) {
@@ -139,7 +139,7 @@ function getAdminPagePermission(fileName) {
         "categories.html", "inventory.html", "inventory-management.html", "stock-movements.html"].includes(page)) return "catalog:read";
     if (["marketplace-sellers.html", "suppliers.html", "supplier-center.html"].includes(page)) return "sellers:manage";
     if (["review-management.html", "product-reviews.html", "product-qa-admin-demo.html"].includes(page)) return "reviews:moderate";
-    if (["settings.html"].includes(page)) return "settings:read";
+    if (["settings.html", "assistant-management.html"].includes(page)) return "settings:read";
     if (["services.html"].includes(page)) return "settings:write";
     if (["banner-editor.html", "coupon-management.html", "notification-management.html",
         "push-notification-settings.html", "shipping-management.html"].includes(page)) return "settings:write";
