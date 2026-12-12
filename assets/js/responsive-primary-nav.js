@@ -61,7 +61,7 @@
       var cart=JSON.parse(localStorage.getItem("bazarGhorCart")||"[]");
       if(Array.isArray(cart))total=cart.reduce(function(sum,item){return sum+Math.max(0,Number(item.qty)||0);},0);
     }catch(error){}
-    nav.querySelectorAll("[data-bgh-cart-count]").forEach(function(badge){badge.textContent=total>99?"99+":String(total);badge.hidden=total<=0;});
+    nav.querySelectorAll("[data-bgh-cart-count]").forEach(function(badge){badge.textContent=total>99?"99+":String(total);badge.hidden=total<=0 && !homePath;});
   }
   function updateUnread(){
     var badge=nav.querySelector("[data-bgh-unread-count]");
