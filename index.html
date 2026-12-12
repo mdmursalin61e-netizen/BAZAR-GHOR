@@ -5088,6 +5088,7 @@ const getToken = () => {
 
 const setToken = t => {
   try{t ? localStorage.setItem(TOKEN_KEY,t) : localStorage.removeItem(TOKEN_KEY)}catch(e){}
+  window.dispatchEvent(new Event("bazar-ghor:customer-auth-changed"));
 };
 
 function setMsg(el,text,ok){
