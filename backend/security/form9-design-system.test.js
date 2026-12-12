@@ -69,6 +69,21 @@ test("customer middleware uses shared responsive nav rather than the old five-bu
     assert.match(nav, /aria-current/);
 });
 
+test("customer-page headers hide duplicate Home and action links but preserve the brand", () => {
+    const nav = read("assets/js/responsive-primary-nav.js");
+    const css = read("assets/css/responsive-nav.css");
+    const cart = read("pages/cart.html");
+    const account = read("pages/my-account.html");
+    assert.match(nav, /host\.querySelectorAll\("a\[href\]"\)/);
+    assert.match(nav, /var isBrand=link\.matches\("\.brand,\.market-brand"\)/);
+    assert.match(nav, /duplicateHome=/);
+    assert.match(nav, /link\.hidden=true/);
+    assert.match(cart, /class="brand"/);
+    assert.match(cart, /class="home-link">Home/);
+    assert.match(account, /কেনাকাটায় ফিরে যান/);
+    assert.match(css, /\.cart-header \.header-links\{display:none!important\}/);
+});
+
 test("existing order and payment flow handlers remain present", () => {
     const home = read("index.html");
     const nav = read("assets/js/responsive-primary-nav.js");
