@@ -39,7 +39,8 @@
         var label=String(link.getAttribute("aria-label")||link.textContent||"").replace(/\\s+/g," ").trim().toLowerCase();
         var isBrand=link.matches(".brand,.market-brand")||Boolean(link.querySelector(".logo-mark,img"));
         var duplicateDestination=/my-account|notifications|cart/.test(href);
-        var duplicateHome=!isBrand&&(/^(\\/|\\.\\.?\\/index\\.html|#home|index\\.html)$/.test(href)||/home-link/.test(String(link.className||"")))&&/home|হোম|কেনাকাটায় ফিরে যান|back to home|back home/.test(label);
+        var isHomeTarget=href==="/"||href==="/index.html"||href==="index.html"||href==="../index.html"||href==="#home"||link.classList.contains("home-link");
+        var duplicateHome=!isBrand&&isHomeTarget&&/home|হোম|কেনাকাটায় ফিরে যান|back to home|back home/.test(label);
         var duplicateAction=/^(account|my account|notifications?|cart|অ্যাকাউন্ট|নোটিফিকেশন|কার্ট)$/.test(label);
         if(duplicateDestination||duplicateHome||duplicateAction){
           link.hidden=true;
