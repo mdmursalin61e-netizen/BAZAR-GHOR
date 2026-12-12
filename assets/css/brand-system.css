@@ -68,3 +68,19 @@ tr:nth-child(even) td{background:#f8fafc}
   .bgh-primary-nav .bgh-nav-label{font-size:13px!important}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* High-specificity theme layer for pages whose Admin stylesheets import this file first. */
+html body .sidebar,html body .admin-sidebar,html body .side-nav{background:#102d70!important;color:#fff!important}
+html body .menu a,html body .sidebar nav a,html body .admin-sidebar a,html body .side-nav a{color:#f8fafc!important}
+html body .menu a:hover,html body .menu a.active,html body .sidebar nav a.active,html body .admin-sidebar a.active,html body .side-nav a.active{background:#0f4c4a!important;color:#fff!important}
+html body .sidebar .menu-title,html body .menu-title{color:#fef3c7!important}
+html body button,html body .btn,html body .quick-btn,html body .save-btn,html body .primary-btn,html body .action-btn,html body button[type=submit],html body input[type=submit]{background:#b83b17!important;border-color:#b83b17!important;color:#fff!important}
+html body .quick-btn,html body .btn-secondary,html body .secondary,html body .secondary-btn{background:#eaf4f3!important;border-color:#b8d3d0!important;color:#0f4c4a!important}
+html body button:disabled,html body .btn:disabled,html body input:disabled,html body select:disabled,html body textarea:disabled{background:#e5e7eb!important;border-color:#d1d5db!important;color:#4b5563!important;opacity:1!important}
+html body .card p,html body .card-sub,html body .welcome p,html body .muted{color:#4b5563!important}
+html body th{background:#eaf4f3!important;color:#0f4c4a!important}
+html body .status.success,html body .badge.green{background:#dcfce7!important;color:#166534!important}
+html body .status.warning,html body .badge.gold{background:#fef3c7!important;color:#854d0e!important}
+html body .status.error,html body .badge.red{background:#fee2e2!important;color:#991b1b!important}
+html body .status.info,html body .badge.blue{background:#dbeafe!important;color:#1e40af!important}
