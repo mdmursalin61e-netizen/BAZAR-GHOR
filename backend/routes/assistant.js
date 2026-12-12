@@ -80,7 +80,7 @@ function tokenizeProductSearch(message){
  const text=normalizeDigits(message).toLowerCase()
   .replace(/(?:under|below|less than|within|টাকার মধ্যে|এর মধ্যে|বাজেট)\s*[:：]?\s*\d+/gi," ")
   .replace(/\d+\s*(?:টাকার\s*মধ্যে|টাকা|taka|tk)/gi," ")
-  .replace(/[৳০-৯0-9]/g," ").replace(/[^\p{L}\p{N}\s-]/gu," ");
+  .replace(/[৳০-৯0-9]/g," ").replace(/[^\p{L}\p{M}\p{N}\s-]/gu," ");
  const stop=new Set(["আমি","আমার","আমাকে","দিয়ে","দিন","দেখান","একটা","কিছু","খুঁজে","পণ্য","product","products","need","want","under","below","for","the","with","টাকা","টাকার","taka","এর","মধ্যে","কত","কি","কী","please"]);
  return Array.from(new Set(text.split(/\s+/).filter(function(w){return w.length>1&&!stop.has(w);}))).slice(0,5);
 }
