@@ -76,3 +76,19 @@
 - Migration `009_platform_foundation.sql` remains unapplied and must not be applied to production without a verified Neon backup.
 - NOT TESTED: browser/mobile manual role-by-role flows, real-world Admin dashboard data review, and COD/bKash/Nagad end-to-end checkout regression. The PR did not modify the existing checkout implementation; CI is not a payment-provider test.
 - No production data was deleted or reset.
+
+
+## FORM 7 — Premium Design System (2026-12-12)
+- Branch: \`feature/premium-design-system-form7\`, created from deployed \`main\` commit \`b635cb946e36d5e62857116daa2d2f04d5dc4bb4\`. Open PRs #46–#49 remain separate and were not merged or overwritten.
+- Added a central \`assets/css/design-system.css\` with logo-derived orange/navy brand tokens, accessible primary/accent colors, success/warning/error/info states, neutral scale, surfaces, borders, radii, spacing, typography, Bangla-friendly font stack, gradients, and lightweight shadows.
+- Connected the shared tokens through the existing storefront, clean-home, Admin and supplier portal CSS entry points. Applied consistent status colors for pending, confirmed/processing, packed, shipped, delivered/approved, cancelled/rejected, returned and refunded states; added shared focus, touch-target, responsive table and reduced-motion rules.
+- Admin theme now uses the blue brand gradient for the sidebar, the brand-orange active state, shared surfaces/forms/tables and the common token palette. Dashboard charts use shared brand/error tokens.
+- Customer Account receives the shared design layer after its existing page styles; current backed sections remain Profile, Addresses, Orders, Wishlist/Follow, Business Account, Support Messages, Returns and Security. Voucher/points/reviews/notification settings tabs were not invented because the current account page does not expose equivalent backed sections.
+- Seller dashboard and Marketplace Administration now use the existing logo asset instead of a missing legacy WebP path. Admin sidebar, Admin login and invoice gain the actual SVG logo via CSS. Password-reset email markup now includes the same hosted logo and branded action styling; email delivery remains disabled until configured.
+- Existing favicon and PWA icon assets are retained; no new icon artwork or manifest data is fabricated.
+- No database migrations, records, product/customer/order data, product images, checkout/payment logic, API routes, or secrets were changed. No production deploy was triggered.
+- Source-level review: shared theme entry points and brand asset references were updated; browser rendering and contrast sampling in each rendered screen remain pending.
+- PASS (source-level): central token file and imports; shared palette/status token definitions; reduced-motion rule; logo references point to the existing repository SVG.
+- NOT TESTED: 360/390/768/1366/1920 browser screenshots and overflow checks; before/after screenshot capture for Home, Product, Cart, Checkout, My Account, Admin Dashboard, Admin Orders and Seller Dashboard; physical devices; screen-reader/keyboard flow; Admin role-by-role flows; live email client rendering; COD/bKash/Nagad end-to-end regression; visual contrast sampling after all page-specific CSS.
+- Deploy: merge the PR after review; Render auto-deploys from \`main\`. Rollback: revert the merge commit (or redeploy the prior known-good main commit) in GitHub/Render. This branch does not apply database migrations, so rollback requires no DB restore.
+- The draft PR must not be described as deployed; production remains on the pre-Form-7 \`main\` deployment until merge and Render reports it live.

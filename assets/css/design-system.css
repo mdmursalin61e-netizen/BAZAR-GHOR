@@ -1,0 +1,41 @@
+/* BAZAR GHOR Premium Design System
+   Shared visual tokens for storefront, customer account, Admin and seller workspace.
+   Presentation-only. No commerce, authentication, API, or database behavior is defined here. */
+:root{
+  --bgh-brand:#B83B17;--bgh-brand-strong:#A83D1C;--bgh-brand-display:#F05B2B;--bgh-brand-soft:#FFF1EA;--bgh-brand-warm:#FFAD22;
+  --bgh-secondary:#102D70;--bgh-accent:#1F5FCB;--bgh-success:#17643D;--bgh-warning:#805600;--bgh-error:#A61E2D;--bgh-info:#1F4D9A;
+  --bgh-neutral-0:#FFFFFF;--bgh-neutral-50:#F8FAFC;--bgh-neutral-100:#F1F5F9;--bgh-neutral-200:#E4EAF1;--bgh-neutral-300:#CBD5E1;--bgh-neutral-400:#A8B4C3;--bgh-neutral-500:#718096;--bgh-neutral-600:#5B687A;--bgh-neutral-700:#445166;--bgh-neutral-800:#293A52;--bgh-neutral-900:#172B43;
+  --bgh-page:#F6F8FB;--bgh-surface:#FFFFFF;--bgh-surface-soft:#F8FAFC;--bgh-text:#172B43;--bgh-text-muted:#5B687A;--bgh-border:#D8E0EA;--bgh-line:#D8E0EA;
+  --bgh-radius-xs:6px;--bgh-radius-sm:9px;--bgh-radius-md:14px;--bgh-radius-lg:18px;--bgh-radius-xl:24px;--bgh-radius-pill:999px;
+  --bgh-space-1:4px;--bgh-space-2:8px;--bgh-space-3:12px;--bgh-space-4:16px;--bgh-space-5:20px;--bgh-space-6:24px;--bgh-space-8:32px;--bgh-space-10:40px;--bgh-space-12:48px;
+  --bgh-font-xs:11px;--bgh-font-sm:13px;--bgh-font-base:15px;--bgh-font-lg:18px;--bgh-font-xl:22px;--bgh-font-2xl:28px;--bgh-font-3xl:36px;
+  --bgh-font-sans:"Hind Siliguri","Noto Sans Bengali","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--bgh-line-height:1.65;
+  --bgh-shadow-soft:0 3px 12px rgba(16,45,112,.045);--bgh-shadow-card:0 5px 18px rgba(16,45,112,.06);--bgh-shadow-raised:0 8px 22px rgba(16,45,112,.075);
+  --bgh-gradient-brand:linear-gradient(135deg,#B83B17 0%,#F05B2B 66%,#FFAD22 100%);--bgh-gradient-admin:linear-gradient(165deg,#102D70 0%,#173F86 58%,#1F5FCB 100%);--bgh-control-height:44px;
+  --orange:var(--bgh-brand);--navy:var(--bgh-secondary);--blue:var(--bgh-accent);--gold:var(--bgh-brand-warm);--green:var(--bgh-success);--red:var(--bgh-error);--bg:var(--bgh-page);--text:var(--bgh-text);--muted:var(--bgh-text-muted);--border:var(--bgh-border);--shadow:var(--bgh-shadow-card);
+}
+html{color-scheme:light;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+body{font-family:var(--bgh-font-sans);line-height:var(--bgh-line-height)}button,input,select,textarea{font-family:inherit}
+:where(input:not([type="checkbox"]):not([type="radio"]),select,textarea){color:var(--bgh-text)}:where(label){line-height:1.45}
+:focus-visible{outline:3px solid #1F5FCB!important;outline-offset:2px!important}
+:where(button,input[type="button"],input[type="submit"],select,.sidebar a,.sidebar button,.menu a,.supplier-dashboard-nav a,.supplier-dashboard-header .logout-btn){min-height:44px!important}
+html,body{max-width:100%;overflow-x:clip}
+.layout>.sidebar>.brand{position:relative;padding-left:50px;min-height:42px}
+.layout>.sidebar>.brand::before{content:"";position:absolute;left:0;top:0;width:40px;height:40px;background:url("/assets/bazar-ghor-logo.svg") center/contain no-repeat}
+.login-box::before{content:"";display:block;width:76px;height:76px;margin:0 auto 18px;background:url("/assets/bazar-ghor-logo.svg") center/contain no-repeat}
+#invoice .brand-row .brand{display:flex;align-items:center;gap:10px}
+#invoice .brand-row .brand::before{content:"";display:inline-block;flex:0 0 44px;width:44px;height:44px;background:url("/assets/bazar-ghor-logo.svg") center/contain no-repeat}
+.status.pending,.status-pending,.badge.pending,.badge-pending,[data-status="pending"]{background:#FFF4D7!important;color:#805600!important;border:1px solid #F2DFAE!important}
+.status.confirmed,.status.processing,.status-confirmed,.badge.confirmed,[data-status="confirmed"],[data-status="processing"]{background:#EAF1FF!important;color:#1F4D9A!important;border:1px solid #C9D9FA!important}
+.status.packed,.status-packed,.badge.packed,[data-status="packed"]{background:#F1EAFE!important;color:#5C4299!important;border:1px solid #DDD0F6!important}
+.status.shipped,.status-shipped,.badge.shipped,[data-status="shipped"]{background:#E4F4FB!important;color:#145C78!important;border:1px solid #C4E4F1!important}
+.status.delivered,.status-approved,.badge.delivered,[data-status="delivered"],[data-status="approved"]{background:#E7F6ED!important;color:#17643D!important;border:1px solid #C9E9D5!important}
+.status.cancelled,.status-cancelled,.status-rejected,.badge.cancelled,[data-status="cancelled"],[data-status="rejected"]{background:#FDEBEC!important;color:#A61E2D!important;border:1px solid #F4C9CD!important}
+.status.returned,.status-returned,.badge.returned,[data-status="returned"],[data-status="return_requested"]{background:#FFF1E6!important;color:#8A4515!important;border:1px solid #F5D6BE!important}
+.status.refunded,.status-refunded,.badge.refunded,[data-status="refunded"]{background:#EAF1FF!important;color:#1F4D9A!important;border:1px solid #C9D9FA!important}
+.status,.badge,.tag,.pill{border-radius:var(--bgh-radius-pill)}
+.skeleton,.loading-skeleton,.bgh-skeleton{border-radius:var(--bgh-radius-sm);background:linear-gradient(90deg,#EEF2F7 20%,#F8FAFC 48%,#EEF2F7 76%);background-size:220% 100%;animation:bgh-skeleton 1.8s ease-in-out infinite}
+@keyframes bgh-skeleton{to{background-position:-220% 0}}
+.toast,.toast-message,.notification-toast,.modal-content,.confirm-dialog{border-radius:var(--bgh-radius-md)}
+@media(max-width:760px){.card,.panel,.section,.stat-card,.seller,.order-card,.account-panel{box-shadow:var(--bgh-shadow-soft)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.admin-table-wrap,.table-wrap,.table-container{max-width:100%;overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.skeleton,.loading-skeleton,.bgh-skeleton{animation:none;background:#EEF2F7}}
