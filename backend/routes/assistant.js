@@ -134,7 +134,7 @@ function sanitizeConfig(input){
  return c;
 }
 function xmlEscape(value){return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
-const PROVIDER_DEFAULT_MODELS={openai:"gpt-4o-mini",anthropic:"claude-3-5-haiku-latest",gemini:"gemini-3.8-flash"};
+const PROVIDER_DEFAULT_MODELS={openai:"gpt-4o-mini",anthropic:"claude-haiku-4-5-20251001",gemini:"gemini-3.8-flash"};
 function providerKey(provider,environment){
  const env=environment||process.env;
  if(provider==="anthropic")return env.ANTHROPIC_API_KEY||"";
@@ -145,7 +145,8 @@ function providerKey(provider,environment){
 function modelMatchesProvider(provider,model){
  const value=String(model||"");
  if(provider==="gemini")return /^gemini-[A-Za-z0-9._-]+$/i.test(value);
- if(provider==="anthropic")return /^claude-[A-Za-z0-9._-]+$/i.test(value);
+ if(provider==="anthropic")return /^claude-[A-Za-z0-9._-]+$/i.test(value)&&
+  !/^claude-(?:3-5-haiku|3-haiku)(?:-|$)/i.test(value);
  if(provider==="openai")return /^(gpt-|o[1-9])/i.test(value);
  return false;
 }
@@ -156,8 +157,9 @@ function resolveProvider(config,environment){
  const selected=order.find(function(value){return Boolean(providerKey(value,env));});
  if(!selected)return null;
  const configuredModel=cleanText(config&&config.model,100);
- const envGeminiModel=selected==="gemini"?cleanText(env.GEMINI_MODEL,100):"";
- const model=envGeminiModel&&modelMatchesProvider(selected,envGeminiModel)?envGeminiModel:
+ const modelEnvKey={openai:"OPENAI_MODEL",anthropic:"ANTHROPIC_MODEL",gemini:"GEMINI_MODEL"}[selected];
+ const envModel=modelEnvKey?cleanText(env[modelEnvKey],100):"";
+ const model=envModel&&modelMatchesProvider(selected,envModel)?envModel:
   (selected===preferred&&modelMatchesProvider(selected,configuredModel)?configuredModel:PROVIDER_DEFAULT_MODELS[selected]);
  return Object.assign({},config||{},{provider:selected,model:model});
 }

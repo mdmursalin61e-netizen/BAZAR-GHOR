@@ -143,10 +143,9 @@
   <article class="asst-card full">
    <h2>Secure server connection keys</h2>
    <ul class="asst-list">
-    <li><code>OPENAI_API_KEY</code> — OpenAI model provider.</li>
-    <li><code>ANTHROPIC_API_KEY</code> — Claude model provider.</li>
-    <li><code>GEMINI_API_KEY</code> — Google Gemini general AI (recommended).</li>
-     <li><code>GEMINI_MODEL</code> — optional model override; defaults to <code>gemini-3.8-flash</code>.</li>
+    <li><code>OPENAI_API_KEY</code> — OpenAI model provider; optional <code>OPENAI_MODEL</code> override (default <code>gpt-4o-mini</code>).</li>
+    <li><code>ANTHROPIC_API_KEY</code> — Claude model provider; optional <code>ANTHROPIC_MODEL</code> override (default <code>claude-haiku-4-5-20251001</code>).</li>
+    <li><code>GEMINI_API_KEY</code> — Google Gemini general AI; optional <code>GEMINI_MODEL</code> override (default <code>gemini-3.8-flash</code>).</li>
     <li><code>AZURE_SPEECH_KEY</code> and <code>AZURE_SPEECH_REGION</code> — optional Azure Neural TTS.</li>
    </ul>
    <p class="asst-hint">Google AI Studio-তে নির্দিষ্ট Gemini মডেলের Free Tier সীমিতভাবে পাওয়া যেতে পারে। Free Tier-এ পাঠানো কনটেন্ট Google-এর পণ্য উন্নতিতে ব্যবহার হতে পারে এবং ব্যবহারসীমা বদলাতে পারে। Paid Tier বা billing চালুর আগে দায়িত্বশীল অ্যাকাউন্ট-মালিককে খরচ ও গোপনীয়তার শর্ত যাচাই করতে হবে। API key কখনো Browser বা GitHub-এ রাখা যাবে না।</p>

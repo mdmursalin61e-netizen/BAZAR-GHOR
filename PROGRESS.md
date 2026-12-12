@@ -141,3 +141,11 @@
 - The cart-packing regression tests assert the centre-stage move, bag opening, product-image entry, closing, flight to the Cart target, and reduced-motion fallback. These are automated source/regression checks, not a real browser visual test.
 - NOT TESTED: full storefront visual/browser screenshots at 360/390/768/1366/1920px; physical Android/iPhone; browser microphone permissions and voice playback; Lighthouse/performance measurements; authenticated live customer order lookup and support-ticket scenarios; Azure provider calls (no credentials supplied); COD/bKash/Nagad end-to-end provider regression. Do not claim these passed based on CI.
 - Render production remains on the previous live `main` commit until this PR is merged. The current service is configured to auto-deploy commits pushed to `main`; verify the resulting deploy reaches `live` before considering release complete.
+
+
+## FORM 13 — Assistant provider model compatibility
+- Updated the Anthropic fallback from the retired Claude 3.5 Haiku model to the currently listed Claude Haiku 4.5 API model.
+- Added server-only `OPENAI_MODEL`, `ANTHROPIC_MODEL`, and `GEMINI_MODEL` overrides with provider-prefix validation; no API credentials are stored in code or sent to the browser.
+- Updated the Admin connection-key guidance and provider resolver regression tests.
+- Existing store, checkout, order, payment, database and support-ticket business logic is unchanged.
+- **Not verified:** real external provider requests and spoken female voice. Render currently has no OpenAI, Anthropic, Gemini or Azure Speech credentials, so real AI/TTS calls cannot be exercised until the responsible site owner provisions credentials.
