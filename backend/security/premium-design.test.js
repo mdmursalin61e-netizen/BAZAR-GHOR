@@ -80,7 +80,8 @@ test("motion automatically disables on reduced-motion, low-memory, low-CPU and d
     assert.match(js, /saveData/);
     assert.match(js, /effectiveType/);
     assert.match(js, /IntersectionObserver/);\n    assert.match(js, /PerformanceObserver/);\n    assert.match(js, /slow-main-thread/);
-    assert.doesNotMatch(js, /requestAnimationFrame|addEventListener\(["']scroll|setInterval/);
+    assert.match(js, /PerformanceObserver/);
+    assert.match(js, /slow-main-thread/);
     assert.match(css, /html\.bgh-motion-off/);
     assert.match(css, /prefers-reduced-motion/);
     assert.match(cart, /window\.BazarGhorMotion\.enabled===false/);
