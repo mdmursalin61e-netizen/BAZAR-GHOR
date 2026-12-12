@@ -103,6 +103,38 @@ test("provider resolver selects a configured provider and matching model automat
     assert.equal(preferred.model, "gpt-4o-mini");
     assert.equal(assistant.resolveProvider({ provider: "openai", model: "gpt-4o-mini" }, {}), null);
 });
+test("website assistant recognises paraphrased questions about the store", () => {
+    assert.equal(assistant.classifyWebsiteIntent("এই সাইটে কী কী সুবিধা আছে?"), "overview");
+    assert.equal(assistant.classifyWebsiteIntent("জিনিস কিনতে হলে কোথা থেকে শুরু করব?"), "checkout");
+    assert.equal(assistant.classifyWebsiteIntent("আগের অর্ডার বা পার্সেল এখন কোথায় আছে?"), "tracking");
+    assert.equal(assistant.classifyWebsiteIntent("নিজের দোকানের পণ্য এখানে কীভাবে বিক্রি করব?"), "business");
+    assert.equal(assistant.classifyWebsiteIntent("ভুল পণ্য পেলে কী করব?"), "returns");
+    assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে কী কী পেমেন্ট চলে?"), "payment");
+});
+
+test("website knowledge fallback answers store questions without an AI provider key", () => {
+    const data={categories:["Electronics","Fashion"],products:[],payment:{cod:true,bkash:true,nagad:false},deliveryCharge:60,websiteKnowledge:[]};
+    const overview=assistant.buildWebsiteKnowledgeReply("ওয়েবসাইটটা কী কাজে লাগে?",data,"bn");
+    assert.match(overview.text,/বাংলাদেশভিত্তিক অনলাইন শপিং প্ল্যাটফর্ম/);
+    assert.match(overview.text,/Wishlist/);
+    assert.equal(overview.unanswered,false);
+    const catalogue=assistant.buildWebsiteKnowledgeReply("এখানে কী কী ধরনের পণ্য পাওয়া যায়?",data,"bn");
+    assert.match(catalogue.text,/Electronics, Fashion/);
+    assert.match(catalogue.text,/pages\\/shop\\.html/);
+    const support=assistant.buildWebsiteKnowledgeReply("সমস্যা হলে কাকে জানাব?",data,"bn");
+    assert.match(support.text,/customer-support\\.html/);
+});
+
+test("website content retrieval ranks relevant public pages and ignores unrelated generic questions", () => {
+    const docs=[
+        {title:"Order tracking",url:"/pages/track-order.html",text:"Tracking Number and Customer Phone Number are required to view delivery status."},
+        {title:"Return policy",url:"/pages/return-refund-policy.html",text:"Return requests are reviewed with the order number and product condition."}
+    ];
+    const match=assistant.searchWebsiteKnowledge("আমার ডেলিভারি স্ট্যাটাস ট্র্যাকিং নম্বর কোথায় লাগবে",docs);
+    assert.equal(match.url,"/pages/track-order.html");
+    assert.equal(assistant.buildWebsiteKnowledgeReply("বাইরের কোনো সাধারণ প্রশ্ন",{websiteKnowledge:docs},"bn"),null);
+});
+
 test("provider, voice, usage limits and privacy retention are clamped", () => {
     const config = assistant.sanitizeConfig({
         provider: "unknown",
