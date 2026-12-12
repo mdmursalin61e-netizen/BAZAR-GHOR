@@ -119,6 +119,19 @@ test("customer and Admin page injection applies one shared theme and lightweight
     }
 });
 
+test("legacy public and seller HTML pages receive the same premium theme after access guards", () => {
+    const server = read("backend/server.js");
+    const adminGuard = server.indexOf('app.use("/pages", (req, res, next) =>');
+    const adminRenderer = server.indexOf("function injectBazarGhorAdminBrandSystem");
+    const genericRenderer = server.indexOf("Apply the shared visual system to legacy/public HTML pages");
+    const staticPages = server.indexOf('// Public HTML pages\napp.use("/pages", express.static');
+    assert.ok(adminGuard >= 0 && adminRenderer > adminGuard);
+    assert.ok(genericRenderer > adminRenderer && staticPages > genericRenderer);
+    assert.match(server, /if \\(!fileName\\.endsWith\\('\\.html'\\)\\) return next\\(\\)/);
+    assert.match(server, /return res\\.type\\("html"\\)\\.send\\(injectBazarGhorPremiumDesignSystem\\(html\\)\\)/);
+    assert.match(server, /if \\(error\\.code === 'ENOENT'\\) return next\\(\\)/);
+});
+
 test("build includes explicit initial-load HTML, critical CSS and JavaScript budgets", () => {
     const pkg = JSON.parse(read("package.json"));
     const budget = read("scripts/performance-budget.js");
