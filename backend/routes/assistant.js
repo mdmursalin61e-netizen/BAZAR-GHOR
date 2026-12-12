@@ -197,9 +197,9 @@ function isWebsiteQuestion(message){
 function classifyWebsiteIntent(message){
  const t=normalizeWebsiteQuestion(message);
  if(/(রিটার্ন|return|refund|রিফান্ড|ফেরত|বদল|ক্ষতিগ্রস্ত|ভুল পণ্য|নষ্ট পণ্য)/i.test(t))return"returns";
+ if(/(অর্ডার.*কোথায়|অর্ডার.*কোথায়|আমার অর্ডার|অর্ডার স্ট্যাটাস|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার)/i.test(t))return"tracking";
  if(/(ডেলিভারি|delivery|shipping|কুরিয়ার|কুরিয়ার|পার্সেল|পৌঁছ|পৌছ|ভাড়া|ভাড়া|চার্জ|কবে পাব)/i.test(t))return"delivery";
  if(/(বিকাশ|bkash|নগদ|nagad|পেমেন্ট|payment|টাকা দিব|টাকা দেব|pay|ক্যাশ অন|cash on delivery|cod)/i.test(t))return"payment";
- if(/(অর্ডার.*কোথায়|অর্ডার.*কোথায়|আমার অর্ডার|অর্ডার স্ট্যাটাস|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার)/i.test(t))return"tracking";
  if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|কিনব|কিনতে হলে|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন)/i.test(t))return"checkout";
  if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ)/i.test(t))return"account";
  if(/(wishlist|উইশলিস্ট|পছন্দের পণ্য|পছন্দের জিনিস|follow|ফলো|পছন্দ করে রাখ)/i.test(t))return"wishlist";
