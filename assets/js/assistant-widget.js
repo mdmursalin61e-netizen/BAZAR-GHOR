@@ -465,6 +465,12 @@
  async function sendMessage(raw,options){
   const message=String(raw||"").trim();if(!message||typing)return;
   const settings=options||{};stopSpeaking();primeSpeechOutput();
+  if(liveMode){
+   voiceProcessing=true;voiceBuffer="";
+   if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
+   if(recognition){try{if(typeof recognition.abort==="function")recognition.abort();else recognition.stop();}catch{try{recognition.stop();}catch{}}}
+   recognitionStarting=false;
+  }
   if(settings.fromVoice&&liveDraftNode){liveDraftNode.textContent=message;liveDraftNode.classList.remove("is-draft");liveDraftNode.setAttribute("aria-label","আপনি বলেছেন: "+message);liveDraftNode=null;}
   else addTextMessage("user",message);
   $("bghAssistantInput").value="";
