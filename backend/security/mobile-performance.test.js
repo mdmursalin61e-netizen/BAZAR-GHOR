@@ -28,16 +28,28 @@ test("clean storefront removes the fixed bottom app navigation and lower promise
     assert.match(css, /\.promise-bar[\s\S]*?display:\s*none\s*!important/);
 });
 
-test("mobile appbar keeps account and cart at the top and has a compact language switch", () => {
+test("storefront uses one four-item navigation DOM with a 768px responsive switch", () => {
     const html = read("index.html");
-    const css = read("assets/css/storefront-clean-home.css");
-    assert.match(html, /id="accountBtn"/);
-    assert.match(html, /class="cart-link market-cart"/);
-    assert.match(css, /\.market-header #accountBtn[\s\S]*?display:\s*flex\s*!important/);
-    assert.match(css, /\.market-header \.market-cart[\s\S]*?display:\s*flex\s*!important/);
-    assert.match(css, /\.market-actions \.bgh-language-toggle/);
-    assert.match(html, /const mobileAccountButton=\$\("mobileAccountBtn"\);\s*if\(mobileAccountButton\)/);
+    const css = read("assets/css/responsive-nav.css");
+    const script = read("assets/js/responsive-primary-nav.js");
+    const nav = html.match(/<nav id="bghPrimaryNav"[\s\S]*?<\/nav>/);
+    assert.ok(nav, "homepage has one primary navigation");
+    assert.equal((html.match(/id="bghPrimaryNav"/g) || []).length, 1);
+    for (const key of ["home", "notifications", "cart", "account"]) {
+        assert.equal((nav[0].match(new RegExp('data-bgh-nav="' + key + '"', "g")) || []).length, 1);
+    }
+    assert.doesNotMatch(html, /id="mobileAccountBtn"/);
+    assert.doesNotMatch(html, /<a class="market-icon-link"/);
+    assert.match(css, /max-width:768px/);
+    assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+    assert.match(css, /min-height:calc\(66px \+ env\(safe-area-inset-bottom\)\)/);
+    assert.match(script, /\/api\/customer\/notifications\/unread-count/);
+    assert.match(script, /aria-current/);
+    assert.match(script, /bazarGhorCart/);
+    assert.match(html, /accountButton\)accountButton\.addEventListener/);
+    assert.doesNotMatch(html, /<a class="nav-highlight" href="#home">/);
 });
+
 
 test("homepage has one static top banner and products immediately after it", () => {
     const html = read("index.html");
@@ -95,7 +107,7 @@ test("home product and flash sale categories remain connected to real catalog da
 
 test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
     const worker = read("service-worker.js");
-    assert.match(worker, /bazar-ghor-pwa-v63-clean-home/);
+    assert.match(worker, /bazar-ghor-pwa-v64-form9-navigation-theme/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
     assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
     assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|futuristic-motion-system/);
