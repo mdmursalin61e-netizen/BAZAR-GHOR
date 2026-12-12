@@ -113,7 +113,7 @@ test("Bangla-first system font fallbacks avoid remote font requests", () => {
     const home = read("index.html");
     assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
     assert.doesNotMatch(home, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
-    assert.match(css, /--bgh-font-body:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Segoe UI","Inter"/);
+    assert.match(css, /--bgh-font-body:"Hind Siliguri","Inter","Nirmala UI","Segoe UI"/);
     assert.match(css, /--bgh-font-latin:"Inter","Segoe UI",Arial/);
     assert.match(css, /:lang\(en\)/);
     assert.match(css, /font-size:15px/);
