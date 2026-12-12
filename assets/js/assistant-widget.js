@@ -35,10 +35,10 @@
   const root=document.createElement("div");root.id="bghAssistantRoot";
   root.innerHTML=
    '<button type="button" id="bghAssistantFab" aria-label="BAZAR GHOR AI সহকারী খুলুন" aria-expanded="false">'+
-    '<img src="/assets/assistant/assistant-avatar-256.webp" alt=""></button>'+
+    '<img src="/assets/assistant/assistant-avatar-128.webp" alt=""></button>'+
    '<section id="bghAssistantPanel" role="dialog" aria-modal="false" aria-label="BAZAR GHOR AI Shopping Assistant" hidden>'+
     '<header class="bgh-asst-header">'+
-     '<img src="/assets/assistant/assistant-avatar-256.webp" alt="">'+
+     '<img src="/assets/assistant/assistant-avatar-128.webp" alt="">'+
      '<div class="bgh-asst-title"><strong>বাজার ঘর সহকারী</strong><small>AI সহকারী · বাংলা / English</small></div>'+
      '<div class="bgh-asst-head-tools">'+
       '<button class="bgh-asst-icon-btn" id="bghAssistantClear" type="button" aria-label="কথোপকথন মুছুন" title="কথোপকথন মুছুন">⌫</button>'+
@@ -95,7 +95,7 @@
   products.slice(0,3).forEach(function(product){
    const card=document.createElement("article");card.className="bgh-asst-product";
    const image=document.createElement("img");image.alt=String(product.name||"পণ্য");image.loading="lazy";
-   image.src=safeImage(product.image)||"/assets/assistant/assistant-avatar-256.webp";
+   image.src=safeImage(product.image)||"/assets/assistant/assistant-avatar-128.webp";
    const info=document.createElement("div");
    const name=document.createElement("strong");name.textContent=String(product.name||"পণ্য");
    const price=document.createElement("small");
@@ -320,7 +320,7 @@
  }
  function startPromptTicker(){
   const node=$("bghAssistantPrompt");if(!node)return;
-  const prompts=["আপনার কী লাগবে? আমি কীভাবে সাহায্য করতে পারি?","কোনো পণ্য খুঁজছেন? নাম বা বাজেট বলুন।","অর্ডার, ডেলিভারি বা পেমেন্ট নিয়ে প্রশ্ন করুন।","সাধারণ জ্ঞান বা অন্য প্রশ্নও করতে পারেন।"];
+  const prompts=["আপনার কী লাগবে? আমি কীভাবে সাহায্য করতে পারি?","কোনো পণ্য খুঁজছেন? নাম বা বাজেট বলুন।","অর্ডার, ডেলিভারি বা পেমেন্ট নিয়ে প্রশ্ন করুন."].concat(config&&config.generalAiAvailable?["সাধারণ জ্ঞান বা অন্য প্রশ্নও করতে পারেন।"]:["দোকানের তথ্য ও FAQ নিয়ে প্রশ্ন করুন।"]);
   let index=0;if(promptTimer)clearInterval(promptTimer);
   promptTimer=window.setInterval(function(){
    if(!node.isConnected){clearInterval(promptTimer);promptTimer=null;return;}
@@ -453,7 +453,7 @@
   config=result;sessionId=safeSession();
   // Build the widget DOM before writing to any of its child elements.
   const root=createRoot();
-  $("bghAssistantPrivacy").textContent="আমি AI সহকারী। কথোপকথন সর্বোচ্চ "+(Number(config.retentionDays)||30)+" দিন সংরক্ষণ হতে পারে; Clear Chat চাপলে এই সেশনের ইতিহাস মুছে যাবে। Voice input browser-এ প্রক্রিয়াকৃত হয়; Premium voice চালু থাকলে speech text Azure-এ পাঠানো হতে পারে। Support সময়: "+(config.workingHours||"সাইটে দেখানো সময়সূচি")+". পাসওয়ার্ড, PIN বা OTP লিখবেন না।";
+  $("bghAssistantPrivacy").textContent="আমি AI সহকারী। কথোপকথন সর্বোচ্চ "+(Number(config.retentionDays)||30)+" দিন সংরক্ষণ হতে পারে; Clear Chat চাপলে এই সেশনের ইতিহাস মুছে যাবে। "+(config.generalAiAvailable?"সাধারণ প্রশ্নও করতে পারেন।":"পূর্ণ AI সাধারণ-প্রশ্নের উত্তর চালু নেই; দোকানের পণ্য, অর্ডার ও FAQ-তে সাহায্য করতে পারি।")+" Voice input browser-এ প্রক্রিয়াকৃত হয়। পাসওয়ার্ড, PIN বা OTP লিখবেন না।";
   if(!config.voiceEnabled){$("bghAssistantMicInfo")&&($("bghAssistantMicInfo").textContent="Voice বন্ধ আছে; লিখে প্রশ্ন করুন।");}
   setLanguage("bn");
   setupEvents(root);

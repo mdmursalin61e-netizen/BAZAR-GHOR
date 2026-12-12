@@ -162,9 +162,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-form10-3"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-form10-3"));
-    assert.match(worker, /bazar-ghor-pwa-v69-fab-visible/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-live-voice-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-live-voice-1"));
+    assert.match(worker, /bazar-ghor-pwa-v70-live-female-voice/);
 });
 
 

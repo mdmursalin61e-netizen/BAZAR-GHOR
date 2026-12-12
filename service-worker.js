@@ -24,7 +24,7 @@ const APP_SHELL = [
     "/assets/css/assistant-widget.css?v=20261212-live-voice-1",
     "/assets/js/assistant-widget.js?v=20261212-live-voice-1",
     "/assets/js/assistant-loader.js?v=20261212-live-voice-1",
-    "/assets/assistant/assistant-avatar-256.webp",
+    "/assets/assistant/assistant-avatar-128.webp",
     "/assets/js/responsive-primary-nav.js?v=20261212-form9-1",
     "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
     "/assets/js/mobile-search-dock.js?v=20261202-search-dock-1",
