@@ -87,7 +87,7 @@ test("provider resolver selects a configured provider and matching model automat
         { GEMINI_API_KEY: "test-only", GEMINI_MODEL: "" }
     );
     assert.equal(fallback.provider, "gemini");
-    assert.equal(fallback.model, "gemini-3.8-flash");
+    assert.equal(fallback.model, "gemini-3.1-flash-lite");
 
     const anthropic = assistant.resolveProvider(
         { provider: "anthropic", model: "claude-3-5-haiku-latest" },
