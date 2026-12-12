@@ -27,7 +27,7 @@ html body .product-actions .wishlist-add-btn:active,html body .quick-card:active
 .bgh-flight-bag{position:absolute;width:76px;height:82px;transform:translate(-50%,-50%) scale(.9);transform-origin:center;filter:drop-shadow(0 8px 11px rgba(5,20,32,.22))}
 .bgh-flight-bag-handle{position:absolute;left:25px;top:0;width:26px;height:25px;border:5px solid #f8d58b;border-bottom:0;border-radius:15px 15px 0 0;transform-origin:bottom center;transition:transform .22s ease!important}
 .bgh-flight-bag-body{position:absolute;left:7px;right:7px;top:19px;bottom:0;display:block;border:2px solid #fff2cc;border-radius:8px 8px 13px 13px;background:linear-gradient(145deg,#f0bf67,#d88738);box-shadow:inset 0 2px 0 rgba(255,255,255,.52);transform-origin:top center;transition:transform .22s ease!important}
-.bgh-flight-bag-opening{position:absolute;left:4px;right:4px;top:-3px;height:9px;border-radius:50%;background:#173c4b;border:2px solid #fff0c6}
+.bgh-flight-bag-opening{position:absolute;left:4px;right:4px;top:-3px;height:9px;border-radius:50%;background:#173c4b;border:2px solid #fff0c6;transition:height .24s ease,opacity .24s ease,transform .24s ease!important}
 .bgh-flight-item{position:absolute;left:22px;top:14px;z-index:3;display:grid;place-items:center;width:34px;height:34px;border:2px solid #fff;border-radius:8px;background:#fff;opacity:1;transform:translateY(-19px) scale(.72);transition:transform .34s cubic-bezier(.2,.7,.2,1),opacity .2s ease!important;overflow:hidden}
 .bgh-flight-item img{width:100%;height:100%;object-fit:contain}
 .bgh-flight-bag.is-opening .bgh-flight-bag-handle{transform:rotate(-14deg) translateY(-3px)}
