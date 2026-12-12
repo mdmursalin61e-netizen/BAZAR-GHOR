@@ -217,7 +217,7 @@
   }
  }
  function splitSpeechText(value,maxLength){
-  const text=String(value||"").replace(/\\s+/g," ").trim();
+  const text=String(value||"").replace(/\s+/g," ").trim();
   if(!text)return[];
   const sentences=text.match(/[^.!?।]+[.!?।]?/gu)||[text];
   const chunks=[];let current="";
