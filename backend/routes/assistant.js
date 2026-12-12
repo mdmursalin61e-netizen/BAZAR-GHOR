@@ -269,7 +269,7 @@ function contextualizeAssistantQuestion(input){
 function shouldUseGeneralAiFallback(rule,websiteFallback,message,config){
  return Boolean(rule&&rule.unanswered&&!websiteFallback&&!wantsProducts(message)&&!wantsOrderLookup(message)&&
   !/(ডেলিভারি|delivery|shipping|চার্জ|ভাড়া|bkash|বিকাশ|nagad|নগদ|পেমেন্ট|payment|cod|cash on delivery)/i.test(message)&&
-  !isPromptInjection(message)&&!(config&&Array.isArray(config.banned_topics)&&config.banned_topics.some(function(x){return x&&message.toLowerCase().includes(x);}));
+  !isPromptInjection(message)&&!(config&&Array.isArray(config.banned_topics)&&config.banned_topics.some(function(x){return x&&message.toLowerCase().includes(x);})));
 }
 function searchWebsiteKnowledge(message,knowledge){
  const docs=Array.isArray(knowledge)?knowledge:[];
