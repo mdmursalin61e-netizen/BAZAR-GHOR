@@ -294,27 +294,40 @@
   recognition.onend=function(){$("bghAssistantMic").setAttribute("aria-pressed","false");if($("bghAssistantMicInfo").textContent==="শুনছি… কথা বলুন")$("bghAssistantMicInfo").textContent="আবার মাইক চাপুন।";};
  }
  function keyButtonsObserver(){
-  const fab=$("bghAssistantFab"),panel=$("bghAssistantPanel");
-  const important=document.querySelectorAll(".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar");
+  const fab=$("bghAssistantFab");
+  const selector=".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar";
+  const important=document.querySelectorAll(selector);
   if(!("IntersectionObserver" in window))return;
   const visibleNodes=new Set();
+  function refreshVisibility(){
+   const fabRect=fab.getBoundingClientRect();
+   let overlaps=false;
+   visibleNodes.forEach(function(node){
+    if(!node.isConnected){visibleNodes.delete(node);return;}
+    const targetRect=node.getBoundingClientRect(),padding=8;
+    const collides=targetRect.right>fabRect.left-padding&&targetRect.left<fabRect.right+padding&&
+     targetRect.bottom>fabRect.top-padding&&targetRect.top<fabRect.bottom+padding;
+    if(collides)overlaps=true;
+   });
+   // Keep the floating assistant visible unless a purchase control occupies the same screen area.
+   fab.style.visibility=overlaps?"hidden":"visible";
+   fab.style.pointerEvents=overlaps?"none":"auto";
+   if(overlaps&&panelOpen)togglePanel(false);
+  }
   const observer=new IntersectionObserver(function(entries){
    entries.forEach(function(entry){if(entry.isIntersecting)visibleNodes.add(entry.target);else visibleNodes.delete(entry.target);});
-   const visible=visibleNodes.size>0;
-   fab.hidden=visible;
-   if(visible&&panelOpen)togglePanel(false);
-  },{threshold:.08});
+   refreshVisibility();
+  },{threshold:.01});
   const observed=new WeakSet();
   function observeNode(node){
    if(!(node instanceof Element)||observed.has(node))return;
-   if(node.matches(".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar")){
-    observed.add(node);observer.observe(node);
-   }
-   node.querySelectorAll&&node.querySelectorAll(".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar").forEach(function(child){
+   if(node.matches(selector)){observed.add(node);observer.observe(node);}
+   node.querySelectorAll&&node.querySelectorAll(selector).forEach(function(child){
     if(!observed.has(child)){observed.add(child);observer.observe(child);}
    });
   }
   important.forEach(observeNode);
+  window.addEventListener("resize",refreshVisibility,{passive:true});
   if("MutationObserver" in window){
    const mutations=new MutationObserver(function(records){
     records.forEach(function(record){record.addedNodes.forEach(observeNode);});
