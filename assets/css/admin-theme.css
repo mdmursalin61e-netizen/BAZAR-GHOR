@@ -1,3 +1,4 @@
+@import url("/assets/css/brand-system.css?v=20261212-form11-fonts-1");
 /* BAZAR GHOR admin workspace — visual-only theme. */
 :root{--navy:#30251f;--blue:#e66a22;--gold:#ffc184;--bg:#f8f4ef;--text:#30251f;--muted:#827469;--border:#eadfd5}
 *{box-sizing:border-box}
@@ -24,3 +25,29 @@ th{background:#fff0e3!important;color:#7c411f!important;font-weight:900}td,th{bo
 .status,.badge,.tag{border-radius:999px!important}a:hover{color:#d85b1b}
 .notice,.alert,.message{border-radius:10px}.logout{background:#b53c34!important}
 @media(max-width:700px){.sidebar,.admin-sidebar,.side-nav{width:100%!important}.content,.page-content{padding:14px!important}.topbar,.admin-topbar{padding:14px!important}table{display:block;overflow-x:auto;white-space:nowrap}}
+
+/* FORM 10 — readable Admin identity, navigation and status colors. */
+:root{--bgh-admin-ink:#111827;--bgh-admin-navy:#102d70;--bgh-admin-teal:#0f4c4a;--bgh-admin-orange:#b83b17;--bgh-admin-muted:#4b5563}
+html body{background:#f8fafc!important;color:#111827!important}
+html body .sidebar,html body .admin-sidebar,html body .side-nav{background:linear-gradient(180deg,#102d70,#10243a)!important;color:#fff!important;border-right:1px solid #264b83!important}
+html body .sidebar .brand,html body .sidebar .brand span,html body .admin-sidebar .brand,html body .admin-sidebar .brand span{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.28)}
+html body .sidebar .brand span,html body .sidebar .menu-title,html body .admin-sidebar .menu-title{color:#ffe7b5!important}
+html body .menu a,html body .sidebar nav a,html body .admin-sidebar a,html body .side-nav a{color:#f8fafc!important}
+html body .menu a:hover,html body .menu a.active,html body .sidebar nav a.active,html body .admin-sidebar a.active,html body .side-nav a.active,html body .menu a.approval-link{background:#0f4c4a!important;color:#fff!important;border-color:#5bb7aa!important}
+html body .topbar,html body .admin-topbar,html body .page-header{background:#fff!important;color:#111827!important;border-bottom:1px solid #dbe3ed!important}
+html body .topbar h1,html body .topbar h2,html body .admin-topbar h1,html body .admin-topbar h2{color:#111827!important}
+html body .admin-info{color:#374151!important;flex-wrap:wrap}
+html body .admin-info #adminName{display:inline-flex;align-items:center;max-width:min(58vw,360px);min-height:34px;padding:6px 11px;overflow-wrap:anywhere;border:1px solid #a7d2cb;border-radius:999px;background:#eaf4f3;color:#0f4c4a!important;font-size:13px;font-weight:900;line-height:1.35;text-shadow:none!important}
+html body .admin-info .status{background:#dcfce7!important;color:#166534!important;border:1px solid #86c99b!important}
+html body .welcome,html body .hero,html body .page-intro{background:linear-gradient(118deg,#102d70 0%,#0f4c4a 100%)!important;color:#fff!important;border:1px solid #2d6785!important;box-shadow:0 10px 24px rgba(16,45,112,.12)!important}
+html body .welcome h1,html body .welcome h2,html body .hero h1,html body .hero h2,html body .page-intro h1,html body .page-intro h2{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.22)!important}
+html body .welcome p,html body .hero p,html body .page-intro p{color:#edf6ff!important}
+html body .card,html body .section,html body .panel,html body .stat-card,html body .table-wrap,html body .table-container,html body .chart-card,html body .widget,html body .report-card,html body .settings-card,html body .form-card{background:#fff!important;color:#111827!important;border-color:#dbe3ed!important}
+html body .card p,html body .card-sub,html body .muted,html body .field-help,html body .help-text{color:#4b5563!important}
+html body .card h1,html body .card h2,html body .card h3,html body .section h1,html body .section h2,html body .section h3,html body .panel h1,html body .panel h2,html body .panel h3{color:#111827!important}
+html body .quick-btn,html body .btn-secondary,html body .secondary,html body .secondary-btn{background:#eaf4f3!important;border:1px solid #a7d2cb!important;color:#0f4c4a!important}
+html body button,html body .btn,html body .primary-btn,html body .save-btn,html body button[type=submit]{background:#b83b17!important;border-color:#b83b17!important;color:#fff!important}
+html body input,html body select,html body textarea{background:#fff!important;color:#111827!important;border-color:#9ca3af!important}
+html body input::placeholder,html body textarea::placeholder{color:#6b7280!important;opacity:1!important}
+html body th{background:#eaf4f3!important;color:#0f4c4a!important}html body td{color:#1f2937}
+@media(max-width:700px){html body .admin-info #adminName{max-width:68vw;font-size:12px;border-radius:12px}html body .welcome,html body .hero,html body .page-intro{padding:16px!important}}

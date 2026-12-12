@@ -1,0 +1,100 @@
+/* BAZAR GHOR — restrained slider, bag packing motion and mobile navigation cleanup. */
+html body .market-header .market-brand img{width:58px;height:58px;padding:3px;border:1px solid rgba(255,255,255,.76);border-radius:13px;background:#fff;box-shadow:0 2px 9px rgba(0,0,0,.15)}
+html body .market-header .market-brand-copy strong,html body .market-header .market-brand-copy small{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.42)!important}
+html body .market-header .market-brand-copy small{font-weight:700!important}
+.market-bottom-nav{display:none!important}
+#marketHeroCarousel.bgh-static-hero{position:relative!important;height:clamp(190px,18vw,246px)!important;min-height:190px!important;max-height:none!important;isolation:isolate;overflow:hidden!important;touch-action:pan-y}
+#marketHeroCarousel.bgh-static-hero [data-hero-slide]{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translate3d(14px,0,0)!important;transition:opacity .38s ease,transform .38s ease,visibility .38s ease!important;z-index:1!important}
+#marketHeroCarousel.bgh-static-hero [data-hero-slide].is-active{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translate3d(0,0,0)!important;z-index:2!important}
+#marketHeroCarousel.bgh-static-hero .bgh-static-hero-slide[data-hero-slide]{display:flex!important;align-items:center!important;justify-content:space-between!important;padding:22px 30px!important;background:transparent!important;animation:none!important}
+#marketHeroCarousel.bgh-static-hero .bgh-custom-slide[data-hero-slide]{display:block!important;padding:0!important}
+#marketHeroCarousel.bgh-static-hero .bgh-custom-slide .hero-custom-picture,#marketHeroCarousel.bgh-static-hero .bgh-custom-slide .hero-custom-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:var(--hero-fit,contain)!important;object-position:var(--hero-position,center center)!important}
+#marketHeroCarousel.bgh-static-hero .bgh-custom-slide-link{position:absolute!important;inset:0!important;z-index:1!important;display:block!important}
+#marketHeroCarousel.bgh-static-hero .bgh-hero-brand-badge{position:absolute;top:13px;left:14px;z-index:4;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 28px);padding:6px 11px 6px 6px;border:1px solid rgba(255,255,255,.8);border-radius:999px;background:rgba(8,25,43,.92);color:#fff;font:900 11px/1.2 "Hind Siliguri",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.22);pointer-events:none}
+#marketHeroCarousel .bgh-hero-brand-badge img{width:26px;height:26px;object-fit:contain;border-radius:50%;background:#fff;padding:2px;flex:0 0 26px}
+#marketHeroCarousel .bgh-default-slide-2{background:radial-gradient(circle at 80% 15%,rgba(250,222,159,.22),transparent 31%),linear-gradient(118deg,#102d70,#0f4c4a)!important}
+#marketHeroCarousel .bgh-default-slide-3{background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.17),transparent 32%),linear-gradient(118deg,#713b22,#9b4b21 56%,#173b54)!important}
+#marketHeroCarousel .bgh-hero-controls{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:0 10px;pointer-events:none}
+#marketHeroCarousel .bgh-hero-arrow{display:grid;place-items:center;width:34px;height:34px;min-height:34px;padding:0;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(8,25,43,.72)!important;color:#fff!important;font:700 27px/1 Arial,sans-serif;box-shadow:none!important;pointer-events:auto;cursor:pointer;transition:background .16s ease,transform .16s ease!important}
+#marketHeroCarousel .bgh-hero-arrow:active{transform:scale(.92)!important}
+#marketHeroCarousel .bgh-hero-dots{position:absolute;left:50%;bottom:9px;display:flex;align-items:center;justify-content:center;gap:7px;padding:5px 9px;border:1px solid rgba(255,255,255,.24);border-radius:99px;background:rgba(8,25,43,.55);transform:translateX(-50%);pointer-events:auto}
+#marketHeroCarousel .bgh-hero-dot{display:block;width:8px;height:8px;min-height:8px;min-width:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.55)!important;box-shadow:none!important;cursor:pointer}
+#marketHeroCarousel .bgh-hero-dot[aria-current="true"]{width:20px;border-radius:9px;background:#ffe1a0!important}
+html body .product-actions .add-btn.added{animation:bghAddButton .34s ease!important}
+@keyframes bghAddButton{0%,100%{transform:scale(1)}45%{transform:scale(.94)}}
+html body .product-actions .wishlist-add-btn:active,html body .quick-card:active{transform:scale(.97)!important}
+.bgh-bag-animation-layer{position:fixed!important;inset:0!important;z-index:10000!important;overflow:visible!important;pointer-events:none!important;background:transparent!important}
+.bgh-flight-bag{position:absolute;width:76px;height:82px;transform:translate(-50%,-50%) scale(.9);transform-origin:center;filter:drop-shadow(0 8px 11px rgba(5,20,32,.22))}
+.bgh-flight-bag-handle{position:absolute;left:25px;top:0;width:26px;height:25px;border:5px solid #f8d58b;border-bottom:0;border-radius:15px 15px 0 0;transform-origin:bottom center;transition:transform .22s ease!important}
+.bgh-flight-bag-body{position:absolute;left:7px;right:7px;top:19px;bottom:0;display:block;border:2px solid #fff2cc;border-radius:8px 8px 13px 13px;background:linear-gradient(145deg,#f0bf67,#d88738);box-shadow:inset 0 2px 0 rgba(255,255,255,.52);transform-origin:top center;transition:transform .22s ease!important}
+.bgh-flight-bag-opening{position:absolute;left:4px;right:4px;top:-3px;height:9px;border-radius:50%;background:#173c4b;border:2px solid #fff0c6;transition:height .24s ease,opacity .24s ease,transform .24s ease!important}
+.bgh-flight-item{position:absolute;left:22px;top:14px;z-index:3;display:grid;place-items:center;width:34px;height:34px;border:2px solid #fff;border-radius:8px;background:#fff;opacity:1;transform:translateY(-19px) scale(.72);transition:transform .34s cubic-bezier(.2,.7,.2,1),opacity .2s ease!important;overflow:hidden}
+.bgh-flight-item img{width:100%;height:100%;object-fit:contain}
+.bgh-flight-bag.is-opening .bgh-flight-bag-handle{transform:rotate(-14deg) translateY(-3px)}
+.bgh-flight-bag.is-opening .bgh-flight-bag-body{transform:perspective(70px) rotateX(-9deg)}
+.bgh-flight-item.is-inside{opacity:.42;transform:translateY(10px) scale(.46)}
+.bgh-flight-bag.is-closing .bgh-flight-bag-handle{transform:rotate(10deg) translateY(2px)}
+.bgh-flight-bag.is-closing .bgh-flight-bag-body{transform:perspective(70px) rotateX(0deg) scaleY(.94)}
+.bgh-flight-bag.is-closing .bgh-flight-bag-opening{height:2px;opacity:.35;transform:scaleX(.78)}
+.bgh-flight-bag.is-closing .bgh-flight-item{opacity:0!important;transform:translateY(12px) scale(.24)!important}
+.bgh-cart-arrive{animation:bghCartArrive .62s cubic-bezier(.2,.8,.2,1)!important}
+@keyframes bghCartArrive{0%,100%{transform:scale(1)}35%{transform:translateY(-5px) scale(1.22)}65%{transform:translateY(1px) scale(.96)}}
+@media(max-width:768px){
+ html body .market-header .market-header-inner{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important}
+ html body .market-header .market-actions{display:contents!important}
+ html body .market-header .market-actions > :not(#bghPrimaryNav){display:none!important}
+ html body .market-header .market-primary-nav,html body .market-primary-nav{display:none!important}
+ html body #bghPrimaryNav,html body .market-header #bghPrimaryNav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:5000!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important;max-width:100vw!important;min-height:calc(66px + env(safe-area-inset-bottom))!important;margin:0!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;border:0!important;border-top:1px solid #d1d5db!important;border-radius:0!important;background:#fff!important;box-shadow:0 -5px 18px rgba(17,24,39,.12)!important;transform:none!important}
+ html body #bghPrimaryNav .bgh-nav-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:51px!important;width:100%!important;padding:4px 2px!important;color:#374151!important;background:transparent!important}
+ html body #bghPrimaryNav .bgh-nav-item.is-active{color:#0f4c4a!important;background:#eaf4f3!important}
+ html body .market-header .market-brand img{width:42px;height:42px}
+ html body #marketHeroCarousel.bgh-static-hero{height:clamp(174px,48vw,198px)!important;min-height:174px!important;border-radius:15px!important}
+ html body #marketHeroCarousel .bgh-static-hero-slide[data-hero-slide]{padding:13px 18px!important}
+ html body #marketHeroCarousel .bgh-hero-brand-badge{top:8px;left:9px;padding:4px 8px 4px 4px;font-size:9px}
+ html body #marketHeroCarousel .bgh-hero-brand-badge img{width:22px;height:22px;flex-basis:22px}
+ html body #marketHeroCarousel .bgh-hero-arrow{width:29px;height:29px;min-height:29px;font-size:22px}
+ html body #marketHeroCarousel .bgh-hero-controls{padding:0 6px}
+ html body #marketHeroCarousel .bgh-hero-dots{bottom:6px;gap:6px}
+}
+@media(max-width:380px){#marketHeroCarousel .bgh-hero-brand-badge{font-size:8px}#marketHeroCarousel .bgh-hero-arrow{width:26px;height:26px;min-height:26px}}
+@media(prefers-reduced-motion:reduce){#marketHeroCarousel .hero-slide,#marketHeroCarousel .bgh-hero-arrow,#marketHeroCarousel .bgh-hero-dot,.bgh-flight-bag,.bgh-flight-item,.bgh-cart-arrive{animation:none!important;transition:none!important}}
+
+/* Distinct gradients for the built-in fallback campaign slides. */
+#marketHeroCarousel.bgh-static-hero .bgh-static-hero-slide[data-hero-slide].bgh-default-slide-2{
+ background:radial-gradient(circle at 80% 15%,rgba(250,222,159,.22),transparent 31%),linear-gradient(118deg,#102d70,#0f4c4a)!important;
+}
+#marketHeroCarousel.bgh-static-hero .bgh-static-hero-slide[data-hero-slide].bgh-default-slide-3{
+ background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.17),transparent 32%),linear-gradient(118deg,#713b22,#9b4b21 56%,#173b54)!important;
+}
+
+/* FORM 11 — intentional user-triggered interaction polish; no constant motion. */
+@media(hover:hover) and (min-width:769px){
+ html body #productList .product,html body #flashSaleList .product{
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important;
+ }
+ html body #productList .product:hover,html body #flashSaleList .product:hover{
+  transform:translateY(-4px)!important;
+  box-shadow:0 12px 26px rgba(15,45,112,.13)!important;
+  border-color:#c5d7eb!important;
+ }
+ html body #productList .product .product-img-wrap img,html body #flashSaleList .product .product-img-wrap img{
+  transition:transform .24s ease!important;
+ }
+ html body #productList .product:hover .product-img-wrap img,html body #flashSaleList .product:hover .product-img-wrap img{
+  transform:scale(1.035)!important;
+ }
+}
+html body .product-actions button:active,html body .bgh-primary-nav .bgh-nav-item:active{transform:scale(.96)!important}
+@media(max-width:768px){
+ html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ html body .market-footer{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+}
+
+/* Brief illustration entrance on each autoplay/manual slide change. */
+#marketHeroCarousel.bgh-static-hero .bgh-default-slide.is-active .bgh-static-hero-art svg{
+ animation:bghHeroArtIn .58s cubic-bezier(.2,.8,.2,1)!important;
+}
+@keyframes bghHeroArtIn{
+ from{opacity:.3;transform:translateY(10px) scale(.92) rotate(3deg)}
+ to{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}

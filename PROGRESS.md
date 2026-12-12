@@ -76,3 +76,50 @@
 - Migration `009_platform_foundation.sql` remains unapplied and must not be applied to production without a verified Neon backup.
 - NOT TESTED: browser/mobile manual role-by-role flows, real-world Admin dashboard data review, and COD/bKash/Nagad end-to-end checkout regression. The PR did not modify the existing checkout implementation; CI is not a payment-provider test.
 - No production data was deleted or reset.
+
+
+
+
+## FORM 9 — Mobile Navigation + Readable Color System
+- Branch: \`feature/mobile-nav-readable-theme-form9\`.
+- PR #52: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/pull/52 (open draft; not merged or deployed).
+- One four-destination navigation DOM (Home, Notifications, Cart, Account) is in the desktop header above 768px and becomes a fixed four-column bottom bar at 768px and below. Header duplicate Account/Notifications/Cart links and duplicate customer-page Home/Back links are suppressed while brand/logo links remain.
+- Customer pages receive the shared nav via existing HTML middleware. Active route uses \`aria-current\`; Cart count reads existing local state and same-tab updates; unread count uses the authenticated customer API and refreshes on same-tab login/logout/token refresh events.
+- Added \`assets/css/brand-system.css\`, based on the actual orange/blue logo and refined into deep teal + AA-safe dark orange, neutral heading/body/muted/placeholder tokens, and success/warning/error/info badge pairs. Shared style integrated in storefront, customer Account/Notifications, seller and Admin entry pages.
+- Mobile readability baseline: 14px content text and 16px form inputs; compact bottom-nav labels are 12–13px.
+- WCAG relative-luminance contrast tests and before/after token table are in \`docs/FORM9_COLOR_CONTRAST_AUDIT.md\`.
+- PWA app-shell cache is v64 and precaches responsive nav/theme assets.
+- VERIFIED on code head \`a28f3afd43cd31e8a98edb671d2e51aec9705683\`: all three GitHub Actions workflows passed. \`npm ci\` found 0 vulnerabilities; \`npm test\` passed 34/34 (0 failures); static/build validation passed.
+  - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48930254877
+  - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48930254808
+  - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48930254830
+- VERIFIED: actual branch navigation CSS/JS was rendered in an isolated Chromium component harness at 360, 390, 768, 1366 and 1920px. Four nav items remained within the viewport, mobile used fixed bottom navigation, desktop used static header navigation, the browse row was hidden on mobile, and the fixture had no horizontal overflow. Sample cart/unread badge values and same-tab login/logout refresh were also exercised.
+- VERIFIED: isolated customer-header fixtures for Cart, My Account and Notifications at 390px and 1366px showed one nav, preserved brand/logo links and hid duplicate Home/Back actions; Cart's secondary header links were hidden at mobile width.
+- NOT TESTED: full live-app/browser screenshots of Home, Product detail, Cart, My Account and Admin Dashboard; authenticated live unread API behavior; physical-device sweeps; complete computed contrast across every final CSS cascade, banner gradient and dynamic Admin/seller state. The isolated component fixture is not a screenshot/QA pass for the full site.
+- Render's existing BAZAR-GHOR service has PR preview generation disabled, so no PR preview was available. No extra Render resource was created and the production service was not switched to the feature branch.
+- No database migrations, records, product images, uploads or COD/bKash/Nagad checkout/payment handlers were changed.
+- Keep PR #52 in draft/unmerged until full page screenshots, real authenticated behavior and complete rendered-contrast checks pass. After manual QA, merge to \`main\` for Render auto-deploy. Roll back by reverting the merge commit or redeploying stable main commit \`b635cb9\`.
+
+
+## FORM 10 — Storefront navigation, bag motion, banner carousel and readability
+- Implementation branch: `feature/mobile-nav-readable-theme-form9`; changes are included in PR #52 (still draft; not merged or deployed).
+- Mobile homepage navigation is intended to have one bottom four-item bar only; top appbar keeps the BAZAR GHOR logo/name and search. Desktop keeps the same four actions in the header. Legacy bottom-nav duplicates and extra top actions are hidden.
+- Added an accessible three-slide hero carousel: uses up to the first three active Admin banners; if fewer than three are configured, fallback campaign slides fill the remaining slots. It supports 5-second autoplay, manual arrows/dots and touch swipe. Existing banner records beyond the first three remain intact.
+- Added a lightweight add-to-cart packing animation. It is triggered only after existing cart state has been successfully saved and rendered; direct Buy Now/checkout bypasses the decorative animation. Existing stock checks and checkout/payment flows are unchanged.
+- Added targeted logo/name contrast and Admin dashboard identity/status styling. Banner editor now explains the first-three display rule and that extra records are retained.
+- PWA app-shell cache bumped to v65 and includes the new CSS/JS assets.
+- No database migrations, order changes, product image changes, banner record deletions, or COD/bKash/Nagad handler changes are part of this patch.
+- VERIFIED on final current head `b104bf75a61ddb3566d8f1ccd6d30293f7dcd82f`: all three GitHub Actions workflows passed; `npm test` passed 41/41 (0 failures); `npm ci` reported 0 vulnerabilities; production build, static validation and patch-format checks passed. Full production browser screenshots/physical-device verification and authenticated live API behavior remain to be confirmed before merge/deploy. Render PR preview generation remains disabled.
+  - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205628
+  - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205636
+  - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48932205639
+
+
+## FORM 11 — Bilingual fonts and visible interaction feedback
+- Added an actual Google Fonts stylesheet load for Hind Siliguri (Bengali glyphs) and Inter (Latin), rather than only naming unloaded font families. Unified the font stack and headings/buttons across storefront, customer, seller and Admin styles; adjusted mobile product/title sizes for readability.
+- Bumped shared brand stylesheet URL and PWA cache to v66 to avoid stale cached font/design CSS.
+- Made cart-animation target lookup explicit and ensured the product modal image is used for detail-page Add to Cart. Card Add to Cart keeps using the selected product image. Added desktop-only product-card lift/image zoom and preserved reduced-motion support.
+- The bag animation still only runs after the existing cart is saved and rendered. Direct Buy Now, order submission and COD/bKash/Nagad handlers are unchanged.
+
+- Font cascade check: the final shared stylesheet now marks the Inter/Hind Siliguri font stack `!important` so earlier page-level font declarations do not override the downloaded font family.
+- Final branch head `ffb318c8` passed 44/44 tests, all three GitHub workflows, and the production/static validation checks. No live Render deploy has been run yet.

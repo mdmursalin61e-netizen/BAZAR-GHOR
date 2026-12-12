@@ -813,10 +813,12 @@ async function api(url, options = {}) {
     if (data.token) {
         try { localStorage.setItem(TOKEN_KEY, data.token); }
         catch (error) { console.warn("Could not refresh account session:", error); }
+        window.dispatchEvent(new Event("bazar-ghor:customer-auth-changed"));
     }
 
     if (response.status === 401) {
         localStorage.removeItem(TOKEN_KEY);
+        window.dispatchEvent(new Event("bazar-ghor:customer-auth-changed"));
         throw new Error("Your session expired. Please login again.");
     }
 
@@ -1999,6 +2001,7 @@ $("logoutButton").addEventListener("click", () => {
 
     try {
         localStorage.removeItem(TOKEN_KEY);
+        window.dispatchEvent(new Event("bazar-ghor:customer-auth-changed"));
     } catch (error) {
         console.error(error);
     }

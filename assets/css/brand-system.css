@@ -1,0 +1,141 @@
+@import url("https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap");
+/* BAZAR GHOR unified accessible theme — logo-derived blue/orange, refined for readable UI. */
+:root{
+  --bgh-primary:#0f4c4a;--bgh-primary-hover:#0b3937;--bgh-primary-tint:#eaf4f3;
+  --bgh-accent:#b83b17;--bgh-accent-hover:#982e12;--bgh-orange-brand:#f36f21;
+  --bgh-heading:#111827;--bgh-body:#374151;--bgh-muted:#4b5563;--bgh-placeholder:#6b7280;
+  --bgh-bg:#f8fafc;--bgh-surface:#fff;--bgh-border:#d1d5db;
+  --bgh-success:#166534;--bgh-success-bg:#dcfce7;--bgh-warning:#854d0e;--bgh-warning-bg:#fef3c7;
+  --bgh-error:#991b1b;--bgh-error-bg:#fee2e2;--bgh-info:#1e40af;--bgh-info-bg:#dbeafe;
+  --navy:var(--bgh-primary);--blue:var(--bgh-primary);--orange:var(--bgh-accent);--gold:#854d0e;
+  --bg:var(--bgh-bg);--text:var(--bgh-heading);--muted:var(--bgh-muted);--border:var(--bgh-border);--bgh-tint:#edf6f5;
+}
+html{scroll-behavior:smooth}
+body{color:var(--bgh-heading);background:var(--bgh-bg);font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif!important;line-height:1.7}
+h1,h2,h3,h4,h5,h6{color:var(--bgh-heading)}
+p,li,td,th,label{color:var(--bgh-body)}
+a{color:var(--bgh-primary)}a:hover{color:var(--bgh-primary-hover)}
+:where(.muted,.meta,.subtitle,.sub,.card-sub,.section-subtitle,.field-help,.form-text,.help-text,.seller-sales-note,.support-ticket-meta,.review-summary,.review-muted,.product-view-description,.product-view-old,.old-price,.benefit small,.service-card p,.msg-box,.market-section-heading p,.home-category-copy small,.market-benefit small,.support-history-meta,.timeline-item,.empty){color:var(--bgh-muted)!important}
+input::placeholder,textarea::placeholder,select::placeholder{color:var(--bgh-placeholder)!important;opacity:1!important}
+input,textarea,select{color:var(--bgh-heading)}
+input:disabled,textarea:disabled,select:disabled,button:disabled,[aria-disabled="true"]{color:#4b5563!important}
+:focus-visible{outline:3px solid #0f4c4a!important;outline-offset:2px}
+body,button,input,textarea,select{font-synthesis:weight;font-kerning:normal}
+h1,h2,h3,h4,h5,h6{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif;font-weight:800;line-height:1.3;letter-spacing:-.015em}
+button,input,textarea,select{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif}
+strong,b{font-weight:700}
+button,.btn,.primary,.primary-btn,.btn-primary,.save-btn,.add-btn,.buy-now-btn,.detail-add-btn,.checkout-button,.big-btn,button[type=submit],input[type=submit]{background:var(--bgh-accent)!important;border-color:var(--bgh-accent)!important;color:#fff!important}
+button:hover,.btn:hover,.primary:hover,.primary-btn:hover,.btn-primary:hover,.save-btn:hover,.add-btn:hover,.buy-now-btn:hover,.detail-add-btn:hover,.checkout-button:hover,.big-btn:hover,button[type=submit]:hover,input[type=submit]:hover{background:var(--bgh-accent-hover)!important;border-color:var(--bgh-accent-hover)!important;color:#fff!important}
+button:disabled,.btn:disabled,.primary:disabled,.primary-btn:disabled,.add-btn:disabled{background:#e5e7eb!important;border-color:#d1d5db!important;color:#4b5563!important;opacity:1!important;cursor:not-allowed!important}
+.secondary,.secondary-btn,.btn-secondary,.view-btn,.continue-button{background:#eaf4f3!important;border:1px solid #b8d3d0!important;color:#0f4c4a!important}
+.secondary:hover,.secondary-btn:hover,.btn-secondary:hover,.view-btn:hover,.continue-button:hover{background:#dcecea!important;color:#0b3937!important}
+.quick-btn,.product-actions .view-btn,.market-category-link,.market-help-link{background:#eaf4f3!important;border:1px solid #b8d3d0!important;color:#0f4c4a!important}
+.price,.product-view-price,.cart-price,.price-row .price,.search-suggestion-price,.product-view-save{color:#9c3414!important}
+.discount-badge,.discount,.sale-badge{background:#b42318!important;color:#fff!important}
+.stock-badge{background:#0f4c4a!important;color:#fff!important}
+.badge.gold,.badge.warning,.status.warning,.status-pending,.status.pending,.tag.warning{background:#fef3c7!important;color:#854d0e!important}
+.badge.green,.badge.success,.status.success,.status-paid,.status.delivered,.tag.success{background:#dcfce7!important;color:#166534!important}
+.badge.red,.badge.error,.status.error,.status-cancelled,.tag.error{background:#fee2e2!important;color:#991b1b!important}
+.badge.blue,.badge.info,.status.info,.tag.info{background:#dbeafe!important;color:#1e40af!important}
+input:not([type=checkbox]):not([type=radio]),textarea,select{border-color:#9ca3af!important;background:#fff!important;color:#111827!important}
+input::placeholder,textarea::placeholder{color:#6b7280!important}
+.market-header{background:linear-gradient(112deg,#102d70 0%,#0f4c4a 100%)!important}
+.market-header .market-brand-copy small{color:#e5eefc!important}
+.market-header .market-search-button{background:#b83b17!important;color:#fff!important}
+.market-header .market-search-clear{color:#4b5563!important}
+.market-header .bgh-primary-nav .bgh-nav-item{color:#fff!important}
+.market-primary-nav a{color:#374151!important}
+.market-primary-nav a:hover,.market-primary-nav a.nav-highlight{color:#0f4c4a!important;border-color:#0f4c4a!important}
+.bgh-static-hero,.market-hero,.supplier-dashboard-page .welcome,.supplier-auth-aside,.supplier-center-page .hero{color:#fff!important}
+.bgh-static-hero p,.market-hero p,.supplier-dashboard-page .welcome p,.supplier-auth-aside p,.supplier-center-page .hero p{color:#f8fafc!important}
+.bgh-static-hero small,.market-hero small,.supplier-dashboard-page .welcome small,.supplier-auth-aside small,.supplier-center-page .hero small{color:#fef3c7!important}
+footer,.market-footer{background:#102d70!important;color:#fff!important}
+footer p,.market-footer p,.footer-bottom{color:#e5eefc!important}
+.sidebar,.admin-sidebar,.side-nav{background:#102d70!important;color:#fff!important}
+.menu a,.sidebar nav a,.admin-sidebar a,.side-nav a{color:#f8fafc!important}
+.menu a:hover,.menu a.active,.sidebar nav a.active,.admin-sidebar a.active,.side-nav a.active{background:#0f4c4a!important;color:#fff!important}
+.welcome,.hero,.page-intro{color:#111827}
+.welcome h1,.welcome h2,.hero h1,.hero h2,.page-intro h1,.page-intro h2{color:#111827!important}
+.welcome p,.hero p,.page-intro p{color:#374151!important}
+.card,.panel,.section,.stat-card,.table-wrap,.table-container,.chart-card,.widget,.report-card,.settings-card,.form-card{background:#fff}
+th{background:#eaf4f3!important;color:#0f4c4a!important}
+tr:nth-child(even) td{background:#f8fafc}
+.notice{background:#fef3c7!important;color:#854d0e!important;border-color:#d6a94b!important}
+.status.error,.message.error,.alert.error{background:#fee2e2!important;color:#991b1b!important}
+.status.success,.message.success,.alert.success{background:#dcfce7!important;color:#166534!important}
+@media(max-width:768px){
+  body{font-size:14px;line-height:1.75}
+  p,li,td,th,label,.muted,.meta,.subtitle,.card-sub,.section-subtitle,.help-text,.field-help,.seller-sales-note,.support-ticket-meta{font-size:14px!important;line-height:1.7!important}
+  .product h3,.product-card h3,.product-details h3,.service-card p,.market-section-heading p,.home-category-copy small,.market-benefit small,.review-summary,.old-price,.product-view-old{font-size:14px!important;line-height:1.55!important}
+  .product .price,.product-view-price,.cart-price{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important;min-height:44px}
+  button,.btn,.primary,.secondary,.primary-btn,.secondary-btn,.save-btn,.add-btn,.view-btn,.quick-btn{font-size:14px!important;min-height:40px}
+  .bgh-primary-nav .bgh-nav-label{font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* High-specificity theme layer for pages whose Admin stylesheets import this file first. */
+html body .sidebar,html body .admin-sidebar,html body .side-nav{background:#102d70!important;color:#fff!important}
+html body .menu a,html body .sidebar nav a,html body .admin-sidebar a,html body .side-nav a{color:#f8fafc!important}
+html body .menu a:hover,html body .menu a.active,html body .sidebar nav a.active,html body .admin-sidebar a.active,html body .side-nav a.active{background:#0f4c4a!important;color:#fff!important}
+html body .sidebar .menu-title,html body .menu-title{color:#fef3c7!important}
+html body button,html body .btn,html body .quick-btn,html body .save-btn,html body .primary-btn,html body .action-btn,html body button[type=submit],html body input[type=submit]{background:#b83b17!important;border-color:#b83b17!important;color:#fff!important}
+html body .quick-btn,html body .btn-secondary,html body .secondary,html body .secondary-btn{background:#eaf4f3!important;border-color:#b8d3d0!important;color:#0f4c4a!important}
+html body button:disabled,html body .btn:disabled,html body input:disabled,html body select:disabled,html body textarea:disabled{background:#e5e7eb!important;border-color:#d1d5db!important;color:#4b5563!important;opacity:1!important}
+html body .card p,html body .card-sub,html body .welcome p,html body .muted{color:#4b5563!important}
+html body th{background:#eaf4f3!important;color:#0f4c4a!important}
+html body .status.success,html body .badge.green{background:#dcfce7!important;color:#166534!important}
+html body .status.warning,html body .badge.gold{background:#fef3c7!important;color:#854d0e!important}
+html body .status.error,html body .badge.red{background:#fee2e2!important;color:#991b1b!important}
+html body .status.info,html body .badge.blue{background:#dbeafe!important;color:#1e40af!important}
+
+
+/* Keep the mobile content-size floor above legacy, more-specific small-card rules. */
+@media(max-width:768px){
+  html body .market-products .product h3,
+  html body #productList .product h3,
+  html body .products .product h3,
+  html body .product-info small,
+  html body .market-section-heading p,
+  html body .home-category-copy small,
+  html body .market-benefit small,
+  html body .support-ticket-meta,
+  html body .review-summary,
+  html body .product-view-description{font-size:14px!important;line-height:1.6!important}
+  html body .market-products .price,
+  html body #productList .price,
+  html body .product-view-price{font-size:16px!important}
+  html body input:not([type=checkbox]):not([type=radio]),
+  html body textarea,html body select{font-size:16px!important}
+}
+
+/* FORM 10 — brand and customer identity contrast on rich backgrounds. */
+html body .market-header .market-brand{color:#fff!important;min-width:0}
+html body .market-header .market-brand img{padding:3px;border:1px solid rgba(255,255,255,.7);border-radius:13px;background:#fff;box-shadow:0 2px 9px rgba(0,0,0,.16)}
+html body .market-header .market-brand-copy strong{color:#fff!important;font-weight:900!important;text-shadow:0 1px 3px rgba(0,0,0,.38)!important}
+html body .market-header .market-brand-copy small{color:#f4f8ff!important;font-weight:700!important;text-shadow:0 1px 2px rgba(0,0,0,.32)!important}
+html body .account-hero .hero-copy h2,html body .account-hero #accountDisplayName{color:#fff!important;font-weight:900!important;text-shadow:0 2px 5px rgba(0,0,0,.35)!important;overflow-wrap:anywhere}
+html body .account-hero .hero-copy p{color:#f2f7ff!important;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+html body .account-hero .hero-copy .eyebrow{color:#ffe6b3!important}
+html body .overview-profile strong,html body .profile-details strong,html body #profileViewName,html body #overviewName{color:#111827!important;font-weight:800!important}
+html body .overview-profile span,html body .profile-details span{color:#4b5563!important}
+html body #marketHeroCarousel .bgh-hero-brand-badge{color:#fff!important;background:rgba(8,25,43,.91)!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
+
+/* FORM 11 — bilingual font loading and consistent hierarchy. Inter renders Latin; Hind Siliguri supplies Bengali glyphs. */
+html body .market-header .market-brand-copy strong{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-size:25px!important;font-weight:900!important;line-height:1.16}
+html body .market-brand-copy small{font-size:10px!important;line-height:1.35}
+html body .market-section-heading h2,html body .account-hero h2,html body .panel h2,html body .section-heading h2{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-weight:800!important;line-height:1.35}
+html body .bgh-primary-nav .bgh-nav-label{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-weight:700!important}
+html body .account-hero #accountDisplayName{font-size:clamp(21px,3vw,29px)!important;line-height:1.35!important}
+html body .admin-info #adminName{font-family:"Inter","Hind Siliguri","Noto Sans Bengali",sans-serif!important;font-weight:800!important}
+@media(max-width:768px){
+ html body{font-size:14px!important;line-height:1.7!important}
+ html body .market-section-heading h2{font-size:18px!important}
+ html body #productList .product h3,html body #flashSaleList .product h3{font-size:13px!important;line-height:1.45!important;min-height:2.7em}
+ html body #productList .price,html body #flashSaleList .price{font-size:17px!important}
+ html body .product-actions .view-btn,html body .product-actions .add-btn{font-size:12px!important;line-height:1.3!important}
+ html body .market-brand-copy strong{font-size:18px!important}
+ html body .market-brand-copy small{font-size:9px!important}
+ html body .bgh-primary-nav .bgh-nav-label{font-size:12px!important}
+}
