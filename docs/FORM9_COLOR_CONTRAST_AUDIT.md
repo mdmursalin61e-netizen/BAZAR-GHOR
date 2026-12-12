@@ -44,3 +44,13 @@ The old brown header/link pair \`#9F4D1C\` on \`#FFF4E9\` measured 5.45:1, alrea
 1. Merge only after manual visual QA.
 2. Render auto-deploys from \`main\`; verify all five target widths and PWA cache v64.
 3. Roll back by reverting the merge commit or redeploying previous stable main commit \`b635cb9\`. This patch has no migrations or persistent-data mutations.
+
+
+## Additional component-level Chromium verification
+The branch's actual \`responsive-nav.css\`, \`brand-system.css\`, and \`responsive-primary-nav.js\` were rendered in a locally isolated fixture with Chromium. The fixture includes the actual four-item nav markup/header layout; it is not the full production application.
+- PASS at 360, 390, 768, 1366 and 1920 CSS pixel viewport widths: exactly four nav items, all item bounding boxes inside the viewport, no horizontal overflow in the fixture, fixed bottom nav at <=768px, and header nav above 768px.
+- PASS: mobile browse/category row hidden; desktop category row remains visible.
+- PASS: sample Cart count and API-stub unread count both render; a same-tab auth-change event refreshes the unread badge on login and hides it on logout.
+- PASS in customer-header fixtures at 390px and 1366px: Cart duplicate Home, Account duplicate “back to shopping”, and Notifications “My Account” back link are hidden; Cart/Notifications brand logo is preserved; Cart secondary header links are hidden at mobile.
+- NOT TESTED: the entire live Home/Product/Cart/My Account/Admin page with production CSS/data, real authentication and live notification API; actual physical-device screenshots; all cascade-level contrast pairs. Do not treat fixture screenshots as screenshots of the live application.
+- The linked Render service reports PR preview generation disabled, so no authenticated PR preview route was available. No preview service was created and production branch configuration was not altered.
