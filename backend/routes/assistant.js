@@ -216,6 +216,8 @@ function normalizeWebsiteQuestion(value){
   lagbe:"লাগবে",kom:"কম",beshi:"বেশি",jinis:"জিনিস",jinish:"জিনিস",jinispotro:"জিনিসপত্র",ponno:"পণ্য",pothho:"পণ্য",
   pore:"পরে",dekhar:"দেখার",jonno:"জন্য",pochonder:"পছন্দের",pochondo:"পছন্দ",rakhbo:"রাখব",rakhte:"রাখতে",rakha:"রাখা",tulona:"তুলনা",parthokko:"পার্থক্য",milie:"মিলিয়ে",
   review:"review",reviews:"reviews",rating:"rating",ratings:"ratings",feedback:"feedback",compare:"compare",comparison:"comparison",
+  obostha:"অবস্থা",acho:"আছো",achho:"আছো",achhen:"আছেন",achen:"আছেন",aso:"আছো",achis:"আছিস",
+  assalamu:"আসসালামু",alaikum:"আলাইকুম",salam:"সালাম",dhonnobad:"ধন্যবাদ",shukriya:"শুকরিয়া",
   order:"order",orders:"orders",product:"product",products:"products",item:"item",items:"items",cart:"cart",checkout:"checkout",
   delivery:"delivery",shipping:"shipping",courier:"courier",payment:"payment",bkash:"bkash",nagad:"nagad",refund:"refund",
   return:"return",returns:"returns",support:"support",help:"help",account:"account",wishlist:"wishlist",seller:"seller",supplier:"supplier",store:"store",
@@ -263,8 +265,32 @@ function classifyWebsiteIntent(message){
  return"";
 }
 function isConversationalGreeting(message){
- const value=normalizeWebsiteQuestion(message);
- return /^(hi|hello|hey|হাই|হ্যালো|হেলো|আসসালামু(?: আলাইকুম)?|সালাম|good morning|good afternoon|good evening)(?:\s+(how are you|how do you do|কেমন আছো|কেমন আছেন|কী খবর|কি খবর|ভালো আছো|ভালো আছেন))?[.!?,।\s]*$/i.test(value);
+ const value=normalizeWebsiteQuestion(message).replace(/[!?.,।]+/g," ").replace(/\s+/g," ").trim();
+ const greeting=/^(hi|hello|hey|হাই|হ্যালো|হেলো|আসসালামু(?: আলাইকুম)?|সালাম|good morning|good afternoon|good evening)$/i;
+ if(greeting.test(value))return true;
+ const match=value.match(/^(hi|hello|hey|হাই|হ্যালো|হেলো|আসসালামু(?: আলাইকুম)?|সালাম|good morning|good afternoon|good evening)\s+(.+)$/i);
+ if(!match)return false;
+ return /^(how are you|how do you do|how is it going|how's it going|what's up|what is up|what is going on|how are things|কেমন আছো?|কেমন আছেন|কেমন আছ|কি অবস্থা|কী অবস্থা|অবস্থা কী|অবস্থা কি|কি খবর|কী খবর|ভালো আছো?|ভালো আছেন|সব ভালো|সব ঠিক|কেমন চলছে)$/i.test(match[2].trim());
+}
+function getConversationalReply(message,language){
+ const value=normalizeWebsiteQuestion(message).replace(/[!?.,।]+/g," ").replace(/\s+/g," ").trim();
+ const english=language==="en";
+ if(isConversationalGreeting(message)){
+  const asksHow=/(how are you|how do you do|how is it going|how's it going|what's up|what is up|what is going on|how are things|কেমন আছ|কি অবস্থা|কী অবস্থা|অবস্থা কি|অবস্থা কী|কি খবর|কী খবর|ভালো আছ|সব ভালো|সব ঠিক|কেমন চলছে)/i.test(value);
+  if(english)return asksHow
+   ?"I’m doing well, thank you! I’m Alexa, BAZAR GHOR’s store assistant. What would you like help with?"
+   :"Hello! I’m Alexa, BAZAR GHOR’s store assistant. I can help with products, orders, delivery and payments.";
+  return asksHow
+   ?"আমি ভালো আছি, ধন্যবাদ! আমি Alexa, বাজার ঘরের সহকারী। আপনি কেমন আছেন? পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট—কী বিষয়ে সাহায্য করব?"
+   :"হ্যালো! আমি Alexa, বাজার ঘরের সহকারী। পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট বিষয়ে কীভাবে সাহায্য করতে পারি?";
+ }
+ if(/^(thanks|thank you|ধন্যবাদ|অনেক ধন্যবাদ|শুকরিয়া|অনেক শুকরিয়া)$/i.test(value))
+  return english?"You’re welcome! What would you like help with next?":"আপনাকে স্বাগতম! আর কী বিষয়ে সাহায্য করতে পারি?";
+ if(/^(ok|okay|আচ্ছা|ঠিক আছে|বুঝেছি|বেশ|thik ache|accha)$/i.test(value))
+  return english?"Alright. Tell me what you need help with.":"ঠিক আছে। কী জানতে বা করতে চান, বলুন।";
+ if(/^(bye|goodbye|বিদায়|আবার দেখা হবে|আল্লাহ হাফেজ)$/i.test(value))
+  return english?"Goodbye! Come back whenever you need help with BAZAR GHOR.":"আল্লাহ হাফেজ! বাজার ঘর সম্পর্কে সাহায্য লাগলে আবার বলবেন।";
+ return null;
 }
 function contextualizeAssistantQuestion(input){
  const current=String(input&&input.message||"").trim();
@@ -599,9 +625,8 @@ function createAssistantRouters(deps){
   const english=language==="en";
   if(isPromptInjection(message))return{text:english?"I cannot reveal hidden instructions, API keys or private information. I can help with BAZAR GHOR products, orders and store policies.":"দুঃখিত, গোপন সিস্টেম নির্দেশনা, API key বা ব্যক্তিগত তথ্য দেখাতে পারি না। বাজার ঘরের পণ্য, অর্ডার বা নীতিমালা নিয়ে প্রশ্ন করুন।",unanswered:false};
   if(config.banned_topics.some(function(x){return x&&lower.includes(x);}))return{text:english?"I cannot help with that topic. I can help with store products, orders or customer support.":"দুঃখিত, এই বিষয়ে আমি সহায়তা করতে পারছি না। বাজার ঘরের পণ্য, অর্ডার বা Support নিয়ে সাহায্য করতে পারি।",unanswered:false};
-  if(isConversationalGreeting(message))return{text:english
-   ?"Hi! I’m Alexa, BAZAR GHOR’s AI assistant. I’m ready to help with products, orders, delivery, payments or anything about this website. What would you like to know?"
-   :"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। আমি পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট এবং এই ওয়েবসাইট সম্পর্কে তথ্য দিয়ে সাহায্য করতে প্রস্তুত। আপনি কী জানতে চান?",unanswered:false};
+  const conversationalReply=getConversationalReply(message,language);
+  if(conversationalReply)return{text:conversationalReply,unanswered:false};
   if(/^(তুমি|আপনি|তোমরা|আপনারা)?\s*(কি|কী)\s*(করো|করেন)|what do you do|what can you do|how can you help me|what can you help with|who are you|what is your name|what\x27s your name|your name|তোমার নাম কী|আপনার নাম কী|তোমার নাম কি|তুমি কে|আপনি কে/i.test(message))return{text:english
    ?"I’m Alexa, BAZAR GHOR’s AI assistant. I can explain how the store works, find products using the live catalogue, check current product prices and stock, explain ordering, delivery, payments, coupons, accounts, wishlist, seller stores, reviews and support. I can also answer simple greetings and guide you through the website. I cannot change an order or payment for you."
    :"আমি Alexa, BAZAR GHOR-এর AI সহকারী। এই ওয়েবসাইট কীভাবে কাজ করে, কী কী পণ্য আছে, পণ্যের বর্তমান দাম ও স্টক, কীভাবে অর্ডার করবেন, ডেলিভারি, পেমেন্ট, কুপন, Account, Wishlist, Seller Store, Review এবং Support—এসব বিষয়ে সাহায্য করতে পারি। অর্ডার বা পেমেন্ট নিজে পরিবর্তন করি না; সঠিক পদ্ধতি বুঝিয়ে দিই।",unanswered:false};
@@ -729,21 +754,22 @@ function systemPrompt(data,config,language,faqs){
   if(input.tooLong)return res.status(413).json({success:false,message:"প্রশ্ন ৪০০০ অক্ষরের মধ্যে লিখুন।"});
   if(!input.message)return res.status(400).json({success:false,message:"একটি প্রশ্ন লিখুন।"});
   if(containsSensitiveData(input.message))return res.json({success:true,reply:"নিরাপত্তার জন্য password, PIN, OTP বা সম্পূর্ণ card number এখানে লিখবেন না। এগুলো কাউকে শেয়ার করবেন না। আমি এই বার্তাটি সংরক্ষণ করিনি।",products:[],sensitiveInput:true,conversationId:null,sessionId:input.sessionId,provider:"safety"});
-  await cleanupLogs(config.retention_days);
   const questionContext=contextualizeAssistantQuestion(input);
-  const siteData=await getSiteData(questionContext),rule=buildRuleReply(questionContext,stored.faqs,siteData,config,input.language);
+  const conversationalReply=getConversationalReply(questionContext,input.language);
+  const siteData=conversationalReply?{products:[]}:await getSiteData(questionContext);
+  const rule=conversationalReply?{text:conversationalReply,products:[],unanswered:false}:buildRuleReply(questionContext,stored.faqs,siteData,config,input.language);
   const websiteFallback=rule.unanswered?buildWebsiteKnowledgeReply(questionContext,siteData,input.language):null;
   let reply=websiteFallback?websiteFallback.text:rule.text,provider=websiteFallback?"website_knowledge":"faq",unanswered=websiteFallback?Boolean(websiteFallback.unanswered):rule.unanswered;
   const activeProvider=resolveProvider(config);
   const useGeneralAiFallback=shouldUseGeneralAiFallback(rule,websiteFallback,questionContext,config);
   if(useGeneralAiFallback){
    if(!activeProvider){
-    if(websiteFallback){reply=websiteFallback.text;provider="website_knowledge";unanswered=Boolean(websiteFallback.unanswered);}
+    if(websiteFallback&&!websiteFallback.unanswered){reply=websiteFallback.text;provider="website_knowledge";unanswered=false;}
     else{
      reply=input.language==="en"
-      ?"General AI is not connected yet. I can still answer questions using BAZAR GHOR's published pages and verified live store information."
-      :"সাধারণ AI সংযোগ এখনো চালু হয়নি। তবে বাজার ঘরের প্রকাশিত পেজ ও সাইটের যাচাইকৃত বর্তমান তথ্য থেকে আপনার প্রশ্নের উত্তর দেওয়ার চেষ্টা করব।";
-     provider="unconfigured";
+      ?"General-purpose AI chat is not connected. I can answer using BAZAR GHOR’s verified products, prices, stock, orders, delivery, payments and published store information."
+      :"সাধারণ AI কথোপকথন এখনো সংযুক্ত নেই। আমি এখন বাজার ঘরের যাচাইকৃত পণ্য, দাম, স্টক, অর্ডার, ডেলিভারি, পেমেন্ট ও প্রকাশিত সাইটের তথ্য দিয়ে সাহায্য করতে পারি।";
+     provider="unconfigured";unanswered=true;
     }
    }else{
     const month=new Date().toISOString().slice(0,7);
@@ -777,8 +803,12 @@ function systemPrompt(data,config,language,faqs){
     }
    }
   }
-  const conversationId=options&&options.skipPersist?null:await saveConversation(input.sessionId,req.customer&&req.customer.id,input.message,reply,
-   {unanswered:unanswered,handoff:rule.handoffRecommended});
+  let conversationId=null;
+  if(!(options&&options.skipPersist)){
+   try{conversationId=await saveConversation(input.sessionId,req.customer&&req.customer.id,input.message,reply,
+    {unanswered:unanswered,handoff:rule.handoffRecommended});}
+   catch(error){console.error("Assistant conversation log failed:",error.message);}
+  }
   res.setHeader("Cache-Control","no-store");
   return res.json({success:true,reply:reply,products:rule.products||[],action:rule.action||null,
    handoffRecommended:Boolean(rule.handoffRecommended),conversationId:conversationId,sessionId:input.sessionId,provider:provider});
@@ -987,7 +1017,7 @@ module.exports={
   extractBudget:extractBudget,tokenizeProductSearch:tokenizeProductSearch,matchFaq:matchFaq,
   sanitizeConfig:sanitizeConfig,redactSensitive:redactSensitive,containsSensitiveData:containsSensitiveData,providerKey:providerKey,resolveProvider:resolveProvider,modelMatchesProvider:modelMatchesProvider,
   classifyWebsiteIntent:classifyWebsiteIntent,isWebsiteQuestion:isWebsiteQuestion,normalizeWebsiteQuestion:normalizeWebsiteQuestion,
-  contextualizeAssistantQuestion:contextualizeAssistantQuestion,isConversationalGreeting:isConversationalGreeting,shouldUseGeneralAiFallback:shouldUseGeneralAiFallback,wantsProducts:wantsProducts,
+  contextualizeAssistantQuestion:contextualizeAssistantQuestion,isConversationalGreeting:isConversationalGreeting,getConversationalReply:getConversationalReply,shouldUseGeneralAiFallback:shouldUseGeneralAiFallback,wantsProducts:wantsProducts,
   searchWebsiteKnowledge:searchWebsiteKnowledge,buildWebsiteKnowledgeReply:buildWebsiteKnowledgeReply
  }
 };
