@@ -207,22 +207,50 @@
    }
    const utterance=new SpeechSynthesisUtterance(text);
    utterance.lang=language==="en"?"en-US":"bn-BD";
-   const voice=language==="en"?await selectEnglishVoice():await selectBanglaVoice();
+   let voice=language==="en"?await selectEnglishVoice():await selectBanglaVoice();
    if(thisSpeechVersion!==speechVersion)return;
+   let femaleVoice=Boolean(voice);
    if(!voice){
-    const info=$("bghAssistantMicInfo");
-    if(info)info.textContent=language==="en"?"No female voice is installed for this language on this device. I will not switch to a male voice.":"এই ডিভাইসে স্বীকৃত নারী বাংলা কণ্ঠ পাওয়া যায়নি। তাই পুরুষ কণ্ঠে উত্তর চালাব না। Female Bangla voice যোগ হলে আবার পরীক্ষা করুন।";
-    return;
+    const voices=await getBrowserVoices();
+    if(thisSpeechVersion!==speechVersion)return;
+    const prefix=language==="en"?/^en(-|_)/i:/^bn(-|_)/i;
+    const localized=(voices||[]).filter(function(v){
+     const identity=String((v.name||"")+" "+(v.voiceURI||""));
+     return prefix.test(v.lang||"")&&!MALE_VOICE_NAMES.test(identity);
+    });
+    voice=localized.find(function(v){return v.default;})||localized[0]||null;
    }
-   utterance.voice=voice;
+   const info=$("bghAssistantMicInfo");
+   if(voice)utterance.voice=voice;
+   else utterance.voice=null; // Let the browser choose its configured system voice.
+   if(info&&!femaleVoice){
+    info.textContent=language==="en"
+     ?"A verified female voice was not found. Using the device voice so Alexa can still speak."
+     :"নারী বাংলা কণ্ঠ শনাক্ত হয়নি। তাই Alexa-র উত্তর শোনাতে ডিভাইসের বাংলা কণ্ঠ ব্যবহার করছি।";
+   }
    utterance.rate=language==="en"?0.98:0.91;
    utterance.pitch=language==="en"?1.08:1.22;
    utterance.volume=1;
    await new Promise(function(resolve){
     let finished=false;
     const finish=function(){if(finished)return;finished=true;if(finishCurrentSpeech===finish)finishCurrentSpeech=null;resolve();};
-    finishCurrentSpeech=finish;utterance.onend=finish;utterance.onerror=finish;
-    try{window.speechSynthesis.resume();window.speechSynthesis.speak(utterance);}catch{finish();}
+    finishCurrentSpeech=finish;
+    utterance.onstart=function(){
+     if(thisSpeechVersion===speechVersion&&info)info.textContent=language==="en"?"Alexa is speaking…":"Alexa কথা বলছে…";
+    };
+    utterance.onend=finish;
+    utterance.onerror=function(event){
+     if(thisSpeechVersion===speechVersion&&info){
+      info.textContent=language==="en"
+       ?"Speech could not play on this device. Check media volume and browser sound permission."
+       :"এই ডিভাইসে কণ্ঠ চালানো যায়নি। মিডিয়া ভলিউম ও ব্রাউজারের সাউন্ড সেটিংস পরীক্ষা করুন।";
+     }
+     finish();
+    };
+    try{window.speechSynthesis.resume();window.speechSynthesis.speak(utterance);}catch{
+     if(info)info.textContent=language==="en"?"Speech playback is unavailable in this browser.":"এই ব্রাউজারে কণ্ঠে উত্তর চালানো যাচ্ছে না।";
+     finish();
+    }
    });
   }finally{
    if(thisSpeechVersion===speechVersion){
