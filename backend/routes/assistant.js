@@ -19,7 +19,7 @@ const DEFAULT_CONFIG = {
  assistant_enabled:true, voice_enabled:true, premium_voice_enabled:false,
  provider:"gemini", model:"gemini-3.8-flash", voice_name:"bn-BD-NabanitaNeural",
  voice_rate:0, voice_pitch:0,
- greeting:"আসসালামু আলাইকুম! আমি বাজার ঘরের AI সহকারী। যা জানতে ইচ্ছে করে, স্বাভাবিকভাবে বলুন—আমি সহজ করে বুঝিয়ে সাহায্য করব।",
+ greeting:"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।",
  quick_replies:["অর্ডার কীভাবে করব?","আমার অর্ডার কোথায়?","রিটার্ন ও রিফান্ড","পেমেন্ট সমস্যা","ডেলিভারি চার্জ","পণ্য খুঁজে দিন"],
  tone:"warm", human_working_hours:"Support-এর সময়সূচি Admin Settings-এ নিশ্চিত করুন।",
  retention_days:30, monthly_ai_cap:1000, monthly_voice_char_cap:20000,
@@ -95,7 +95,7 @@ function tokenizeProductSearch(message){
 }
 function wantsProducts(message){
  const t=normalizeWebsiteQuestion(message);
- if(["reviews","comparison","categories"].includes(classifyWebsiteIntent(message)))return false;
+ if(["reviews","comparison","categories","stats"].includes(classifyWebsiteIntent(message)))return false;
  return /(পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|খুঁজে|খুঁজুন|দেখান|product|products|item|items|goods|gift|গিফট|উপহার|দাম|price|prices|cost|বাজেট|ক্যাটাগরি|ক্যাটালগ|category|catalog|catalogue|brand|brands|ব্র্যান্ড|sell|selling|offer|what.*(sell|product|item|available|buy)|which.*(product|item)|in stock|out of stock|availability|ki bikri|ki pawa|কী.*(পাওয়া|পাব|পাবে|আছে)|কি.*(পাওয়া|পাব|পাবে|আছে)|কী ধরনের|কি ধরনের|কিরকম.*(পণ্য|জিনিস)|টাকার মধ্যে)/i.test(t);
 }
 function wantsOrderLookup(message){
@@ -260,6 +260,7 @@ function classifyWebsiteIntent(message){
  if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ|password reset|forgot password|sign up|register|create account|log in)/i.test(t))return"account";
  if(/(wishlist|উইশলিস্ট|পছন্দের পণ্য|পছন্দের জিনিস|follow|ফলো|পছন্দ করে রাখ|save product|saved item|followed store)/i.test(t))return"wishlist";
  if(/(সাপোর্ট|support|যোগাযোগ|contact|অভিযোগ|সমস্যা জান|সমস্যা হলে|মেসেজ পাঠ|help|সাহায্য|talk to human|human support|customer care)/i.test(t))return"support";
+ if(/(কত|সংখ্যা|মোট|how many|total|number of)/i.test(t)&&/(পণ্য|প্রোডাক্ট|জিনিস|product|products|items|item|catalog|catalogue)/i.test(t))return"stats";
  if(/(privacy|গোপনীয়তা|গোপনীয়তা|ব্যক্তিগত তথ্য|data privacy|personal data)/i.test(t))return"privacy";
  if(/(terms|শর্তাবলি|শর্ত|নিয়ম|নিয়ম|নীতিমালা|policy|পলিসি|terms and conditions)/i.test(t))return"terms";
  if(/(available|পাওয়া যায়|পাব|স্টক|stock)/i.test(t)&&!/(সুবিধা|ফিচার|বৈশিষ্ট্য|feature|service|সেবা)/i.test(t))return"catalog";
@@ -494,7 +495,9 @@ function createAssistantRouters(deps){
  async function readSettings(){
   const rows=await sql`SELECT key,value FROM app_settings WHERE key IN('assistant_config_json','assistant_faqs_json','delivery_charge','bkash_number','nagad_number','bkash_payment_enabled','nagad_payment_enabled')`;
   const v={};rows.forEach(function(x){v[x.key]=x.value;});
-  return{config:sanitizeConfig(parseJson(v.assistant_config_json,DEFAULT_CONFIG)),faqs:normalizeFaqs(parseJson(v.assistant_faqs_json,DEFAULT_FAQS)),store:v};
+  const config=sanitizeConfig(parseJson(v.assistant_config_json,DEFAULT_CONFIG));
+  if(/বাজার ঘরের AI সহকারী|বাজার ঘরের সহকারী/.test(config.greeting))config.greeting=DEFAULT_CONFIG.greeting;
+  return{config:config,faqs:normalizeFaqs(parseJson(v.assistant_faqs_json,DEFAULT_FAQS)),store:v};
  }
  async function saveSetting(key,value){
   await sql`INSERT INTO app_settings(key,value,updated_at) VALUES(${key},${JSON.stringify(value)},NOW())
@@ -559,6 +562,13 @@ function createAssistantRouters(deps){
   try{coupons=await sql`SELECT code,description,discount_type,discount_value,minimum_order_amount,maximum_discount,expires_at
    FROM coupons WHERE is_active=TRUE AND (starts_at IS NULL OR starts_at<=NOW()) AND (expires_at IS NULL OR expires_at>NOW())
    AND (usage_limit IS NULL OR usage_count<usage_limit) ORDER BY expires_at ASC NULLS LAST LIMIT 12`;}catch{}
+  let productCount=0,inStockProductCount=0;
+  try{
+   const tick=String.fromCharCode(96);
+   const countRows=await sql`+String.fromCharCode(96)+`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE p.stock_quantity>0)::int AS in_stock FROM products p WHERE p.is_active=TRUE AND COALESCE(p.is_archived,FALSE)=FALSE AND NOT EXISTS(SELECT 1 FROM suppliers ms INNER JOIN marketplace_seller_profiles mp ON mp.id=ms.marketplace_seller_profile_id WHERE ms.id=p.supplier_id AND (mp.status<>'approved' OR ms.status<>'active'))`+String.fromCharCode(96)+`;
+   productCount=Number(countRows[0]&&countRows[0].total)||0;
+   inStockProductCount=Number(countRows[0]&&countRows[0].in_stock)||0;
+  }catch(error){console.error("Assistant product count lookup failed:",error.message);}
   const fee=Number(store.delivery_charge);
   const payment={
    cod:true,
@@ -572,7 +582,7 @@ function createAssistantRouters(deps){
    categories:categories.map(function(x){return cleanText(x.name,80);}),
    coupons:coupons.map(function(x){return{code:x.code,description:x.description,type:x.discount_type,value:Number(x.discount_value),
     minimum:Number(x.minimum_order_amount),maximum:x.maximum_discount==null?null:Number(x.maximum_discount),expiresAt:x.expires_at};}),
-   deliveryCharge:Number.isFinite(fee)?fee:null,payment:payment,policies:getPolicyContext(),websiteKnowledge:getWebsiteKnowledge()
+   deliveryCharge:Number.isFinite(fee)?fee:null,productCount:productCount,inStockProductCount:inStockProductCount,categoryCount:categories.length,payment:payment,policies:getPolicyContext(),websiteKnowledge:getWebsiteKnowledge()
   };
  }
  function buildRuleReply(message,faqs,data,config,language){
