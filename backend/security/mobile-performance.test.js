@@ -81,11 +81,20 @@ test("homepage campaign banner carousel rotates up to three slides with manual c
 test("homepage loads only the lightweight motion controller and no 3D rendering engine", () => {
     const html = read("index.html");
     const engine = read("assets/js/universal-3d-experience.js");
+    const motion = read("assets/js/futuristic-motion-system.js");
     assert.doesNotMatch(html, /threejs-hero-scene\.js|immersive-product-story\.js|3d-product-zones\.js/);
     assert.doesNotMatch(html, /hero-3d-banners\.css|hero-3d-characters\.css|threejs-hero-scene\.css|immersive-product-story\.css/);
-    assert.doesNotMatch(html, /futuristic-motion-system\.js|futuristic-motion-system\.css/);
+    assert.match(html, /futuristic-motion-system\.js\?v=20261213-form13-motion-1/);
+    assert.match(html, /futuristic-motion-system\.css\?v=20261213-form13-motion-1/);
     assert.doesNotMatch(engine, /WebGLRenderer|requestAnimationFrame|createShader|addStage\(\)|function tilt\(/);
     assert.match(engine, /function addLanguageToggle\(/);
+    assert.match(motion, /deviceMemory/);
+    assert.match(motion, /hardwareConcurrency/);
+    assert.match(motion, /saveData/);
+    assert.match(motion, /effectiveType/);
+    assert.match(motion, /prefers-reduced-motion/);
+    assert.match(motion, /IntersectionObserver/);
+    assert.doesNotMatch(motion, /requestAnimationFrame|addEventListener\(["']scroll|setInterval/);
 });
 
 test("product catalogue stays paginated with skeleton and retry", () => {
@@ -108,12 +117,15 @@ test("home product and flash sale categories remain connected to real catalog da
     assert.match(html, /renderHomeCategoryDirectory\(allProducts\)/);
 });
 
-test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
+test("PWA refreshes the clean-home app shell and new Form 13 design assets", () => {
     const worker = read("service-worker.js");
     assert.match(worker, /bazar-ghor-pwa-v83-form13-premium-mobile/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
-    assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
-    assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1/);
+    assert.match(worker, /universal-3d-experience\.js\?v=20261213-form13-lite-1/);
+    assert.match(worker, /brand-system\.css\?v=20261213-form13-theme-1/);
+    assert.match(worker, /futuristic-motion-system\.js\?v=20261213-form13-motion-1/);
+    assert.match(worker, /cart-bag-animation-v2\.css\?v=20261213-form13-cart-motion-1/);
+    assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|20261212-form11-fonts-1/);
     assert.match(worker, /\/pages\/forgot-password/);
     assert.match(worker, /\/pages\/password-reset/);
 });
