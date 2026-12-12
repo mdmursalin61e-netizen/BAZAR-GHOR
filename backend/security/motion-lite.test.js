@@ -2,11 +2,11 @@
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path");
 const root=path.resolve(__dirname,"../.."),read=file=>fs.readFileSync(path.join(root,file),"utf8");
 test("shared motion timings are bounded and reduced motion is respected",()=>{
- const css=read("assets/css/motion-lite.css");assert.match(css,/--bgh-motion-fast:220ms/);assert.match(css,/--bgh-motion-slow:520ms/);assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);assert.match(css,/\.product-skeleton/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.product-skeleton[\s\S]*?animation:none!important/);
+ const css=read("assets/css/motion-lite.css");assert.match(css,/html\\.bgh-motion-disabled/);assert.match(css,/--bgh-motion-fast:220ms/);assert.match(css,/--bgh-motion-slow:520ms/);assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)/);assert.match(css,/\.product-skeleton/);assert.match(css,/@media\(prefers-reduced-motion:reduce\)[\s\S]*?\.product-skeleton[\s\S]*?animation:none!important/);
  for(const m of css.matchAll(/animation:\s*[^;]+/g))assert.doesNotMatch(m[0],/infinite/i);
 });
 test("motion gates cover Save-Data, low memory, few cores, slow frames and scroll",()=>{
- const js=read("assets/js/motion-lite.js");["prefers-reduced-motion","saveData","deviceMemory","hardwareConcurrency","maxGap>45","longtask","function scrolling"].forEach(term=>assert.ok(js.includes(term)));
+ const js=read("assets/js/motion-lite.js");["prefers-reduced-motion","saveData","deviceMemory","hardwareConcurrency","maxGap>45","longtask","function scrolling","bgh-motion-disabled","disableMotion"].forEach(term=>assert.ok(js.includes(term)));
 });
 test("cart animation follows cart save and cannot gate add-to-cart",()=>{
  const html=read("index.html"),start=html.indexOf("function addToCart(id, btn, skipAnimation=false)"),end=html.indexOf("function saveToWishlist",start),fn=html.slice(start,end);
