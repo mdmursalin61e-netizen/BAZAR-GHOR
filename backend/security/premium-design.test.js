@@ -127,9 +127,9 @@ test("legacy public and seller HTML pages receive the same premium theme after a
     const staticPages = server.indexOf('// Public HTML pages\napp.use("/pages", express.static');
     assert.ok(adminGuard >= 0 && adminRenderer > adminGuard);
     assert.ok(genericRenderer > adminRenderer && staticPages > genericRenderer);
-    assert.match(server, /if \\(!fileName\\.endsWith\\('\\.html'\\)\\) return next\\(\\)/);
-    assert.match(server, /return res\\.type\\("html"\\)\\.send\\(injectBazarGhorPremiumDesignSystem\\(html\\)\\)/);
-    assert.match(server, /if \\(error\\.code === 'ENOENT'\\) return next\\(\\)/);
+    assert.ok(server.includes("if (!fileName.endsWith('.html')) return next();"));
+    assert.ok(server.includes('return res.type("html").send(injectBazarGhorPremiumDesignSystem(html));'));
+    assert.ok(server.includes("if (error.code === 'ENOENT') return next();"));
 });
 
 test("build includes explicit initial-load HTML, critical CSS and JavaScript budgets", () => {
