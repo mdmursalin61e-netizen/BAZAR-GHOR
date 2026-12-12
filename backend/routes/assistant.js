@@ -402,7 +402,8 @@ function systemPrompt(data,config,language,faqs){
   try{const s=await readSettings();res.setHeader("Cache-Control","no-store");
    return res.json({success:true,enabled:s.config.assistant_enabled,voiceEnabled:s.config.voice_enabled,
     premiumVoiceAvailable:s.config.premium_voice_enabled&&Boolean(process.env.AZURE_SPEECH_KEY&&process.env.AZURE_SPEECH_REGION),
-    greeting:s.config.greeting,quickReplies:s.config.quick_replies,workingHours:s.config.human_working_hours,retentionDays:s.config.retention_days});
+    greeting:s.config.greeting,quickReplies:s.config.quick_replies,workingHours:s.config.human_working_hours,retentionDays:s.config.retention_days,
+    voiceName:s.config.voice_name,generalAiAvailable:Boolean(providerKey(s.config.provider))});
   }catch(error){console.error("Assistant config error:",error.message);return res.status(503).json({success:false,message:"Assistant configuration unavailable."});}
  });
  publicRouter.post("/",chatLimit,optionalCustomer,async function(req,res){

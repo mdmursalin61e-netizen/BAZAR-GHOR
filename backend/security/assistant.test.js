@@ -178,3 +178,29 @@ test("assistant launcher stays visible unless a purchase control overlaps its po
     assert.ok(observer.includes('fab.style.visibility=overlaps?"hidden":"visible"'));
     assert.ok(!observer.includes("fab.hidden=visible"));
 });
+
+test("assistant live voice uses continuous Bangla recognition and resumes after spoken replies", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const css = read("assets/css/assistant-widget.css");
+    const worker = read("service-worker.js");
+    assert.match(widget, /recognition\.continuous=true/);
+    assert.match(widget, /recognition\.interimResults=true/);
+    assert.match(widget, /startLiveConversation/);
+    assert.match(widget, /resumeLiveListening/);
+    assert.match(widget, /voiceSilenceTimer/);
+    assert.match(widget, /utterance\.onend=finish/);
+    assert.match(widget, /utterance\.pitch=language==="en"\?1\.0:1\.18/);
+    assert.match(widget, /assistant-avatar-256\.webp/);
+    assert.match(widget, /সাধারণ জ্ঞান/);
+    assert.match(css, /\.bgh-asst-live\.is-live/);
+    assert.match(css, /\.bgh-asst-prompt/);
+    assert.match(worker, /bazar-ghor-pwa-v70-live-female-voice/);
+    assert.match(worker, /assistant-avatar-256\.webp/);
+});
+
+test("assistant config exposes only safe voice and AI availability flags", () => {
+    const route = read("backend/routes/assistant.js");
+    assert.match(route, /voiceName:s\.config\.voice_name/);
+    assert.match(route, /generalAiAvailable:Boolean\(providerKey\(s\.config\.provider\)\)/);
+    assert.doesNotMatch(route, /res\.json\(\{[^}]*OPENAI_API_KEY/);
+});
