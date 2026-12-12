@@ -226,7 +226,7 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
     assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-mobile-voice-3"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-voice-screen-2"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-mobile-voice-3"));
     assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
 });
 
@@ -257,7 +257,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
+    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -526,9 +526,9 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-voice-screen-2/);
-    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-voice-screen-2/);
-    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
+    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-mobile-voice-3/);
+    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-mobile-voice-3/);
+    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
 });
 
 
@@ -563,7 +563,7 @@ test("Alexa answers product-count questions from supplied live totals rather tha
 test("Alexa mobile voice chunks long answers and guards speech-recognition startup", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /function splitSpeechText/);
-    assert.match(widget, /splitSpeechText\(text,220\)/);
+    assert.match(widget, /splitSpeechText\(text,180\)/);
     assert.match(widget, /recognitionStarting=false;recognitionRetryCount=0;if\(recognitionStartTimer\)/);
     assert.match(widget, /recognitionActive\|\|recognitionStarting/);
     assert.match(widget, /recognitionStartTimer=window\.setTimeout/);
