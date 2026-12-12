@@ -81,7 +81,7 @@ function tokenizeProductSearch(message){
   .replace(/(?:under|below|less than|within|টাকার মধ্যে|এর মধ্যে|বাজেট)\s*[:：]?\s*\d+/gi," ")
   .replace(/\d+\s*(?:টাকার\s*মধ্যে|টাকা|taka|tk)/gi," ")
   .replace(/[৳০-৯0-9]/g," ").replace(/[^\p{L}\p{M}\p{N}\s-]/gu," ");
- const stop=new Set(["আমি","আমার","আমাকে","দিয়ে","দিন","দেখান","একটা","কিছু","খুঁজে","পণ্য","product","products","need","want","under","below","for","the","with","টাকা","টাকার","taka","এর","মধ্যে","কত","কি","কী","please"]);
+ const stop=new Set(["আমি","আমার","আমাকে","দিয়ে","দিন","দেখান","দেখাও","দেখতে","একটা","কিছু","খুঁজে","খুঁজুন","পণ্য","জিনিস","মাল","product","products","need","want","under","below","for","the","with","টাকা","টাকার","taka","এর","মধ্যে","কত","কি","কী","এখানে","কোন","কোনটা","কোনটি","ধরনের","আছে","পাওয়া","পাওয়া","যায়","যায়","show","me","what","which","do","you","your","my","is","are","can","available","here","all","any","some","on","in","at","of","and","website","site","sell","selling","offer","please"]);
  return Array.from(new Set(text.split(/\s+/).filter(function(w){return w.length>1&&!stop.has(w);}))).slice(0,5);
 }
 function wantsProducts(message){return /(পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|খুঁজে|খুঁজুন|দেখান|product|products|gift|গিফট|উপহার|দাম|price|বাজেট|ক্যাটাগরি|ক্যাটালগ|category|catalog|catalogue|sell|selling|offer|কি বিক্রি করেন|কী বিক্রি করেন|কী পাওয়া যায়|কি পাওয়া যায়|টাকার মধ্যে)/i.test(message);}
@@ -192,7 +192,7 @@ function normalizeWebsiteQuestion(value){
   .replace(/[^\p{L}\p{M}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
 }
 function isWebsiteQuestion(message){
- return /(বাজার ঘর|bazar gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|(^|\s)site(\s|$)|সাইট|প্ল্যাটফর্ম|এই দোকান|এই প্ল্যাটফর্ম|এখানে|আমাদের দোকান|অনলাইন শপ|অনলাইন দোকান)/i.test(normalizeWebsiteQuestion(message));
+ return /(বাজার ঘর|bazar gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|(^|\s)site(\s|$)|সাইট|প্ল্যাটফর্ম|এই দোকান|এই প্ল্যাটফর্ম|এখানে|here|what can i do|what do you offer|what features|what services|tell me about this site|আমাদের দোকান|অনলাইন শপ|অনলাইন দোকান)/i.test(normalizeWebsiteQuestion(message));
 }
 function classifyWebsiteIntent(message){
  const t=normalizeWebsiteQuestion(message);
@@ -200,7 +200,7 @@ function classifyWebsiteIntent(message){
  if(/(অর্ডার.*কোথায়|অর্ডার.*কোথায়|আমার অর্ডার|অর্ডার স্ট্যাটাস|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার)/i.test(t))return"tracking";
  if(/(ডেলিভারি|delivery|shipping|কুরিয়ার|কুরিয়ার|পার্সেল|পৌঁছ|পৌছ|ভাড়া|ভাড়া|চার্জ|কবে পাব)/i.test(t))return"delivery";
  if(/(বিকাশ|bkash|নগদ|nagad|পেমেন্ট|payment|টাকা দিব|টাকা দেব|pay|ক্যাশ অন|cash on delivery|cod)/i.test(t))return"payment";
- if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|কিনব|কিনতে হলে|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন)/i.test(t))return"checkout";
+ if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|অর্ডার দিতে|কিনব|কিনতে হলে|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন|how to order|how do i order|place an order|order from here|buy from here)/i.test(t))return"checkout";
  if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ)/i.test(t))return"account";
  if(/(wishlist|উইশলিস্ট|পছন্দের পণ্য|পছন্দের জিনিস|follow|ফলো|পছন্দ করে রাখ)/i.test(t))return"wishlist";
  if(/(ব্যবসা|business account|ব্যবসায়িক|ব্যবসায়িক|বিক্রেতা|বিক্রি করতে|seller|supplier|সাপ্লায়ার|সাপ্লায়ার|দোকান খুল|নিজের দোকান)/i.test(t))return"business";
@@ -208,7 +208,7 @@ function classifyWebsiteIntent(message){
  if(/(ক্যাটাগরি|ক্যাটাগরী|বিভাগ|পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|product|products|shop|শপ|দাম|price|স্টক|stock|কী পাওয়া যায়|কি পাওয়া যায়)/i.test(t))return"catalog";
  if(/(privacy|গোপনীয়তা|গোপনীয়তা|ব্যক্তিগত তথ্য)/i.test(t))return"privacy";
  if(/(terms|শর্তাবলি|শর্ত|নিয়ম|নিয়ম|নীতিমালা|policy|পলিসি)/i.test(t))return"terms";
- if(/(বাজার ঘর|bazar gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|সাইট|site|প্ল্যাটফর্ম|অনলাইন শপ|অনলাইন দোকান|কী কী সুবিধা|কি কি সুবিধা|কী কী আছে|কি কি আছে|কি করা যায়|কী করা যায়|কাজ কী|কাজ কি|about|features|সেবা|ফিচার|বৈশিষ্ট্য)/i.test(t))return"overview";
+ if(/(বাজার ঘর|bazar gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|সাইট|site|প্ল্যাটফর্ম|অনলাইন শপ|অনলাইন দোকান|এখানে|here|what can i do|what do you offer|what features|what services|tell me about this site|কী কী সুবিধা|কি কি সুবিধা|কী কী আছে|কি কি আছে|কি করা যায়|কী করা যায়|কাজ কী|কাজ কি|about|features|সেবা|ফিচার|বৈশিষ্ট্য)/i.test(t))return"overview";
  return"";
 }
 function searchWebsiteKnowledge(message,knowledge){
