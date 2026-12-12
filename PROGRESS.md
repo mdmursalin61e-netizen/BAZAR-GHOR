@@ -203,3 +203,19 @@
 - Updated regression coverage for Bangla greetings, single-button voice calls, phrase finalization, device voice fallback and PWA cache version. No cart, checkout, order, COD, bKash, Nagad, product image or database data logic was changed.
 - **Provider limitation remains:** production has no approved AI model or Azure Speech credentials. Unscripted general knowledge conversations and premium neural female TTS cannot become functional through frontend changes alone. No provider secret was added or requested.
 - **Validation boundary:** GitHub Actions verifies syntax, regression/security tests and build validation; it does not verify microphone permission, actual spoken audio, voice gender, or device compatibility. Android/iPhone physical-device testing remains outstanding.
+
+
+## FORM 12 — Bangladesh Launch Readiness (2026-12-12)
+- Audited current main commit `d703044177e70ac60f58f9d4e859f03d75f03ff1`, PROGRESS.md, recent merged PRs through PR #71, package scripts, key backend/admin/SEO files, Render service/deploy settings and direct environment-variable names.
+- Production Render service is `BAZAR-GHOR`, Free plan, Ohio region, branch `main`, auto-deploy enabled. Latest main deploy `dep-dcelcve8bjmc73877nh0` is reported `live`. Render's health-check path is currently empty.
+- Existing health routes: `/api/health` (liveness) and `/api/health/db` (database check). Added a lightweight `/healthz` liveness route which does not query the database; set Render Health Check Path to `/healthz` after this branch is merged/deployed.
+- Added an Admin-only, noindex Bangla launch checklist page at `/pages/launch-checklist.html` and added a shortcut in the Admin Dashboard. The server-side Admin page guard protects this page.
+- Added regression assertions for the `/healthz` route and Admin-only checklist guard.
+- Added `docs/LAUNCH_READINESS_BN.md`: current DONE/PARTLY DONE/NOT TESTED audit; custom-domain/HTTPS/www/canonical steps; Render Free vs paid and region trade-offs; staging/production isolation; rollback; SEO/Search Console/GA4; Meta/WhatsApp/feed; Bangladesh checkout; security/backup/restore rehearsal; legal placeholders; environment checklist; and a conservative 30-day organic growth plan.
+- Current source audit confirms: homepage title/description; robots.txt and sitemap.xml; 7 static sitemap URLs; existing product SEO Admin page; customer/public policy pages; role checks; Helmet with CSP disabled; rate limits; image upload type/size checks; backup script requiring direct unpooled `DATABASE_BACKUP_URL` and local PostgreSQL tools; six-hour database health monitor (not a database backup).
+- Render direct environment-name audit returned `DATABASE_URL`, `JWT_SECRET`, `NODE_VERSION`, `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, and `VAPID_SUBJECT`. It did not show merchant destinations, object storage, WhatsApp, email, Azure Speech or OpenAI keys. Linked environment groups are not covered by that direct-name result.
+- No real domain was supplied. No DNS records, absolute URLs, production environment values, payments, checkout logic, database schema/data, products, images, or customer/order records were modified.
+- No database migration is part of this branch. Rollback is a code revert/redeploy; no database rollback is required.
+- Verification boundary: the live site could not be inspected by the web fetcher. Full browser console/link crawl, all viewport screenshots, Core Web Vitals, physical phone, role-by-role E2E, payment failure, last-stock concurrency, return/refund, backup restore and load tests remain NOT TESTED. Do not treat static CI as proof of those tests.
+- CI status at branch preparation: pending. Update this section after the branch workflows complete.
+- Branch: `feat/launch-readiness-bangladesh`. PR will remain unmerged until automated checks pass and account-dependent/legal/phone tests are completed by the responsible adult site owner.
