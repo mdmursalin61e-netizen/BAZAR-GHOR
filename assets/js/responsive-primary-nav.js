@@ -33,8 +33,19 @@
     nav.appendChild(account);
     var host=document.getElementById("bghNavMount")||document.querySelector("header")||document.body;
     if(host.tagName==="HEADER"){
-      host.querySelectorAll(":scope > a[href]").forEach(function(link){
-        if(/my-account|notifications|cart/.test(link.getAttribute("href")||""))link.hidden=true;
+      host.querySelectorAll("a[href]").forEach(function(link){
+        if(link.closest("[data-bgh-primary-nav]"))return;
+        var href=String(link.getAttribute("href")||"").toLowerCase();
+        var label=String(link.getAttribute("aria-label")||link.textContent||"").replace(/\\s+/g," ").trim().toLowerCase();
+        var isBrand=link.matches(".brand,.market-brand")||Boolean(link.querySelector(".logo-mark,img"));
+        var duplicateDestination=/my-account|notifications|cart/.test(href);
+        var duplicateHome=!isBrand&&(/^(\\/|\\.\\.?\\/index\\.html|#home|index\\.html)$/.test(href)||/home-link/.test(String(link.className||"")))&&/home|হোম|কেনাকাটায় ফিরে যান|back to home|back home/.test(label);
+        var duplicateAction=/^(account|my account|notifications?|cart|অ্যাকাউন্ট|নোটিফিকেশন|কার্ট)$/.test(label);
+        if(duplicateDestination||duplicateHome||duplicateAction){
+          link.hidden=true;
+          link.setAttribute("aria-hidden","true");
+          link.setAttribute("tabindex","-1");
+        }
       });
     }
     host.appendChild(nav);
