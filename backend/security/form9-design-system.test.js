@@ -84,6 +84,16 @@ test("customer-page headers hide duplicate Home and action links but preserve th
     assert.match(css, /\.cart-header \.header-links\{display:none!important\}/);
 });
 
+test("same-tab login, logout and token refresh events update the unread nav badge", () => {
+    const nav = read("assets/js/responsive-primary-nav.js");
+    const home = read("index.html");
+    const account = read("pages/my-account.html");
+    const register = read("pages/register.html");
+    assert.match(nav, /bazar-ghor:customer-auth-changed/);
+    assert.match(home, /window\.dispatchEvent\(new Event\("bazar-ghor:customer-auth-changed"\)\)/);
+    assert.match(account, /window\.dispatchEvent\(new Event\("bazar-ghor:customer-auth-changed"\)\)/);
+    assert.match(register, /window\.dispatchEvent\(new Event\("bazar-ghor:customer-auth-changed"\)\)/);
+});
 test("existing order and payment flow handlers remain present", () => {
     const home = read("index.html");
     const nav = read("assets/js/responsive-primary-nav.js");
