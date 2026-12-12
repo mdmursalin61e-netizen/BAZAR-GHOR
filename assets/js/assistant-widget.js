@@ -576,6 +576,15 @@
   sendMessage(phrase,{fromVoice:true});return true;
  }
 
+ function startLiveConversation(){
+  if(!recognition){const info=$("bghAssistantMicInfo");if(info)info.textContent="এই ব্রাউজারে voice input নেই। Chrome বা Android Chrome-এ Microphone permission দিয়ে চেষ্টা করুন।";return;}
+  if(liveMode)return;
+  stopSpeaking();liveMode=true;callMinimized=false;microphoneMuted=false;voiceProcessing=false;voiceBuffer="";
+  recognitionRetryCount=0;recognitionLanguageFallback=false;liveDraftNode=null;
+  panelOpen=true;$("bghAssistantPanel").hidden=false;$("bghAssistantFab").setAttribute("aria-expanded","true");
+  $("bghAssistantMicInfo").textContent="মাইক্রোফোন অনুমতি দিন। তারপর স্বাভাবিকভাবে বাংলায় কথা বলুন।";
+  updateLiveButton();startRecognition();
+ }
  function interruptAssistantSpeech(){
   if(!liveMode){startLiveConversation();return;}
   if(!isSpeaking){voiceProcessing=false;recognitionRetryCount=0;startRecognition();return;}
@@ -731,33 +740,30 @@
   $("bghAssistantClear").addEventListener("click",async function(){
    stopSpeaking();
    try{await api("/history/clear",{sessionId:sessionId});}catch{}
-   history=[];lastConversationId=null;
-   $("bghAssistantMessages").replaceChildren();
+   history=[];lastConversationId=null;$("bghAssistantMessages").replaceChildren();
    addTextMessage("assistant",language==="en"?"Chat history cleared. How can I help?":(config.greeting||"কীভাবে সাহায্য করতে পারি?"));
    setStatus("");
   });
-  $("bghAssistantLanguage").addEventListener("click",function(){
-   setLanguage(language==="bn"?"en":"bn");
-   if(recognition)recognition.lang=language==="en"?"en-US":"bn-BD";
-  });
+  $("bghAssistantLanguage").addEventListener("click",function(){setLanguage(language==="bn"?"en":"bn");});
   $("bghAssistantSpeaker").addEventListener("click",function(){
    speakerOn=!speakerOn;$("bghAssistantSpeaker").setAttribute("aria-pressed",String(speakerOn));
-   $("bghAssistantSpeaker").textContent=speakerOn?"🔊":"🔇";if(!speakerOn)stopSpeaking();else primeSpeechOutput();
+   $("bghAssistantSpeaker").textContent=speakerOn?"🔊":"🔇";
+   if(!speakerOn)stopSpeaking();else primeSpeechOutput();
   });
-  $("bghAssistantStop").addEventListener("click",function(){stopLiveConversation();stopSpeaking();});
+  $("bghAssistantStop").addEventListener("click",function(){stopLiveConversation();});
   $("bghAssistantMinimize").addEventListener("click",minimizeLiveCall);
   $("bghAssistantMute").addEventListener("click",function(){setMicrophoneMuted(!microphoneMuted);});
   $("bghAssistantRestore").addEventListener("click",restoreLiveCall);
-  $("bghAssistantDockEnd").addEventListener("click",function(){stopLiveConversation();stopSpeaking();});
-  $("bghAssistantVoiceTest").addEventListener("click",function(){
-   if(!speakerOn){speakerOn=true;$("bghAssistantSpeaker").setAttribute("aria-pressed","true");$("bghAssistantSpeaker").textContent="🔊";}
-   const sample=language==="en"?"Hello! I am Alexa, the BAZAR GHOR assistant. How can I help you?":"হ্যালো! আমি Alexa, বাজার ঘরের AI সহকারী। আপনাকে কীভাবে সাহায্য করতে পারি?";
-   primeSpeechOutput();speakFromUserGesture(sample);
-  });
-
+  $("bghAssistantDockEnd").addEventListener("click",function(){stopLiveConversation();});
   $("bghAssistantHuman").addEventListener("click",renderHandoffForm);
-  $("bghAssistantLive").addEventListener("click",function(){if(liveMode&&isSpeaking){interruptAssistantSpeech();return;}if(liveMode)stopLiveConversation();else startLiveConversation();});
-  $("bghAssistantMic").addEventListener("click",function(){if(liveMode&&isSpeaking){interruptAssistantSpeech();return;}if(liveMode)stopLiveConversation();else startLiveConversation();});
+  $("bghAssistantLive").addEventListener("click",function(){
+   if(!liveMode){startLiveConversation();return;}
+   if(isSpeaking){interruptAssistantSpeech();return;}
+   if(microphoneMuted){setMicrophoneMuted(false);return;}
+   if(!recognitionActive&&!recognitionStarting&&!voiceProcessing){recognitionRetryCount=0;resumeLiveListening();}
+   const info=$("bghAssistantMicInfo");
+   if(info)info.textContent=recognitionActive?"আমি শুনছি—স্বাভাবিকভাবে কথা বলুন।":"মাইক্রোফোন আবার সংযুক্ত করছি…";
+  });
  }
  async function boot(){
   // Keep the assistant out of the way of checkout and visible product action buttons.
@@ -791,14 +797,15 @@
   const tokenPresent=Boolean(token());
   if(tokenPresent){$("bghAssistantHuman").textContent="মানুষের সঙ্গে কথা বলুন · Support Ticket";}
   keyButtonsObserver();
-  if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){
-   if(config.voiceEnabled&&language==="bn")selectBanglaVoice().then(function(voice){
-    if(voice&&$("bghAssistantMicInfo"))$("bghAssistantMicInfo").textContent="নারী বাংলা কণ্ঠ প্রস্তুত: "+voice.name;
+  function refreshVoiceStatus(){
+   if(!config.voiceEnabled||!$("bghAssistantMicInfo"))return;
+   getBrowserVoices().then(function(voices){
+    const selected=chooseSpeechVoice(voices,"bn",config.voiceName);
+    $("bghAssistantMicInfo").textContent=selected.kind==="female"?"নারী বাংলা কণ্ঠ প্রস্তুত: "+selected.voice.name:(selected.kind==="device"?"ডিভাইসের বাংলা কণ্ঠ প্রস্তুত: "+selected.voice.name:"ব্রাউজারের বাংলা কণ্ঠে উত্তর দেওয়ার চেষ্টা করবে।");
    });
-  };
-  if(config.voiceEnabled)selectBanglaVoice().then(function(voice){
-   if($("bghAssistantMicInfo"))$("bghAssistantMicInfo").textContent=voice?"নারী বাংলা কণ্ঠ প্রস্তুত: "+voice.name:"এই ডিভাইসে নারী বাংলা কণ্ঠ শনাক্ত হয়নি। পুরুষ কণ্ঠ ব্যবহার করা হবে না।";
-  });
+  }
+  if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=refreshVoiceStatus;
+  refreshVoiceStatus();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
  else boot();
