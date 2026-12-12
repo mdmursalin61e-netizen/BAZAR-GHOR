@@ -5665,8 +5665,8 @@ async function loadProducts(){
     renderHomeCategoryDirectory(allProducts);
     renderProducts();
 
-    const productPathMatch = window.location.pathname.match(/^\\/product\\/(\\d+)\\/?$/);\n    const requestedProductId = new URLSearchParams(window.location.search).get("product") || (productPathMatch ? productPathMatch[1] : "");
-    if (requestedProductId) {
+    const productPathMatch = window.location.pathname.match(/^\/product\/(\d+)\/?$/);
+    const requestedProductId = new URLSearchParams(window.location.search).get("product") || (productPathMatch ? productPathMatch[1] : "");
       const matchingProduct = allProducts.find(item => String(item.id) === String(requestedProductId));
       if (matchingProduct) {
         openProductModal(matchingProduct.id);
