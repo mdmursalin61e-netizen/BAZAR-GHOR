@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v83-form13-premium-mobile";
+const CACHE_VERSION = "bazar-ghor-pwa-v84-form13-five-nav";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -18,7 +18,7 @@ const APP_SHELL = [
     "/assets/css/brand-system.css?v=20261213-form13-theme-1",
     "/assets/css/futuristic-motion-system.css?v=20261213-form13-motion-1",
     "/assets/js/futuristic-motion-system.js?v=20261213-form13-motion-1",
-    "/assets/css/responsive-nav.css?v=20261213-form13-theme-1",
+    "/assets/css/responsive-nav.css?v=20261213-form13-nav-2",
     "/assets/css/storefront-interaction-polish.css?v=20261212-storefront-polish-1",
     "/assets/js/home-hero-carousel.js?v=20261212-storefront-polish-1",
     "/assets/css/cart-bag-animation-v2.css?v=20261213-form13-cart-motion-1",
@@ -27,7 +27,7 @@ const APP_SHELL = [
     "/assets/js/assistant-widget.js?v=20261212-alexa-mobile-voice-3",
     "/assets/js/assistant-loader.js?v=20261212-alexa-mobile-voice-3",
     "/assets/assistant/assistant-avatar-128.webp",
-    "/assets/js/responsive-primary-nav.js?v=20261213-form13-theme-1",
+    "/assets/js/responsive-primary-nav.js?v=20261213-form13-nav-2",
     "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
     "/assets/js/mobile-search-dock.js?v=20261202-search-dock-1",
     "/assets/js/page-transitions.js?v=20261202-slide-nav-1",
