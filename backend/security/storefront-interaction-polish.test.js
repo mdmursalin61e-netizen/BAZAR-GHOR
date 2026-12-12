@@ -55,7 +55,9 @@ test("existing COD, bKash and Nagad checkout integration stays present",()=>{
 test("shared typography and desktop product hover feedback are explicitly styled",()=>{
  const brand=read("assets/css/brand-system.css"),css=read("assets/css/storefront-interaction-polish.css"),bag=read("assets/js/cart-bag-animation.js");
  assert.ok(brand.includes("Hind Siliguri"));
- assert.ok(brand.includes("--bgh-font-body"));\n assert.ok(brand.includes("Nirmala UI"));\n assert.doesNotMatch(brand,/fonts\\.googleapis\\.com/);
+ assert.ok(brand.includes("--bgh-font-body"));
+ assert.ok(brand.includes("Nirmala UI"));
+ assert.doesNotMatch(brand,/fonts\.googleapis\.com/);
  assert.match(css,/html body #productList \.product:hover/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(bag,/getCartTarget/);
