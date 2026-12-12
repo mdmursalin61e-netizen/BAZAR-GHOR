@@ -4457,12 +4457,6 @@ body.bazar-cart-open #cart.bazar-cart-drawer { display:block!important; }
 </style>
 <link rel="stylesheet" href="/assets/customer-auth.css?v=1">
 <link rel="stylesheet" href="/assets/css/storefront-theme.css?v=20261201-ghorer-refresh-2">
-<style id="bazar-ghor-single-mobile-account-v1">
-@media (max-width:650px) {
-  .market-header #accountBtn { display:none!important; }
-  .market-bottom-nav #mobileAccountBtn { display:flex!important; }
-}
-</style>
 <style id="bazar-ghor-product-enhancements">
 /* BAZAR_GHOR_PRODUCT_VIEW_ENHANCEMENTS_V1 */
 .product-view-image{position:relative}
@@ -4616,6 +4610,8 @@ body.bazar-image-lightbox-open{overflow:hidden}
   
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
   <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
+<link rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form9-1">
+<link rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261212-form9-1">
 </head>
 
 <body>
@@ -4644,33 +4640,16 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <button type="button" class="market-search-clear" id="clearSearchBtn" aria-label="Search মুছুন">×</button>
       <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="পণ্যের পরামর্শ" hidden></div>
     </form>
-    <div class="market-actions">
-      <a class="market-category-link" href="/pages/store-categories.html" aria-label="সব ক্যাটাগরি">▦ <span>ক্যাটাগরি</span></a>
-      <a class="market-help-link" href="/pages/customer-support.html" aria-label="Help and Service">
-  <span class="market-help-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 13v-1a9 9 0 0 1 18 0v1"/>
-      <rect x="3" y="12" width="4" height="7" rx="2"/>
-      <rect x="17" y="12" width="4" height="7" rx="2"/>
-      <path d="M19 19a3 3 0 0 1-3 3h-2"/>
-    </svg>
-  </span>
-  <span>Help &amp; Service</span>
-</a>
-<a class="market-icon-link" href="/pages/notifications.html" aria-label="Notifications">🔔</a>
-      <button type="button" id="accountBtn" class="market-account" aria-label="অ্যাকাউন্ট" title="অ্যাকাউন্ট">
-        <svg class="market-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="8" r="4"></circle>
-          <path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path>
-        </svg>
-        <span class="market-account-label">অ্যাকাউন্ট</span>
-      </button>
-      <a href="#cart" class="cart-link market-cart" aria-label="Cart">🛒 <span id="desktopCartCount">0</span></a>
-    </div>
+    <div class="market-actions"><nav id="bghPrimaryNav" class="bgh-primary-nav" data-bgh-primary-nav aria-label="প্রধান নেভিগেশন">
+<a class="bgh-nav-item" href="#home" data-bgh-nav="home" aria-label="হোম"><span class="bgh-nav-icon" aria-hidden="true">⌂</span><span class="bgh-nav-label">হোম</span></a>
+<a class="bgh-nav-item" href="/pages/notifications.html" data-bgh-nav="notifications" aria-label="নোটিফিকেশন"><span class="bgh-nav-icon" aria-hidden="true">🔔<b class="bgh-nav-badge" data-bgh-unread-count hidden>0</b></span><span class="bgh-nav-label">নোটিফিকেশন</span></a>
+<a class="bgh-nav-item cart-link market-cart" href="#cart" data-bgh-nav="cart" aria-label="কার্ট"><span class="bgh-nav-icon" aria-hidden="true">🛒<b class="bgh-nav-badge bgh-cart-badge" data-bgh-cart-count id="desktopCartCount" hidden>0</b></span><span class="bgh-nav-label">কার্ট</span></a>
+<button type="button" id="accountBtn" class="bgh-nav-item" data-bgh-nav="account" aria-label="অ্যাকাউন্ট" title="অ্যাকাউন্ট"><svg class="bgh-nav-icon bgh-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 20a7.5 7.5 0 0 1 15 0"></path></svg><span class="bgh-nav-label market-account-label">অ্যাকাউন্ট</span></button>
+</nav></div>
   </div>
 </header>
 
-<nav class="market-primary-nav" aria-label="প্রধান নেভিগেশন"><div class="market-primary-nav-inner"><a class="nav-highlight" href="#home">হোম</a><a href="/pages/store-categories.html">সব ক্যাটাগরি</a><a href="#products">সেরা পণ্য</a><a href="#flash-sale">অফার জোন</a><a href="/pages/advanced-product-search.html">পণ্য খুঁজুন</a><a href="/pages/track-order.html">অর্ডার ট্র্যাক</a><a href="/pages/customer-support.html">কাস্টমার কেয়ার</a></div></nav>
+<nav class="market-primary-nav" aria-label="ক্যাটাগরি ও পণ্য নেভিগেশন"><div class="market-primary-nav-inner"><a href="/pages/store-categories.html">সব ক্যাটাগরি</a><a href="#products">সেরা পণ্য</a><a href="#flash-sale">অফার জোন</a><a href="/pages/advanced-product-search.html">পণ্য খুঁজুন</a><a href="/pages/track-order.html">অর্ডার ট্র্যাক</a><a href="/pages/customer-support.html">কাস্টমার কেয়ার</a></div></nav>
 
 <main class="market-main">
   <div id="categoryButtons" aria-hidden="true" style="display:none!important"></div>
@@ -7330,9 +7309,8 @@ $("copyBtn").addEventListener("click",async()=>{
 });
 
 $("checkoutForm").addEventListener("submit",submitOrder);
-$("accountBtn").addEventListener("click",openAccount);
-const mobileAccountButton=$("mobileAccountBtn");
-if(mobileAccountButton)mobileAccountButton.addEventListener("click",openAccount);
+const accountButton=$("accountBtn");
+if(accountButton)accountButton.addEventListener("click",openAccount);
 
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -7809,5 +7787,6 @@ body{
 
 
 
+<script src="/assets/js/responsive-primary-nav.js?v=20261212-form9-1"></script>
 </body>
 </html>
