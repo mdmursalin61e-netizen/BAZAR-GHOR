@@ -207,7 +207,10 @@ test("assistant config exposes only safe voice and AI availability flags", () =>
 
 test("assistant AI prompt answers general knowledge but protects live store facts", () => {
     const route = read("backend/routes/assistant.js");
-    assert.match(route, /general knowledge, education, language, technology and everyday questions/);\n    assert.match(route, /সাধারণ প্রশ্নের উত্তর দেওয়ার AI এখনো/);\n    assert.match(route, /maxOutputTokens:1800/);\n    assert.match(route, /max_tokens:1800/);
+    assert.match(route, /general knowledge, education, language, technology and everyday questions/);
+    assert.match(route, /সাধারণ প্রশ্নের উত্তর দেওয়ার AI এখনো/);
+    assert.match(route, /maxOutputTokens:1800/);
+    assert.match(route, /max_tokens:1800/);
     assert.match(route, /use only supplied verified store context/);
     assert.match(route, /This restriction does not apply to general knowledge questions/);
 });
@@ -220,7 +223,9 @@ test("live voice conversation displays interim user speech and visible assistant
     assert.ok(widget.includes('pendingNode=addTextMessage("assistant"'));
     assert.ok(widget.includes("pendingNode.textContent=result.reply"));
     assert.ok(widget.includes('pendingNode.classList.remove("is-pending")'));
-    assert.match(widget, /আপনি বলছেন:/);\n    assert.match(widget, /maxlength="4000"/);\n    assert.match(widget, /Ask me anything/);
+    assert.match(widget, /আপনি বলছেন:/);
+    assert.match(widget, /maxlength="4000"/);
+    assert.match(widget, /Ask me anything/);
     assert.match(css, /bgh-asst-live-session::before/);
     assert.ok(css.includes(".bgh-asst-message.assistant::before"));
     assert.match(css, /max-width:94%/);
