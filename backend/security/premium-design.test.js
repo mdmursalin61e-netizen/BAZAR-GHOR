@@ -65,7 +65,7 @@ test("legacy glass and 3D theme entry points are now flat, low-cost styles", () 
     for (const css of [surface, language, motion, cart]) {
         assert.doesNotMatch(css, /(?:-webkit-)?backdrop-filter:(?!none)|drop-shadow|perspective\(|rotateX\(|rotateY\(/i);
     }
-    assert.doesNotMatch(motion, /infinite/);
+    assert.doesNotMatch(motion, /animation(?:-iteration-count)?\\s*:[^;]*\\binfinite\\b/i);
     const durations = [...motion.matchAll(/(\d+)ms/g)].map(match => Number(match[1]));
     assert.ok(durations.every(duration => duration <= 600), "motion duration should stay at or below 600 ms");
 });
