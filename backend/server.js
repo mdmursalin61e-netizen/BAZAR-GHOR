@@ -1660,7 +1660,7 @@ app.use(
     })
 );
 
-const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","privacy-policy.html","terms.html","shipping-policy.html","return-refund-policy.html","store-categories.html","category-products.html","cart.html","notifications.html","my-account.html","wishlist.html","track-order.html","register.html","advanced-product-search.html","customer-support.html","my-support-messages.html","order-invoice.html","product-reviews.html","returns.html","compare-products.html","shop.html","apply-coupon.html","push-notification-settings.html"]);
+const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","seller-policy.html","privacy-policy.html","terms.html","shipping-policy.html","return-refund-policy.html","store-categories.html","category-products.html","cart.html","notifications.html","my-account.html","wishlist.html","track-order.html","register.html","advanced-product-search.html","customer-support.html","my-support-messages.html","order-invoice.html","product-reviews.html","returns.html","compare-products.html","shop.html","apply-coupon.html","push-notification-settings.html"]);
 function injectBazarGhorCustomerNavigation(html) {
     if (!html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) {
         const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261212-form9-1">' +
@@ -2044,6 +2044,55 @@ app.get("/feeds/facebook-products.csv", async (req, res) => {
         console.error("Facebook product feed error:", error.message);
         return res.status(503).type("text").send("Product feed temporarily unavailable.");
     }
+});
+
+app.get("/sitemap.xml", async (req, res) => {
+    try {
+        const baseUrl = getPublicBaseUrl();
+        const staticPaths = [
+            "/", "/pages/about.html", "/pages/faq.html", "/pages/shop.html",
+            "/pages/shipping-policy.html", "/pages/return-refund-policy.html",
+            "/pages/privacy-policy.html", "/pages/terms.html", "/pages/store-categories.html"
+        ];
+        const products = await getPublishedCatalogForFeeds();
+        const locations = [...new Set([
+            ...staticPaths.map(route => baseUrl + route),
+            ...products.map(product => product.link)
+        ])];
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+            locations.map(location => "<url><loc>" + escapeFeedXml(location) + "</loc></url>").join("") +
+            "</urlset>";
+        res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
+        return res.type("application/xml; charset=utf-8").send(xml);
+    } catch (error) {
+        console.error("Sitemap generation error:", error.message);
+        return res.status(503).type("text").send("Sitemap temporarily unavailable.");
+    }
+});
+
+app.get("/robots.txt", (req, res) => {
+    const baseUrl = getPublicBaseUrl();
+    const body = [
+        "User-agent: *",
+        "Allow: /",
+        "",
+        "# Private administration and customer account pages",
+        "Disallow: /pages/admin.html",
+        "Disallow: /pages/admin-security.html",
+        "Disallow: /pages/dashboard.html",
+        "Disallow: /pages/customers.html",
+        "Disallow: /pages/messages.html",
+        "Disallow: /pages/orders.html",
+        "Disallow: /pages/supplier-login.html",
+        "Disallow: /pages/supplier-dashboard.html",
+        "Disallow: /api/",
+        "",
+        "Sitemap: " + baseUrl + "/sitemap.xml",
+        ""
+    ].join("\n");
+    res.setHeader("Cache-Control", "public, max-age=300");
+    return res.type("text/plain; charset=utf-8").send(body);
 });
 
 app.get("/", (req, res, next) => {
