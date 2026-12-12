@@ -295,7 +295,7 @@
  function keyButtonsObserver(){
   const fab=$("bghAssistantFab"),panel=$("bghAssistantPanel");
   const important=document.querySelectorAll(".add-btn,.product-actions .add-btn,#placeOrderBtn,#checkoutForm button[type='submit'],#checkoutForm input[type='submit'],.mobile-sticky-buybar");
-  if(!("IntersectionObserver" in window)||!important.length)return;
+  if(!("IntersectionObserver" in window))return;
   const visibleNodes=new Set();
   const observer=new IntersectionObserver(function(entries){
    entries.forEach(function(entry){if(entry.isIntersecting)visibleNodes.add(entry.target);else visibleNodes.delete(entry.target);});
