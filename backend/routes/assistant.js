@@ -373,7 +373,9 @@ function buildWebsiteKnowledgeReply(message,data,language){
   if(match&&match.excerpt)return{text:en
    ?"I found relevant information in BAZAR GHOR's "+match.title+" page: "+match.excerpt+" Details: "+match.url
    :"বাজার ঘরের "+match.title+" পেজে আপনার প্রশ্নের সঙ্গে মেলা তথ্য পেয়েছি: "+match.excerpt+" বিস্তারিত: "+match.url,unanswered:false};
-  return buildWebsiteKnowledgeReply("BAZAR GHOR ওয়েবসাইটে কী কী সুবিধা আছে",d,language);
+  return{text:en
+   ?"I could not find a verified answer to that exact question in BAZAR GHOR's published pages or live store data. I will not guess. Please check the relevant Help & Support page: /pages/customer-support.html."
+   :"বাজার ঘরের প্রকাশিত পেজ বা লাইভ স্টোরের তথ্যে এই নির্দিষ্ট প্রশ্নের নিশ্চিত উত্তর খুঁজে পাইনি। ভুল তথ্য দিতে চাই না। বিস্তারিত নিশ্চিত করতে Help & Support-এ লিখুন: /pages/customer-support.html ।",unanswered:true};
  }
  return null;
 }
@@ -622,7 +624,7 @@ function systemPrompt(data,config,language,faqs){
   const questionContext=contextualizeAssistantQuestion(input);
   const siteData=await getSiteData(questionContext),rule=buildRuleReply(questionContext,stored.faqs,siteData,config,input.language);
   const websiteFallback=rule.unanswered?buildWebsiteKnowledgeReply(questionContext,siteData,input.language):null;
-  let reply=websiteFallback?websiteFallback.text:rule.text,provider=websiteFallback?"website_knowledge":"faq",unanswered=websiteFallback?false:rule.unanswered;
+  let reply=websiteFallback?websiteFallback.text:rule.text,provider=websiteFallback?"website_knowledge":"faq",unanswered=websiteFallback?Boolean(websiteFallback.unanswered):rule.unanswered;
   const activeProvider=resolveProvider(config);
   const useGeneralAiFallback=shouldUseGeneralAiFallback(rule,websiteFallback,questionContext,config);
   if(useGeneralAiFallback){
