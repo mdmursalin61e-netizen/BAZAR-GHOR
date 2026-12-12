@@ -88,7 +88,7 @@ function tokenizeProductSearch(message){
   "less","than","within","for","the","with","টাকা","টাকার","taka","এর","মধ্যে","কত","কি","কী","কোন","কোনটা","কোনটি",
   "ধরনের","কেমন","কিরকম","আছে","পাওয়া","পাব","পাবে","পাবেন","যায়","যাবে","করে","করব","করতে","কিনব","কিনতে",
   "দাম","দামে","price","prices","cost","rate","show","find","search","what","which","who","where","when","why","how",
-  "do","does","you","your","my","is","are","can","available","here","all","any","some","on","in","at","of","and",
+  "do","does","you","your","my","me","is","are","can","available","here","all","any","some","on","in","at","of","and",
   "website","site","sell","selling","offer","have","has","got","buy","buying","please","this","that","from","there"
  ]);
  return Array.from(new Set(text.split(/\s+/).filter(function(w){return w.length>1&&!stop.has(w);}))).slice(0,5);
