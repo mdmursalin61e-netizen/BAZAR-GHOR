@@ -95,6 +95,7 @@ function tokenizeProductSearch(message){
 }
 function wantsProducts(message){
  const t=normalizeWebsiteQuestion(message);
+ if(["reviews","comparison","categories"].includes(classifyWebsiteIntent(message)))return false;
  return /(পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|খুঁজে|খুঁজুন|দেখান|product|products|item|items|goods|gift|গিফট|উপহার|দাম|price|prices|cost|বাজেট|ক্যাটাগরি|ক্যাটালগ|category|catalog|catalogue|brand|brands|ব্র্যান্ড|sell|selling|offer|what.*(sell|product|item|available|buy)|which.*(product|item)|in stock|out of stock|availability|ki bikri|ki pawa|কী.*(পাওয়া|পাব|পাবে|আছে)|কি.*(পাওয়া|পাব|পাবে|আছে)|কী ধরনের|কি ধরনের|কিরকম.*(পণ্য|জিনিস)|টাকার মধ্যে)/i.test(t);
 }
 function wantsOrderLookup(message){
@@ -219,7 +220,7 @@ function normalizeWebsiteQuestion(value){
   kinbo:"কিনব",kinte:"কিনতে",chai:"চাই",dame:"দামে",dam:"দাম",daam:"দাম",koto:"কত",kothay:"কোথায়",kothai:"কোথায়",koi:"কোথায়",kobe:"কবে",
   bolen:"বলেন",bolo:"বলো",balo:"বলো",bhalo:"ভালো",valo:"ভালো",bikri:"বিক্রি",khuje:"খুঁজে",khujte:"খুঁজতে",den:"দিন",dekhan:"দেখান",dekhao:"দেখাও",
   lagbe:"লাগবে",kom:"কম",beshi:"বেশি",jinis:"জিনিস",jinish:"জিনিস",jinispotro:"জিনিসপত্র",ponno:"পণ্য",pothho:"পণ্য",
-  pore:"পরে",dekhar:"দেখার",jonno:"জন্য",pochonder:"পছন্দের",pochondo:"পছন্দ",tulona:"তুলনা",parthokko:"পার্থক্য",milie:"মিলিয়ে",
+  pore:"পরে",dekhar:"দেখার",jonno:"জন্য",pochonder:"পছন্দের",pochondo:"পছন্দ",rakhbo:"রাখব",rakhte:"রাখতে",rakha:"রাখা",tulona:"তুলনা",parthokko:"পার্থক্য",milie:"মিলিয়ে",
   review:"review",reviews:"reviews",rating:"rating",ratings:"ratings",feedback:"feedback",compare:"compare",comparison:"comparison",
   order:"order",orders:"orders",product:"product",products:"products",item:"item",items:"items",cart:"cart",checkout:"checkout",
   delivery:"delivery",shipping:"shipping",courier:"courier",payment:"payment",bkash:"bkash",nagad:"nagad",refund:"refund",
@@ -289,7 +290,7 @@ function searchWebsiteKnowledge(message,knowledge){
  const stop=new Set([
   "আমি","আমার","আমাকে","আপনি","আপনার","আপনারা","আপনাদের","আমাদের","তোমাদের","তোমরা","এখানে","এখানকার","এই","ওই","এটা","ওটা",
   "কি","কী","কিভাবে","কেন","কোন","কোনটা","কত","কোথায়","আছে","হবে","পাব","পাওয়া","যায়","করব","করতে","করে","করো","করেন",
-  "দিন","দেখান","দেখাও","বলুন","বলেন","জানতে","চাই","দিয়ে","জন্য","থেকে","আরও","একটা","সব","সবকিছু","ধরনের","ধরন",
+  "দিন","দেখান","দেখাও","বলুন","বলেন","জানতে","চাই","দিয়ে","জন্য","থেকে","আরও","একটা","সব","সবকিছু","ধরনের","ধরন","পরে","দেখার","রাখব","রাখতে","রাখা","i","leave","please",
   "the","a","an","and","or","is","are","was","were","do","does","did","can","could","would","will","what","which","who","where","when","why","how",
   "tell","me","about","your","you","our","this","that","here","there","please","website","web","site","bazar","ghor","store","shop","apnader","apnar",
   "ekhane","ki","kivabe","korbo","pawa","e","for","to","from","on","in","at","of","with","as","it","its","all","any","some","have","has","had","does"
@@ -724,7 +725,7 @@ function systemPrompt(data,config,language,faqs){
     const reportedCost=costRows.length?Number(costRows[0].reported_cost_usd)||0:0;
     const budgetOk=!config.monthly_spend_limit_usd||reportedCost<config.monthly_spend_limit_usd;
     if(!budgetOk){
-     if(websiteFallback){reply=websiteFallback.text;provider="website_knowledge";unanswered=false;}
+     if(websiteFallback){reply=websiteFallback.text;provider="website_knowledge";unanswered=Boolean(websiteFallback.unanswered);}
      else{reply=input.language==="en"?"The configured monthly AI spending limit has been reached. Please try again after the site administrator reviews the provider usage.":"সাইটে নির্ধারিত মাসিক AI খরচের সীমা পূর্ণ হয়েছে। Admin ব্যবহার ও খরচ পরীক্ষা করার পর আবার চেষ্টা করুন।";provider="limit";}
     }else{
      const allowance=await incrementUsage("ai_requests",1,config.monthly_ai_cap);
@@ -960,6 +961,6 @@ module.exports={
   sanitizeConfig:sanitizeConfig,redactSensitive:redactSensitive,containsSensitiveData:containsSensitiveData,providerKey:providerKey,resolveProvider:resolveProvider,modelMatchesProvider:modelMatchesProvider,
   classifyWebsiteIntent:classifyWebsiteIntent,isWebsiteQuestion:isWebsiteQuestion,normalizeWebsiteQuestion:normalizeWebsiteQuestion,
   contextualizeAssistantQuestion:contextualizeAssistantQuestion,shouldUseGeneralAiFallback:shouldUseGeneralAiFallback,wantsProducts:wantsProducts,
-  searchWebsiteKnowledge:searchWebsiteKnowledge,buildWebsiteKnowledgeReply:buildWebsiteKnowledgeReply
+  searchWebsiteKnowledge:searchWebsiteKnowledge,buildWebsiteKnowledgeReply:buildWebsiteKnowledgeReply,buildRuleReply:buildRuleReply
  }
 };
