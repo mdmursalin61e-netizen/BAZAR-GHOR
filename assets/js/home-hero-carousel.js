@@ -42,7 +42,7 @@
   const name=document.createElement("span");name.textContent="বাজার ঘর · BAZAR GHOR";badge.append(logo,name);slide.appendChild(badge);
   return slide;
  }
- let slides=[0,1,2].map(defaultSlide),current=0,timer=null,startX=null;
+ let slides=[0,1,2].map(defaultSlide),current=0,timer=null,startX=null,swipeClickBlockedUntil=0;
  const controls=document.createElement("div");controls.className="bgh-hero-controls";controls.setAttribute("aria-label","ব্যানার নিয়ন্ত্রণ");
  const previous=document.createElement("button");previous.type="button";previous.className="bgh-hero-arrow";previous.setAttribute("aria-label","আগের ব্যানার");previous.textContent="‹";
  const dots=document.createElement("div");dots.className="bgh-hero-dots";dots.setAttribute("role","group");dots.setAttribute("aria-label","ব্যানার নির্বাচন");
@@ -60,7 +60,8 @@
  previous.addEventListener("click",()=>show(current-1,true));next.addEventListener("click",()=>show(current+1,true));
  root.addEventListener("mouseenter",stop);root.addEventListener("mouseleave",start);root.addEventListener("focusin",stop);root.addEventListener("focusout",e=>{if(!root.contains(e.relatedTarget))start();});
  root.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button===0)startX=e.clientX;},{passive:true});
- root.addEventListener("pointerup",e=>{if(startX===null)return;const delta=e.clientX-startX;startX=null;if(Math.abs(delta)>=45)show(current+(delta<0?1:-1),true);},{passive:true});
+ root.addEventListener("pointerup",e=>{if(startX===null)return;const delta=e.clientX-startX;startX=null;if(Math.abs(delta)>=45){swipeClickBlockedUntil=Date.now()+700;show(current+(delta<0?1:-1),true);}},{passive:true});
+ root.addEventListener("click",e=>{if(Date.now()<swipeClickBlockedUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
  root.addEventListener("pointercancel",()=>{startX=null;},{passive:true});
  document.addEventListener("visibilitychange",()=>document.hidden?stop():start());
  install(slides,false);renderDots();show(0,false);start();

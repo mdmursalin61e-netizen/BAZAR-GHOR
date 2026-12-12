@@ -54,3 +54,11 @@ html body .product-actions .wishlist-add-btn:active,html body .quick-card:active
 }
 @media(max-width:380px){#marketHeroCarousel .bgh-hero-brand-badge{font-size:8px}#marketHeroCarousel .bgh-hero-arrow{width:26px;height:26px;min-height:26px}}
 @media(prefers-reduced-motion:reduce){#marketHeroCarousel .hero-slide,#marketHeroCarousel .bgh-hero-arrow,#marketHeroCarousel .bgh-hero-dot,.bgh-flight-bag,.bgh-flight-item,.bgh-cart-arrive{animation:none!important;transition:none!important}}
+
+/* Distinct gradients for the built-in fallback campaign slides. */
+#marketHeroCarousel.bgh-static-hero .bgh-static-hero-slide[data-hero-slide].bgh-default-slide-2{
+ background:radial-gradient(circle at 80% 15%,rgba(250,222,159,.22),transparent 31%),linear-gradient(118deg,#102d70,#0f4c4a)!important;
+}
+#marketHeroCarousel.bgh-static-hero .bgh-static-hero-slide[data-hero-slide].bgh-default-slide-3{
+ background:radial-gradient(circle at 78% 18%,rgba(255,255,255,.17),transparent 32%),linear-gradient(118deg,#713b22,#9b4b21 56%,#173b54)!important;
+}

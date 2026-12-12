@@ -109,4 +109,4 @@
 - Added targeted logo/name contrast and Admin dashboard identity/status styling. Banner editor now explains the first-three display rule and that extra records are retained.
 - PWA app-shell cache bumped to v65 and includes the new CSS/JS assets.
 - No database migrations, order changes, product image changes, banner record deletions, or COD/bKash/Nagad handler changes are part of this patch.
-- QA status: automated source regression tests and GitHub Actions are required for this branch. Full production browser screenshot/physical-device verification and authenticated live API behavior remain to be confirmed before merge/deploy. Render PR preview generation remains disabled.
+- VERIFIED on head `3de495ea`: GitHub Actions workflows passed; `npm test` passed 41/41 (0 failures); `npm ci` reported 0 vulnerabilities; static validation and build checks passed. Full production browser screenshots/physical-device verification and authenticated live API behavior remain to be confirmed before merge/deploy. Render PR preview generation remains disabled.

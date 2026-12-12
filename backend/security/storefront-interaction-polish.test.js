@@ -24,7 +24,7 @@ test("hero supports 3 slides, five-second autoplay, controls, swipe and reduced 
  const js=read("assets/js/home-hero-carousel.js"),css=read("assets/css/storefront-interaction-polish.css");
  assert.match(js,/AUTOPLAY_MS=5000/);assert.match(js,/slice\(0,3\)/);
  assert.match(js,/আগের ব্যানার/);assert.match(js,/পরের ব্যানার/);
- assert.match(js,/pointerdown/);assert.match(js,/pointerup/);assert.match(js,/aria-hidden/);
+ assert.match(js,/pointerdown/);assert.match(js,/pointerup/);assert.match(js,/swipeClickBlockedUntil/);assert.match(js,/aria-hidden/);
  assert.match(js,/prefers-reduced-motion/);assert.match(css,/bgh-hero-dot/);
 });
 test("hero uses only three active banners and does not delete additional banner records",()=>{
