@@ -451,6 +451,12 @@ test("public AI approval is explicitly shown in the assistant admin panel and Ge
     assert.doesNotMatch(admin, /<option value="gemini">/);
     assert.doesNotMatch(admin, /<option value="anthropic">/);
 });
+test("development environment template leaves public AI approval disabled and excludes disallowed provider keys", () => {
+    const env = read(".env.example");
+    assert.match(env, /PUBLIC_ASSISTANT_AI_APPROVED=false/);
+    assert.match(env, /OPENAI_API_KEY=/);
+    assert.doesNotMatch(env, /GEMINI_API_KEY|ANTHROPIC_API_KEY/);
+});
 
 test("public assistant index includes more customer-facing knowledge but excludes private admin pages", () => {
     const route = read("backend/routes/assistant.js");
