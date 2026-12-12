@@ -11,6 +11,7 @@
  let config=null,sessionId="",history=[],lastConversationId=null,language="bn",speakerOn=true,recognition=null;
  let currentAudio=null,typing=false,panelOpen=false,recognitionLanguageFallback=false;
  let liveMode=false,recognitionActive=false,voiceProcessing=false,voiceBuffer="";
+ let liveDraftNode=null,isSpeaking=false;
  let voiceSilenceTimer=null,voiceRestartTimer=null,finishCurrentSpeech=null,promptTimer=null;
  function token(){try{return localStorage.getItem(TOKEN_KEY)||"";}catch{return "";}}
  function uuid(){
@@ -75,6 +76,7 @@
   const messages=$("bghAssistantMessages");
   const node=document.createElement("div");
   node.className="bgh-asst-message "+(role==="user"?"user":"assistant");
+  node.setAttribute("data-message-role",role==="user"?"user":"assistant");
   node.textContent=String(text||"");
   messages.appendChild(node);
   scrollBottom();
@@ -127,6 +129,8 @@
   try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch{}
   if(currentAudio){try{currentAudio.pause();currentAudio.removeAttribute("src");}catch{}currentAudio=null;}
   if(finishCurrentSpeech){const finish=finishCurrentSpeech;finishCurrentSpeech=null;finish();}
+  isSpeaking=false;
+  updateLiveButton();
  }
  function selectBanglaVoice(){
   if(!window.speechSynthesis)return null;
@@ -139,36 +143,46 @@
  async function speakReply(text){
   if(!speakerOn||!config||!config.voiceEnabled||!text)return;
   stopSpeaking();
-  if(language==="bn"&&config.premiumVoiceAvailable){
-   try{
-    const response=await fetch(API+"/speak",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({text:text})});
-    if(response.ok){
-     const blob=await response.blob(),url=URL.createObjectURL(blob),audio=new Audio(url);
-     currentAudio=audio;
-     await new Promise(function(resolve){
-      let finished=false;
-      const finish=function(){if(finished)return;finished=true;if(finishCurrentSpeech===finish)finishCurrentSpeech=null;URL.revokeObjectURL(url);currentAudio=null;resolve();};
-      finishCurrentSpeech=finish;audio.onended=finish;audio.onerror=finish;audio.play().catch(finish);
-     });
-     return;
-    }
-   }catch(error){console.warn("Premium Bangla voice fallback:",error.message);}
+  isSpeaking=true;
+  updateLiveButton();
+  if($("bghAssistantRoot"))$("bghAssistantRoot").classList.add("bgh-asst-speaking");
+  try{
+   if(language==="bn"&&config.premiumVoiceAvailable){
+    try{
+     const response=await fetch(API+"/speak",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"include",body:JSON.stringify({text:text})});
+     if(response.ok){
+      const blob=await response.blob(),url=URL.createObjectURL(blob),audio=new Audio(url);
+      currentAudio=audio;
+      await new Promise(function(resolve){
+       let finished=false;
+       const finish=function(){if(finished)return;finished=true;if(finishCurrentSpeech===finish)finishCurrentSpeech=null;URL.revokeObjectURL(url);currentAudio=null;resolve();};
+       finishCurrentSpeech=finish;audio.onended=finish;audio.onerror=finish;audio.play().catch(finish);
+      });
+      return;
+     }
+    }catch(error){console.warn("Premium Bangla voice fallback:",error.message);}
+   }
+   if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined")return;
+   const utterance=new SpeechSynthesisUtterance(text);
+   utterance.lang=language==="en"?"en-US":"bn-BD";
+   const voice=language==="en"
+    ?(window.speechSynthesis.getVoices()||[]).find(function(v){return /^en(-|_)/i.test(v.lang||"");})
+    :selectBanglaVoice();
+   if(voice)utterance.voice=voice;
+   utterance.rate=language==="en"?0.98:0.91;
+   utterance.pitch=language==="en"?1.0:1.18;
+   utterance.volume=1;
+   await new Promise(function(resolve){
+    let finished=false;
+    const finish=function(){if(finished)return;finished=true;if(finishCurrentSpeech===finish)finishCurrentSpeech=null;resolve();};
+    finishCurrentSpeech=finish;utterance.onend=finish;utterance.onerror=finish;
+    try{window.speechSynthesis.speak(utterance);}catch{finish();}
+   });
+  }finally{
+   isSpeaking=false;
+   if($("bghAssistantRoot"))$("bghAssistantRoot").classList.remove("bgh-asst-speaking");
+   updateLiveButton();
   }
-  if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined")return;
-  const utterance=new SpeechSynthesisUtterance(text);
-  utterance.lang=language==="en"?"en-US":"bn-BD";
-  const voice=language==="en"
-   ?(window.speechSynthesis.getVoices()||[]).find(function(v){return /^en(-|_)/i.test(v.lang||"");})
-   :selectBanglaVoice();
-  if(voice)utterance.voice=voice;
-  utterance.rate=language==="en"?0.98:0.91;
-  utterance.pitch=language==="en"?1.0:1.18;
-  await new Promise(function(resolve){
-   let finished=false;
-   const finish=function(){if(finished)return;finished=true;if(finishCurrentSpeech===finish)finishCurrentSpeech=null;resolve();};
-   finishCurrentSpeech=finish;utterance.onend=finish;utterance.onerror=finish;
-   try{window.speechSynthesis.speak(utterance);}catch{finish();}
-  });
  }
  function renderOrderLookupForm(){
   const card=document.createElement("form");card.className="bgh-asst-form-card";
@@ -249,32 +263,52 @@
  }
  async function sendMessage(raw,options){
   const message=String(raw||"").trim();if(!message||typing)return;
+  const settings=options||{};
   stopSpeaking();
-  addTextMessage("user",message);
+  if(settings.fromVoice&&liveDraftNode){
+   liveDraftNode.textContent=message;
+   liveDraftNode.classList.remove("is-draft");
+   liveDraftNode.setAttribute("aria-label","আপনি বলেছেন: "+message);
+   liveDraftNode=null;
+  }else addTextMessage("user",message);
   $("bghAssistantInput").value="";
+  const pendingNode=addTextMessage("assistant",language==="en"?"Thinking…":"উত্তর তৈরি করছি…");
+  pendingNode.classList.add("is-pending");
   setBusy(true);
+  updateLiveButton();
   try{
    const result=await api("/",{message:message,sessionId:sessionId,history:history.slice(-6),language:language});
    if(result.sensitiveInput){
-    addTextMessage("assistant",result.reply);setBusy(false);
+    pendingNode.textContent=result.reply;
+    pendingNode.classList.remove("is-pending");
+    setBusy(false);
     if(liveMode){voiceProcessing=false;resumeLiveListening();}
     return;
    }
    history.push({role:"user",content:message},{role:"assistant",content:result.reply});
    history=history.slice(-8);
-   addTextMessage("assistant",result.reply);
+   pendingNode.textContent=result.reply;
+   pendingNode.classList.remove("is-pending");
+   pendingNode.setAttribute("aria-label","সহকারীর উত্তর: "+result.reply);
    showProducts(result.products);
    lastConversationId=result.conversationId||null;
    addFeedback(lastConversationId);
    if(result.action==="order_lookup")renderOrderLookupForm();
    if(result.handoffRecommended&&language==="bn")addTextMessage("assistant","আপনি চাইলে নিচের Support Ticket বাটন দিয়ে একজন মানুষের সাহায্য নিতে পারেন।");
    setBusy(false);
+   scrollBottom();
    await speakReply(result.reply);
-   if(liveMode){voiceProcessing=false;setStatus("উত্তর শেষ। আবার বাংলায় বলুন…");resumeLiveListening();}
+   if(liveMode){
+    voiceProcessing=false;
+    setStatus("উত্তর দেখা যাচ্ছে এবং শোনা শেষ হলে আবার কথা বলতে পারবেন।");
+    updateLiveButton();
+    resumeLiveListening();
+   }
   }catch(error){
+   pendingNode.textContent=error.message||"এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। আবার চেষ্টা করুন।";
+   pendingNode.classList.remove("is-pending");
    setBusy(false);
-   addTextMessage("assistant",error.message||"এই মুহূর্তে উত্তর দেওয়া যাচ্ছে না। আবার চেষ্টা করুন।");
-   if(liveMode){voiceProcessing=false;resumeLiveListening();}
+   if(liveMode){voiceProcessing=false;updateLiveButton();resumeLiveListening();}
   }
  }
  function togglePanel(force){
@@ -286,11 +320,15 @@
  }
  function updateLiveButton(){
   const button=$("bghAssistantLive");if(!button)return;
+  const root=$("bghAssistantRoot");
+  if(root)root.classList.toggle("bgh-asst-live-session",liveMode);
   button.classList.toggle("is-live",liveMode);
+  button.classList.toggle("is-speaking",isSpeaking);
   const strong=button.querySelector("strong"),small=button.querySelector("small");
-  if(strong)strong.textContent=liveMode?"কথা শুনছি…":"লাইভ কথা বলুন";
-  if(small)small.textContent=liveMode?"কথা শেষ হলে একটু থামুন—আমি উত্তর দেব":"মাইক চাপুন, বাংলায় বলুন";
+  if(strong)strong.textContent=isSpeaking?"উত্তর বলছি…":(liveMode?"কথা বন্ধ করুন":"সরাসরি কথা বলুন");
+  if(small)small.textContent=isSpeaking?"উত্তরটি নিচের চ্যাটেও লেখা আছে":(voiceProcessing?"আপনার প্রশ্নের উত্তর তৈরি হচ্ছে…":(liveMode?"শুনছি—বাংলায় বলুন, আমি উত্তরও লিখে দেখাব":"কথা বলুন, লেখা ও কণ্ঠ—দুইভাবেই উত্তর পাবেন"));
   button.setAttribute("aria-pressed",String(liveMode));
+  button.setAttribute("aria-label",liveMode?"লাইভ কথোপকথন বন্ধ করুন":"সরাসরি ভয়েস কথোপকথন শুরু করুন");
  }
  function startRecognition(){
   if(!liveMode||!recognition||!panelOpen||typing||voiceProcessing||recognitionActive)return;
@@ -306,15 +344,18 @@
  function startLiveConversation(){
   if(!recognition){$("bghAssistantMicInfo").textContent="এই ব্রাউজারে voice input সমর্থিত নয়। Chrome বা Android Chrome ব্যবহার করুন।";return;}
   if(!panelOpen)togglePanel(true);
-  liveMode=true;voiceProcessing=false;voiceBuffer="";updateLiveButton();
+  liveMode=true;voiceProcessing=false;voiceBuffer="";liveDraftNode=null;updateLiveButton();
   $("bghAssistantMicInfo").textContent="মাইক্রোফোন অনুমতি দিন, তারপর স্বাভাবিকভাবে বাংলায় বলুন।";
   startRecognition();
  }
  function stopLiveConversation(){
   liveMode=false;voiceProcessing=false;voiceBuffer="";
+  if(liveDraftNode){liveDraftNode.classList.remove("is-draft");if(!liveDraftNode.textContent.trim())liveDraftNode.remove();liveDraftNode=null;}
   if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
   if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
   if(recognition){try{recognition.stop();}catch{}}
+  isSpeaking=false;
+  if($("bghAssistantRoot"))$("bghAssistantRoot").classList.remove("bgh-asst-speaking");
   updateLiveButton();
   const info=$("bghAssistantMicInfo");if(info)info.textContent="লাইভ কথা বন্ধ। আবার শুরু করতে বাটন চাপুন।";
  }
@@ -324,8 +365,9 @@
   let index=0;if(promptTimer)clearInterval(promptTimer);
   promptTimer=window.setInterval(function(){
    if(!node.isConnected){clearInterval(promptTimer);promptTimer=null;return;}
+   if(liveMode)return;
    index=(index+1)%prompts.length;node.classList.add("is-changing");
-   window.setTimeout(function(){if(node.isConnected){node.textContent=prompts[index];node.classList.remove("is-changing");}},220);
+   window.setTimeout(function(){if(node.isConnected&&!liveMode){node.textContent=prompts[index];node.classList.remove("is-changing");}},220);
   },3800);
  }
  function configureVoice(){
@@ -347,7 +389,13 @@
     const item=event.results[i],spoken=String(item[0]&&item[0].transcript||"").trim();if(!spoken)continue;
     if(item.isFinal)voiceBuffer+=(voiceBuffer?" ":"")+spoken;else interim+=(interim?" ":"")+spoken;
    }
-   const input=$("bghAssistantInput");if(input)input.value=(voiceBuffer+(interim?" "+interim:"")).trim().slice(0,500);
+   const transcript=(voiceBuffer+(interim?" "+interim:"")).trim().slice(0,500);
+   const input=$("bghAssistantInput");if(input)input.value=transcript;
+   if(transcript&&liveMode){
+    if(!liveDraftNode){liveDraftNode=addTextMessage("user",transcript);liveDraftNode.classList.add("is-draft");}
+    else liveDraftNode.textContent=transcript;
+    liveDraftNode.setAttribute("aria-label","আপনি বলছেন: "+transcript);
+   }
    if(voiceBuffer.trim()&&liveMode){
     if(voiceSilenceTimer)clearTimeout(voiceSilenceTimer);
     voiceSilenceTimer=window.setTimeout(function(){

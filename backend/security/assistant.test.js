@@ -162,9 +162,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-live-voice-1"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-live-voice-1"));
-    assert.match(worker, /bazar-ghor-pwa-v70-live-female-voice/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-visible-chat-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-visible-chat-1"));
+    assert.match(worker, /bazar-ghor-pwa-v71-visible-voice-chat/);
 });
 
 
@@ -194,7 +194,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v70-live-female-voice/);
+    assert.match(worker, /bazar-ghor-pwa-v71-visible-voice-chat/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -210,4 +210,18 @@ test("assistant AI prompt answers general knowledge but protects live store fact
     assert.match(route, /general knowledge, education, language, technology and everyday questions/);
     assert.match(route, /use only supplied verified store context/);
     assert.match(route, /This restriction does not apply to general knowledge questions/);
+});
+
+
+test("live voice conversation displays interim user speech and visible assistant answer bubbles", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const css = read("assets/css/assistant-widget.css");
+    assert.ok(widget.includes('liveDraftNode=addTextMessage("user",transcript)'));
+    assert.ok(widget.includes('pendingNode=addTextMessage("assistant"'));
+    assert.ok(widget.includes("pendingNode.textContent=result.reply"));
+    assert.ok(widget.includes('pendingNode.classList.remove("is-pending")'));
+    assert.match(widget, /আপনি বলছেন:/);
+    assert.match(css, /bgh-asst-live-session::before/);
+    assert.ok(css.includes(".bgh-asst-message.assistant::before"));
+    assert.match(css, /max-width:94%/);
 });
