@@ -608,7 +608,7 @@ function createAssistantRouters(deps){
   if(isConversationalGreeting(message))return{text:english
    ?"Hi! I’m Alexa, BAZAR GHOR’s AI assistant. I’m ready to help with products, orders, delivery, payments or anything about this website. What would you like to know?"
    :"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। আমি পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট এবং এই ওয়েবসাইট সম্পর্কে তথ্য দিয়ে সাহায্য করতে প্রস্তুত। আপনি কী জানতে চান?",unanswered:false};
-  if(/^(তুমি|আপনি|তোমরা|আপনারা)?\s*(কি|কী)\s*(করো|করেন)|what do you do|what can you do|how can you help me|what can you help with|who are you|তোমার নাম কী|আপনার নাম কী|তোমার নাম কি|তুমি কে|আপনি কে/i.test(message))return{text:english
+  if(/^(তুমি|আপনি|তোমরা|আপনারা)?\s*(কি|কী)\s*(করো|করেন)|what do you do|what can you do|how can you help me|what can you help with|who are you|what is your name|what\x27s your name|your name|তোমার নাম কী|আপনার নাম কী|তোমার নাম কি|তুমি কে|আপনি কে/i.test(message))return{text:english
    ?"I’m Alexa, BAZAR GHOR’s AI assistant. I can explain how the store works, find products using the live catalogue, check current product prices and stock, explain ordering, delivery, payments, coupons, accounts, wishlist, seller stores, reviews and support. I can also answer simple greetings and guide you through the website. I cannot change an order or payment for you."
    :"আমি Alexa, BAZAR GHOR-এর AI সহকারী। এই ওয়েবসাইট কীভাবে কাজ করে, কী কী পণ্য আছে, পণ্যের বর্তমান দাম ও স্টক, কীভাবে অর্ডার করবেন, ডেলিভারি, পেমেন্ট, কুপন, Account, Wishlist, Seller Store, Review এবং Support—এসব বিষয়ে সাহায্য করতে পারি। অর্ডার বা পেমেন্ট নিজে পরিবর্তন করি না; সঠিক পদ্ধতি বুঝিয়ে দিই।",unanswered:false};
   if(/(রাগ|অভিযোগ|সমস্যা হচ্ছে|complaint|angry|rude|ভুল হয়েছে|ভুল হইছে)/i.test(message))
