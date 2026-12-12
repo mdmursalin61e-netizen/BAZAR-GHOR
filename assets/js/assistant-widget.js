@@ -539,6 +539,18 @@
   const dockStatus=$("bghAssistantDockStatus");if(dockStatus)dockStatus.textContent=microphoneMuted?"মাইক মিউট":(isSpeaking?"Alexa কথা বলছে":(voiceProcessing?"উত্তর তৈরি হচ্ছে":(recognitionActive?"শুনছি":"কথোপকথন চলছে")));
   const dockTitle=$("bghAssistantDockTitle");if(dockTitle)dockTitle.textContent=microphoneMuted?"মাইক মিউট":(isSpeaking?"Alexa বলছে":"Alexa কল চালু");
  }
+ function scheduleRecognitionRetry(baseDelay){
+  if(!liveMode||microphoneMuted)return;
+  if(recognitionRetryCount>=4){
+   const info=$("bghAssistantMicInfo");
+   if(info)info.textContent="মাইক্রোফোন স্বয়ংক্রিয়ভাবে চালু করা যায়নি। Permission ও ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।";
+   updateLiveButton();return;
+  }
+  recognitionRetryCount+=1;
+  const delay=Math.min(baseDelay*Math.pow(2,recognitionRetryCount-1),2200);
+  if(voiceRestartTimer)clearTimeout(voiceRestartTimer);
+  voiceRestartTimer=window.setTimeout(function(){voiceRestartTimer=null;startRecognition();},delay);
+ }
  function startRecognition(){
   if(!liveMode||microphoneMuted||!recognition||typing||voiceProcessing||recognitionActive||recognitionStarting)return;
   if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
@@ -550,17 +562,13 @@
     recognitionStartTimer=null;
     if(!liveMode||recognitionActive)return;
     recognitionStarting=false;
-    recognitionRetryCount=Math.min(recognitionRetryCount+1,4);
-    const delay=Math.min(500*Math.pow(2,recognitionRetryCount-1),2200);
-    voiceRestartTimer=window.setTimeout(function(){voiceRestartTimer=null;startRecognition();},delay);
+    scheduleRecognitionRetry(450);
    },5500);
   }
   catch(error){
    recognitionStarting=false;
    if(!liveMode)return;
-   recognitionRetryCount=Math.min(recognitionRetryCount+1,4);
-   const delay=Math.min(350*Math.pow(2,recognitionRetryCount-1),1800);
-   voiceRestartTimer=window.setTimeout(function(){voiceRestartTimer=null;startRecognition();},delay);
+   scheduleRecognitionRetry(350);
   }
  }
  function resumeLiveListening(){
@@ -576,7 +584,7 @@
  }
  function interruptAssistantSpeech(){
   if(!liveMode){startLiveConversation();return;}
-  if(!isSpeaking){voiceProcessing=false;startRecognition();return;}
+  if(!isSpeaking){voiceProcessing=false;recognitionRetryCount=0;startRecognition();return;}
   stopSpeaking();
   voiceProcessing=false;
   voiceBuffer="";
