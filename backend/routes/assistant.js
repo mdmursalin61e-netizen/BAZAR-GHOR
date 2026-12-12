@@ -230,7 +230,7 @@ function normalizeWebsiteQuestion(value){
  };
  const clean=normalizeDigits(String(value||"").normalize("NFKC").toLowerCase())
   .replace(/বাজার\s*ঘর/g,"বাজার ঘর").replace(/bazarghor/g,"bazar ghor").replace(/ওয়েব/g,"ওয়েব")
-  .replace(/পাওয়া/g,"পাওয়া").replace(/যায়/g,"যায়").replace(/কিভাবে/g,"কিভাবে")
+  .replace(/পাওয়া/g,"পাওয়া").replace(/যায়/g,"যায়").replace(/কোথায়/g,"কোথায়").replace(/কিভাবে/g,"কিভাবে")
   .replace(/[০-৯]/g,function(d){return String("০১২৩৪৫৬৭৮৯".indexOf(d));})
   .replace(/[^\p{L}\p{M}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
  return clean.split(" ").map(function(word){return transliteration[word]!==undefined?transliteration[word]:word;})
@@ -262,7 +262,8 @@ function classifyWebsiteIntent(message){
  if(/(সাপোর্ট|support|যোগাযোগ|contact|অভিযোগ|সমস্যা জান|সমস্যা হলে|মেসেজ পাঠ|help|সাহায্য|talk to human|human support|customer care)/i.test(t))return"support";
  if(/(privacy|গোপনীয়তা|গোপনীয়তা|ব্যক্তিগত তথ্য|data privacy|personal data)/i.test(t))return"privacy";
  if(/(terms|শর্তাবলি|শর্ত|নিয়ম|নিয়ম|নীতিমালা|policy|পলিসি|terms and conditions)/i.test(t))return"terms";
- if(/(ক্যাটাগরি|বিভাগ|শ্রেণি|পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|ফোন|মোবাইল|ল্যাপটপ|ক্যামেরা|ইলেকট্রনিক্স|product|products|item|items|goods|phone|phones|mobile|smartphone|laptop|electronics|shop|শপ|দেখাও|দেখান|দাম|price|prices|cost|স্টক|stock|available|আছে|পাওয়া যায়|কী পাওয়া যায়|কি পাওয়া যায়|কী কী পাওয়া|কি কি পাওয়া|কী ধরনের|কি ধরনের|কিরকম|পাবেন|পাব|what.*(sell|product|item|available|buy)|which.*(product|item)|what kind|catalog|catalogue|in stock|out of stock|show me|find me|brands?|ব্র্যান্ড)/i.test(t))return"catalog";
+ if(/(available|পাওয়া যায়|পাব|স্টক|stock)/i.test(t)&&!/(সুবিধা|ফিচার|বৈশিষ্ট্য|feature|service|সেবা)/i.test(t))return"catalog";
+ if(/(ক্যাটাগরি|বিভাগ|শ্রেণি|পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|ফোন|মোবাইল|ল্যাপটপ|ক্যামেরা|ইলেকট্রনিক্স|product|products|item|items|goods|phone|phones|mobile|smartphone|laptop|electronics|shop|শপ|দেখাও|দেখান|দাম|price|prices|cost|স্টক|stock|কী পাওয়া যায়|কি পাওয়া যায়|কী কী পাওয়া|কি কি পাওয়া|কী ধরনের|কি ধরনের|কিরকম|পাবেন|পাব|what.*(sell|product|item|available|buy)|which.*(product|item)|what kind|catalog|catalogue|in stock|out of stock|show me|find me|brands?|ব্র্যান্ড)/i.test(t))return"catalog";
  if(/(বাজার ঘর|bazar\s+gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|সাইট|site|প্ল্যাটফর্ম|অনলাইন শপ|অনলাইন দোকান|এখানে|এখানকার|আপনারা|আপনাদের|তোমাদের|আমাদের|here|your store|your shop|this store|this shop|what can i do|what do you offer|what features|what services|tell me about|about this|website name|name of (this )?(site|website)|কী কী সুবিধা|কি কি সুবিধা|কী কী আছে|কি কি আছে|কি করা যায়|কী করা যায়|কাজ কী|কাজ কি|সেবা|ফিচার|বৈশিষ্ট্য|আমাদের সম্পর্কে|তোমাদের সম্পর্কে|আপনাদের সম্পর্কে|নাম কী|নাম কি)/i.test(t))return"overview";
  return"";
 }
@@ -293,7 +294,7 @@ function searchWebsiteKnowledge(message,knowledge){
   "দিন","দেখান","দেখাও","বলুন","বলেন","জানতে","চাই","দিয়ে","জন্য","থেকে","আরও","একটা","সব","সবকিছু","ধরনের","ধরন","পরে","দেখার","রাখব","রাখতে","রাখা","i","leave","please",
   "the","a","an","and","or","is","are","was","were","do","does","did","can","could","would","will","what","which","who","where","when","why","how",
   "tell","me","about","your","you","our","this","that","here","there","please","website","web","site","bazar","ghor","store","shop","apnader","apnar",
-  "ekhane","ki","kivabe","korbo","pawa","e","for","to","from","on","in","at","of","with","as","it","its","all","any","some","have","has","had","does"
+  "ekhane","ki","kivabe","korbo","pawa","e","for","to","from","on","in","at","of","with","as","it","its","all","any","some","have","has","had","does","লাগবে","আছে"
  ]);
  const groups={
   order:["order","orders","অর্ডার","cart","কার্ট","checkout","চেকআউট","purchase","buy","কেনাকাটা","কিনতে","কিনব"],
@@ -307,7 +308,7 @@ function searchWebsiteKnowledge(message,knowledge){
   support:["support","সাপোর্ট","help","সাহায্য","contact","যোগাযোগ","complaint","অভিযোগ","ticket"],
   coupon:["coupon","coupons","কুপন","promo","promotion","discount","ডিসকাউন্ট","ছাড়","ভাউচার","voucher"],
   business:["business","ব্যবসা","seller","বিক্রেতা","supplier","সাপ্লায়ার","সাপ্লায়ার","store","দোকান"],
-  tracking:["tracking","track","ট্র্যাক","ট্র্যাকিং","shipment","parcel","প্যাকেজ","নম্বর"],
+  tracking:["tracking","track","ট্র্যাক","ট্র্যাকিং","shipment","parcel","প্যাকেজ","নম্বর","স্ট্যাটাস","অবস্থা","status"],
   comparison:["compare","comparison","তুলনা","পার্থক্য","মিলিয়ে"],
   reviews:["review","reviews","রিভিউ","rating","ratings","রেটিং","মতামত","feedback","পর্যালোচনা"],
   privacy:["privacy","গোপনীয়তা","গোপনীয়তা","personal","ব্যক্তিগত"],
