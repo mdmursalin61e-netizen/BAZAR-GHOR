@@ -1713,6 +1713,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "delivery-management.html",
     "inventory-management.html",
     "inventory.html",
+    "launch-checklist.html",
     "marketplace-sellers.html",
     "messages.html",
     "notification-management.html",
@@ -1827,6 +1828,12 @@ app.get("/", (req, res, next) => {
 // =====================================
 // HEALTH CHECK
 // =====================================
+
+// Lightweight liveness endpoint for Render. It deliberately does not query Neon.
+app.get("/healthz", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ status: "ok" });
+});
 
 app.get("/api/health", (req, res) => {
     res.json({ success: true, message: "Backend is running." });
