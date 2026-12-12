@@ -68,19 +68,24 @@ function extractOrderIdentifier(message){
 }
 function extractBudget(message){
  const text=normalizeDigits(message);
- let m=text.match(/(?:under|below|less than|within|under\s*৳|৳|টাকার\s*মধ্যে|বাজেট)\s*[:：]?\s*(\d{2,7})/i);
- if(!m)m=text.match(/(\d{2,7})\s*(?:টাকা|taka|tk)\s*(?:এর\s*মধ্যে|মধ্যে|under|below)?/i);
- return m?Math.min(Number(m[1]),10000000):null;
+ const patterns=[
+  /(?:under|below|less than|within|বাজেট)\s*[:：]?\s*৳?\s*(\d{2,7})/i,
+  /৳\s*(\d{2,7})/i,
+  /(\d{2,7})\s*(?:টাকার\s*মধ্যে|টাকা|taka|tk)/i
+ ];
+ for(const pattern of patterns){const match=text.match(pattern);if(match)return Math.min(Number(match[1]),10000000);}
+ return null;
 }
 function tokenizeProductSearch(message){
  const text=normalizeDigits(message).toLowerCase()
   .replace(/(?:under|below|less than|within|টাকার মধ্যে|এর মধ্যে|বাজেট)\s*[:：]?\s*\d+/gi," ")
+  .replace(/\d+\s*(?:টাকার\s*মধ্যে|টাকা|taka|tk)/gi," ")
   .replace(/[৳০-৯0-9]/g," ").replace(/[^\p{L}\p{N}\s-]/gu," ");
- const stop=new Set(["আমি","আমার","আমাকে","দিয়ে","দিন","দেখান","একটা","কিছু","খুঁজে","পণ্য","product","products","need","want","under","below","for","the","with","টাকা","এর","মধ্যে","কত","কি","কী","please"]);
+ const stop=new Set(["আমি","আমার","আমাকে","দিয়ে","দিন","দেখান","একটা","কিছু","খুঁজে","পণ্য","product","products","need","want","under","below","for","the","with","টাকা","টাকার","taka","এর","মধ্যে","কত","কি","কী","please"]);
  return Array.from(new Set(text.split(/\s+/).filter(function(w){return w.length>1&&!stop.has(w);}))).slice(0,5);
 }
 function wantsProducts(message){return /(পণ্য|প্রোডাক্ট|খুঁজে|খুঁজুন|দেখান|product|products|gift|গিফট|উপহার|দাম|price|বাজেট|under\s*\d|টাকার মধ্যে)/i.test(message);}
-function wantsOrderLookup(message){return /(আমার অর্ডার|অর্ডার কোথায়|অর্ডার কোথায়|where\\s+is\\s+my\\s+order|my\\s+order|track.*order|order.*status|order.*track|ট্র্যাক|tracking|অর্ডারের অবস্থা)/i.test(message);}
+function wantsOrderLookup(message){return /(আমার অর্ডার|অর্ডার কোথায়|অর্ডার কোথায়|where\s+is\s+my\s+order|my\s+order|track.*order|order.*status|order.*track|ট্র্যাক|tracking|অর্ডারের অবস্থা)/i.test(message);}
 function redactSensitive(text){
  return cleanText(text,500)
   .replace(/(password|passcode|otp|pin|cvv|পাসওয়ার্ড|পিন|ওটিপি)\s*[:=：]?\s*[^\s,;]+/gi,"$1 [মুছে দেওয়া হয়েছে]")
@@ -447,11 +452,11 @@ function systemPrompt(data,config,language){
     email=cleanText(req.body&&req.body.guestEmail,255)||null;
     const candidates=normalizePhoneCandidates(phone);
     if(!name||!candidates.length)return res.status(400).json({success:false,message:"Guest Support-এর জন্য নাম ও সঠিক ফোন নম্বর দিন।"});
-    if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return res.status(400).json({success:false,message:"সঠিক Email লিখুন, অথবা Email ফাঁকা রাখুন।"});
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({success:false,message:"সঠিক Email লিখুন, অথবা Email ফাঁকা রাখুন।"});
     if(orderId){
      const own=await sql`SELECT id FROM orders
       WHERE (id::text=${orderId} OR order_number::text=${orderId})
-      AND regexp_replace(COALESCE(customer_phone,''),'\\\\D','','g')=ANY(${candidates})
+      AND regexp_replace(COALESCE(customer_phone,''),'\\D','','g')=ANY(${candidates})
       AND COALESCE(is_archived,FALSE)=FALSE AND COALESCE(is_deleted,FALSE)=FALSE LIMIT 1`;
      if(!own.length)return res.status(403).json({success:false,message:"অর্ডার নম্বর ও ফোন নম্বর মেলেনি।"});
      safeOrderId=own[0].id;
