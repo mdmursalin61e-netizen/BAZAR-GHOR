@@ -73,9 +73,9 @@
   </article>
   <article class="asst-card">
    <h2>AI Provider</h2>
-   <div class="asst-field"><label for="provider">Provider</label><select id="provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option></select></div>
-   <div class="asst-field" style="margin-top:11px"><label for="model">Model name</label><input id="model" maxlength="100" placeholder="gpt-4o-mini"></div>
-   <div class="asst-note">এই সংযোগ চালু হলে সহকারী সাধারণ জ্ঞান, পড়াশোনা, ইংরেজি, বিজ্ঞান, প্রযুক্তি, লেখা ও দৈনন্দিন প্রশ্নের উত্তর দেবে—শুধু দোকানের Support নয়। API key এই Admin পেজে দেওয়া যাবে না; সাইটের মালিক/অনুমোদিত ব্যক্তি Render → Environment-এ নিরাপদে key যোগ করবেন। Browser-এ key পাঠানো হয় না। Key না থাকলে কেবল FAQ ও যাচাইকৃত দোকান-সহায়তা চলবে।</div>
+   <div class="asst-field"><label for="provider">Preferred provider</label><select id="provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></div>
+   <div class="asst-field" style="margin-top:11px"><label for="model">Model name</label><input id="model" maxlength="100" placeholder="gemini-3.8-flash"></div>
+   <div class="asst-note">সহকারী সাধারণ AI হিসেবে সাধারণ জ্ঞান, পড়াশোনা, ইংরেজি, গণিত, বিজ্ঞান, লেখা, কোডিং ও দৈনন্দিন প্রশ্নের উত্তর দেওয়ার জন্য তৈরি। পছন্দের Provider-এর Key না থাকলে সার্ভার স্বয়ংক্রিয়ভাবে অন্য যুক্ত Provider ব্যবহার করবে। Gemini-এর ডিফল্ট Model gemini-3.8-flash। API key কেবল সাইটের মালিক/অনুমোদিত অভিভাবক Render → Environment-এ যোগ করবেন; এই পেজ বা Browser-এ নয়।</div>
    <h2 style="margin-top:16px">Server credential status</h2>
    <div class="asst-status-row" id="providerStatuses">লোড হচ্ছে…</div>
    <h2 style="margin-top:16px">Optional Azure Voice</h2>
@@ -141,14 +141,15 @@
    </div>
   </article>
   <article class="asst-card full">
-   <h2>Environment keys to add on Render — only when enabling paid providers</h2>
+   <h2>Secure server connection keys</h2>
    <ul class="asst-list">
     <li><code>OPENAI_API_KEY</code> — OpenAI model provider.</li>
     <li><code>ANTHROPIC_API_KEY</code> — Claude model provider.</li>
-    <li><code>GEMINI_API_KEY</code> — Google Gemini model provider.</li>
+    <li><code>GEMINI_API_KEY</code> — Google Gemini general AI (recommended).</li>
+     <li><code>GEMINI_MODEL</code> — optional model override; defaults to <code>gemini-3.8-flash</code>.</li>
     <li><code>AZURE_SPEECH_KEY</code> and <code>AZURE_SPEECH_REGION</code> — optional Azure Neural TTS.</li>
    </ul>
-   <p class="asst-hint">সবগুলো optional এবং key browser বা code repository-তে থাকবে না। API key না থাকলে free FAQ fallback ও browser voice ব্যবহার করা যাবে।</p>
+   <p class="asst-hint">Google AI Studio-তে নির্দিষ্ট Gemini মডেলের Free Tier সীমিতভাবে পাওয়া যেতে পারে। Free Tier-এ পাঠানো কনটেন্ট Google-এর পণ্য উন্নতিতে ব্যবহার হতে পারে এবং ব্যবহারসীমা বদলাতে পারে। Paid Tier বা billing চালুর আগে দায়িত্বশীল অ্যাকাউন্ট-মালিককে খরচ ও গোপনীয়তার শর্ত যাচাই করতে হবে। API key কখনো Browser বা GitHub-এ রাখা যাবে না।</p>
   </article>
  </section>
  <div class="asst-actions" style="margin:16px 0 30px"><button class="asst-btn" id="asstSave" type="button">Save Assistant Settings</button><a class="asst-btn secondary" href="/pages/dashboard.html">Back to Dashboard</a></div>
