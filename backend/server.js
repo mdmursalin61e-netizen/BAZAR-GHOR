@@ -1965,7 +1965,7 @@ app.get("/product/:id", async (req, res, next) => {
         let html = await fs.promises.readFile(htmlPath, "utf8");
         const replacements = [
             [/<meta name="description"[^>]*>/i, '<meta name="description" content="' + escapeSeoHtml(description) + '">'],
-            [/<title>[\\s\\S]*?<\\/title>/i, "<title>" + escapeSeoHtml(title) + "</title>"],
+            [/<title>[\s\S]*?<\/title>/i, "<title>" + escapeSeoHtml(title) + "</title>"],
             [/<meta property="og:type"[^>]*>/i, '<meta property="og:type" content="product">'],
             [/<meta property="og:title"[^>]*>/i, '<meta property="og:title" content="' + escapeSeoHtml(title) + '">'],
             [/<meta property="og:description"[^>]*>/i, '<meta property="og:description" content="' + escapeSeoHtml(description) + '">'],
@@ -1981,7 +1981,7 @@ app.get("/product/:id", async (req, res, next) => {
               '<meta name="twitter:image" content="' + escapeSeoHtml(imageUrl) + '">'
             : "";
         html = html.replace(/<meta property="og:url"[^>]*>/i, match => match + imageTags);
-        html = html.replace("</head>", '<script id="bazar-product-jsonld" type="application/ld+json">' + safeJsonLd + '</script>\\n</head>');
+        html = html.replace("</head>", '<script id="bazar-product-jsonld" type="application/ld+json">' + safeJsonLd + '</script>\n</head>');
         res.setHeader("Cache-Control", "no-cache");
         return res.type("html").send(injectBazarGhorCustomerNavigation(html));
     } catch (error) {
@@ -2036,7 +2036,7 @@ app.get("/feeds/facebook-products.csv", async (req, res) => {
                 product.imageUrl
             ]);
         }
-        const csv = "\\uFEFF" + rows.map(row => row.map(csvValue).join(",")).join("\\r\\n");
+        const csv = "\uFEFF" + rows.map(row => row.map(csvValue).join(",")).join("\r\n");
         res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=600");
         res.setHeader("Content-Disposition", 'inline; filename="bazar-ghor-facebook-products.csv"');
         return res.type("text/csv; charset=utf-8").send(csv);
