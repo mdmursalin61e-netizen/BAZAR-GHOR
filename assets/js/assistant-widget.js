@@ -366,6 +366,7 @@
   }catch{return;}
   if(!result||!result.success||!result.enabled)return;
   config=result;sessionId=safeSession();
+  $("bghAssistantPrivacy").textContent="আমি AI সহকারী। কথোপকথন সর্বোচ্চ "+(Number(config.retentionDays)||30)+" দিন সংরক্ষণ হতে পারে; Clear Chat চাপলে এই সেশনের ইতিহাস মুছে যাবে। Voice input browser-এ প্রক্রিয়াকৃত হয়; Premium voice চালু থাকলে speech text Azure-এ পাঠানো হতে পারে। পাসওয়ার্ড, PIN বা OTP লিখবেন না।";
   if(!config.voiceEnabled){$("bghAssistantMicInfo")&&($("bghAssistantMicInfo").textContent="Voice বন্ধ আছে; লিখে প্রশ্ন করুন।");}
   const root=createRoot();
   setLanguage("bn");
