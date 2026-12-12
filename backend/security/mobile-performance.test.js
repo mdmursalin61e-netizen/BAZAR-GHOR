@@ -65,14 +65,17 @@ test("homepage has one static top banner and products immediately after it", () 
     assert.match(html, /id="productPagination"/);
 });
 
-test("admin campaign banner loader displays only the first configured image without carousel timers", () => {
+test("homepage campaign banner carousel rotates up to three slides with manual controls", () => {
     const html = read("index.html");
-    const start = html.indexOf('<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V4">');
-    const end = html.indexOf("</script>", start);
-    const loader = html.slice(start, end);
-    assert.match(loader, /createCustomSlide\(banners\[0\],0\)/);
-    assert.doesNotMatch(loader, /banners\.forEach/);
-    assert.doesNotMatch(loader, /setInterval|requestAnimationFrame|data-hero-prev|data-hero-next|initializeCarousel/);
+    const carousel = read("assets/js/home-hero-carousel.js");
+    assert.match(html, /home-hero-carousel\.js/);
+    assert.match(carousel, /AUTOPLAY_MS=5000/);
+    assert.ok(carousel.includes("const active=data.banners.filter"));
+    assert.ok(carousel.includes(".slice(0,3)"));
+    assert.match(carousel, /setInterval/);
+    assert.match(carousel, /pointerdown/);
+    assert.match(carousel, /pointerup/);
+    assert.doesNotMatch(html, /BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V4/);
 });
 
 test("decorative 3D and scroll-motion engines are not loaded by the homepage", () => {
@@ -107,7 +110,7 @@ test("home product and flash sale categories remain connected to real catalog da
 
 test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
     const worker = read("service-worker.js");
-    assert.match(worker, /bazar-ghor-pwa-v64-form9-navigation-theme/);
+    assert.match(worker, /bazar-ghor-pwa-v65-storefront-polish/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
     assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
     assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|futuristic-motion-system/);
