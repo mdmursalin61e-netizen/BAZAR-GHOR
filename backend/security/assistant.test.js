@@ -151,3 +151,18 @@ test("assistant Admin console is server-protected and settings APIs are permissi
     assert.match(admin, /\/api\/admin\/assistant\/analytics/);
     assert.match(admin, /\/api\/admin\/assistant\/conversations/);
 });
+
+
+test("assistant widget creates its DOM before accessing child elements during boot", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const createAt = widget.indexOf("const root=createRoot();", widget.indexOf("async function boot()"));
+    const privacyAt = widget.indexOf('$("bghAssistantPrivacy").textContent=', widget.indexOf("async function boot()"));
+    assert.ok(createAt >= 0, "boot must create the widget root");
+    assert.ok(privacyAt > createAt, "privacy element must only be accessed after the widget root exists");
+    const index = read("index.html");
+    const loader = read("assets/js/assistant-loader.js");
+    const worker = read("service-worker.js");
+    assert.match(index, /assistant-loader\\.js\\?v=20261212-form10-2/);
+    assert.match(loader, /assistant-widget\\.js\\?v=20261212-form10-2/);
+    assert.match(worker, /bazar-ghor-pwa-v68-form10-boot-fix/);
+});
