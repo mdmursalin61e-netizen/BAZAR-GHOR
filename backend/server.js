@@ -1686,10 +1686,10 @@ function injectBazarGhorPremiumDesignSystem(html) {
 }
 function injectBazarGhorCustomerNavigation(html) {
     if (!html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) {
-        const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261213-form13-theme-1">' +
+        const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261213-form13-nav-2">' +
             '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form13-theme-1">' +
             '<meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">';
-        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form13-theme-1" defer></script>';
+        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form13-nav-2" defer></script>';
         const headIndex = html.toLowerCase().lastIndexOf('</head>');
         if (headIndex >= 0) html = html.slice(0, headIndex) + styleTag + '\n' + html.slice(headIndex);
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
