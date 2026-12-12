@@ -190,12 +190,12 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /voiceSilenceTimer/);
     assert.match(widget, /utterance\.onend=finish/);
     assert.match(widget, /utterance\.pitch=language==="en"\?1\.0:1\.18/);
-    assert.match(widget, /assistant-avatar-256\.webp/);
+    assert.match(widget, /assistant-avatar-128\.webp/);
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
     assert.match(worker, /bazar-ghor-pwa-v70-live-female-voice/);
-    assert.match(worker, /assistant-avatar-256\.webp/);
+    assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
 test("assistant config exposes only safe voice and AI availability flags", () => {
