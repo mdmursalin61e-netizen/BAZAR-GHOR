@@ -469,13 +469,21 @@ test("public assistant index includes more customer-facing knowledge but exclude
 });
 
 
-test("Alexa greets naturally and presents clear BAZAR GHOR capabilities", () => {
+test("Alexa greets naturally in Bangla, Banglish and English without requiring an AI provider", () => {
     const route = read("backend/routes/assistant.js");
     assert.match(route, /function isConversationalGreeting/);
-    assert.match(route, /Hi! I’m Alexa/);
-    assert.match(route, /আমি Alexa, BAZAR GHOR-এর AI সহকারী/);
-    assert.match(route, /what can you do/);
+    assert.match(route, /function getConversationalReply/);
+    assert.match(route, /আমি ভালো আছি, ধন্যবাদ/);
     assert.match(route, /You are Alexa, BAZAR GHOR/);
+    assert.equal(assistant.isConversationalGreeting("Hi, how are you?"), true);
+    assert.equal(assistant.isConversationalGreeting("হ্যালো, কী অবস্থা?"), true);
+    assert.equal(assistant.isConversationalGreeting("হ্যালো, কি অবস্থা?"), true);
+    assert.equal(assistant.isConversationalGreeting("hello ki obostha"), true);
+    assert.equal(assistant.isConversationalGreeting("আসসালামু আলাইকুম"), true);
+    assert.equal(assistant.isConversationalGreeting("How do I order?"), false);
+    assert.match(assistant.getConversationalReply("হ্যালো, কী অবস্থা?", "bn"), /আমি ভালো আছি/);
+    assert.match(assistant.getConversationalReply("hello ki obostha", "bn"), /আমি ভালো আছি/);
+    assert.match(assistant.getConversationalReply("How are you?", "en"), /I’m doing well/);
 });
 
 test("Alexa reports current active product and in-stock counts from live catalogue queries", () => {
@@ -487,27 +495,31 @@ test("Alexa reports current active product and in-stock counts from live catalog
     assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে মোট কত প্রোডাক্ট আছে?"), "stats");
 });
 
-test("browser voice uses a verified female voice or keeps the written reply available", () => {
+test("browser voice prefers a named female voice and falls back to a locale-matched device voice", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /const MALE_VOICE_NAMES/);
-    assert.match(widget, /if\(!voice\)/);
-    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
+    assert.match(widget, /function chooseSpeechVoice/);
+    assert.match(widget, /selected\.kind==="device"/);
     assert.match(widget, /utterance\.voice=voice/);
     assert.doesNotMatch(widget, /utterance\.voice=null/);
-    assert.match(widget, /bghAssistantVoiceTest/);
-    assert.match(widget, /নারী কণ্ঠ পরীক্ষা করুন/);
+    assert.doesNotMatch(widget, /id="bghAssistantVoiceTest"/);
+    assert.doesNotMatch(widget, /\$\("bghAssistantVoiceTest"\)/);
     assert.match(widget, /function speakFromUserGesture/);
     assert.match(widget, /function addSpeechControl/);
-    assert.match(widget, /primeSpeechOutput\(\)/);
     assert.match(widget, /bgh-asst-speak-button/);
-
 });
 
-test("live voice supports interrupting Alexa and pauses before finalizing a spoken question", () => {
+test("live voice uses one start control and finalizes Bengali phrases safely", () => {
     const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /function startLiveConversation/);
     assert.match(widget, /function interruptAssistantSpeech/);
-    assert.match(widget, /if\(liveMode&&isSpeaking\)\{interruptAssistantSpeech\(\);return;\}/);
-    assert.match(widget, /\},1800\);/);
+    assert.match(widget, /function finalizeVoiceInput/);
+    assert.match(widget, /recognition\.continuous=false/);
+    assert.match(widget, /window\.setTimeout\(finalizeVoiceInput,900\)/);
+    assert.match(widget, /\$\("bghAssistantLive"\)\.addEventListener/);
+    assert.doesNotMatch(widget, /id="bghAssistantMic"/);
+    assert.doesNotMatch(widget, /\$\("bghAssistantMic"\)\.addEventListener/);
+    assert.doesNotMatch(widget, /\$\("bghAssistantVoiceTest"\)/);
     assert.match(widget, /থামিয়ে প্রশ্ন করুন/);
 });
 
