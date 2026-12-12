@@ -182,7 +182,7 @@ html body .admin-info #adminName{font-family:"Inter","Hind Siliguri","Noto Sans 
   --bgh-motion-fast:160ms;
   --bgh-motion-base:220ms;
   --bgh-motion-ease:cubic-bezier(.2,.72,.2,1);
-  --bgh-font-body:"Inter","Hind Siliguri","Segoe UI","Nirmala UI","Noto Sans Bengali",Arial,sans-serif;
+  --bgh-font-body:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Segoe UI","Inter",Arial,sans-serif;
   --bgh-font-bangla:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Segoe UI",Arial,sans-serif;
   --bgh-font-latin:"Inter","Segoe UI",Arial,sans-serif;
   --navy:var(--bgh-primary);
@@ -282,7 +282,7 @@ html body :where(button:disabled,input:disabled,textarea:disabled,select:disable
   html body :where(p,li,td,th,label,legend){font-size:15px!important;line-height:1.65}
   html body :where(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important;min-height:46px}
   html body :where(button,.btn,.primary-btn,.secondary-btn,.save-btn,.add-btn,.view-btn,.quick-btn){min-height:44px}
-  html body :where(.muted,.meta,.subtitle,.sub,.card-sub,.field-help,.help-text,.support-ticket-meta,.review-muted){font-size:13px!important;line-height:1.55}
+  html body :where(.muted,.meta,.subtitle,.sub,.card-sub,.field-help,.help-text,.support-ticket-meta,.review-muted){font-size:14px!important;line-height:1.55}
 }
 @media(prefers-reduced-motion:reduce){
   html body *,html body *::before,html body *::after{
@@ -292,3 +292,7 @@ html body :where(button:disabled,input:disabled,textarea:disabled,select:disable
     transition-duration:.01ms!important;
   }
 }
+
+/* Latin text gets the Latin family; Bengali keeps the Bangla-first system stack. */
+html :lang(en){font-family:var(--bgh-font-latin)}
+html :lang(en) :where(button,input,textarea,select){font-family:var(--bgh-font-latin)}
