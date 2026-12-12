@@ -101,24 +101,28 @@ This release adds no database migration and does not alter orders, customers, in
 
 ## C. Search engines and sharing
 
-### Current audit findings
+### Current audit findings and code completed in this branch
 
-- Homepage has a Bengali description and a distinct title.
-- Sampled public pages have distinct page titles; descriptions are not consistently present in the sample.
-- Current sitemap.xml has seven static URLs and does not include live product URLs.
-- robots.txt allows public crawling, disallows Admin/API paths, and points at the onrender.com sitemap.
-- Admin Product SEO Manager exists.
-- This audit did not verify canonical tags, product JSON-LD, Organization schema, Open Graph/Twitter product image tags, structured-data validity, or Google Search Console indexing.
+- Homepage has a Bengali description and distinct title.
+- Added crawlable product routes at `/product/:id`. Each route reads the active product from the database and renders a unique title, description, canonical URL, Open Graph/Twitter metadata and Schema.org Product/Offer JSON-LD from current name, description, price, stock and image data. It does not invent ratings/reviews.
+- The homepage reads `/product/:id` and opens that product's existing detail modal; links remain usable by customers and crawlers.
+- Added dynamic `/sitemap.xml`: it lists selected public static pages and published catalogue product URLs with a valid product image.
+- Added dynamic `/robots.txt`: the Sitemap directive follows `APP_BASE_URL`, so it can follow the canonical host after the owner verifies a custom domain and updates that variable.
+- Added live catalogue feed endpoints: `/feeds/google-products.xml` (Google Merchant RSS/XML fields) and `/feeds/facebook-products.csv` (CSV). Both read active, non-archived products and exclude seller products whose marketplace profile is not approved/active. Final discounted price, stock availability, image and product URL are derived from live records.
+- Product feeds intentionally omit brand/condition fields where the database does not provide verified values. Some Merchant Center categories may need those fields before Google accepts every item. No fake product attributes, review counts or stock were created.
+- Added product detail sharing actions: WhatsApp inquiry/order-by-chat is shown only when a business WhatsApp number exists in Admin Settings; Facebook share and native share/copy-link use the canonical product route.
+- Added an Admin-linked Seller Policy draft at `/pages/seller-policy.html`. It is explicitly noindex and marked as a draft with owner/legal placeholders; do not treat it as a current binding policy.
+- Admin Product SEO Manager remains available.
 
-### Required SEO completion
+### Remaining SEO and sharing work
 
-1. Give every indexable page a unique title and meta description based on the real page content.
-2. Build crawlable product URLs before emitting one Product JSON-LD block per actual product page. Use only current database name, description, price, currency, availability, image and genuine review data. Do not create fake rating/review data or claim inventory that is not available.
-3. Add one canonical URL per indexable URL using the verified canonical domain. Keep private Admin and customer-personal pages noindex.
-4. Build sitemap URLs from published pages and real active products; update lastmod from real updated timestamps. Do not list private pages or fabricated product URLs.
-5. Add Organization schema only with verified brand/contact/logo data. Do not add an invented address, legal name, company number or trade licence.
-6. Add Open Graph/Twitter tags for product pages using actual product images. Use correctly sized responsive WebP renditions before claiming a CDN/image optimisation project complete.
-7. Validate with Google's Rich Results Test and Search Console URL Inspection, then submit sitemap. Search engines may take days to recrawl.
+1. Set `APP_BASE_URL` to the verified owner-controlled canonical domain only after DNS, HTTPS and www/root redirect are complete. Until then, canonical URLs remain on the current onrender.com origin.
+2. Give every remaining public informational page its own reviewed description and canonical tag. Keep private Admin and customer-personal pages noindex.
+3. Add Organization schema only after the owner supplies verified legal business name, contact, logo and address. No trade licence, address or company number is invented.
+4. Verify product pages, dynamic sitemap and both feed formats using Google Rich Results Test, Search Console URL Inspection and the destination catalog validator. This external validation has not been run in this branch.
+5. Add reliable `lastmod` only when the product query exposes a trustworthy updated timestamp. The current sitemap intentionally omits made-up lastmod values.
+6. Use correctly sized responsive WebP renditions/CDN delivery before claiming an image-optimisation rollout complete.
+7. Search Console DNS verification and sitemap submission remain owner tasks. Search engines may take days to recrawl.
 
 Google Organization schema: https://developers.google.com/search/docs/appearance/structured-data/organization  
 Google Product structured data: https://developers.google.com/search/docs/appearance/structured-data/product-snippet
@@ -146,7 +150,9 @@ Google's Measurement ID guide: https://support.google.com/analytics/answer/15756
 - No verified Meta Pixel ID, Conversions API access token, consent implementation or server event deduplication was found in the service environment.
 - Keep Pixel/CAPI off until the business owner has reviewed privacy/consent requirements and configured credentials through server-side environment settings. Never expose a CAPI access token in browser code.
 - Build Facebook/Google product feeds only from active, published products and current database price, currency, stock and approved image URL. Exclude hidden, archived, out-of-stock (when required by feed policy) and unpublished products.
-- The app has support/business messaging concepts, but this audit did not verify a live business WhatsApp number or public share links. Do not use a personal number as a merchant contact.
+- Product detail now includes a WhatsApp inquiry link only when the owner-configured business WhatsApp number exists in Admin Settings, plus Facebook share and native share/copy-link controls. The product URL is `/product/:id`.
+- Public product feeds are available at `/feeds/google-products.xml` and `/feeds/facebook-products.csv`. The store owner still needs to register the relevant feed URL in the external merchant/catalog account and review item diagnostics.
+- Do not use a personal number as a merchant contact. The WhatsApp action stays unavailable until an approved business number is configured.
 - Add UTM parameters to campaign URLs only after analytics is configured; record source/medium/campaign without placing personal customer data in URL query strings.
 - Campaign/voucher pages must show genuine availability, eligibility, expiry and terms. Don't publish a discount unless the coupon/discount actually exists and works.
 
@@ -287,9 +293,9 @@ Known existing setting:
 | Repository tree, PROGRESS.md and merged PR history review | PASS |
 | Render service plan/region/deploy and direct env-name audit | PASS |
 | /api/health and /api/health/db source check | PASS |
-| New /healthz code regression test | PASS (99/99 automated tests) |
-| Admin-only launch-checklist route regression test | PASS (99/99 automated tests) |
-| npm test / npm run build on final branch head | PASS (npm test 99/99; build/static validation passed) |
+| New /healthz code regression test | PASS (100/100 automated tests) |
+| Admin-only launch-checklist route regression test | PASS (100/100 automated tests) |
+| npm test / npm run build on final branch head | PASS (npm test 100/100; build/static validation passed) |
 | Live homepage/browser console/external link crawl | NOT TESTED |
 | 360/390/768/1366/1920 live responsive screenshots | NOT TESTED |
 | Customer/seller/admin end-to-end role tests | NOT TESTED |
@@ -299,4 +305,4 @@ Known existing setting:
 | Core Web Vitals before/after and staging load test | NOT TESTED |
 | Real device microphone/voice test | NOT TESTED |
 
-Final head automated checks: PASS — BAZAR GHOR CI run 48985429161, BAZAR GHOR Futuristic CI run 48985429219, and Validate BAZAR GHOR run 48985429183. npm ci found 0 vulnerabilities; 99/99 tests passed; 78 HTML pages and 111 JavaScript files/inline scripts passed static validation. These checks do not replace real-device, customer-role, payment-sandbox, backup-restore or load tests. Keep the PR unmerged until the responsible adult site owner completes the account-dependent/legal/device checks.
+Final verified code checks before this documentation refresh: PASS — BAZAR GHOR CI run 48986554583, BAZAR GHOR Futuristic CI run 48986554804, and Validate BAZAR GHOR run 48986554622. npm ci found 0 vulnerabilities; 100/100 tests passed; 79 HTML pages and 111 JavaScript files/inline scripts passed static validation. These checks do not replace real-device, customer-role, payment-sandbox, backup-restore or load tests. Keep the PR unmerged until the responsible adult site owner completes the account-dependent/legal/device checks.
