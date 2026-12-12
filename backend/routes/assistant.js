@@ -268,9 +268,14 @@ function classifyWebsiteIntent(message){
  if(/(বাজার ঘর|bazar\s+gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|সাইট|site|প্ল্যাটফর্ম|অনলাইন শপ|অনলাইন দোকান|এখানে|এখানকার|আপনারা|আপনাদের|তোমাদের|আমাদের|here|your store|your shop|this store|this shop|what can i do|what do you offer|what features|what services|tell me about|about this|website name|name of (this )?(site|website)|কী কী সুবিধা|কি কি সুবিধা|কী কী আছে|কি কি আছে|কি করা যায়|কী করা যায়|কাজ কী|কাজ কি|সেবা|ফিচার|বৈশিষ্ট্য|আমাদের সম্পর্কে|তোমাদের সম্পর্কে|আপনাদের সম্পর্কে|নাম কী|নাম কি)/i.test(t))return"overview";
  return"";
 }
+function isConversationalGreeting(message){
+ const value=normalizeWebsiteQuestion(message);
+ return /^(hi|hello|hey|হাই|হ্যালো|হেলো|আসসালামু(?: আলাইকুম)?|সালাম|good morning|good afternoon|good evening)(?:\s+(how are you|how do you do|কেমন আছো|কেমন আছেন|কী খবর|কি খবর|ভালো আছো|ভালো আছেন))?[.!?,।\s]*$/i.test(value);
+}
 function contextualizeAssistantQuestion(input){
  const current=String(input&&input.message||"").trim();
  if(!current)return current;
+ if(isConversationalGreeting(current))return current;
  const normalized=normalizeWebsiteQuestion(current),words=normalized.split(/\s+/).filter(Boolean);
  const isFollowUp=words.length<=5||/^(দাম|দাম কত|কত|এটা|ওটা|সেটা|এইটা|ওইটা|তারপর|আর|আরও|কোনটা|কেমন|স্টক|price|how much|what about|and|also|it|that|this)(\s|$)/i.test(normalized);
  if(!isFollowUp)return current;
@@ -376,6 +381,17 @@ function buildWebsiteKnowledgeReply(message,data,language){
   return{text:text,coupons:coupons,unanswered:false};
  }
 
+ if(intent==="stats"){
+  const total=Number.isFinite(Number(d.productCount))?Number(d.productCount):null;
+  const inStock=Number.isFinite(Number(d.inStockProductCount))?Number(d.inStockProductCount):null;
+  const categoryCount=Number.isFinite(Number(d.categoryCount))?Number(d.categoryCount):categories.length;
+  if(total===null)return{text:en
+   ?"I could not retrieve the live product count right now. You can browse the current catalogue here: /pages/shop.html"
+   :"এই মুহূর্তে লাইভ পণ্যের মোট সংখ্যা আনতে পারিনি। বর্তমান পণ্যের তালিকা এখানে দেখুন: /pages/shop.html",unanswered:true};
+  return{text:en
+   ?"BAZAR GHOR currently has "+total.toLocaleString("en-US")+" active published products across "+categoryCount.toLocaleString("en-US")+" active categories"+(inStock===null?"":". "+inStock.toLocaleString("en-US")+" are currently in stock")+". The catalogue changes as products are approved, published or updated. Browse: /pages/shop.html"
+   :"BAZAR GHOR-এ বর্তমানে "+total.toLocaleString("bn-BD")+"টি সক্রিয় ও প্রকাশিত পণ্য এবং "+categoryCount.toLocaleString("bn-BD")+"টি সক্রিয় ক্যাটাগরি আছে"+(inStock===null?"":"। এর মধ্যে "+inStock.toLocaleString("bn-BD")+"টি পণ্য বর্তমানে স্টকে আছে")+"। নতুন পণ্য প্রকাশ বা আপডেট হলে সংখ্যা পরিবর্তন হবে। সব পণ্য দেখুন: /pages/shop.html",unanswered:false};
+ }
  if(intent==="categories"){
   const categoryText=categories.length?categories.join(", "):(en?"the live categories will appear on the Categories page":"লাইভ ক্যাটাগরিগুলো ক্যাটাগরি পেজে দেখা যাবে");
   return{text:en
