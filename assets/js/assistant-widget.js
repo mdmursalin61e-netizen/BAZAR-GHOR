@@ -370,8 +370,8 @@
   button.classList.toggle("is-live",liveMode);
   button.classList.toggle("is-speaking",isSpeaking);
   const strong=button.querySelector("strong"),small=button.querySelector("small");
-  if(strong)strong.textContent=isSpeaking?"উত্তর বলছি…":(liveMode?"কথা বন্ধ করুন":"সরাসরি কথা বলুন");
-  if(small)small.textContent=isSpeaking?"উত্তরটি নিচের চ্যাটেও লেখা আছে":(voiceProcessing?"আপনার প্রশ্নের উত্তর তৈরি হচ্ছে…":(liveMode?"শুনছি—বাংলায় বলুন, আমি উত্তরও লিখে দেখাব":"কথা বলুন, লেখা ও কণ্ঠ—দুইভাবেই উত্তর পাবেন"));
+  if(strong)strong.textContent=isSpeaking?"থামিয়ে প্রশ্ন করুন":(liveMode?"কথা বন্ধ করুন":"সরাসরি কথা বলুন");
+  if(small)small.textContent=isSpeaking?"এখানে চাপ দিয়ে উত্তর থামান, তারপর নতুন প্রশ্ন বলুন":(voiceProcessing?"আপনার প্রশ্নের উত্তর তৈরি হচ্ছে…":(liveMode?"শুনছি—স্বাভাবিকভাবে বলুন, ছোট বিরতি নিতে পারেন":"কথা বলুন, লেখা ও কণ্ঠ—দুইভাবেই উত্তর পাবেন"));
   button.setAttribute("aria-pressed",String(liveMode));
   button.setAttribute("aria-label",liveMode?"লাইভ কথোপকথন বন্ধ করুন":"সরাসরি ভয়েস কথোপকথন শুরু করুন");
  }
@@ -391,6 +391,19 @@
   if(!panelOpen)togglePanel(true);
   liveMode=true;voiceProcessing=false;voiceBuffer="";liveDraftNode=null;updateLiveButton();
   $("bghAssistantMicInfo").textContent="মাইক্রোফোন অনুমতি দিন, তারপর স্বাভাবিকভাবে বাংলায় বলুন।";
+  startRecognition();
+ }
+ function interruptAssistantSpeech(){
+  if(!liveMode){startLiveConversation();return;}
+  if(!isSpeaking){voiceProcessing=false;startRecognition();return;}
+  stopSpeaking();
+  voiceProcessing=false;
+  voiceBuffer="";
+  if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
+  if(liveDraftNode){liveDraftNode.classList.remove("is-draft");if(!liveDraftNode.textContent.trim())liveDraftNode.remove();liveDraftNode=null;}
+  const info=$("bghAssistantMicInfo");
+  if(info)info.textContent="Alexa থেমেছে। এখন আপনার নতুন প্রশ্নটি বলুন…";
+  updateLiveButton();
   startRecognition();
  }
  function stopLiveConversation(){
@@ -447,7 +460,7 @@
      const phrase=voiceBuffer.trim();voiceBuffer="";voiceSilenceTimer=null;if(!phrase||!liveMode)return;
      voiceProcessing=true;$("bghAssistantMicInfo").textContent="আপনার কথা বুঝেছি। উত্তর তৈরি করছি…";
      try{recognition.stop();}catch{}sendMessage(phrase,{fromVoice:true});
-    },1050);
+    },1800);
    }
   };
   recognition.onerror=function(event){
@@ -510,6 +523,7 @@
   $("bghAssistantFab").addEventListener("click",function(){togglePanel();});
   $("bghAssistantClose").addEventListener("click",function(){togglePanel(false);});
   $("bghAssistantForm").addEventListener("submit",function(event){event.preventDefault();sendMessage($("bghAssistantInput").value);});
+  $("bghAssistantInput").addEventListener("input",function(){if(isSpeaking&&this.value.trim())stopSpeaking();});
   $("bghAssistantInput").addEventListener("keydown",function(event){
    if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage($("bghAssistantInput").value);}
   });
@@ -530,9 +544,15 @@
    $("bghAssistantSpeaker").textContent=speakerOn?"🔊":"🔇";if(!speakerOn)stopSpeaking();
   });
   $("bghAssistantStop").addEventListener("click",function(){stopLiveConversation();stopSpeaking();});
+  $("bghAssistantVoiceTest").addEventListener("click",function(){
+   if(!speakerOn){speakerOn=true;$("bghAssistantSpeaker").setAttribute("aria-pressed","true");$("bghAssistantSpeaker").textContent="🔊";}
+   const sample=language==="en"?"Hello! I am Alexa, the BAZAR GHOR assistant. How can I help you?":"হ্যালো! আমি Alexa, বাজার ঘরের AI সহকারী। আপনাকে কীভাবে সাহায্য করতে পারি?";
+   speakReply(sample);
+  });
+
   $("bghAssistantHuman").addEventListener("click",renderHandoffForm);
-  $("bghAssistantLive").addEventListener("click",function(){if(liveMode)stopLiveConversation();else startLiveConversation();});
-  $("bghAssistantMic").addEventListener("click",function(){if(liveMode)stopLiveConversation();else startLiveConversation();});
+  $("bghAssistantLive").addEventListener("click",function(){if(liveMode&&isSpeaking){interruptAssistantSpeech();return;}if(liveMode)stopLiveConversation();else startLiveConversation();});
+  $("bghAssistantMic").addEventListener("click",function(){if(liveMode&&isSpeaking){interruptAssistantSpeech();return;}if(liveMode)stopLiveConversation();else startLiveConversation();});
  }
  async function boot(){
   // Keep the assistant out of the way of checkout and visible product action buttons.
@@ -544,7 +564,7 @@
   }catch{return;}
   if(!result||!result.success||!result.enabled)return;
   config=result;
-   if(config.greeting==="আসসালামু আলাইকুম! আমি বাজার ঘরের সহকারী। কীভাবে সাহায্য করতে পারি?")config.greeting="আসসালামু আলাইকুম! আমি বাজার ঘরের AI সহকারী। যা জানতে ইচ্ছে করে, স্বাভাবিকভাবে বলুন—আমি সহজ করে বুঝিয়ে সাহায্য করব।";
+   if(/বাজার ঘরের AI সহকারী|বাজার ঘরের সহকারী/.test(config.greeting||""))config.greeting="হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।";
    sessionId=safeSession();
   // Build the widget DOM before writing to any of its child elements.
   const root=createRoot();
@@ -559,9 +579,13 @@
   if(tokenPresent){$("bghAssistantHuman").textContent="মানুষের সঙ্গে কথা বলুন · Support Ticket";}
   keyButtonsObserver();
   if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){
-   if(!config.voiceEnabled||(!config.premiumVoiceAvailable&&!selectBanglaVoice()))$("bghAssistantMic").hidden=true;
-   else if(window.SpeechRecognition||window.webkitSpeechRecognition)$("bghAssistantMic").hidden=false;
+   if(config.voiceEnabled&&language==="bn")selectBanglaVoice().then(function(voice){
+    if(voice&&$("bghAssistantMicInfo"))$("bghAssistantMicInfo").textContent="নারী বাংলা কণ্ঠ প্রস্তুত: "+voice.name;
+   });
   };
+  if(config.voiceEnabled)selectBanglaVoice().then(function(voice){
+   if($("bghAssistantMicInfo"))$("bghAssistantMicInfo").textContent=voice?"নারী বাংলা কণ্ঠ প্রস্তুত: "+voice.name:"এই ডিভাইসে নারী বাংলা কণ্ঠ শনাক্ত হয়নি। পুরুষ কণ্ঠ ব্যবহার করা হবে না।";
+  });
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
  else boot();
