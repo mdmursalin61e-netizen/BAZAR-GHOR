@@ -162,7 +162,19 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-form10-2"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-form10-2"));
-    assert.match(worker, /bazar-ghor-pwa-v68-form10-boot-fix/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-form10-3"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-form10-3"));
+    assert.match(worker, /bazar-ghor-pwa-v69-fab-visible/);
+});
+
+
+test("assistant launcher stays visible unless a purchase control overlaps its position", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const start = widget.indexOf("function keyButtonsObserver()");
+    const end = widget.indexOf("function setupEvents(", start);
+    const observer = widget.slice(start, end);
+    assert.ok(observer.includes("getBoundingClientRect()"));
+    assert.ok(observer.includes("targetRect.right>fabRect.left-padding"));
+    assert.ok(observer.includes('fab.style.visibility=overlaps?"hidden":"visible"'));
+    assert.ok(!observer.includes("fab.hidden=visible"));
 });
