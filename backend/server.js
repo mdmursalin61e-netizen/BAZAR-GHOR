@@ -1788,6 +1788,24 @@ app.get('/pages/:fileName', (req, res, next) => {
     });
 });
 
+// Apply the shared visual system to legacy/public HTML pages that do not
+// use the dedicated customer or Admin page renderers above. Access guards
+// remain earlier in the middleware chain and are not weakened by this route.
+app.get('/pages/:fileName', (req, res, next) => {
+    const fileName = path.basename(String(req.params.fileName || '')).toLowerCase();
+    if (!fileName.endsWith('.html')) return next();
+
+    const pagePath = path.join(__dirname, '..', 'pages', fileName);
+    fs.readFile(pagePath, 'utf8', (error, html) => {
+        if (error) {
+            if (error.code === 'ENOENT') return next();
+            return next(error);
+        }
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.type('html').send(injectBazarGhorPremiumDesignSystem(html));
+    });
+});
+
 // Public HTML pages
 app.use("/pages", express.static(path.join(__dirname, "..", "pages"), {
     index: false,
