@@ -86,7 +86,9 @@
 - Order success panel and tracking link appear only after the existing `/api/orders` endpoint succeeds; order number comes from its response.
 - Admin Orders compares IDs from successive successful active-order API responses; initial load and archived/hidden views do not trigger false alerts.
 - Added v64 PWA cache assets and source-contract tests. No database writes/migrations, data deletion, image deletion, secrets, dependencies or payment-flow edits.
-- PASS (source contracts): finite transform/opacity motion, reduced-motion/Save-Data/low-end/slow-frame/scroll guards, post-save cart hook, confirmed-order panel, API-backed Admin new-order check and v64 PWA assets.
+- PASS: all three GitHub Actions workflows on exact head `e244e73` completed successfully. Source contracts also cover finite transform/opacity motion, reduced-motion/Save-Data/low-end/slow-frame/scroll guards, post-save cart hook, confirmed-order panel, API-backed Admin new-order check and v64 PWA assets.
 - NOT TESTED: live browser animation, physical phones, throttled mobile before/after FPS and tap/scroll latency, requested five widths, live reduced-motion runtime and COD/bKash/Nagad end-to-end. CI is not device performance testing.
 - No numeric before/after claim is made because no throttled browser/device trace was captured.
 - Deploy only after manual performance and order/payment QA; verify Render main is live and PWA cache v64 activates. Roll back by reverting the merge or redeploying prior main; no database rollback is needed.
+
+- VERIFIED on exact head `e244e734c636bf202c4f9d4b2c0d2cb946b0a4a3`: BAZAR GHOR Futuristic CI (run 48924239209), BAZAR GHOR CI (run 48924239232) and Validate BAZAR GHOR (run 48924239237) all completed successfully. Install, npm test, build/static validation, formatting and PWA manifest checks passed.

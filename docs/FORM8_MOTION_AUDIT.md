@@ -27,14 +27,14 @@ Branch: `feature/light-micro-animations-form8`
 
 | Area | Status | Notes |
 |---|---|---|
-| Shared motion timings | PASS (source) | 220–520 ms timing tokens. |
+| Shared motion timings | PASS (source) | 220–520 ms tokens; homepage product skeletons receive a one-shot opacity-only fade. |
 | Transform/opacity-only effects | PASS (source) | New keyframes and WAAPI animate only transform/opacity. |
 | Reduced-motion / Save-Data | PASS (source) | Explicit opt-out and Save-Data guards. |
 | Low-end / slow-frame / scroll | PASS (source) | Memory/core thresholds, finite frame sample, Long Task proxy and scroll guard. |
 | Cart action independence | PASS (source) | Motion called after save/render; failures are caught. |
 | Confirmed order success panel | PASS (source) | Appears only after order API success. |
 | Admin new-order toast | PASS (source) | Compares returned active-order IDs. |
-| GitHub Actions | PENDING | Exact-head results recorded after completion. |
+| GitHub Actions | PASS | Exact head `e244e73`: all three workflows completed successfully (runs 48924239209, 48924239232 and 48924239237). |
 | Widths 360/390/768/1366/1920 | NOT TESTED | Requires browser preview. |
 | Throttled mobile before/after | NOT TESTED | No device/browser profiler available. |
 | COD/bKash/Nagad/device regression | NOT TESTED | Manual end-to-end QA required. |

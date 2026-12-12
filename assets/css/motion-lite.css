@@ -13,7 +13,7 @@ button[data-add]:active,.detail-add-btn:active,.bgh-sticky-add:active,.market-ch
 @keyframes bgh-heart-pop{0%{transform:scale(1);opacity:1}45%{transform:scale(1.28) rotate(-7deg);opacity:1}100%{transform:scale(1);opacity:1}}
 .bgh-motion-quantity{animation:bgh-quantity-slide 240ms ease-out 1 both}
 @keyframes bgh-quantity-slide{0%{transform:translateY(5px);opacity:.35}100%{transform:translateY(0);opacity:1}}
-.bgh-motion-skeleton{animation:bgh-skeleton-fade 540ms ease-in-out 1 both}
+.product-skeleton,.bgh-motion-skeleton{animation:bgh-skeleton-fade 540ms ease-in-out 1 both}
 @keyframes bgh-skeleton-fade{0%{opacity:.52}100%{opacity:1}}
 .bgh-order-success-panel{padding:24px 12px;text-align:center}
 .bgh-order-success-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:#e7f6ed;color:#17643d;font-size:32px;font-weight:900;animation:bgh-success-check 380ms var(--bgh-motion-ease) 1 both}
