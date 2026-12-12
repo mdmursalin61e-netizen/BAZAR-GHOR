@@ -58,7 +58,10 @@
    try{
     if(!element||typeof element.animate!=="function"){wait(options.duration||300).then(resolve);return;}
     const animation=element.animate(frames,options);
-    animation.finished.then(resolve).catch(resolve);
+    animation.finished.then(function(){
+     try{animation.cancel();}catch{}
+     resolve();
+    }).catch(function(){resolve();});
    }catch(error){wait(options.duration||300).then(resolve);}
   });
  }
