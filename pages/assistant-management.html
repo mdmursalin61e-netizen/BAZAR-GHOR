@@ -168,7 +168,7 @@
   return data;
  }
  function status(message,error){$("asstGlobalStatus").textContent=message;$("asstGlobalStatus").style.color=error?"#a43728":"#17603e";}
- function setValue(id,value){$(id).value=value==null?"":String(value);}
+ function setValue(id,value){const node=$(id);if(!node)return;if("value" in node)node.value=value==null?"":String(value);else node.textContent=value==null?"":String(value);}
  function check(id,value){$(id).checked=Boolean(value);}
  function statusPill(name,ready){const span=document.createElement("span");span.className="asst-state "+(ready?"ok":"off");span.textContent=name+": "+(ready?"Configured":"Not configured");return span;}
  function renderProviders(data){
