@@ -135,6 +135,7 @@ function sanitizeConfig(input){
  c.premium_voice_enabled=source.premium_voice_enabled===true;
  c.provider=sanitizeProvider(source.provider);
  c.model=cleanText(source.model||DEFAULT_CONFIG.model,100).replace(/[^A-Za-z0-9._:-]/g,"")||DEFAULT_CONFIG.model;
+ if(!/^(gpt-|o[1-9])/i.test(c.model))c.model=DEFAULT_CONFIG.model;
  c.voice_name=VOICES.has(source.voice_name)?source.voice_name:DEFAULT_CONFIG.voice_name;
  c.voice_rate=Math.max(-20,Math.min(20,Number(source.voice_rate)||0));
  c.voice_pitch=Math.max(-10,Math.min(10,Number(source.voice_pitch)||0));
