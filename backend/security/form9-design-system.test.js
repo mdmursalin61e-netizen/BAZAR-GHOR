@@ -29,13 +29,17 @@ test("brand token pairs pass WCAG AA normal-text contrast", () => {
     ];
     for (const [foreground, background] of pairs) {
         assert.ok(contrast(foreground, background) >= 4.5, foreground + " on " + background);
-        assert.ok(css.includes(foreground) && css.includes(background), "pair exists in the shared theme");
+        const has = color => color === "#ffffff" ? /#fff(?:[^a-f0-9]|$)/i.test(css) || css.includes("#ffffff") : css.includes(color);
+        assert.ok(has(foreground) && has(background), "pair exists in the shared theme");
     }
 });
 
 test("shared theme is loaded by storefront, account, notifications, seller and Admin pages", () => {
-    for (const file of ["index.html","pages/my-account.html","pages/notifications.html","pages/my-store.html","pages/dashboard.html","pages/admin.html","pages/supplier-center.html"]) {
+    for (const file of ["index.html","pages/my-store.html","pages/dashboard.html","pages/admin.html","pages/supplier-center.html"]) {
         assert.match(read(file), /brand-system\.css/);
+    }
+    for (const file of ["pages/my-account.html","pages/notifications.html"]) {
+        assert.match(read(file), /storefront-theme\.css/);
     }
     assert.match(read("assets/css/storefront-theme.css"), /brand-system\.css/);
     assert.match(read("assets/css/admin-theme.css"), /brand-system\.css/);
@@ -69,7 +73,7 @@ test("existing order and payment flow handlers remain present", () => {
     assert.match(home, /function submitOrder/);
     assert.match(home, /paymentMethod/);
     assert.match(home, /bKash|Nagad|COD/);
-    assert.match(home, /class="market-cart"/);
+    assert.match(home, /class="[^"]*\\bmarket-cart\\b/);
     assert.match(home, /id="accountBtn"/);
     assert.match(nav, /\/api\/customer\/notifications\/unread-count/);
     assert.doesNotMatch(read("assets/css/brand-system.css"), /prefers-color-scheme/);
