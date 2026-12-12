@@ -1744,7 +1744,7 @@ app.use("/pages", (req, res, next) => {
 });
 
 function injectBazarGhorAdminBrandSystem(html) {
-    if (html.includes('id="bgh-brand-system-css"')) return html;
+    if (html.includes('/assets/css/brand-system.css')) return html;
     const link = '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form9-1">';
     const headIndex = html.toLowerCase().lastIndexOf('</head>');
     if (headIndex >= 0) html = html.slice(0, headIndex) + link + '\n' + html.slice(headIndex);
