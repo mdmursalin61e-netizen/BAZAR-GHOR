@@ -165,6 +165,13 @@ function createAssistantRouters(deps){
   )`;
   await sql`INSERT INTO app_settings(key,value,updated_at) VALUES('assistant_config_json',${JSON.stringify(DEFAULT_CONFIG)},NOW()) ON CONFLICT(key) DO NOTHING`;
   await sql`INSERT INTO app_settings(key,value,updated_at) VALUES('assistant_faqs_json',${JSON.stringify(DEFAULT_FAQS)},NOW()) ON CONFLICT(key) DO NOTHING`;
+  if(!global.__BGH_ASSISTANT_RETENTION_TIMER){
+   global.__BGH_ASSISTANT_RETENTION_TIMER=setInterval(async function(){
+    try{const current=await readSettings();await cleanupLogs(current.config.retention_days);}
+    catch(error){console.error("Assistant retention cleanup failed:",error.message);}
+   },24*60*60*1000);
+   if(global.__BGH_ASSISTANT_RETENTION_TIMER.unref)global.__BGH_ASSISTANT_RETENTION_TIMER.unref();
+  }
  }
 
  async function readSettings(){
@@ -532,6 +539,15 @@ function systemPrompt(data,config,language){
    await respond(fakeReq,fakeRes,input);
    return res.json({success:true,reply:fakeRes.body&&fakeRes.body.reply||"No reply."});
   }catch(error){console.error("Assistant Admin test error:",error.message);return res.status(500).json({success:false,message:"Test failed."});}
+ });
+ adminRouter.get("/conversations",async function(req,res){
+  try{
+   const requested=Number(req.query&&req.query.limit||60),limit=Number.isFinite(requested)?Math.max(1,Math.min(100,Math.floor(requested))):60;
+   const rows=await sql`SELECT id,session_id,customer_id,user_message,assistant_message,is_unanswered,is_handoff,handoff_ticket_number,helpful,created_at
+    FROM assistant_conversations ORDER BY created_at DESC,id DESC LIMIT ${limit}`;
+   res.setHeader("Cache-Control","no-store");
+   return res.json({success:true,conversations:rows});
+  }catch(error){console.error("Assistant conversation log error:",error.message);return res.status(500).json({success:false,message:"Conversation log load হয়নি।"});}
  });
  adminRouter.get("/analytics",async function(req,res){
   try{
