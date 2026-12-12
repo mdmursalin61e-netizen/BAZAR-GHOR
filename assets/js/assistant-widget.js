@@ -238,8 +238,11 @@
    voice=localized.find(function(item){return item.default;})||localized[0]||null;
   }
   if(!voice){
-   voice=voices.find(function(item){return item.default&&!MALE_VOICE_NAMES.test(String((item.name||"")+" "+(item.voiceURI||""));})||
-    voices.find(function(item){return !MALE_VOICE_NAMES.test(String((item.name||"")+" "+(item.voiceURI||""));})||null;
+   const isNotKnownMale=function(item){
+    return !MALE_VOICE_NAMES.test(String((item.name||"")+" "+(item.voiceURI||"")));
+   };
+   voice=voices.find(function(item){return item.default&&isNotKnownMale(item);})||
+    voices.find(isNotKnownMale)||null;
   }
   const utterance=new SpeechSynthesisUtterance(String(text).slice(0,6000));
   utterance.lang=language==="en"?"en-US":"bn-BD";
