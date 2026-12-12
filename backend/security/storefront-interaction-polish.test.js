@@ -70,9 +70,9 @@ test("bag animation builds an opening bag and flies it toward the cart target",a
  class FakeElement{
   constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.parentNode=null;this.style={};this.dataset={};this.attributes={};this.className="";this.isConnected=false;this.currentSrc="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";this.src=this.currentSrc;}
   get classList(){const self=this;return{
-   add(...names){const set=new Set(self.className.split(/\\s+/).filter(Boolean));names.forEach(n=>set.add(n));self.className=[...set].join(" ");},
-   remove(...names){const set=new Set(self.className.split(/\\s+/).filter(Boolean));names.forEach(n=>set.delete(n));self.className=[...set].join(" ");},
-   contains(name){return self.className.split(/\\s+/).includes(name);}
+   add(...names){const set=new Set(self.className.split(/\s+/).filter(Boolean));names.forEach(n=>set.add(n));self.className=[...set].join(" ");},
+   remove(...names){const set=new Set(self.className.split(/\s+/).filter(Boolean));names.forEach(n=>set.delete(n));self.className=[...set].join(" ");},
+   contains(name){return self.className.split(/\s+/).includes(name);}
   };}
   appendChild(child){child.parentNode=this;child.isConnected=true;this.children.push(child);return child;}
   append(...children){children.forEach(child=>this.appendChild(child));}
