@@ -40,7 +40,7 @@
 }
 .bgh-pack-handle.is-hidden{opacity:0}
 .bgh-pack-brand{
- position:absolute;z-index:5;left:50%;top:78px;display:flex;flex-direction:column;align-items:center;gap:3px;
+ position:absolute;z-index:5;left:50%;top:114px;display:flex;flex-direction:column;align-items:center;gap:3px;
  transform:translateX(-50%);color:#fff;text-align:center;white-space:nowrap;
  text-shadow:0 1px 3px rgba(0,0,0,.38);
 }
@@ -83,7 +83,7 @@
  .bgh-pack-handle{left:47px;width:56px;height:46px;border-width:7px}
  .bgh-pack-body{left:6px;right:6px;top:36px;border-radius:15px 15px 23px 23px}
  .bgh-pack-rim{left:11px;right:11px;top:32px;height:17px}
- .bgh-pack-brand{top:64px}
+ .bgh-pack-brand{top:99px}
  .bgh-pack-mark{width:38px;height:38px;font-size:22px;border-radius:13px}
  .bgh-pack-name{font-size:8px}
  .bgh-pack-tag{font-size:8px}
