@@ -13,6 +13,7 @@
  let liveMode=false,recognitionActive=false,voiceProcessing=false,voiceBuffer="";
  let liveDraftNode=null,isSpeaking=false,speechVersion=0;
  let voiceSilenceTimer=null,voiceRestartTimer=null,finishCurrentSpeech=null,promptTimer=null;
+ let lastFabTouchActivation=0;
  function token(){try{return localStorage.getItem(TOKEN_KEY)||"";}catch{return "";}}
  function uuid(){
   if(window.crypto&&typeof window.crypto.randomUUID==="function")return window.crypto.randomUUID();
@@ -201,7 +202,9 @@
      }
     }catch(error){console.warn("Premium Bangla voice fallback:",error.message);}
    }
-   if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined")return;
+   if(!window.speechSynthesis||typeof SpeechSynthesisUtterance==="undefined"){
+    const info=$("bghAssistantMicInfo");if(info)info.textContent="এই ব্রাউজারে কণ্ঠে উত্তর দেওয়ার সুবিধা নেই। লেখা উত্তর দেখা যাবে।";return;
+   }
    const utterance=new SpeechSynthesisUtterance(text);
    utterance.lang=language==="en"?"en-US":"bn-BD";
    const voice=language==="en"?await selectEnglishVoice():await selectBanglaVoice();
@@ -219,7 +222,7 @@
     let finished=false;
     const finish=function(){if(finished)return;finished=true;if(finishCurrentSpeech===finish)finishCurrentSpeech=null;resolve();};
     finishCurrentSpeech=finish;utterance.onend=finish;utterance.onerror=finish;
-    try{window.speechSynthesis.speak(utterance);}catch{finish();}
+    try{window.speechSynthesis.resume();window.speechSynthesis.speak(utterance);}catch{finish();}
    });
   }finally{
    if(thisSpeechVersion===speechVersion){
@@ -520,7 +523,17 @@
   }
  }
  function setupEvents(root){
-  $("bghAssistantFab").addEventListener("click",function(){togglePanel();});
+  const fab=$("bghAssistantFab");
+  if(window.PointerEvent){
+   fab.addEventListener("pointerup",function(event){
+    if(event.pointerType!=="touch"&&event.pointerType!=="pen")return;
+    event.preventDefault();lastFabTouchActivation=Date.now();togglePanel();
+   });
+   fab.addEventListener("click",function(event){
+    if(Date.now()-lastFabTouchActivation<900){event.preventDefault();return;}
+    togglePanel();
+   });
+  }else fab.addEventListener("click",function(){togglePanel();});
   $("bghAssistantClose").addEventListener("click",function(){togglePanel(false);});
   $("bghAssistantForm").addEventListener("submit",function(event){event.preventDefault();sendMessage($("bghAssistantInput").value);});
   $("bghAssistantInput").addEventListener("input",function(){if(isSpeaking&&this.value.trim())stopSpeaking();});
