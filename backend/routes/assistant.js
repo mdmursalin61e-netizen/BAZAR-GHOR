@@ -237,6 +237,7 @@ function isWebsiteQuestion(message){
 }
 function classifyWebsiteIntent(message){
  const t=normalizeWebsiteQuestion(message);
+ if(/(কুপন|coupon|promo|promotion|discount|ছাড়|ডিসকাউন্ট|voucher|ভাউচার|promo code|discount code|coupon code|promotional code)/i.test(t))return"coupon";
  if(/(রিটার্ন|return|refund|রিফান্ড|ফেরত|বদল|ক্ষতিগ্রস্ত|ভুল পণ্য|নষ্ট পণ্য|damaged|wrong item|broken item)/i.test(t))return"returns";
  if(/(অর্ডার.*(কোথায়|অবস্থা|স্ট্যাটাস)|আমার অর্ডার|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার|where.*(order|parcel|package)|my order)/i.test(t))return"tracking";
  if(/(ডেলিভারি|delivery|shipping|কুরিয়ার|কুরিয়ার|পার্সেল|পৌঁছ|পৌছ|ভাড়া|ভাড়া|চার্জ|কবে পাব|delivery time|shipping fee|delivery fee|courier)/i.test(t))return"delivery";
