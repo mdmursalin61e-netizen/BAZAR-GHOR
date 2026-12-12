@@ -231,9 +231,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-reliability-1"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-reliability-1"));
-    assert.match(worker, /bazar-ghor-pwa-v80-alexa-reliability/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-voice-screen-2"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-voice-screen-2"));
+    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
 });
 
 
@@ -263,7 +263,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v80-alexa-reliability/);
+    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -481,7 +481,7 @@ test("browser voice prefers a named female voice and keeps speech audible with a
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /const MALE_VOICE_NAMES/);
     assert.match(widget, /if\(!voice\)/);
-    assert.match(widget, /নারী বাংলা কণ্ঠ শনাক্ত হয়নি/);
+    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
     assert.match(widget, /utterance\.voice=voice/);
     assert.match(widget, /bghAssistantVoiceTest/);
     assert.match(widget, /নারী কণ্ঠ পরীক্ষা করুন/);
@@ -504,9 +504,9 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-reliability-1/);
-    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-reliability-1/);
-    assert.match(worker, /bazar-ghor-pwa-v80-alexa-reliability/);
+    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-voice-screen-2/);
+    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-voice-screen-2/);
+    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
 });
 
 
@@ -555,4 +555,42 @@ test("Alexa retries transient configuration failures and loads earlier on mobile
     assert.match(widget, /Assistant config request failed/);
     assert.match(loader, /max-width: 700px/);
     assert.match(loader, /setTimeout\(loadAssistant,180\)/);
+});
+
+
+test("Alexa live call can be minimized, restored and kept listening while browsing", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const css = read("assets/css/assistant-widget.css");
+    assert.match(widget, /function minimizeLiveCall\(\)/);
+    assert.match(widget, /function restoreLiveCall\(\)/);
+    assert.match(widget, /function setMicrophoneMuted\(muted\)/);
+    assert.match(widget, /if\(!liveMode\|\|microphoneMuted\|\|!recognition/);
+    assert.match(widget, /bghAssistantDockEnd/);
+    assert.match(css, /\.bgh-asst-dock/);
+    assert.match(css, /::before\{display:none!important;content:none!important\}/);
+});
+
+test("Alexa mute stops microphone recognition and provides a separate end-call action", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /function setMicrophoneMuted\(muted\)/);
+    assert.match(widget, /id=\"bghAssistantMute\"/);
+    assert.match(widget, /id=\"bghAssistantStop\" type=\"button\" aria-label=\"কল শেষ করুন\"/);
+    assert.match(widget, /মাইক মিউট। Alexa আপনার কথা শুনছে না/);
+});
+
+test("Assistant product cards open the real product modal without reloading the homepage", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const index = read("index.html");
+    assert.match(widget, /window\.BazarGhorAssistantActions/);
+    assert.match(widget, /actions\.openProduct\(product\.id\)/);
+    assert.match(index, /window\.BazarGhorAssistantActions = Object\.freeze/);
+    assert.match(index, /openProductModal\(product\.id\)/);
+    assert.match(index, /typeof productId/);
+});
+
+test("Alexa does not use an unverified system voice when a named female voice is unavailable", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
+    assert.match(widget, /utterance\.voice=voice/);
+    assert.doesNotMatch(widget, /utterance\.voice=null/);
 });
