@@ -81,34 +81,27 @@ test("FAQ matcher uses configured questions and keywords", () => {
     assert.equal(assistant.matchFaq("unrelated topic", faqs), null);
 });
 
-test("provider resolver selects a configured provider and matching model automatically", () => {
-    const fallback = assistant.resolveProvider(
-        { provider: "openai", model: "gpt-4o-mini" },
-        { GEMINI_API_KEY: "test-only", GEMINI_MODEL: "" }
-    );
-    assert.equal(fallback.provider, "gemini");
-    assert.equal(fallback.model, "gemini-3.1-flash-lite");
-
-    const anthropic = assistant.resolveProvider(
-        { provider: "anthropic", model: "claude-3-5-haiku-latest" },
-        { ANTHROPIC_API_KEY: "test-only" }
-    );
-    assert.equal(anthropic.provider, "anthropic");
-    assert.equal(anthropic.model, "claude-haiku-4-5-20251001");
-
-    const anthropicOverride = assistant.resolveProvider(
-        { provider: "openai", model: "gpt-4o-mini" },
-        { ANTHROPIC_API_KEY: "test-only", ANTHROPIC_MODEL: "claude-opus-4-8" }
-    );
-    assert.equal(anthropicOverride.model, "claude-opus-4-8");
-
-    const preferred = assistant.resolveProvider(
-        { provider: "openai", model: "gpt-4o-mini" },
-        { OPENAI_API_KEY: "test-only", GEMINI_API_KEY: "test-only" }
-    );
-    assert.equal(preferred.provider, "openai");
-    assert.equal(preferred.model, "gpt-4o-mini");
-    assert.equal(assistant.resolveProvider({ provider: "openai", model: "gpt-4o-mini" }, {}), null);
+test("public mixed-age AI stays disabled until the server approval gate, safeguards and OpenAI credential are present", () => {
+    const config = { provider: "openai", model: "gpt-4o-mini" };
+    assert.equal(assistant.resolveProvider(config, { OPENAI_API_KEY: "test-only" }), null);
+    assert.equal(assistant.resolveProvider(config, { PUBLIC_ASSISTANT_AI_APPROVED: "true" }), null);
+    assert.equal(assistant.resolveProvider(config, {
+        PUBLIC_ASSISTANT_AI_APPROVED: "true",
+        OPENAI_API_KEY: "test-only",
+        OPENAI_MODEL: "gpt-4o-mini"
+    }).provider, "openai");
+    assert.equal(assistant.resolveProvider({ provider: "gemini", model: "gemini-3.1-flash-lite" }, {
+        PUBLIC_ASSISTANT_AI_APPROVED: "true",
+        GEMINI_API_KEY: "test-only"
+    }), null);
+    assert.equal(assistant.resolveProvider({ provider: "anthropic", model: "claude-haiku-4-5-20251001" }, {
+        PUBLIC_ASSISTANT_AI_APPROVED: "true",
+        ANTHROPIC_API_KEY: "test-only"
+    }), null);
+    assert.equal(assistant.resolveProvider(config, {}), null);
+    assert.equal(assistant.sanitizeConfig({ provider: "gemini", model: "gemini-3.1-flash-lite" }).provider, "openai");
+    assert.equal(assistant.modelMatchesProvider("gemini", "gemini-3.1-flash-lite"), false);
+    assert.equal(assistant.providerKey("gemini", { GEMINI_API_KEY: "not-usable" }), "");
 });
 test("website assistant recognises paraphrased questions about the store", () => {
     assert.equal(assistant.classifyWebsiteIntent("এই সাইটে কী কী সুবিধা আছে?"), "overview");
@@ -448,6 +441,15 @@ test("assistant voice settings accept female Bangla voices only", () => {
     assert.match(voiceSelect, /bn-BD-NabanitaNeural/);
     assert.match(voiceSelect, /bn-IN-TanishaaNeural/);
     assert.doesNotMatch(voiceSelect, /Pradeep|Bashkar/);
+});
+
+test("public AI approval is explicitly shown in the assistant admin panel and Gemini is not selectable", () => {
+    const admin = read("pages/assistant-management.html");
+    assert.match(admin, /PUBLIC_ASSISTANT_AI_APPROVED=true/);
+    assert.match(admin, /parent\/guardian consent/);
+    assert.match(admin, /under-18 safety safeguards/);
+    assert.doesNotMatch(admin, /<option value="gemini">/);
+    assert.doesNotMatch(admin, /<option value="anthropic">/);
 });
 
 test("public assistant index includes more customer-facing knowledge but excludes private admin pages", () => {
