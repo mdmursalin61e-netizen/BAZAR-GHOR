@@ -28,27 +28,32 @@ test("clean storefront removes the fixed bottom app navigation and lower promise
     assert.match(css, /\.promise-bar[\s\S]*?display:\s*none\s*!important/);
 });
 
-test("storefront uses one four-item navigation DOM with a 768px responsive switch", () => {
+test("storefront uses one five-item navigation DOM with a 768px responsive switch", () => {
     const html = read("index.html");
     const css = read("assets/css/responsive-nav.css");
     const script = read("assets/js/responsive-primary-nav.js");
     const nav = html.match(/<nav id="bghPrimaryNav"[\s\S]*?<\/nav>/);
     assert.ok(nav, "homepage has one primary navigation");
     assert.equal((html.match(/id="bghPrimaryNav"/g) || []).length, 1);
-    for (const key of ["home", "notifications", "cart", "account"]) {
+    for (const key of ["home", "categories", "cart", "notifications", "account"]) {
         assert.equal((nav[0].match(new RegExp('data-bgh-nav="' + key + '"', "g")) || []).length, 1);
     }
     assert.doesNotMatch(html, /id="mobileAccountBtn"/);
     assert.doesNotMatch(html, /<a class="market-icon-link"/);
     assert.match(css, /max-width:768px/);
-    assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+    assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
     assert.match(css, /min-height:calc\(66px \+ env\(safe-area-inset-bottom\)\)/);
-    assert.match(script, /\/api\/customer\/notifications\/unread-count/);
+    assert.match(css, /\\.market-primary-nav\\{display:none!important\\}/);
+    assert.match(script, /\\/api\\/customer\\/notifications\\/unread-count/);
     assert.match(script, /aria-current/);
     assert.match(script, /bazarGhorCart/);
-    assert.match(html, /accountButton\)accountButton\.addEventListener/);
+    assert.match(script, /categories/);
+    assert.match(script, /createElementNS/);
+    assert.match(html, /accountButton\\)accountButton\\.addEventListener/);
     assert.doesNotMatch(html, /<a class="nav-highlight" href="#home">/);
 });
+
+
 
 
 test("homepage has one static top banner and products immediately after it", () => {
