@@ -81,34 +81,28 @@ test("FAQ matcher uses configured questions and keywords", () => {
     assert.equal(assistant.matchFaq("unrelated topic", faqs), null);
 });
 
-test("provider resolver selects a configured provider and matching model automatically", () => {
-    const fallback = assistant.resolveProvider(
-        { provider: "openai", model: "gpt-4o-mini" },
-        { GEMINI_API_KEY: "test-only", GEMINI_MODEL: "" }
-    );
-    assert.equal(fallback.provider, "gemini");
-    assert.equal(fallback.model, "gemini-3.1-flash-lite");
-
-    const anthropic = assistant.resolveProvider(
-        { provider: "anthropic", model: "claude-3-5-haiku-latest" },
-        { ANTHROPIC_API_KEY: "test-only" }
-    );
-    assert.equal(anthropic.provider, "anthropic");
-    assert.equal(anthropic.model, "claude-haiku-4-5-20251001");
-
-    const anthropicOverride = assistant.resolveProvider(
-        { provider: "openai", model: "gpt-4o-mini" },
-        { ANTHROPIC_API_KEY: "test-only", ANTHROPIC_MODEL: "claude-opus-4-8" }
-    );
-    assert.equal(anthropicOverride.model, "claude-opus-4-8");
-
-    const preferred = assistant.resolveProvider(
-        { provider: "openai", model: "gpt-4o-mini" },
-        { OPENAI_API_KEY: "test-only", GEMINI_API_KEY: "test-only" }
-    );
-    assert.equal(preferred.provider, "openai");
-    assert.equal(preferred.model, "gpt-4o-mini");
-    assert.equal(assistant.resolveProvider({ provider: "openai", model: "gpt-4o-mini" }, {}), null);
+test("public mixed-age AI stays disabled until the server approval gate, safeguards and OpenAI credential are present", () => {
+    const config = { provider: "openai", model: "gpt-4o-mini" };
+    assert.equal(assistant.resolveProvider(config, { OPENAI_API_KEY: "test-only" }), null);
+    assert.equal(assistant.resolveProvider(config, { PUBLIC_ASSISTANT_AI_APPROVED: "true" }), null);
+    assert.equal(assistant.resolveProvider(config, {
+        PUBLIC_ASSISTANT_AI_APPROVED: "true",
+        OPENAI_API_KEY: "test-only",
+        OPENAI_MODEL: "gpt-4o-mini"
+    }).provider, "openai");
+    assert.equal(assistant.resolveProvider({ provider: "gemini", model: "gemini-3.1-flash-lite" }, {
+        PUBLIC_ASSISTANT_AI_APPROVED: "true",
+        GEMINI_API_KEY: "test-only"
+    }), null);
+    assert.equal(assistant.resolveProvider({ provider: "anthropic", model: "claude-haiku-4-5-20251001" }, {
+        PUBLIC_ASSISTANT_AI_APPROVED: "true",
+        ANTHROPIC_API_KEY: "test-only"
+    }), null);
+    assert.equal(assistant.resolveProvider(config, {}), null);
+    assert.equal(assistant.sanitizeConfig({ provider: "gemini", model: "gemini-3.1-flash-lite" }).provider, "openai");
+    assert.equal(assistant.sanitizeConfig({ provider: "gemini", model: "gemini-3.1-flash-lite" }).model, "gpt-4o-mini");
+    assert.equal(assistant.modelMatchesProvider("gemini", "gemini-3.1-flash-lite"), false);
+    assert.equal(assistant.providerKey("gemini", { GEMINI_API_KEY: "not-usable" }), "");
 });
 test("website assistant recognises paraphrased questions about the store", () => {
     assert.equal(assistant.classifyWebsiteIntent("এই সাইটে কী কী সুবিধা আছে?"), "overview");
@@ -231,9 +225,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-reliability-1"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-reliability-1"));
-    assert.match(worker, /bazar-ghor-pwa-v80-alexa-reliability/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-voice-screen-2"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-voice-screen-2"));
+    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
 });
 
 
@@ -263,7 +257,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v80-alexa-reliability/);
+    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -279,7 +273,8 @@ test("assistant AI prompt answers general knowledge but protects live store fact
     assert.match(route, /general knowledge, school and college study, English practice, translation, maths, science/);
     assert.match(route, /স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী/);
     assert.match(route, /Never invent facts, dates, statistics, quotations, sources, links or calculations/);
-    assert.match(route, /gemini-3.8-flash/);
+    assert.match(route, /provider:"openai", model:"gpt-4o-mini"/);
+    assert.match(route, /PUBLIC_ASSISTANT_AI_APPROVED/);
     assert.match(route, /maxOutputTokens:1800/);
     assert.match(route, /max_tokens:1800/);
     assert.match(route, /use only supplied verified store context/);
@@ -450,6 +445,21 @@ test("assistant voice settings accept female Bangla voices only", () => {
     assert.doesNotMatch(voiceSelect, /Pradeep|Bashkar/);
 });
 
+test("public AI approval is explicitly shown in the assistant admin panel and Gemini is not selectable", () => {
+    const admin = read("pages/assistant-management.html");
+    assert.match(admin, /PUBLIC_ASSISTANT_AI_APPROVED=true/);
+    assert.match(admin, /parent\/guardian consent/);
+    assert.match(admin, /under-18 safety safeguards/);
+    assert.doesNotMatch(admin, /<option value="gemini">/);
+    assert.doesNotMatch(admin, /<option value="anthropic">/);
+});
+test("development environment template leaves public AI approval disabled and excludes disallowed provider keys", () => {
+    const env = read(".env.example");
+    assert.match(env, /PUBLIC_ASSISTANT_AI_APPROVED=false/);
+    assert.match(env, /OPENAI_API_KEY=/);
+    assert.doesNotMatch(env, /GEMINI_API_KEY|ANTHROPIC_API_KEY/);
+});
+
 test("public assistant index includes more customer-facing knowledge but excludes private admin pages", () => {
     const route = read("backend/routes/assistant.js");
     const index = route.slice(route.indexOf("const SITE_KNOWLEDGE_FILES"), route.indexOf("let websiteKnowledgeCache"));
@@ -477,19 +487,20 @@ test("Alexa reports current active product and in-stock counts from live catalog
     assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে মোট কত প্রোডাক্ট আছে?"), "stats");
 });
 
-test("browser voice prefers a named female voice and keeps speech audible with a localized fallback", () => {
+test("browser voice uses a verified female voice or keeps the written reply available", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /const MALE_VOICE_NAMES/);
     assert.match(widget, /if\(!voice\)/);
-    assert.match(widget, /নারী বাংলা কণ্ঠ শনাক্ত হয়নি/);
+    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
     assert.match(widget, /utterance\.voice=voice/);
+    assert.doesNotMatch(widget, /utterance\.voice=null/);
     assert.match(widget, /bghAssistantVoiceTest/);
     assert.match(widget, /নারী কণ্ঠ পরীক্ষা করুন/);
-    assert.match(widget, /if\(voice\)utterance\.voice=voice/);
     assert.match(widget, /function speakFromUserGesture/);
     assert.match(widget, /function addSpeechControl/);
     assert.match(widget, /primeSpeechOutput\(\)/);
     assert.match(widget, /bgh-asst-speak-button/);
+
 });
 
 test("live voice supports interrupting Alexa and pauses before finalizing a spoken question", () => {
@@ -504,9 +515,9 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-reliability-1/);
-    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-reliability-1/);
-    assert.match(worker, /bazar-ghor-pwa-v80-alexa-reliability/);
+    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-voice-screen-2/);
+    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-voice-screen-2/);
+    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
 });
 
 
@@ -545,7 +556,8 @@ test("Alexa mobile voice chunks long answers and guards speech-recognition start
     assert.match(widget, /recognitionStarting=false;recognitionRetryCount=0;if\(recognitionStartTimer\)/);
     assert.match(widget, /recognitionActive\|\|recognitionStarting/);
     assert.match(widget, /recognitionStartTimer=window\.setTimeout/);
-    assert.match(widget, /recognitionRetryCount=Math\.min\(recognitionRetryCount\+1,4\)/);
+    assert.match(widget, /function scheduleRecognitionRetry\(baseDelay\)/);
+    assert.match(widget, /recognitionRetryCount>=4/);
 });
 
 test("Alexa retries transient configuration failures and loads earlier on mobile", () => {
@@ -555,4 +567,50 @@ test("Alexa retries transient configuration failures and loads earlier on mobile
     assert.match(widget, /Assistant config request failed/);
     assert.match(loader, /max-width: 700px/);
     assert.match(loader, /setTimeout\(loadAssistant,180\)/);
+});
+
+
+test("Alexa live call can be minimized, restored and kept listening while browsing", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const css = read("assets/css/assistant-widget.css");
+    assert.match(widget, /function minimizeLiveCall\(\)/);
+    assert.match(widget, /function restoreLiveCall\(\)/);
+    assert.match(widget, /function setMicrophoneMuted\(muted\)/);
+    assert.match(widget, /if\(!liveMode\|\|microphoneMuted\|\|!recognition/);
+    assert.match(widget, /bghAssistantDockEnd/);
+    assert.match(css, /\.bgh-asst-dock/);
+    assert.match(css, /::before\{display:none!important;content:none!important\}/);
+});
+
+test("Alexa mute stops microphone recognition and provides a separate end-call action", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /function setMicrophoneMuted\(muted\)/);
+    assert.match(widget, /id=\"bghAssistantMute\"/);
+    assert.match(widget, /id=\"bghAssistantStop\" type=\"button\" aria-label=\"কল শেষ করুন\"/);
+    assert.match(widget, /মাইক মিউট। Alexa আপনার কথা শুনছে না/);
+});
+
+test("Assistant product cards open the real product modal without reloading the homepage", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const index = read("index.html");
+    assert.match(widget, /window\.BazarGhorAssistantActions/);
+    assert.match(widget, /actions\.openProduct\(product\.id\)/);
+    assert.match(index, /window\.BazarGhorAssistantActions = Object\.freeze/);
+    assert.match(index, /openProductModal\(product\.id\)/);
+    assert.match(index, /typeof productId/);
+});
+
+test("Alexa does not use an unverified system voice when a named female voice is unavailable", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
+    assert.match(widget, /utterance\.voice=voice/);
+    assert.doesNotMatch(widget, /utterance\.voice=null/);
+});
+
+
+test("Alexa recognition retries stop after a fixed number of attempts", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /recognitionRetryCount>=4/);
+    assert.match(widget, /if\(!liveMode\|\|microphoneMuted\)return/);
+    assert.match(widget, /মাইক্রোফোন স্বয়ংক্রিয়ভাবে চালু করা যায়নি/);
 });

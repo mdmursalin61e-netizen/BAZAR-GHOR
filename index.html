@@ -7410,6 +7410,27 @@ $("supportForm").addEventListener("submit",async e=>{
 
 
 
+/* BAZAR_GHOR_ASSISTANT_SAFE_PRODUCT_ACTIONS_V1 */
+window.BazarGhorAssistantActions = Object.freeze({
+  openProduct: function (productId) {
+    if (typeof productId !== "number" && typeof productId !== "string") return false;
+    const id = String(productId);
+    if (!/^\d{1,12}$/.test(id)) return false;
+    const product = allProducts.find(function (item) { return String(item.id) === id; });
+    if (!product) return false;
+    openProductModal(product.id);
+    return true;
+  },
+  searchProducts: function (query) {
+    if (typeof query !== "string" || !searchInput) return false;
+    searchInput.value = query.trim().slice(0, 100);
+    renderProducts();
+    const list = $("productList");
+    if (list) list.scrollIntoView({ behavior: "smooth", block: "start" });
+    return true;
+  }
+});
+
 /* Init */
 
 updateCartCount();
@@ -7735,6 +7756,6 @@ body{
 
 
 <script src="/assets/js/responsive-primary-nav.js?v=20261212-form9-1"></script>
-<script src="/assets/js/assistant-loader.js?v=20261212-alexa-reliability-1" defer></script>
+<script src="/assets/js/assistant-loader.js?v=20261212-alexa-voice-screen-2" defer></script>
 </body>
 </html>

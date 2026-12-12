@@ -73,9 +73,9 @@
   </article>
   <article class="asst-card">
    <h2>AI Provider</h2>
-   <div class="asst-field"><label for="provider">Preferred provider</label><select id="provider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option></select></div>
-   <div class="asst-field" style="margin-top:11px"><label for="model">Model name</label><input id="model" maxlength="100" placeholder="gemini-3.8-flash"></div>
-   <div class="asst-note">সহকারী সাধারণ AI হিসেবে সাধারণ জ্ঞান, পড়াশোনা, ইংরেজি, গণিত, বিজ্ঞান, লেখা, কোডিং ও দৈনন্দিন প্রশ্নের উত্তর দেওয়ার জন্য তৈরি। পছন্দের Provider-এর Key না থাকলে সার্ভার স্বয়ংক্রিয়ভাবে অন্য যুক্ত Provider ব্যবহার করবে। Gemini-এর ডিফল্ট Model gemini-3.8-flash। API key কেবল সাইটের মালিক/অনুমোদিত অভিভাবক Render → Environment-এ যোগ করবেন; এই পেজ বা Browser-এ নয়।</div>
+   <div class="asst-field"><label for="provider">Preferred provider</label><select id="provider"><option value="openai">OpenAI (শুধু অনুমোদিত হলে)</option></select></div>
+   <div class="asst-field" style="margin-top:11px"><label for="model">Model name</label><input id="model" maxlength="100" placeholder="gpt-4o-mini"></div>
+   <div class="asst-note">Public BAZAR GHOR-এ AI provider ডিফল্টভাবে বন্ধ। শুধু server-side <code>PUBLIC_ASSISTANT_AI_APPROVED=true</code> এবং <code>OPENAI_API_KEY</code> দুটো থাকলে এটি চালু হতে পারে। এই approval gate চালুর আগে সাইটের দায়িত্বশীল প্রাপ্তবয়স্ক মালিককে অভিভাবকের সম্মতি, অপ্রাপ্তবয়স্কদের উপযোগী সুরক্ষা, গোপনীয়তা ও প্রযোজ্য আইন বাস্তবায়ন ও যাচাই করতে হবে। কোনো provider key এই পেজ, Browser বা GitHub-এ দেওয়া যাবে না।</div>
    <h2 style="margin-top:16px">Server credential status</h2>
    <div class="asst-status-row" id="providerStatuses">লোড হচ্ছে…</div>
    <h2 style="margin-top:16px">Alexa · Female Neural Voice</h2>
@@ -144,11 +144,9 @@
    <h2>Secure server connection keys</h2>
    <ul class="asst-list">
     <li><code>OPENAI_API_KEY</code> — OpenAI model provider; optional <code>OPENAI_MODEL</code> override (default <code>gpt-4o-mini</code>).</li>
-    <li><code>ANTHROPIC_API_KEY</code> — Claude model provider; optional <code>ANTHROPIC_MODEL</code> override (default <code>claude-haiku-4-5-20251001</code>).</li>
-    <li><code>GEMINI_API_KEY</code> — Google Gemini general AI; optional <code>GEMINI_MODEL</code> override (default <code>gemini-3.8-flash</code>).</li>
     <li><code>AZURE_SPEECH_KEY</code> and <code>AZURE_SPEECH_REGION</code> — optional Azure Neural TTS.</li>
    </ul>
-   <p class="asst-hint">Google AI Studio-তে নির্দিষ্ট Gemini মডেলের Free Tier সীমিতভাবে পাওয়া যেতে পারে। Free Tier-এ পাঠানো কনটেন্ট Google-এর পণ্য উন্নতিতে ব্যবহার হতে পারে এবং ব্যবহারসীমা বদলাতে পারে। Paid Tier বা billing চালুর আগে দায়িত্বশীল অ্যাকাউন্ট-মালিককে খরচ ও গোপনীয়তার শর্ত যাচাই করতে হবে। API key কখনো Browser বা GitHub-এ রাখা যাবে না।</p>
+   <p class="asst-hint">Gemini API এই public mixed-age ওয়েবসাইটে ব্যবহার করা হবে না। OpenAI API-ও server approval gate ডিফল্টভাবে বন্ধ রাখে; এটি চালুর আগে parent/guardian consent ও under-18 safety safeguards নিশ্চিত করতে হবে। API key এবং approval flag কেবল server environment-এ থাকবে, কখনো Browser বা GitHub-এ নয়।</p>
   </article>
  </section>
  <div class="asst-actions" style="margin:16px 0 30px"><button class="asst-btn" id="asstSave" type="button">Save Assistant Settings</button><a class="asst-btn secondary" href="/pages/dashboard.html">Back to Dashboard</a></div>
@@ -173,8 +171,7 @@
  function statusPill(name,ready){const span=document.createElement("span");span.className="asst-state "+(ready?"ok":"off");span.textContent=name+": "+(ready?"Configured":"Not configured");return span;}
  function renderProviders(data){
   const box=$("providerStatuses");box.replaceChildren();
-  box.append(statusPill("OpenAI",data.providers.openai),statusPill("Anthropic",data.providers.anthropic),
-   statusPill("Gemini",data.providers.gemini),statusPill("Azure TTS",data.providers.azure),statusPill("Active AI: "+(data.provider&&data.provider.activeProvider||"None"),Boolean(data.provider&&data.provider.configured)));
+  box.append(statusPill("OpenAI approved and configured",data.providers.openai),statusPill("Public AI approval gate",Boolean(data.publicAiApproved)),statusPill("Azure TTS",data.providers.azure),statusPill("Active AI: "+(data.provider&&data.provider.activeProvider||"None"),Boolean(data.provider&&data.provider.configured)));
   $("premium_voice_enabled").disabled=!data.providers.azure;
   if(!data.providers.azure)$("premium_voice_enabled").title="Render Environment-এ Azure key না থাকায় এটি এখন চালু করা যাবে না।";
  }
