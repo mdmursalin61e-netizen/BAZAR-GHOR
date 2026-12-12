@@ -79,28 +79,23 @@
 
 
 
+
 ## FORM 9 — Mobile Navigation + Readable Color System
-- Branch: feature/mobile-nav-readable-theme-form9.
-- PR #52: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/pull/52 (open draft; not merged).
-- Implemented one four-destination navigation DOM (Home, Notifications, Cart, Account): inline in desktop header above 768px and fixed four-column bottom bar at 768px and below. Removed the duplicate mobile Account control and duplicate header Account/Notifications/Cart controls.
-- Customer pages use the same responsive navigation through the existing HTML middleware. Active route uses aria-current; cart count reads existing local cart state; unread count comes from the authenticated customer notification-count API.
-- Added assets/css/brand-system.css using the actual orange/blue logo as source, refined into deep teal + contrast-safe dark orange with heading/body/muted/placeholder tokens and success/warning/error/info badge pairs. Shared theme is integrated into storefront, customer Account/Notifications, seller and Admin entry points.
-- Mobile readability baseline: 14px content text and 16px form inputs; bottom-nav labels are 12–13px.
-- Added a WCAG contrast calculator regression test and docs/FORM9_COLOR_CONTRAST_AUDIT.md with representative before/after ratios and token-level limitations.
+- Branch: \`feature/mobile-nav-readable-theme-form9\`.
+- PR #52: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/pull/52 (open draft; not merged or deployed).
+- One four-destination navigation DOM (Home, Notifications, Cart, Account) is in the desktop header above 768px and becomes a fixed four-column bottom bar at 768px and below. Header duplicate Account/Notifications/Cart links and duplicate customer-page Home/Back links are suppressed while brand/logo links remain.
+- Customer pages receive the shared nav via existing HTML middleware. Active route uses \`aria-current\`; Cart count reads existing local state and same-tab updates; unread count uses the authenticated customer API and refreshes on same-tab login/logout/token refresh events.
+- Added \`assets/css/brand-system.css\`, based on the actual orange/blue logo and refined into deep teal + AA-safe dark orange, neutral heading/body/muted/placeholder tokens, and success/warning/error/info badge pairs. Shared style integrated in storefront, customer Account/Notifications, seller and Admin entry pages.
+- Mobile readability baseline: 14px content text and 16px form inputs; compact bottom-nav labels are 12–13px.
+- WCAG relative-luminance contrast tests and before/after token table are in \`docs/FORM9_COLOR_CONTRAST_AUDIT.md\`.
 - PWA app-shell cache is v64 and precaches responsive nav/theme assets.
-- VERIFIED on application-code head 67ac755e5a340c3a14499ae9a3e6325d29d1ecaf and again on documentation head 42ff2cb2aa95bc4e54138b5b52a61fb8a56df9bd: all three GitHub Actions workflows passed. npm ci found 0 vulnerabilities; npm test passed 32/32 (0 failures); static validation and build checks passed.
-  - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696505
-  - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696332
-  - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696406
-- NOT TESTED: browser screenshots of home/product/cart/account/Admin/mobile navigation; physical/emulated viewport sweeps at 360/390/768/1366/1920; full computed-style contrast audit of every inherited inline/dynamic state; authenticated unread badge browser rendering.
-- No database migrations, records, product images, uploads or COD/bKash/Nagad checkout/payment handlers were changed. No production deployment was made.
-- Keep PR unmerged and in draft until manual browser/device viewport, clipping, badge and full rendered-contrast checks pass.
-
-
-### FORM 9 final verification — 2026-12-12
-- Final code/documentation head before this progress note: 590d115c84c53bfc8cd6de4deedfd07fc03609be.
-- Final follow-up keeps the homepage Cart count visible at zero and synchronized with the existing same-tab updateCartCount() behavior; no cart data logic changed.
-- VERIFIED: BAZAR GHOR CI, BAZAR GHOR Futuristic CI, and Validate BAZAR GHOR all passed on that exact head.
-- VERIFIED: npm ci reported 0 vulnerabilities; npm test reported 32 tests, 32 passed, 0 failed; static validation and build checks passed.
-- Workflow runs: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928998231 ; https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928998233 ; https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928998199 .
-- Manual browser screenshots and five target viewport checks remain NOT TESTED; PR #52 stays draft/unmerged.
+- VERIFIED on code head \`a28f3afd43cd31e8a98edb671d2e51aec9705683\`: all three GitHub Actions workflows passed. \`npm ci\` found 0 vulnerabilities; \`npm test\` passed 34/34 (0 failures); static/build validation passed.
+  - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48930254877
+  - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48930254808
+  - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48930254830
+- VERIFIED: actual branch navigation CSS/JS was rendered in an isolated Chromium component harness at 360, 390, 768, 1366 and 1920px. Four nav items remained within the viewport, mobile used fixed bottom navigation, desktop used static header navigation, the browse row was hidden on mobile, and the fixture had no horizontal overflow. Sample cart/unread badge values and same-tab login/logout refresh were also exercised.
+- VERIFIED: isolated customer-header fixtures for Cart, My Account and Notifications at 390px and 1366px showed one nav, preserved brand/logo links and hid duplicate Home/Back actions; Cart's secondary header links were hidden at mobile width.
+- NOT TESTED: full live-app/browser screenshots of Home, Product detail, Cart, My Account and Admin Dashboard; authenticated live unread API behavior; physical-device sweeps; complete computed contrast across every final CSS cascade, banner gradient and dynamic Admin/seller state. The isolated component fixture is not a screenshot/QA pass for the full site.
+- Render's existing BAZAR-GHOR service has PR preview generation disabled, so no PR preview was available. No extra Render resource was created and the production service was not switched to the feature branch.
+- No database migrations, records, product images, uploads or COD/bKash/Nagad checkout/payment handlers were changed.
+- Keep PR #52 in draft/unmerged until full page screenshots, real authenticated behavior and complete rendered-contrast checks pass. After manual QA, merge to \`main\` for Render auto-deploy. Roll back by reverting the merge commit or redeploying stable main commit \`b635cb9\`.
