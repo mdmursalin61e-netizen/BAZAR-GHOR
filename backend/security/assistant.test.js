@@ -82,6 +82,19 @@ test("provider resolver selects a configured provider and matching model automat
     assert.equal(fallback.provider, "gemini");
     assert.equal(fallback.model, "gemini-3.8-flash");
 
+    const anthropic = assistant.resolveProvider(
+        { provider: "anthropic", model: "claude-3-5-haiku-latest" },
+        { ANTHROPIC_API_KEY: "test-only" }
+    );
+    assert.equal(anthropic.provider, "anthropic");
+    assert.equal(anthropic.model, "claude-haiku-4-5-20251001");
+
+    const anthropicOverride = assistant.resolveProvider(
+        { provider: "openai", model: "gpt-4o-mini" },
+        { ANTHROPIC_API_KEY: "test-only", ANTHROPIC_MODEL: "claude-opus-4-8" }
+    );
+    assert.equal(anthropicOverride.model, "claude-opus-4-8");
+
     const preferred = assistant.resolveProvider(
         { provider: "openai", model: "gpt-4o-mini" },
         { OPENAI_API_KEY: "test-only", GEMINI_API_KEY: "test-only" }
