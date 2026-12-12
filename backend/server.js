@@ -1865,8 +1865,16 @@ app.get("/", (req, res, next) => {
 // HEALTH CHECK
 // =====================================
 
+// Lightweight process health endpoint for Render and external uptime checks.
+// Keep this independent of PostgreSQL so a cold database does not mark the web process unhealthy.
+app.get("/healthz", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ success: true, status: "ok", service: "bazar-ghor" });
+});
+
 app.get("/api/health", (req, res) => {
-    res.json({ success: true, message: "Backend is running." });
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ success: true, message: "Backend is running." });
 });
 
 app.get("/api/health/db", async (req, res) => {
