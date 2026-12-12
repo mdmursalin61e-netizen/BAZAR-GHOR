@@ -222,3 +222,18 @@
   - Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48985429219
   - Validate: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48985429183
 - Branch: `feat/launch-readiness-bangladesh`. PR will remain unmerged until automated checks pass and account-dependent/legal/phone tests are completed by the responsible adult site owner.
+
+
+## FORM 12 — Additional launch-readiness implementation (branch addendum)
+- Added read-only product-specific pages at `/product/:id` using the published active product row. Server-generated page metadata includes unique title/description, canonical, OG/Twitter tags and Schema.org Product/Offer JSON-LD from actual price, image and stock. No ratings/reviews are invented.
+- Updated homepage loading to recognize `/product/:id` and open the corresponding existing product modal. A regression test protects direct product URL recognition.
+- Added dynamic `/sitemap.xml` and `/robots.txt` endpoints. Sitemap emits selected public static pages and real published catalogue product URLs with an approved active seller state and usable image. Robots sitemap URL is based on `APP_BASE_URL`.
+- Added `/feeds/google-products.xml` and `/feeds/facebook-products.csv`, generated from current active/non-archived catalogue rows. Feed prices use discounted final price, availability uses current stock quantity, product URLs use the new product route, and images use existing product image URLs. Products without usable images are omitted. Brand/condition values are not fabricated where the database has no verified data.
+- Added WhatsApp business inquiry/order-by-chat link to product detail only when Admin Settings contains a WhatsApp number; added Facebook share and native share/copy-link. No personal fallback number is used.
+- Added `pages/seller-policy.html` as a clearly marked noindex review draft with owner/legal placeholders; linked it from the Admin Dashboard and public storefront footer. It is not a binding or finalized policy.
+- Extended automated regression coverage for product routes/feeds, dynamic sitemap and robots, the seller-policy draft and product share controls.
+- Final verified implementation commit before documentation refresh: `cf5b8511ca5585cb07931522ed631828c072a83b`. 
+- GitHub Actions on that implementation commit: BAZAR GHOR CI run `48986554583` PASS; BAZAR GHOR Futuristic CI run `48986554804` PASS; Validate BAZAR GHOR run `48986554622` PASS. `npm ci` reported 0 vulnerabilities; `npm test` passed 100/100; validation checked 79 HTML pages and 111 JavaScript files/inline scripts. The PWA/build validators passed.
+- Owner/provider-dependent work remains disabled or unconfigured: custom domain/DNS and `APP_BASE_URL` change, GA4, Meta Pixel/CAPI and cookie consent, Google/Facebook feed registration, Merchant payment details, courier/SMS, object storage, off-site daily backup/restore rehearsal, verified legal business details, zone tariffs and actual payout/commission terms.
+- No database migration, production data changes, checkout/payment logic changes, images, order records or environment variables were made. The changes are code-only and rollback by reverting the code commit; no database rollback is required.
+- Live browser console, custom domain, external Merchant feed acceptance, requested viewport screenshots, physical phone, customer/seller/admin live end-to-end, payment sandbox/failure, stock concurrency, returns/refunds, backup restore, Core Web Vitals and load testing remain NOT TESTED.
