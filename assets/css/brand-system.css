@@ -84,3 +84,23 @@ html body .status.success,html body .badge.green{background:#dcfce7!important;co
 html body .status.warning,html body .badge.gold{background:#fef3c7!important;color:#854d0e!important}
 html body .status.error,html body .badge.red{background:#fee2e2!important;color:#991b1b!important}
 html body .status.info,html body .badge.blue{background:#dbeafe!important;color:#1e40af!important}
+
+
+/* Keep the mobile content-size floor above legacy, more-specific small-card rules. */
+@media(max-width:768px){
+  html body .market-products .product h3,
+  html body #productList .product h3,
+  html body .products .product h3,
+  html body .product-info small,
+  html body .market-section-heading p,
+  html body .home-category-copy small,
+  html body .market-benefit small,
+  html body .support-ticket-meta,
+  html body .review-summary,
+  html body .product-view-description{font-size:14px!important;line-height:1.6!important}
+  html body .market-products .price,
+  html body #productList .price,
+  html body .product-view-price{font-size:16px!important}
+  html body input:not([type=checkbox]):not([type=radio]),
+  html body textarea,html body select{font-size:16px!important}
+}
