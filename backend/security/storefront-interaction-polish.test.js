@@ -38,7 +38,7 @@ test("bag motion follows successful cart save and respects reduced motion",()=>{
  assert.match(home,/saveCart\(\);[\s\S]*renderCart\(\);[\s\S]*bazarShowPackingAnimation\(p,btn\)/);
  assert.match(animation,/bgh-pack-bag/);assert.match(animation,/bgh-pack-item/);
  assert.match(animation,/function getCartTarget/);assert.match(animation,/prefers-reduced-motion/);
- assert.match(animation,/flight\.finished/);
+  assert.match(animation,/animation\.finished/);
 });
 test("Admin and customer identity text uses high-contrast styles",()=>{
  const admin=read("assets/css/admin-theme.css"),brand=read("assets/css/brand-system.css");
