@@ -321,6 +321,22 @@ function buildWebsiteKnowledgeReply(message,data,language){
  const categories=Array.isArray(d.categories)?d.categories.slice(0,18):[];
  const methods=["Cash on Delivery"];if(d.payment&&d.payment.bkash)methods.push("bKash");if(d.payment&&d.payment.nagad)methods.push("Nagad");
  const docs=Array.isArray(d.websiteKnowledge)?d.websiteKnowledge:getWebsiteKnowledge();
+ if(intent==="coupon"){
+  const coupons=Array.isArray(d.coupons)?d.coupons:[];
+  const lines=coupons.slice(0,6).map(function(c){
+   const discount=/percent/i.test(String(c.type||""))?String(c.value)+"% discount":"৳"+String(c.value)+" discount";
+   const minimum=Number(c.minimum)>0?" (minimum order ৳"+Number(c.minimum)+")":"";
+   const cap=Number(c.maximum)>0&&/percent/i.test(String(c.type||""))?" (maximum discount ৳"+Number(c.maximum)+")":"";
+   return String(c.code||"").toUpperCase()+" — "+discount+minimum+cap+(c.description?" · "+String(c.description):"");
+  });
+  const text=en
+   ?(lines.length?"Currently active coupons: "+lines.join("; ")+". ":"No active coupon is available in the live coupon list right now. ")+
+    "Check or apply a code at /pages/apply-coupon.html. The final accepted discount is confirmed at checkout."
+   :(lines.length?"এখন সক্রিয় Coupon Code: "+lines.join("; ")+". ":"এই মুহূর্তে Live Coupon List-এ কোনো সক্রিয় Coupon Code পাওয়া যায়নি। ")+
+    "কোড যাচাই বা ব্যবহার করুন: /pages/apply-coupon.html । Checkout-এ গ্রহণ করা হলেই চূড়ান্ত Discount প্রযোজ্য হবে।";
+  return{text:text,coupons:coupons,unanswered:false};
+ }
+
  if(intent==="overview")return{text:en
   ?"BAZAR GHOR is a Bangladesh-based online shopping platform. You can browse products, add items to your cart, place orders at checkout, create a customer account, view orders and delivery tracking, save wishlist items, follow stores, open a business account/store, and contact customer support. Prices and stock follow the live catalogue and checkout. About: /pages/about.html | Shop: /pages/shop.html | FAQ: /pages/faq.html"
   :"BAZAR GHOR একটি বাংলাদেশভিত্তিক অনলাইন শপিং প্ল্যাটফর্ম। এখানে পণ্য দেখা ও খোঁজা, Cart-এ পণ্য রাখা, Checkout থেকে অর্ডার, Customer Account, অর্ডার ও ডেলিভারি ট্র্যাকিং, Wishlist, Store Follow, Business Account/নিজস্ব Store এবং Customer Support-এর সুবিধা আছে। পণ্যের দাম ও স্টক লাইভ ক্যাটালগ এবং Checkout অনুযায়ী দেখানো হয়। আমাদের সম্পর্কে: /pages/about.html | পণ্য দেখুন: /pages/shop.html | FAQ: /pages/faq.html",unanswered:false};
@@ -360,21 +376,6 @@ function buildWebsiteKnowledgeReply(message,data,language){
   const zone=en?"District- or area-specific rates are not currently configured. Any COD fee is displayed separately. ":"জেলা বা এলাকাভিত্তিক আলাদা Delivery Rate বর্তমানে সেট করা নেই। COD Fee আলাদাভাবে দেখানো হয়। ";
   const timing=en?"Estimated delivery depends on destination, product availability and courier operations; it is not a guarantee. ":"ডেলিভারির আনুমানিক সময় ঠিকানা, পণ্যের প্রাপ্যতা ও কুরিয়ার কার্যক্রমের ওপর নির্ভর করে; এটি নিশ্চয়তা নয়। ";
   return{text:fee+zone+timing+"Details: /pages/shipping-policy.html",unanswered:false};
- }
- if(intent==="coupon"){
-  const coupons=Array.isArray(d.coupons)?d.coupons:[];
-  const lines=coupons.slice(0,6).map(function(c){
-   const discount=/percent/i.test(String(c.type||""))?String(c.value)+"% discount":"৳"+String(c.value)+" discount";
-   const minimum=Number(c.minimum)>0?" (minimum order ৳"+Number(c.minimum)+")":"";
-   const cap=Number(c.maximum)>0&&/percent/i.test(String(c.type||""))?" (maximum discount ৳"+Number(c.maximum)+")":"";
-   return String(c.code||"").toUpperCase()+" — "+discount+minimum+cap+(c.description?" · "+String(c.description):"");
-  });
-  const text=en
-   ?(lines.length?"Currently active coupons: "+lines.join("; ")+". ":"No active coupon is available in the live coupon list right now. ")+
-    "Check or apply a code at /pages/apply-coupon.html. The final accepted discount is confirmed at checkout."
-   :(lines.length?"এখন সক্রিয় Coupon Code: "+lines.join("; ")+". ":"এই মুহূর্তে Live Coupon List-এ কোনো সক্রিয় Coupon Code পাওয়া যায়নি। ")+
-    "কোড যাচাই বা ব্যবহার করুন: /pages/apply-coupon.html । Checkout-এ গ্রহণ করা হলেই চূড়ান্ত Discount প্রযোজ্য হবে।";
-  return{text:text,coupons:coupons,unanswered:false};
  }
  if(intent==="returns")return{text:en
   ?"For a return or refund, submit your order number and explain the problem through /pages/customer-support.html. The published policy does not define a confirmed return window or automatic refund; eligibility and method require review: /pages/return-refund-policy.html."
