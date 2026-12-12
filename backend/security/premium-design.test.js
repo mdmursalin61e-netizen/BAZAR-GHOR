@@ -26,7 +26,7 @@ test("central BAZAR GHOR text and semantic token pairs pass WCAG AA normal-text 
         ["#374151", "#f8fafc"],
         ["#4b5563", "#ffffff"],
         ["#6b7280", "#ffffff"],
-        ["#ffffff", "#b83b17"],
+        ["#ffffff", "#b83b17"],\n        ["#ffffff", "#991b1b"],\n        ["#9c3414", "#ffffff"],
         ["#ffffff", "#0f4c4a"],
         ["#166534", "#dcfce7"],
         ["#854d0e", "#fef3c7"],
