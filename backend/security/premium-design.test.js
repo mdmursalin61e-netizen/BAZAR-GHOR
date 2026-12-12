@@ -79,7 +79,7 @@ test("motion automatically disables on reduced-motion, low-memory, low-CPU and d
     assert.match(js, /hardwareConcurrency/);
     assert.match(js, /saveData/);
     assert.match(js, /effectiveType/);
-    assert.match(js, /IntersectionObserver/);\n    assert.match(js, /PerformanceObserver/);\n    assert.match(js, /slow-main-thread/);
+    assert.match(js, /IntersectionObserver/);
     assert.match(js, /PerformanceObserver/);
     assert.match(js, /slow-main-thread/);
     assert.match(css, /html\.bgh-motion-off/);
