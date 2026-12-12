@@ -14,13 +14,22 @@
    const from=origin.getBoundingClientRect(),x=from.left+from.width/2,y=from.top+from.height/2,dx=end.left+end.width/2-x,dy=end.top+end.height/2-y;
    const layer=document.createElement("div");layer.className="bgh-bag-animation-layer";layer.setAttribute("aria-hidden","true");
    const bag=bagNode(productImage(button));bag.style.left=x+"px";bag.style.top=y+"px";layer.appendChild(bag);document.body.appendChild(layer);
-   bag.classList.add("is-opening");const item=bag.querySelector(".bgh-flight-item");
-   setTimeout(()=>{bag.classList.add("is-packing");if(item)item.classList.add("is-inside");},220);
+   let completed=false;
+   const finish=()=>{if(completed)return;completed=true;if(layer.isConnected)layer.remove();pulse(cart);};
+   bag.classList.add("is-opening");
+   const item=bag.querySelector(".bgh-flight-item");
+   // Step 1: open the shopping bag, then move the selected product inside it.
+   setTimeout(()=>{if(!layer.isConnected)return;bag.classList.add("is-packing");if(item)item.classList.add("is-inside");},220);
+   // Step 2: visibly close the bag before it travels to the cart.
+   setTimeout(()=>{if(!layer.isConnected)return;bag.classList.remove("is-opening");bag.classList.add("is-closing");},600);
+   // Step 3: fly the closed bag to the current Cart navigation target.
    setTimeout(()=>{
-    const flight=bag.animate([{transform:"translate(-50%,-50%) translate(0px,0px) scale(.9) rotate(-4deg)",opacity:1},{transform:"translate(-50%,-50%) translate("+dx+"px,"+dy+"px) scale(.22) rotate(10deg)",opacity:.9}],{duration:650,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
-    flight.finished.then(()=>{layer.remove();pulse(cart);}).catch(()=>{layer.remove();pulse(cart);});
-   },620);
-   setTimeout(()=>{if(layer.isConnected){layer.remove();pulse(cart);}},1900);
+    if(!layer.isConnected)return;
+    const flight=bag.animate([{transform:"translate(-50%,-50%) translate(0px,0px) scale(.9) rotate(-4deg)",opacity:1},{transform:"translate(-50%,-50%) translate("+dx+"px,"+dy+"px) scale(.22) rotate(10deg)",opacity:.9}],{duration:720,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+    flight.finished.then(finish).catch(finish);
+   },860);
+   // Fail-safe cleanup if the browser cancels the Web Animation.
+   setTimeout(finish,2100);
   }catch(error){pulse(cart);}
  };
 })();
