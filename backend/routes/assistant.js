@@ -360,6 +360,21 @@ function buildWebsiteKnowledgeReply(message,data,language){
   const timing=en?"Estimated delivery depends on destination, product availability and courier operations; it is not a guarantee. ":"ডেলিভারির আনুমানিক সময় ঠিকানা, পণ্যের প্রাপ্যতা ও কুরিয়ার কার্যক্রমের ওপর নির্ভর করে; এটি নিশ্চয়তা নয়। ";
   return{text:fee+zone+timing+"Details: /pages/shipping-policy.html",unanswered:false};
  }
+ if(intent==="coupon"){
+  const coupons=Array.isArray(d.coupons)?d.coupons:[];
+  const lines=coupons.slice(0,6).map(function(c){
+   const discount=/percent/i.test(String(c.type||""))?String(c.value)+"% discount":"৳"+String(c.value)+" discount";
+   const minimum=Number(c.minimum)>0?" (minimum order ৳"+Number(c.minimum)+")":"";
+   const cap=Number(c.maximum)>0&&/percent/i.test(String(c.type||""))?" (maximum discount ৳"+Number(c.maximum)+")":"";
+   return String(c.code||"").toUpperCase()+" — "+discount+minimum+cap+(c.description?" · "+String(c.description):"");
+  });
+  const text=en
+   ?(lines.length?"Currently active coupons: "+lines.join("; ")+". ":"No active coupon is available in the live coupon list right now. ")+
+    "Check or apply a code at /pages/apply-coupon.html. The final accepted discount is confirmed at checkout."
+   :(lines.length?"এখন সক্রিয় Coupon Code: "+lines.join("; ")+". ":"এই মুহূর্তে Live Coupon List-এ কোনো সক্রিয় Coupon Code পাওয়া যায়নি। ")+
+    "কোড যাচাই বা ব্যবহার করুন: /pages/apply-coupon.html । Checkout-এ গ্রহণ করা হলেই চূড়ান্ত Discount প্রযোজ্য হবে।";
+  return{text:text,coupons:coupons,unanswered:false};
+ }
  if(intent==="returns")return{text:en
   ?"For a return or refund, submit your order number and explain the problem through /pages/customer-support.html. The published policy does not define a confirmed return window or automatic refund; eligibility and method require review: /pages/return-refund-policy.html."
   :"রিটার্ন বা Refund চাইলে Order Number এবং সমস্যার বিবরণ দিয়ে Help & Support-এ জানান: /pages/customer-support.html । প্রকাশিত Policy-তে নিশ্চিত Return Window বা স্বয়ংক্রিয় Refund-এর প্রতিশ্রুতি নেই; প্রতিটি অনুরোধ পর্যালোচনা করতে হবে: /pages/return-refund-policy.html",unanswered:false};
