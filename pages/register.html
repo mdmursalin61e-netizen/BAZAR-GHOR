@@ -315,6 +315,7 @@
 
         try {
           localStorage.setItem(TOKEN_KEY, data.token);
+          window.dispatchEvent(new Event("bazar-ghor:customer-auth-changed"));
         } catch (storageError) {
           console.warn("Could not persist customer login on this device:", storageError);
         }
