@@ -256,7 +256,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v73-auto-gemini-natural-chat/);
+    assert.match(worker, /bazar-ghor-pwa-v74-website-aware-assistant-knowledge/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
