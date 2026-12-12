@@ -72,7 +72,7 @@
   });
  }
  function pulseCart(node){
-  if(!node)return;
+  if(!node||reducedMotion())return;
   node.classList.remove("bgh-pack-arrival");
   void node.offsetWidth;
   node.classList.add("bgh-pack-arrival");
