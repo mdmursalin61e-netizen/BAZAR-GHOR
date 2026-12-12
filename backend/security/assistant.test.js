@@ -94,6 +94,14 @@ test("provider, voice, usage limits and privacy retention are clamped", () => {
     assert.equal(config.voice_pitch, -10);
 });
 
+test("password, PIN, OTP and card secrets are blocked before persistence", () => {
+    assert.equal(assistant.containsSensitiveData("My password is Secret123!"), true);
+    assert.equal(assistant.containsSensitiveData("PIN: 1234"), true);
+    assert.equal(assistant.containsSensitiveData("OTP 567890"), true);
+    assert.equal(assistant.containsSensitiveData("4111 1111 1111 1111"), true);
+    assert.equal(assistant.containsSensitiveData("How do I reset my password?"), false);
+});
+
 test("sensitive authentication and payment strings are redacted from conversation logs", () => {
     const safe = assistant.redactSensitive("PIN: 1234 OTP: 567890 card 4111111111111111");
     assert.match(safe, /PIN \[মুছে দেওয়া হয়েছে\]/i);
