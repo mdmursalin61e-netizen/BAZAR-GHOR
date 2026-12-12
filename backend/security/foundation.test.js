@@ -159,6 +159,6 @@ test("SEO product routes and live merchant feed endpoints exist", () => {
   assert.match(serverSource, /app\.get\(["']\/feeds\/google-products\.xml["']/);
   assert.match(serverSource, /app\.get\(["']\/feeds\/facebook-products\.csv["']/);
   assert.match(serverSource, /marketplace_profile\.status <> 'approved'/);
-  assert.match(serverSource, /schema\.org\/Product/);
+  assert.ok(serverSource.includes('"@type": "Product"'));
   assert.ok(homeSource.includes("window.location.pathname.match(/^\\/product\\/(\\d+)\\/?$/)"));
 });
