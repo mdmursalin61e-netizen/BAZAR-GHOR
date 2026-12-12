@@ -377,6 +377,13 @@ main.container{padding-top:20px;padding-bottom:35px}
 .product-view-save{color:var(--green);font-size:11px;font-weight:800}
 .product-view-stock{font-size:11px;margin:10px 0;font-weight:700;color:var(--green)}
 .product-view-stock.out{color:var(--red)}
+.product-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.product-share-link,.product-share-button{display:flex;align-items:center;justify-content:center;min-height:42px;padding:9px 11px;border:1px solid #d8e2ee;border-radius:10px;background:#f4f8fc;color:#17436c;text-align:center;text-decoration:none;font:800 12px/1.4 Inter,"Hind Siliguri",Arial,sans-serif;cursor:pointer}
+.product-share-link.whatsapp{background:#eaf8ef;border-color:#c2e7cf;color:#14643b}
+.product-share-link.facebook{background:#eef4ff;border-color:#cedcf8;color:#2457a7}
+.product-share-button{grid-column:1/-1;background:#10243a;color:#fff;border-color:#10243a}
+.product-share-muted{grid-column:1/-1;padding:9px 11px;border:1px dashed #d6dee8;border-radius:10px;color:#718096;font-size:12px}
+@media(max-width:420px){.product-share-actions{grid-template-columns:1fr}.product-share-button{grid-column:auto}}
 .product-view-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .buy-now-btn,.detail-add-btn{border:0;border-radius:8px;padding:12px 7px;color:#fff;font-weight:900;font-size:11px}
 .buy-now-btn{background:var(--blue)}
@@ -5804,6 +5811,15 @@ function openProductModal(id){
   const defaultMediaMode=model3DUrl?"3d":(has360View?"360":"photo");
   const hasInteractiveView=Boolean(model3DUrl||has360View);
   const publicLinks=getPublicLinks(p);
+  const productPageUrl=new URL("/product/"+encodeURIComponent(String(p.id)),window.location.origin).toString();
+  let whatsappDigits=String(settings.whatsapp_number||"").replace(/\\D/g,"");
+  if(whatsappDigits.startsWith("00"))whatsappDigits=whatsappDigits.slice(2);
+  if(whatsappDigits.startsWith("0"))whatsappDigits="88"+whatsappDigits;
+  else if(whatsappDigits&&!whatsappDigits.startsWith("880"))whatsappDigits="880"+whatsappDigits;
+  const whatsappOrderUrl=whatsappDigits.length>=10&&whatsappDigits.length<=15
+    ?"https://wa.me/"+whatsappDigits+"?text="+encodeURIComponent("আমি এই পণ্যটি সম্পর্কে জানতে চাই: "+p.name+" "+productPageUrl)
+    :"";
+
 
   const thumbsHtml = gallery.length > 1
     ? `<div class="gallery-thumbs" id="detailThumbs">
@@ -5878,6 +5894,13 @@ function openProductModal(id){
         <button type="button" class="product-detail-wishlist-btn" data-wishlist-add="${p.id}" aria-label="Wishlist-এ সংরক্ষণ করুন">
           <span aria-hidden="true">♡</span> Wishlist-এ সংরক্ষণ করুন
         </button>
+        <div class="product-share-actions" aria-label="পণ্য শেয়ার ও ব্যবসার সঙ্গে যোগাযোগ">
+          ${whatsappOrderUrl
+            ? `<a class="product-share-link whatsapp" href="${esc(whatsappOrderUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp-এ পণ্য সম্পর্কে জিজ্ঞাসা করুন</a>`
+            : '<span class="product-share-muted">WhatsApp নম্বর Admin Settings-এ সেট করা নেই।</span>'}
+          <a class="product-share-link facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productPageUrl)}" target="_blank" rel="noopener noreferrer">Facebook-এ পণ্য শেয়ার</a>
+          <button type="button" class="product-share-button" id="productShareButton">পণ্য শেয়ার / লিংক কপি</button>
+        </div>
       </div>
       <div class="bgh-sticky-buy-bar" aria-label="দ্রুত পণ্য কেনাকাটা">
         <span class="bgh-sticky-buy-price">৳${money(pr.final)}</span>
@@ -5893,6 +5916,23 @@ function openProductModal(id){
     </section>
     ${relatedProductsHTML(p)}
   `;
+
+  const productShareButton=$("productShareButton");
+  if(productShareButton)productShareButton.addEventListener("click",async()=>{
+    const shareData={title:p.name,text:"BAZAR GHOR-এ এই পণ্যটি দেখুন।",url:productPageUrl};
+    try{
+      if(typeof navigator.share==="function"){
+        await navigator.share(shareData);
+      }else if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+        await navigator.clipboard.writeText(productPageUrl);
+        showCartToast("পণ্যের লিংক কপি হয়েছে।");
+      }else{
+        showCartToast("এই ব্রাউজারে share/copy সুবিধা পাওয়া যাচ্ছে না।");
+      }
+    }catch(error){
+      if(!error||error.name!=="AbortError")showCartToast("পণ্য শেয়ার করা যায়নি। লিংকটি আবার চেষ্টা করুন।");
+    }
+  });
 
   const mediaTabs=$("bazarMediaTabs");
   function setProductMediaMode(mode){
