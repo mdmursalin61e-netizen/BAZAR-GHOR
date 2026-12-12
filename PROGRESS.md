@@ -225,3 +225,17 @@
 - **NOT DONE / NOT TESTED:** self-hosted/subset WOFF2 assets; full page-specific bundle splitting/tree-shaking; AVIF/WebP conversion pipeline and srcset rollout for all existing uploaded images (originals untouched); backend index/query-batching redesign; real infinite scroll/virtualisation beyond the existing mobile paginated product list; before/after Lighthouse runs; INP/LCP/CLS/Core Web Vitals on a throttled mid-range phone; real browser screenshots for home/product/cart/checkout/My Account/Admin/seller at 360/390/768/1366/1920; real-phone touch/scroll/freeze/layout-shift tests; actual reduced-motion and low-end browser behavior; cart interaction tests with motion on/off; live console/broken-link crawl.
 - No new image assets, third-party icon/font libraries, external API credentials, secrets, database migrations, production data writes, orders, payment setting changes, Render environment changes or production deploys were made.
 - Rollback for this code-only branch: revert its merge commit or use the previous successful Render deployment. No database rollback is needed. Keep the PR unmerged until the owner completes real-device and visual QA.
+
+
+### FORM 13 final verification addendum — 2026-12-12
+- Final code head after cache-key and seller/public-page integration fixes: `aadd767e5e1d033c9d34c57115dadcb671d3d5d7`.
+- Fixed the homepage responsive-navigation CSS cache key to `20261213-form13-nav-2`, matching the script, server-injected pages and PWA app-shell cache. Added an automated regression test to prevent the old four-item CSS from remaining cached on the homepage.
+- Added a final generic `/pages/:fileName` HTML renderer for existing public/legacy/seller pages not handled by customer/Admin page renderers. It injects the same premium surface/theme/motion assets, uses `no-cache` for HTML and passes missing files to the normal static fallback. The existing Admin access guard remains earlier in the middleware chain; no authorization rules were removed or relaxed.
+- Final PR-head verification:
+  - BAZAR GHOR CI: run `48990319330` PASS.
+  - BAZAR GHOR Futuristic CI: run `48990319349` PASS.
+  - Validate BAZAR GHOR: run `48990319393` PASS.
+  - Push CI also passed: `48990314898` and `48990314953`.
+- Final automated tests: `107/107` PASS; `npm ci` reported 0 vulnerabilities. Static validator checked 77 HTML pages and 111 JavaScript files/inline scripts. Build and all four performance budget limits passed (homepage HTML 244.1 KB, critical CSS 123.1 KB, initial JS 93.3 KB, combined gzip 105.8 KB).
+- Live Render browser verification was attempted but the available page reader could not access `https://bazar-ghor.onrender.com`. Therefore real-browser console checks, live broken-link crawl, Lighthouse scores, screenshots and device tests remain NOT TESTED; no live performance claim is made.
+- The earlier FORM 13 status above is superseded by this final addendum. Current PR remains Draft and is not merged/deployed.
