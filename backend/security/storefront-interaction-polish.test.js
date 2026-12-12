@@ -109,10 +109,12 @@ test("bag animation builds an opening bag and flies it toward the cart target",a
  const bag=layer.querySelector(".bgh-flight-bag");
  assert.ok(bag,"shopping bag created");
  assert.ok(bag.classList.contains("is-opening"),"bag begins opening");
- const first=timers.shift();first();
- assert.ok(bag.querySelector(".bgh-flight-item").classList.contains("is-inside"),"product enters the bag");
- const flight=timers.shift();flight();
- assert.ok(bag.animation,"bag flight animation starts toward cart");
+  const enter=timers.shift();enter();
+  assert.ok(bag.querySelector(".bgh-flight-item").classList.contains("is-inside"),"product enters the bag");
+  const close=timers.shift();close();
+  assert.ok(bag.classList.contains("is-closing"),"bag visibly closes after the product enters");
+  const flight=timers.shift();flight();
+  assert.ok(bag.animation,"closed bag flight animation starts toward cart");
  await Promise.resolve();await Promise.resolve();
  assert.equal(layer.isConnected,false,"animation layer is removed after the flight");
  assert.ok(cartIcon.classList.contains("bgh-cart-arrive"),"cart icon reacts when the bag arrives");
