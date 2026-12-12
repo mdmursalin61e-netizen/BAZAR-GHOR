@@ -417,28 +417,52 @@ function systemPrompt(data,config,language){
     timeline:timeline.map(function(x){return{type:x.event_type,status:x.new_value||"",note:cleanText(x.note,220),createdAt:x.created_at};})}});
   }catch(error){console.error("Assistant order lookup error:",error.message);return res.status(500).json({success:false,message:"অর্ডারের তথ্য এখন দেখা যাচ্ছে না। Support-এর সাহায্য নিন।"});}
  });
- publicRouter.post("/handoff",handoffLimit,requireCustomer,async function(req,res){
+ publicRouter.post("/handoff",handoffLimit,optionalCustomer,async function(req,res){
   try{
+   const customer=req.customer||null;
    const subject=cleanText(req.body&&req.body.subject||"BAZAR GHOR Assistant থেকে Support",200);
    const message=cleanText(req.body&&req.body.message,4000);
    const category=["order","payment","delivery","product","refund","account","general"].includes(req.body&&req.body.category)?req.body.category:"general";
-   const orderId=req.body&&req.body.orderId?cleanText(req.body.orderId,30):"";
+   const orderId=req.body&&req.body.orderId?cleanText(req.body.orderId,40):"";
    if(message.length<5)return res.status(400).json({success:false,message:"সমস্যাটি একটু বিস্তারিত লিখুন।"});
-   let safeOrderId=null;
-   if(orderId){
-    const own=await sql`SELECT id FROM orders WHERE (id::text=${orderId} OR order_number::text=${orderId}) AND customer_id=${req.customer.id} LIMIT 1`;
-    if(!own.length)return res.status(403).json({success:false,message:"এই অর্ডারটি আপনার অ্যাকাউন্টের সঙ্গে মেলেনি।"});
-    safeOrderId=own[0].id;
+   let safeOrderId=null,name="",phone="",email=null,customerId=null;
+   if(customer){
+    name=customer.name;phone=customer.phone;email=customer.email||null;customerId=customer.id;
+    if(orderId){
+     const own=await sql`SELECT id FROM orders
+      WHERE (id::text=${orderId} OR order_number::text=${orderId}) AND customer_id=${customer.id} LIMIT 1`;
+     if(!own.length)return res.status(403).json({success:false,message:"এই অর্ডারটি আপনার অ্যাকাউন্টের সঙ্গে মেলেনি।"});
+     safeOrderId=own[0].id;
+    }
+   }else{
+    name=cleanText(req.body&&req.body.guestName,150);
+    phone=cleanText(req.body&&req.body.guestPhone,40);
+    email=cleanText(req.body&&req.body.guestEmail,255)||null;
+    const candidates=normalizePhoneCandidates(phone);
+    if(!name||!candidates.length)return res.status(400).json({success:false,message:"Guest Support-এর জন্য নাম ও সঠিক ফোন নম্বর দিন।"});
+    if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return res.status(400).json({success:false,message:"সঠিক Email লিখুন, অথবা Email ফাঁকা রাখুন।"});
+    if(orderId){
+     const own=await sql`SELECT id FROM orders
+      WHERE (id::text=${orderId} OR order_number::text=${orderId})
+      AND regexp_replace(COALESCE(customer_phone,''),'\\\\D','','g')=ANY(${candidates})
+      AND COALESCE(is_archived,FALSE)=FALSE AND COALESCE(is_deleted,FALSE)=FALSE LIMIT 1`;
+     if(!own.length)return res.status(403).json({success:false,message:"অর্ডার নম্বর ও ফোন নম্বর মেলেনি।"});
+     safeOrderId=own[0].id;
+    }
    }
    const ticketNumber="BGH-AI-"+crypto.randomBytes(5).toString("hex").toUpperCase();
    const inserted=await sql`INSERT INTO messages(customer_id,order_id,name,phone,email,subject,message,status,category,priority,ticket_number,ticket_status)
-    VALUES(${req.customer.id},${safeOrderId},${req.customer.name},${req.customer.phone},${req.customer.email||null},
-     ${subject},${message},'unread',${category},'normal',${ticketNumber},'open')
+    VALUES(${customerId},${safeOrderId},${name},${phone},${email},${subject},${message},'unread',${category},'normal',${ticketNumber},'open')
     RETURNING id,ticket_number,subject,category,ticket_status,created_at`;
    const session=req.body&&req.body.sessionId;
    if(UUID_RE.test(String(session||""))){
-    await sql`UPDATE assistant_conversations SET is_handoff=TRUE,handoff_ticket_number=${ticketNumber}
-     WHERE session_id=${session}::uuid AND customer_id=${req.customer.id}`;
+    if(customer){
+     await sql`UPDATE assistant_conversations SET is_handoff=TRUE,handoff_ticket_number=${ticketNumber}
+      WHERE session_id=${session}::uuid AND customer_id=${customer.id}`;
+    }else{
+     await sql`UPDATE assistant_conversations SET is_handoff=TRUE,handoff_ticket_number=${ticketNumber}
+      WHERE session_id=${session}::uuid AND customer_id IS NULL`;
+    }
    }
    return res.status(201).json({success:true,ticket:inserted[0]});
   }catch(error){console.error("Assistant handoff error:",error.message);return res.status(500).json({success:false,message:"Support Ticket তৈরি করা যায়নি। আবার চেষ্টা করুন।"});}
