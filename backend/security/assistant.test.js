@@ -273,7 +273,8 @@ test("assistant AI prompt answers general knowledge but protects live store fact
     assert.match(route, /general knowledge, school and college study, English practice, translation, maths, science/);
     assert.match(route, /স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী/);
     assert.match(route, /Never invent facts, dates, statistics, quotations, sources, links or calculations/);
-    assert.match(route, /gemini-3.8-flash/);
+    assert.match(route, /provider:"openai", model:"gpt-4o-mini"/);
+    assert.match(route, /PUBLIC_ASSISTANT_AI_APPROVED/);
     assert.match(route, /maxOutputTokens:1800/);
     assert.match(route, /max_tokens:1800/);
     assert.match(route, /use only supplied verified store context/);
