@@ -1,3 +1,4 @@
+@import url("/assets/css/brand-system.css?v=20261212-form9-1");
 /* BAZAR GHOR Supplier Portal Design System v1 */
 :root{--bgh-ink:#10243a;--bgh-green:#176b4b;--bgh-green2:#21845e;--bgh-bg:#f3f7f5;--bgh-line:#e1e9e4;--bgh-muted:#647486;--bgh-text:#1d2d3e;--bgh-shadow:0 12px 32px rgba(16,36,58,.07);--bgh-radius:16px}
 body.supplier-auth-page,body.supplier-dashboard-page,body.supplier-admin-page,body.supplier-center-page,body.supplier-info-page{background:var(--bgh-bg)!important;color:var(--bgh-text)!important;font-family:Inter,"Hind Siliguri","Noto Sans Bengali",Arial,sans-serif!important;line-height:1.6}
