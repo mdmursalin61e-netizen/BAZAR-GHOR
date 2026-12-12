@@ -310,6 +310,8 @@ test("website assistant understands natural Bengali, English and Banglish paraph
     assert.equal(assistant.classifyWebsiteIntent("Bazar Ghor e amar account kivabe khulbo?"), "account");
     assert.equal(assistant.classifyWebsiteIntent("What kind of items do you sell here?"), "catalog");
     assert.equal(assistant.classifyWebsiteIntent("What is the name of this website?"), "overview");
+    assert.equal(assistant.classifyWebsiteIntent("What discount coupons are active?"), "coupon");
+    assert.equal(assistant.classifyWebsiteIntent("How do I open a supplier store?"), "business");
     assert.equal(assistant.isWebsiteQuestion("apnader ekhane ki ki ache?"), true);
     assert.equal(assistant.wantsProducts("What items are available here?"), true);
 });
@@ -323,6 +325,27 @@ test("website knowledge retrieval ranks relevant public content after normalizin
     assert.equal(assistant.searchWebsiteKnowledge("apnader ekhane order kivabe korbo", docs).url, "/pages/cart.html");
     assert.equal(assistant.searchWebsiteKnowledge("tomader ekhane delivery charge koto", docs).url, "/pages/shipping-policy.html");
     assert.equal(assistant.searchWebsiteKnowledge("pore dekhar jonno pochonder product kothay rakhbo", docs).url, "/pages/wishlist.html");
+});
+
+test("delivery and coupon answers use current store policy and active database records", () => {
+    const delivery = assistant.buildWebsiteKnowledgeReply("tomader delivery charge koto?", {
+        deliveryCharge: 65,
+        websiteKnowledge: []
+    }, "bn");
+    assert.match(delivery.text, /জেলা বা এলাকাভিত্তিক আলাদা Delivery Rate বর্তমানে সেট করা নেই/);
+    assert.doesNotMatch(delivery.text, /এলাকার জন্য আলাদা চার্জ থাকলে/);
+
+    const coupon = assistant.buildWebsiteKnowledgeReply("What discount coupons are active?", {
+        websiteKnowledge: [],
+        coupons: [{ code: "SAVE10", type: "percentage", value: 10, minimum: 500, maximum: 100 }]
+    }, "en");
+    assert.match(coupon.text, /SAVE10.*10%/);
+
+    const emptyCoupons = assistant.buildWebsiteKnowledgeReply("Do you have a promo code?", {
+        websiteKnowledge: [],
+        coupons: []
+    }, "en");
+    assert.match(emptyCoupons.text, /No active coupon/);
 });
 
 test("short follow-up questions inherit the previous website or product topic", () => {
