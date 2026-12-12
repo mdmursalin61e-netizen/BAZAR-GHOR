@@ -5,15 +5,19 @@
  function loadAssistant(){
   if(document.getElementById("bgh-assistant-widget-script"))return;
   const css=document.createElement("link");
-  css.rel="stylesheet";css.href="/assets/css/assistant-widget.css?v=20261212-alexa-mobile-audio-1";
+  css.rel="stylesheet";css.href="/assets/css/assistant-widget.css?v=20261212-alexa-reliability-1";
   css.media="all";document.head.appendChild(css);
   const script=document.createElement("script");
-  script.id="bgh-assistant-widget-script";script.src="/assets/js/assistant-widget.js?v=20261212-alexa-mobile-audio-1";
+  script.id="bgh-assistant-widget-script";script.src="/assets/js/assistant-widget.js?v=20261212-alexa-reliability-1";
   script.async=true;document.body.appendChild(script);
  }
  function schedule(){
-  if("requestIdleCallback" in window)window.requestIdleCallback(loadAssistant,{timeout:3000});
-  else window.setTimeout(loadAssistant,900);
+  if(window.matchMedia&&window.matchMedia("(max-width: 700px)").matches){
+   window.setTimeout(loadAssistant,180);
+   return;
+  }
+  if("requestIdleCallback" in window)window.requestIdleCallback(loadAssistant,{timeout:2500});
+  else window.setTimeout(loadAssistant,500);
  }
  if(document.readyState==="complete")schedule();
  else window.addEventListener("load",schedule,{once:true});

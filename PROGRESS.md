@@ -158,3 +158,16 @@
 - Open-ended questions outside the website knowledge base still require a real AI Provider credential; unknown facts are not fabricated. Existing order, purchase, payment and support flows are unchanged.
 - Added tests for alternate phrasings, website fallback without provider credentials and public-page retrieval.
 - Real production browser/database end-to-end tests are not claimed as passed.
+
+
+## FORM 15 — Alexa mobile reliability and voice playback (implementation branch)
+- Branch: `fix/alexa-mobile-reliability-voice-quality`; based on the current `main`.
+- Added a lock around SpeechRecognition startup so repeated taps or delayed browser events cannot start overlapping recognition sessions.
+- Added a bounded recognition-start watchdog with exponential retry and cleanup when the live session stops. Handles a browser that accepts `start()` but never emits `onstart`.
+- Split long spoken replies into sentence-aware chunks (about 220 characters) to reduce mobile browser speech queue/playback failures.
+- Added up to three attempts for transient failures while loading the public assistant configuration. Mobile assistant assets now load shortly after page load rather than waiting for an idle callback; desktop retains idle loading.
+- Refreshed the assistant asset query version and PWA shell cache to v80 so installed browsers do not keep the previous widget code.
+- Added automated regression assertions for recognition locking/retries, reply chunking, config retries, and mobile asset loading.
+- No API key, external provider credential, product/order/customer data, database migration, or COD/bKash/Nagad checkout code was added or changed.
+- Render production still has no AI provider or Azure Speech credentials. General-purpose model answers and premium neural female TTS cannot be verified or enabled by this code-only patch. Browser speech quality and female voice availability vary by device/browser.
+- Required verification: GitHub Actions on this branch, Render deploy status after merge, and real mobile-device voice/microphone testing. CI does not prove physical-device audio playback.
