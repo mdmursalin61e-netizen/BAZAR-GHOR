@@ -34,7 +34,7 @@
     var host=document.getElementById("bghNavMount")||document.querySelector("header")||document.body;
     if(host.tagName==="HEADER"){
       host.querySelectorAll(":scope > a[href]").forEach(function(link){
-        if(/my-account|notifications|cart|index\.html/.test(link.getAttribute("href")||""))link.hidden=true;
+        if(/my-account|notifications|cart/.test(link.getAttribute("href")||""))link.hidden=true;
       });
     }
     host.appendChild(nav);
