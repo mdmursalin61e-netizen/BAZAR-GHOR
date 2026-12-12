@@ -500,7 +500,7 @@ test("browser voice prefers a named female voice and falls back to a locale-matc
     assert.match(widget, /const MALE_VOICE_NAMES/);
     assert.match(widget, /function chooseSpeechVoice/);
     assert.match(widget, /selected\.kind==="device"/);
-    assert.match(widget, /utterance\.voice=voice/);
+    assert.ok(widget.includes("if(selected.voice)utterance.voice=selected.voice;"));
     assert.doesNotMatch(widget, /utterance\.voice=null/);
     assert.doesNotMatch(widget, /id="bghAssistantVoiceTest"/);
     assert.doesNotMatch(widget, /\$\("bghAssistantVoiceTest"\)/);
