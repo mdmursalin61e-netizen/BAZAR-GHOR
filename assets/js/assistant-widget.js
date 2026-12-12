@@ -63,7 +63,7 @@
      '<button class="bgh-asst-live" id="bghAssistantLive" type="button"><span class="bgh-asst-live-icon" aria-hidden="true">🎙</span><span class="bgh-asst-live-copy"><strong>লাইভ কথা বলুন</strong><small>মাইক চাপুন, বাংলায় বলুন</small></span><span class="bgh-asst-live-dot" aria-hidden="true"></span></button>'+
      '<div class="bgh-asst-tools">'+
       '<button class="bgh-asst-tool" id="bghAssistantMute" type="button" aria-label="মাইক বন্ধ করুন" aria-pressed="false" title="মাইক মিউট" hidden>🎙</button>'+
-      '<button class="bgh-asst-tool" id="bghAssistantStop" type="button" aria-label="কল শেষ করুন" title="কল শেষ করুন">✕</button>'+
+      '<button class="bgh-asst-tool" id="bghAssistantStop" type="button" aria-label="কল শেষ করুন" title="কল শেষ করুন" hidden>✕</button>'+
       '<button class="bgh-asst-tool" id="bghAssistantSpeaker" type="button" aria-pressed="true" title="স্পিকার চালু বা বন্ধ">🔊</button>'+
       '<button class="bgh-asst-tool" id="bghAssistantLanguage" type="button" aria-pressed="false">English</button>'+
       '<span id="bghAssistantMicInfo">মাইক চাপলে কথা শনাক্ত হবে</span>'+
