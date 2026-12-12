@@ -109,7 +109,8 @@ test("website assistant recognises paraphrased questions about the store", () =>
     assert.equal(assistant.classifyWebsiteIntent("আগের অর্ডার বা পার্সেল এখন কোথায় আছে?"), "tracking");
     assert.equal(assistant.classifyWebsiteIntent("নিজের দোকানের পণ্য এখানে কীভাবে বিক্রি করব?"), "business");
     assert.equal(assistant.classifyWebsiteIntent("ভুল পণ্য পেলে কী করব?"), "returns");
-    assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে কী কী পেমেন্ট চলে?"), "payment");
+    assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে কী কী পেমেন্ট চলে?"), "payment";
+    assert.equal(assistant.classifyWebsiteIntent("এই সাইটে সমস্যা হলে কাকে জানাব?"), "support");
 });
 
 test("website knowledge fallback answers store questions without an AI provider key", () => {
@@ -223,9 +224,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-auto-gemini-natural-chat-1"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-auto-gemini-natural-chat-1"));
-    assert.match(worker, /bazar-ghor-pwa-v73-auto-gemini-natural-chat/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-website-aware-assistant-knowledge-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-website-aware-assistant-knowledge-1"));
+    assert.match(worker, /bazar-ghor-pwa-v74-website-aware-assistant-knowledge/);
 });
 
 
