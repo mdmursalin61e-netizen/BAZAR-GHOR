@@ -150,7 +150,7 @@ function sanitizeConfig(input){
  return c;
 }
 function xmlEscape(value){return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
-const PROVIDER_DEFAULT_MODELS={openai:"gpt-4o-mini",anthropic:"claude-haiku-4-5-20251001",gemini:"gemini-3.1-flash-lite"};
+const PROVIDER_DEFAULT_MODELS={openai:"gpt-4o-mini"};
 function providerKey(provider,environment){
  const env=environment||process.env;
  if(provider==="openai")return env.OPENAI_API_KEY||"";
