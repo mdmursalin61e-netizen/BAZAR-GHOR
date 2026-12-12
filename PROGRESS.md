@@ -99,3 +99,14 @@
 - Render's existing BAZAR-GHOR service has PR preview generation disabled, so no PR preview was available. No extra Render resource was created and the production service was not switched to the feature branch.
 - No database migrations, records, product images, uploads or COD/bKash/Nagad checkout/payment handlers were changed.
 - Keep PR #52 in draft/unmerged until full page screenshots, real authenticated behavior and complete rendered-contrast checks pass. After manual QA, merge to \`main\` for Render auto-deploy. Roll back by reverting the merge commit or redeploying stable main commit \`b635cb9\`.
+
+
+## FORM 10 — Storefront navigation, bag motion, banner carousel and readability
+- Implementation branch: `feature/mobile-nav-readable-theme-form9`; changes are included in PR #52 (still draft; not merged or deployed).
+- Mobile homepage navigation is intended to have one bottom four-item bar only; top appbar keeps the BAZAR GHOR logo/name and search. Desktop keeps the same four actions in the header. Legacy bottom-nav duplicates and extra top actions are hidden.
+- Added an accessible three-slide hero carousel: uses up to the first three active Admin banners; if fewer than three are configured, fallback campaign slides fill the remaining slots. It supports 5-second autoplay, manual arrows/dots and touch swipe. Existing banner records beyond the first three remain intact.
+- Added a lightweight add-to-cart packing animation. It is triggered only after existing cart state has been successfully saved and rendered; direct Buy Now/checkout bypasses the decorative animation. Existing stock checks and checkout/payment flows are unchanged.
+- Added targeted logo/name contrast and Admin dashboard identity/status styling. Banner editor now explains the first-three display rule and that extra records are retained.
+- PWA app-shell cache bumped to v65 and includes the new CSS/JS assets.
+- No database migrations, order changes, product image changes, banner record deletions, or COD/bKash/Nagad handler changes are part of this patch.
+- QA status: automated source regression tests and GitHub Actions are required for this branch. Full production browser screenshot/physical-device verification and authenticated live API behavior remain to be confirmed before merge/deploy. Render PR preview generation remains disabled.

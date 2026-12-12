@@ -4612,6 +4612,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
 <link rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form9-1">
 <link rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261212-form9-1">
+<link rel="stylesheet" href="/assets/css/storefront-interaction-polish.css?v=20261212-storefront-polish-1">
 <meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">
 </head>
 
@@ -6139,7 +6140,7 @@ function addToCart(id, btn, skipAnimation=false){
   }
   updateCartCount(true);
   showCartToast("✓ পণ্যটি কার্টে যোগ হয়েছে।");
-  if(!skipAnimation && window.bazarShowPackingAnimation) window.bazarShowPackingAnimation(p);
+  if(!skipAnimation && window.bazarShowPackingAnimation) window.bazarShowPackingAnimation(p,btn);
 
 }
 
@@ -7601,67 +7602,10 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 })();
 </script>
 <script src="/assets/password-visibility.js?v=1" defer></script>
-<script id="BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V4">
-(function(){
-  "use strict";
-  var root=document.getElementById("marketHeroCarousel");
-  if(!root)return;
+<script src="/assets/js/home-hero-carousel.js?v=20261212-storefront-polish-1" defer></script>
+<script src="/assets/js/cart-bag-animation.js?v=20261212-storefront-polish-1" defer></script>
 
-  function createCustomSlide(banner,index){
-    var slide=document.createElement("div");
-    slide.className="hero-slide hero-slide--custom"+(index===0?" is-active":"");
-    slide.setAttribute("data-hero-slide","");
-    slide.setAttribute("aria-hidden",index===0?"false":"true");
-    slide.style.setProperty("--hero-fit",banner.fit_mode==="cover"?"cover":"contain");
-    var positions=["center center","top center","bottom center","left center","right center"];
-    slide.style.setProperty("--hero-position",positions.indexOf(banner.position_mode)>=0?banner.position_mode:"center center");
-    slide.style.backgroundColor=/^#[0-9a-fA-F]{6}$/.test(banner.background_color||"")?banner.background_color:"#102b2c";
-    var picture=document.createElement("picture");
-    picture.className="hero-custom-picture";
-    var mobileSource=document.createElement("source");
-    mobileSource.media="(max-width:650px)";
-    mobileSource.srcset="/api/public/banners/"+encodeURIComponent(banner.id)+"/image?variant=mobile&v="+encodeURIComponent(banner.updated_at||"");
-    picture.appendChild(mobileSource);
-    var image=document.createElement("img");
-    image.className="hero-custom-image";
-    image.src="/api/public/banners/"+encodeURIComponent(banner.id)+"/image?v="+encodeURIComponent(banner.updated_at||"");
-    image.alt=banner.alt_text||banner.title||"BAZAR GHOR promotion";
-    image.loading=index===0?"eager":"lazy";
-    image.decoding="async";
-    picture.appendChild(image);
-    var link=String(banner.link_url||"");
-    if(link && (link.charAt(0)==="/" && link.indexOf("//")!==0 || /^https:\/\//i.test(link))){
-      var anchor=document.createElement("a");
-      anchor.href=link;
-      anchor.setAttribute("aria-label",banner.title||"ব্যানার খুলুন");
-      if(/^https:\/\//i.test(link)){anchor.target="_blank";anchor.rel="noopener noreferrer";}
-      anchor.appendChild(picture);
-      slide.appendChild(anchor);
-    }else{
-      slide.appendChild(picture);
-    }
-    return slide;
-  }
 
-  fetch("/api/public/banners",{cache:"no-store",credentials:"same-origin"})
-    .then(function(response){if(!response.ok)throw new Error("Banner API unavailable");return response.json();})
-    .then(function(data){
-      if(data&&data.custom_enabled===true){
-        var banners=Array.isArray(data.banners)?data.banners:[];
-        if(banners.length){
-          root.classList.add("has-custom-banners");
-          root.querySelectorAll("[data-hero-slide]").forEach(function(slide){slide.remove();});
-          root.appendChild(createCustomSlide(banners[0],0));
-          root.style.display="";
-        }
-      }
-    })
-    .catch(function(){root.style.display="";});
-})();
-</script>
-
-<!-- BAZAR_GHOR_BAG_ONLY_PACKING_ANIMATION_V3 -->
-<script>window.bazarShowPackingAnimation=function(){ return; };</script>
 
 
 <!-- BAZAR_GHOR_WISHLIST_HEART_FEEDBACK_V1 -->

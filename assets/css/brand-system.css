@@ -104,3 +104,15 @@ html body .status.info,html body .badge.blue{background:#dbeafe!important;color:
   html body input:not([type=checkbox]):not([type=radio]),
   html body textarea,html body select{font-size:16px!important}
 }
+
+/* FORM 10 — brand and customer identity contrast on rich backgrounds. */
+html body .market-header .market-brand{color:#fff!important;min-width:0}
+html body .market-header .market-brand img{padding:3px;border:1px solid rgba(255,255,255,.7);border-radius:13px;background:#fff;box-shadow:0 2px 9px rgba(0,0,0,.16)}
+html body .market-header .market-brand-copy strong{color:#fff!important;font-weight:900!important;text-shadow:0 1px 3px rgba(0,0,0,.38)!important}
+html body .market-header .market-brand-copy small{color:#f4f8ff!important;font-weight:700!important;text-shadow:0 1px 2px rgba(0,0,0,.32)!important}
+html body .account-hero .hero-copy h2,html body .account-hero #accountDisplayName{color:#fff!important;font-weight:900!important;text-shadow:0 2px 5px rgba(0,0,0,.35)!important;overflow-wrap:anywhere}
+html body .account-hero .hero-copy p{color:#f2f7ff!important;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+html body .account-hero .hero-copy .eyebrow{color:#ffe6b3!important}
+html body .overview-profile strong,html body .profile-details strong,html body #profileViewName,html body #overviewName{color:#111827!important;font-weight:800!important}
+html body .overview-profile span,html body .profile-details span{color:#4b5563!important}
+html body #marketHeroCarousel .bgh-hero-brand-badge{color:#fff!important;background:rgba(8,25,43,.91)!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:0 2px 8px rgba(0,0,0,.25)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important}
