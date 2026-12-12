@@ -180,3 +180,36 @@
 @media(max-width:600px){
  .bgh-asst-speak-button{min-height:44px;width:max-content;max-width:100%;font-size:13px;padding:9px 15px}
 }
+
+
+/* Voice call: browse products while the microphone session remains active. */
+#bghAssistantRoot.bgh-asst-live-session::before{display:none!important;content:none!important}
+#bghAssistantRoot.bgh-asst-live-session #bghAssistantPanel{left:auto;right:16px;top:16px;bottom:auto;transform:none;width:min(480px,calc(100vw - 32px));height:min(70dvh,650px);max-height:calc(100dvh - 32px);min-height:360px;border-radius:22px}
+#bghAssistantRoot.bgh-asst-minimized #bghAssistantFab{display:none!important}
+.bgh-asst-call-status{margin:0 14px 8px;padding:7px 10px;border:1px solid #d4e8e8;border-radius:10px;background:#f1faf8;color:#225b5b;font:700 11px/1.45 "Hind Siliguri",Inter,sans-serif}
+.bgh-asst-call-status[hidden],.bgh-asst-dock[hidden]{display:none!important}
+#bghAssistantMute[hidden]{display:none!important}
+.bgh-asst-dock{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:10024;display:flex;align-items:center;gap:9px;width:min(340px,calc(100vw - 24px));padding:10px 11px;border:1px solid rgba(137,204,220,.75);border-radius:16px;background:linear-gradient(120deg,#10394f,#145c6c 58%,#463d84);color:#fff;box-shadow:0 12px 32px rgba(5,28,50,.28);backdrop-filter:blur(14px)}
+.bgh-asst-dock-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.bgh-asst-dock-copy i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#84e7b9;box-shadow:0 0 0 4px rgba(132,231,185,.14)}
+.bgh-asst-dock-copy strong{font-size:12px;line-height:1.3}
+.bgh-asst-dock-copy small{color:#d8edf1;font-size:10px;line-height:1.3}
+.bgh-asst-dock button{min-height:38px;padding:7px 11px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font:800 11px "Hind Siliguri",Inter,sans-serif;cursor:pointer}
+.bgh-asst-dock button:last-child{background:#a84442;border-color:#e09b94}
+#bghAssistantMinimize{font-size:20px;line-height:1}
+.bgh-asst-compare-add{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin:7px 5px 0 0;padding:6px 9px;border:1px solid #c9d8ec;border-radius:9px;background:#f4f7ff;color:#315487;font:700 10px "Hind Siliguri",Inter,sans-serif;cursor:pointer}
+.bgh-asst-compare-add[aria-pressed="true"]{border-color:#8ac9b4;background:#e9f8f1;color:#17634b}
+.bgh-asst-comparison{margin:10px 0;padding:10px;border:1px solid #cbdde7;border-radius:13px;background:#fff;overflow:auto}
+.bgh-asst-comparison>strong{display:block;margin-bottom:8px;color:#17485f;font:800 13px "Hind Siliguri",Inter,sans-serif}
+.bgh-asst-comparison table{width:100%;border-collapse:collapse;min-width:320px}
+.bgh-asst-comparison th,.bgh-asst-comparison td{padding:7px;border:1px solid #e2eaf0;text-align:left;vertical-align:top;color:#345263;font:500 10px/1.5 "Hind Siliguri",Inter,sans-serif;overflow-wrap:anywhere}
+.bgh-asst-comparison th{background:#f2f7fa;font-weight:800}
+.bgh-asst-comparison>small{display:block;margin-top:8px;color:#687e8c;font:500 10px/1.5 "Hind Siliguri",Inter,sans-serif}
+.bgh-asst-comparison>button{margin-top:8px;min-height:36px;padding:6px 10px;border:1px solid #d2dce5;border-radius:9px;background:#f5f8fb;color:#3e5868;font:700 10px "Hind Siliguri",Inter,sans-serif}
+@media(max-width:600px){
+ #bghAssistantRoot.bgh-asst-live-session #bghAssistantPanel{left:8px;right:8px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;height:min(58dvh,560px);max-height:calc(100dvh - 20px);min-height:330px;transform:none;border-radius:19px}
+ #bghAssistantRoot.bgh-asst-live-session .bgh-asst-footer{padding:8px 9px calc(9px + env(safe-area-inset-bottom))}
+ .bgh-asst-dock{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));width:calc(100vw - 24px)}
+ .bgh-asst-call-status{margin:0 9px 6px}
+}
+@media(prefers-reduced-motion:reduce){.bgh-asst-dock{backdrop-filter:none}}
