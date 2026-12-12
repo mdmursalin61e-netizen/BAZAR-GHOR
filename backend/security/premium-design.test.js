@@ -63,7 +63,7 @@ test("legacy glass and 3D theme entry points are now flat, low-cost styles", () 
     const motion = read("assets/css/futuristic-motion-system.css");
     const cart = read("assets/css/cart-bag-animation-v2.css");
     for (const css of [surface, language, motion, cart]) {
-        assert.doesNotMatch(css, /(?:-webkit-)?backdrop-filter:(?!none)|drop-shadow|perspective\\(|rotateX\\(|rotateY\\(/i);
+        assert.doesNotMatch(css, /(?:-webkit-)?backdrop-filter:(?!none)|drop-shadow|perspective\(|rotateX\(|rotateY\(/i);
     }
     assert.doesNotMatch(motion, /infinite/);
     const durations = [...motion.matchAll(/(\d+)ms/g)].map(match => Number(match[1]));
