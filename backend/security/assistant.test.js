@@ -252,7 +252,7 @@ test("assistant live voice uses one-shot Bangla recognition and safely restarts 
     assert.match(widget, /function resumeLiveListening/);
     assert.match(widget, /function finalizeVoiceInput/);
     assert.match(widget, /window\.setTimeout\(finalizeVoiceInput,900\)/);
-    assert.match(widget, /utterance\.onend=function\(\)\{settle\(true\)\}/);
+    assert.ok(widget.includes("utterance.onend=function(){settle(true);}"));
     assert.match(widget, /utterance\.pitch=locale==="en"\?1\.04:1\.08/);
     assert.match(widget, /assistant-avatar-128\.webp/);
     assert.match(widget, /DEFAULT_CHIPS/);
@@ -616,7 +616,7 @@ test("Alexa uses a locale-matched browser voice fallback without falsely labelli
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /function chooseSpeechVoice/);
     assert.match(widget, /selected\.kind==="device"/);
-    assert.match(widget, /if\(selected\.voice\)utterance\.voice=selected\.voice/);
+    assert.ok(widget.includes("if(selected.voice)utterance.voice=selected.voice;"));
     assert.doesNotMatch(widget, /utterance\.voice=null/);
     assert.match(widget, /লেখা উত্তর/);
 });
