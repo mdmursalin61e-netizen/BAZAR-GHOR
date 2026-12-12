@@ -78,5 +78,6 @@ test("existing order and payment flow handlers remain present", () => {
     assert.ok(home.includes('class="bgh-nav-item cart-link market-cart"'));
     assert.match(home, /id="accountBtn"/);
     assert.match(nav, /\/api\/customer\/notifications\/unread-count/);
+    assert.match(nav, /badge\.hidden=total<=0 && !homePath/);
     assert.doesNotMatch(read("assets/css/brand-system.css"), /prefers-color-scheme/);
 });
