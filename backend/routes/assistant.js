@@ -208,45 +208,111 @@ function getWebsiteKnowledge(){
  return websiteKnowledgeCache;
 }
 function normalizeWebsiteQuestion(value){
- return normalizeDigits(String(value||"").toLowerCase()).replace(/বাজারঘর/g,"বাজার ঘর").replace(/ওয়েব/g,"ওয়েব")
+ const transliteration={
+  apnader:"আপনাদের",apnar:"আপনার",amader:"আমাদের",tomader:"তোমাদের",amake:"আমাকে",ekhane:"এখানে",ekhankar:"এখানকার",
+  ei:"এই",oi:"ওই",eta:"এটা",ota:"ওটা",kiki:"কি কি",ki:"কি",kirokom:"কিরকম",rokomer:"ধরনের",rokom:"ধরন",kemon:"কেমন",
+  ache:"আছে",ase:"আছে",ace:"আছে",naki:"নাকি",nei:"নেই",nai:"নেই",pawa:"পাওয়া",paowa:"পাওয়া",pabo:"পাব",pabe:"পাবে",
+  paben:"পাবেন",jay:"যায়",jabe:"যাবে",kivabe:"কিভাবে",kibhabe:"কিভাবে",kemne:"কিভাবে",korbo:"করব",korte:"করতে",
+  koro:"করো",koren:"করেন",kinbo:"কিনব",kinte:"কিনতে",chai:"চাই",dame:"দামে",dam:"দাম",koto:"কত",kothay:"কোথায়",
+  kothai:"কোথায়",koi:"কোথায়",kobe:"কবে",bolen:"বলেন",bolo:"বলো",balo:"বলো",bhalo:"ভালো",valo:"ভালো",
+  bikri:"বিক্রি",korben:"করবেন",khuje:"খুঁজে",den:"দিন",dekhan:"দেখান",lagbe:"লাগবে",kom:"কম",beshi:"বেশি",
+  order:"order",product:"product",products:"products",item:"item",items:"items",cart:"cart",checkout:"checkout",
+  delivery:"delivery",shipping:"shipping",payment:"payment",bkash:"bkash",nagad:"nagad",refund:"refund",
+  return:"return",support:"support",account:"account",wishlist:"wishlist",seller:"seller",store:"store",
+  website:"website",site:"site",price:"price",stock:"stock",category:"category",coupon:"coupon",brand:"brand"
+ };
+ const clean=normalizeDigits(String(value||"").toLowerCase())
+  .replace(/বাজারঘর/g,"বাজার ঘর").replace(/bazarghor/g,"bazar ghor").replace(/ওয়েব/g,"ওয়েব")
+  .replace(/পাওয়া/g,"পাওয়া").replace(/যায়/g,"যায়")
   .replace(/[^\p{L}\p{M}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+ return clean.split(" ").map(function(word){return transliteration[word]||word;}).join(" ").replace(/\s+/g," ").trim();
 }
 function isWebsiteQuestion(message){
- return /(বাজার ঘর|bazar gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|(^|\s)site(\s|$)|সাইট|প্ল্যাটফর্ম|এই দোকান|এই প্ল্যাটফর্ম|এখানে|here|what can i do|what do you offer|what features|what services|tell me about this site|আমাদের দোকান|অনলাইন শপ|অনলাইন দোকান)/i.test(normalizeWebsiteQuestion(message));
+ const t=normalizeWebsiteQuestion(message);
+ const explicit=/(বাজার ঘর|bazar\s+gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|(^|\s)site(\s|$)|সাইট|প্ল্যাটফর্ম|online shop|অনলাইন শপ|অনলাইন দোকান|your website|your site|this website|this site|this shop|this store)/i.test(t);
+ const contextual=/(এখানে|এখানকার|আপনাদের|আপনার|তোমাদের|আমাদের|এই দোকান|এই প্ল্যাটফর্ম|দোকান|স্টোর|shop|store|here|your|our)/i.test(t);
+ const siteFeature=/(পণ্য|প্রোডাক্ট|অর্ডার|কার্ট|পেমেন্ট|ডেলিভারি|রিটার্ন|রিফান্ড|সাপোর্ট|অ্যাকাউন্ট|একাউন্ট|ক্যাটাগরি|wishlist|cart|checkout|order|payment|delivery|return|refund|support|account|product|item|seller|business|coupon|tracking|feature|service|brand)/i.test(t);
+ const questionCue=/(কি|কী|কেমন|কিভাবে|কত|কোথায়|আছে|পাব|পাওয়া|করব|করতে|how|what|which|where|when|can|do|does|is|are|have|sell|available|price|cost|name|tell)/i.test(t);
+ return explicit||(contextual&&(siteFeature||questionCue))||(siteFeature&&questionCue);
 }
 function classifyWebsiteIntent(message){
  const t=normalizeWebsiteQuestion(message);
- if(/(রিটার্ন|return|refund|রিফান্ড|ফেরত|বদল|ক্ষতিগ্রস্ত|ভুল পণ্য|নষ্ট পণ্য)/i.test(t))return"returns";
- if(/(অর্ডার.*কোথায়|অর্ডার.*কোথায়|আমার অর্ডার|অর্ডার স্ট্যাটাস|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার)/i.test(t))return"tracking";
- if(/(ডেলিভারি|delivery|shipping|কুরিয়ার|কুরিয়ার|পার্সেল|পৌঁছ|পৌছ|ভাড়া|ভাড়া|চার্জ|কবে পাব)/i.test(t))return"delivery";
- if(/(বিকাশ|bkash|নগদ|nagad|পেমেন্ট|payment|টাকা দিব|টাকা দেব|pay|ক্যাশ অন|cash on delivery|cod)/i.test(t))return"payment";
- if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|অর্ডার দিতে|কিনব|কিনতে হলে|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন|how to order|how do i order|place an order|order from here|buy from here)/i.test(t))return"checkout";
- if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ)/i.test(t))return"account";
- if(/(wishlist|উইশলিস্ট|পছন্দের পণ্য|পছন্দের জিনিস|follow|ফলো|পছন্দ করে রাখ)/i.test(t))return"wishlist";
- if(/(ব্যবসা|business account|ব্যবসায়িক|ব্যবসায়িক|বিক্রেতা|বিক্রি করতে|seller|supplier|সাপ্লায়ার|সাপ্লায়ার|দোকান খুল|নিজের দোকান)/i.test(t))return"business";
- if(/(সাপোর্ট|support|যোগাযোগ|contact|অভিযোগ|সমস্যা জান|সমস্যা হলে|মেসেজ পাঠ|help|সাহায্য)/i.test(t))return"support";
- if(/(ক্যাটাগরি|ক্যাটাগরী|বিভাগ|পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|product|products|shop|শপ|দাম|price|স্টক|stock|কী পাওয়া যায়|কি পাওয়া যায়)/i.test(t))return"catalog";
- if(/(privacy|গোপনীয়তা|গোপনীয়তা|ব্যক্তিগত তথ্য)/i.test(t))return"privacy";
- if(/(terms|শর্তাবলি|শর্ত|নিয়ম|নিয়ম|নীতিমালা|policy|পলিসি)/i.test(t))return"terms";
- if(/(বাজার ঘর|bazar gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|সাইট|site|প্ল্যাটফর্ম|অনলাইন শপ|অনলাইন দোকান|এখানে|here|what can i do|what do you offer|what features|what services|tell me about this site|কী কী সুবিধা|কি কি সুবিধা|কী কী আছে|কি কি আছে|কি করা যায়|কী করা যায়|কাজ কী|কাজ কি|about|features|সেবা|ফিচার|বৈশিষ্ট্য)/i.test(t))return"overview";
+ if(/(রিটার্ন|return|refund|রিফান্ড|ফেরত|বদল|ক্ষতিগ্রস্ত|ভুল পণ্য|নষ্ট পণ্য|damaged|wrong item|broken item)/i.test(t))return"returns";
+ if(/(অর্ডার.*(কোথায়|অবস্থা|স্ট্যাটাস)|আমার অর্ডার|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার|where.*(order|parcel|package)|my order)/i.test(t))return"tracking";
+ if(/(ডেলিভারি|delivery|shipping|কুরিয়ার|কুরিয়ার|পার্সেল|পৌঁছ|পৌছ|ভাড়া|ভাড়া|চার্জ|কবে পাব|delivery time|shipping fee|delivery fee|courier)/i.test(t))return"delivery";
+ if(/(বিকাশ|bkash|নগদ|nagad|পেমেন্ট|payment|টাকা দিব|টাকা দেব|pay|ক্যাশ অন|cash on delivery|cod|transaction id|payment method|pay by)/i.test(t))return"payment";
+ if(/(ব্যবসা|business account|ব্যবসায়িক|ব্যবসায়িক|বিক্রেতা|বিক্রি করতে|seller|supplier|সাপ্লায়ার|সাপ্লায়ার|দোকান খুল|নিজের দোকান|নিজের store|sell on|become a seller|open a store)/i.test(t))return"business";
+ if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|অর্ডার দিতে|কিনব|কিনতে হলে|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন|how to order|how do i order|place an order|order from here|buy from here|how can i buy|purchase here)/i.test(t))return"checkout";
+ if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ|password reset|forgot password|sign up|register|create account|log in)/i.test(t))return"account";
+ if(/(wishlist|উইশলিস্ট|পছন্দের পণ্য|পছন্দের জিনিস|follow|ফলো|পছন্দ করে রাখ|save product|saved item|followed store)/i.test(t))return"wishlist";
+ if(/(সাপোর্ট|support|যোগাযোগ|contact|অভিযোগ|সমস্যা জান|সমস্যা হলে|মেসেজ পাঠ|help|সাহায্য|talk to human|human support|customer care)/i.test(t))return"support";
+ if(/(ক্যাটাগরি|বিভাগ|পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|product|products|item|items|goods|shop|শপ|দাম|price|prices|cost|স্টক|stock|কী পাওয়া যায়|কি পাওয়া যায়|কী কী পাওয়া|কি কি পাওয়া|কী ধরনের|কি ধরনের|কিরকম|পাবেন|পাব|what.*(sell|product|item|available|buy)|which.*(product|item)|what kind|catalog|catalogue|category|in stock|out of stock|show me|find me|brands?|ব্র্যান্ড)/i.test(t))return"catalog";
+ if(/(privacy|গোপনীয়তা|গোপনীয়তা|ব্যক্তিগত তথ্য|data privacy|personal data)/i.test(t))return"privacy";
+ if(/(terms|শর্তাবলি|শর্ত|নিয়ম|নিয়ম|নীতিমালা|policy|পলিসি|terms and conditions)/i.test(t))return"terms";
+ if(/(বাজার ঘর|bazar\s+gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|সাইট|site|প্ল্যাটফর্ম|অনলাইন শপ|অনলাইন দোকান|এখানে|এখানকার|আপনাদের|তোমাদের|আমাদের|here|your store|your shop|this store|this shop|what can i do|what do you offer|what features|what services|tell me about|about this|website name|name of (this )?(site|website)|কী কী সুবিধা|কি কি সুবিধা|কী কী আছে|কি কি আছে|কি করা যায়|কী করা যায়|কাজ কী|কাজ কি|সেবা|ফিচার|বৈশিষ্ট্য|আমাদের সম্পর্কে|তোমাদের সম্পর্কে|আপনাদের সম্পর্কে)/i.test(t))return"overview";
  return"";
 }
+function contextualizeAssistantQuestion(input){
+ const current=String(input&&input.message||"").trim();
+ if(!current)return current;
+ const normalized=normalizeWebsiteQuestion(current),words=normalized.split(/\s+/).filter(Boolean);
+ const isFollowUp=words.length<=5||/^(দাম|দাম কত|কত|এটা|ওটা|সেটা|এইটা|ওইটা|তারপর|আর|আরও|কোনটা|কেমন|স্টক|price|how much|what about|and|also|it|that|this)(\s|$)/i.test(normalized);
+ if(!isFollowUp)return current;
+ const history=Array.isArray(input&&input.history)?input.history:[];
+ const previous=history.filter(function(item){return item&&item.role==="user"&&item.content;}).slice(-1)[0];
+ if(!previous)return current;
+ const prior=String(previous.content).trim();
+ if(!prior)return current;
+ if(classifyWebsiteIntent(prior)||isWebsiteQuestion(prior)||wantsProducts(prior)||wantsOrderLookup(prior))return prior+" "+current;
+ return current;
+}
+function shouldUseGeneralAi(rule,websiteFallback,message,config){
+ return Boolean(rule&&rule.unanswered&&!websiteFallback&&!wantsProducts(message)&&!wantsOrderLookup(message)&&
+  !/(ডেলিভারি|delivery|shipping|চার্জ|ভাড়া|bkash|বিকাশ|nagad|নগদ|পেমেন্ট|payment|cod|cash on delivery)/i.test(message)&&
+  !isPromptInjection(message)&&!(config&&Array.isArray(config.banned_topics)&&config.banned_topics.some(function(x){return x&&message.toLowerCase().includes(x);}));
+}
 function searchWebsiteKnowledge(message,knowledge){
- const docs=Array.isArray(knowledge)?knowledge:[],rawTokens=normalizeWebsiteQuestion(message).split(/\s+/).filter(function(x){return x.length>2;});
- const aliases={"ট্র্যাকিং":"tracking","ট্র্যাক":"track","নম্বর":"number","ডেলিভারি":"delivery","অর্ডার":"order","অ্যাকাউন্ট":"account","একাউন্ট":"account","পেমেন্ট":"payment","পণ্য":"product","প্রোডাক্ট":"product","ক্যাটাগরি":"category","ফেরত":"return","রিটার্ন":"return","রিফান্ড":"refund","কুরিয়ার":"courier","কুরিয়ার":"courier"};
- const tokens=Array.from(new Set(rawTokens.concat(rawTokens.map(function(x){return aliases[x]||"";}).filter(Boolean))));
+ const docs=Array.isArray(knowledge)?knowledge:[];
+ const stop=new Set([
+  "আমি","আমার","আমাকে","আপনি","আপনার","আপনাদের","আমাদের","তোমাদের","এখানে","এখানকার","এই","ওই","এটা","ওটা",
+  "কি","কী","কিভাবে","কেন","কোন","কোনটা","কত","কোথায়","আছে","হবে","পাব","পাওয়া","যায়","করব","করতে","করে",
+  "দিন","দেখান","বলুন","বলেন","জানতে","চাই","দিয়ে","জন্য","থেকে","আরও","একটা","সব","সবকিছু",
+  "the","a","an","and","or","is","are","was","were","do","does","did","can","could","would","will","what","which",
+  "who","where","when","why","how","tell","me","about","your","you","our","this","that","here","there","please",
+  "website","web","site","bazar","ghor","store","shop","apnader","ekhane","ki","kivabe","korbo","pawa"
+ ]);
+ const aliases={
+  "ট্র্যাকিং":"tracking","ট্র্যাক":"track","নম্বর":"number","ডেলিভারি":"delivery","অর্ডার":"order",
+  "অ্যাকাউন্ট":"account","একাউন্ট":"account","পেমেন্ট":"payment","পণ্য":"product","প্রোডাক্ট":"product",
+  "ক্যাটাগরি":"category","বিভাগ":"category","ফেরত":"return","রিটার্ন":"return","রিফান্ড":"refund",
+  "কুরিয়ার":"courier","কুরিয়ার":"courier","কিনতে":"buy","কিনব":"buy","কেনাকাটা":"shopping",
+  "পাওয়া":"available","পাব":"available","আছে":"available","কোথায়":"where","রেজিস্ট্রেশন":"register",
+  "নিবন্ধন":"register","লগইন":"login","অভিযোগ":"complaint","সাহায্য":"help","উইশলিস্ট":"wishlist",
+  "পছন্দের":"wishlist","দোকান":"store","বিক্রেতা":"seller","কুপন":"coupon","ছাড়":"discount",
+  "স্টক":"stock","দাম":"price","মূল্য":"price"
+ };
+ const raw=normalizeWebsiteQuestion(message).split(/\s+/).filter(function(x){return x.length>1&&!stop.has(x);});
+ const tokens=Array.from(new Set(raw.concat(raw.map(function(x){return aliases[x]||"";}).filter(Boolean))));
  if(!tokens.length)return null;
  let best=null;
  docs.forEach(function(doc){
   const title=normalizeWebsiteQuestion(doc.title||""),body=normalizeWebsiteQuestion(doc.text||"");
-  let score=0;tokens.forEach(function(token){if(title.includes(token))score+=5;if(body.includes(token))score+=2;});
-  if(!best||score>best.score)best={doc:doc,score:score};
+  let score=0,hits=0;
+  tokens.forEach(function(token){
+   let hit=false;
+   if(title.includes(token)){score+=6;hit=true;}
+   if(body.includes(token)){score+=2;hit=true;}
+   if(hit)hits++;
+  });
+  if(!best||score>best.score)best={doc:doc,score:score,hits:hits};
  });
- if(!best||best.score<2)return null;
+ if(!best||best.score<4||best.hits===0)return null;
  const sentences=String(best.doc.text||"").split(/(?<=[।.!?])\s+/u).map(function(x){return x.trim();}).filter(function(x){return x.length>35;});
- const excerpt=sentences.map(function(sentence){const n=normalizeWebsiteQuestion(sentence);return{sentence:sentence,score:tokens.reduce(function(v,token){return v+(n.includes(token)?1:0);},0)};})
-  .filter(function(x){return x.score>0;}).sort(function(x,y){return y.score-x.score;}).slice(0,3).map(function(x){return x.sentence;}).join(" ");
- return{title:best.doc.title,url:best.doc.url,excerpt:excerpt.slice(0,900),score:best.score};
+ const excerpt=sentences.map(function(sentence){
+  const n=normalizeWebsiteQuestion(sentence);
+  return{sentence:sentence,score:tokens.reduce(function(v,token){return v+(n.includes(token)?1:0);},0)};
+ }).filter(function(x){return x.score>0;}).sort(function(x,y){return y.score-x.score;}).slice(0,3).map(function(x){return x.sentence;}).join(" ");
+ return{title:best.doc.title,url:best.doc.url,excerpt:excerpt.slice(0,900),score:best.score,hits:best.hits};
 }
 function buildWebsiteKnowledgeReply(message,data,language){
  const intent=classifyWebsiteIntent(message),en=language==="en",d=data||{};
