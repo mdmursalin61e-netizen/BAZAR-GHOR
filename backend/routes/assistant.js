@@ -86,10 +86,17 @@ function tokenizeProductSearch(message){
 }
 function wantsProducts(message){return /(পণ্য|প্রোডাক্ট|খুঁজে|খুঁজুন|দেখান|product|products|gift|গিফট|উপহার|দাম|price|বাজেট|under\s*\d|টাকার মধ্যে)/i.test(message);}
 function wantsOrderLookup(message){return /(আমার অর্ডার|অর্ডার কোথায়|অর্ডার কোথায়|where\s+is\s+my\s+order|my\s+order|track.*order|order.*status|order.*track|ট্র্যাক|tracking|অর্ডারের অবস্থা)/i.test(message);}
+function containsSensitiveData(value){
+ const text=String(value||"");
+ const passwordValue=/(?:password|passcode|পাসওয়ার্ড|পাসওয়ার্ড)\s*(?:is|:|=|হচ্ছে|হলো|হয়)\s*[^\s,;]{3,}/i.test(text);
+ const pinOtpValue=/(?:\b(?:otp|pin|cvv)\b|পিন|ওটিপি)\s*(?:(?:is|:|=|হচ্ছে|হলো|হয়)\s*)?\d{3,12}\b/i.test(text);
+ const cardNumber=/(?:\d[ -]*?){13,19}/.test(text);
+ return passwordValue||pinOtpValue||cardNumber;
+}
 function redactSensitive(text){
  return cleanText(text,500)
-  .replace(/(password|passcode|otp|pin|cvv|পাসওয়ার্ড|পিন|ওটিপি)\s*[:=：]?\s*[^\s,;]+/gi,"$1 [মুছে দেওয়া হয়েছে]")
-  .replace(/\b(?:\d[ -]*?){13,19}\b/g,"[সংবেদনশীল নম্বর মুছে দেওয়া হয়েছে]");
+  .replace(/(password|passcode|otp|pin|cvv|পাসওয়ার্ড|পাসওয়ার্ড|পিন|ওটিপি)\s*(?:(?:is|:|=|হচ্ছে|হলো|হয়)\s*)?[^\s,;]+/gi,"$1 [মুছে দেওয়া হয়েছে]")
+  .replace(/(?:\d[ -]*?){13,19}/g,"[সংবেদনশীল নম্বর মুছে দেওয়া হয়েছে]");
 }
 function faqScore(message,faq){
  const hay=(faq.question+" "+faq.keywords.join(" ")).toLowerCase();
@@ -364,6 +371,7 @@ function systemPrompt(data,config,language,faqs){
   if(!config.assistant_enabled)return res.status(503).json({success:false,message:"BAZAR GHOR Assistant is temporarily off."});
   if(input.tooLong)return res.status(413).json({success:false,message:"প্রশ্ন ৫০০ অক্ষরের মধ্যে লিখুন।"});
   if(!input.message)return res.status(400).json({success:false,message:"একটি প্রশ্ন লিখুন।"});
+  if(containsSensitiveData(input.message))return res.json({success:true,reply:"নিরাপত্তার জন্য password, PIN, OTP বা সম্পূর্ণ card number এখানে লিখবেন না। এগুলো কাউকে শেয়ার করবেন না। আমি এই বার্তাটি সংরক্ষণ করিনি।",products:[],sensitiveInput:true,conversationId:null,sessionId:input.sessionId,provider:"safety"});
   await cleanupLogs(config.retention_days);
   const siteData=await getSiteData(input.message),rule=buildRuleReply(input.message,stored.faqs,siteData,config,input.language);
   let reply=rule.text,provider="faq";
@@ -438,6 +446,7 @@ function systemPrompt(data,config,language,faqs){
    const category=["order","payment","delivery","product","refund","account","general"].includes(req.body&&req.body.category)?req.body.category:"general";
    const orderId=req.body&&req.body.orderId?cleanText(req.body.orderId,40):"";
    if(message.length<5)return res.status(400).json({success:false,message:"সমস্যাটি একটু বিস্তারিত লিখুন।"});
+   if(containsSensitiveData(message))return res.status(400).json({success:false,message:"নিরাপত্তার জন্য Support Ticket-এ password, PIN, OTP বা card number দেবেন না। আমরা এই বার্তাটি সংরক্ষণ করিনি।"});
    let safeOrderId=null,name="",phone="",email=null,customerId=null;
    if(customer){
     name=customer.name;phone=customer.phone;email=customer.email||null;customerId=customer.id;
@@ -588,6 +597,6 @@ module.exports={
   normalizePhoneCandidates:normalizePhoneCandidates,normalizeAssistantInput:normalizeAssistantInput,
   normalizeFaqs:normalizeFaqs,isPromptInjection:isPromptInjection,extractOrderIdentifier:extractOrderIdentifier,
   extractBudget:extractBudget,tokenizeProductSearch:tokenizeProductSearch,matchFaq:matchFaq,
-  sanitizeConfig:sanitizeConfig,redactSensitive:redactSensitive
+  sanitizeConfig:sanitizeConfig,redactSensitive:redactSensitive,containsSensitiveData:containsSensitiveData
  }
 };
