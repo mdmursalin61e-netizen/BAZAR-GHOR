@@ -580,8 +580,7 @@ function createAssistantRouters(deps){
    AND (usage_limit IS NULL OR usage_count<usage_limit) ORDER BY expires_at ASC NULLS LAST LIMIT 12`;}catch{}
   let productCount=0,inStockProductCount=0;
   try{
-   const tick=String.fromCharCode(96);
-   const countRows=await sql`+String.fromCharCode(96)+`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE p.stock_quantity>0)::int AS in_stock FROM products p WHERE p.is_active=TRUE AND COALESCE(p.is_archived,FALSE)=FALSE AND NOT EXISTS(SELECT 1 FROM suppliers ms INNER JOIN marketplace_seller_profiles mp ON mp.id=ms.marketplace_seller_profile_id WHERE ms.id=p.supplier_id AND (mp.status<>'approved' OR ms.status<>'active'))`+String.fromCharCode(96)+`;
+   const countRows=await sql`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE p.stock_quantity>0)::int AS in_stock FROM products p WHERE p.is_active=TRUE AND COALESCE(p.is_archived,FALSE)=FALSE AND NOT EXISTS(SELECT 1 FROM suppliers ms INNER JOIN marketplace_seller_profiles mp ON mp.id=ms.marketplace_seller_profile_id WHERE ms.id=p.supplier_id AND (mp.status<>'approved' OR ms.status<>'active'))`;
    productCount=Number(countRows[0]&&countRows[0].total)||0;
    inStockProductCount=Number(countRows[0]&&countRows[0].in_stock)||0;
   }catch(error){console.error("Assistant product count lookup failed:",error.message);}
