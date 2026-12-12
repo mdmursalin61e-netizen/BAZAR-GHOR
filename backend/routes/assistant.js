@@ -321,7 +321,7 @@ function buildWebsiteKnowledgeReply(message,data,language){
  const categories=Array.isArray(d.categories)?d.categories.slice(0,18):[];
  const methods=["Cash on Delivery"];if(d.payment&&d.payment.bkash)methods.push("bKash");if(d.payment&&d.payment.nagad)methods.push("Nagad");
  const docs=Array.isArray(d.websiteKnowledge)?d.websiteKnowledge:getWebsiteKnowledge();
- if(intent==="coupon"){
+ if(intent==="coupon"||/(কুপন|coupon|promo|promotion|discount|ছাড়|ডিসকাউন্ট|voucher|ভাউচার)/i.test(normalizeWebsiteQuestion(message))){
   const coupons=Array.isArray(d.coupons)?d.coupons:[];
   const lines=coupons.slice(0,6).map(function(c){
    const discount=/percent/i.test(String(c.type||""))?String(c.value)+"% discount":"৳"+String(c.value)+" discount";
