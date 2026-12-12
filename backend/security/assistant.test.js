@@ -109,7 +109,7 @@ test("website assistant recognises paraphrased questions about the store", () =>
     assert.equal(assistant.classifyWebsiteIntent("আগের অর্ডার বা পার্সেল এখন কোথায় আছে?"), "tracking");
     assert.equal(assistant.classifyWebsiteIntent("নিজের দোকানের পণ্য এখানে কীভাবে বিক্রি করব?"), "business");
     assert.equal(assistant.classifyWebsiteIntent("ভুল পণ্য পেলে কী করব?"), "returns");
-    assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে কী কী পেমেন্ট চলে?"), "payment";
+    assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে কী কী পেমেন্ট চলে?"), "payment");
     assert.equal(assistant.classifyWebsiteIntent("এই সাইটে সমস্যা হলে কাকে জানাব?"), "support");
 });
 
@@ -121,9 +121,9 @@ test("website knowledge fallback answers store questions without an AI provider 
     assert.equal(overview.unanswered,false);
     const catalogue=assistant.buildWebsiteKnowledgeReply("এখানে কী কী ধরনের পণ্য পাওয়া যায়?",data,"bn");
     assert.match(catalogue.text,/Electronics, Fashion/);
-    assert.match(catalogue.text,/pages\\/shop\\.html/);
+    assert.match(catalogue.text,/pages\/shop\.html/);
     const support=assistant.buildWebsiteKnowledgeReply("সমস্যা হলে কাকে জানাব?",data,"bn");
-    assert.match(support.text,/customer-support\\.html/);
+    assert.match(support.text,/customer-support\.html/);
 });
 
 test("website content retrieval ranks relevant public pages and ignores unrelated generic questions", () => {
