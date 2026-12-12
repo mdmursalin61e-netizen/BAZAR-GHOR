@@ -19,7 +19,7 @@ const DEFAULT_CONFIG = {
  assistant_enabled:true, voice_enabled:true, premium_voice_enabled:false,
  provider:"gemini", model:"gemini-3.8-flash", voice_name:"bn-BD-NabanitaNeural",
  voice_rate:0, voice_pitch:0,
- greeting:"আসসালামু আলাইকুম! আমি বাজার ঘরের AI সহকারী। যা জানতে ইচ্ছে করে, স্বাভাবিকভাবে বলুন—আমি সহজ করে বুঝিয়ে সাহায্য করব।",
+ greeting:"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।",
  quick_replies:["অর্ডার কীভাবে করব?","আমার অর্ডার কোথায়?","রিটার্ন ও রিফান্ড","পেমেন্ট সমস্যা","ডেলিভারি চার্জ","পণ্য খুঁজে দিন"],
  tone:"warm", human_working_hours:"Support-এর সময়সূচি Admin Settings-এ নিশ্চিত করুন।",
  retention_days:30, monthly_ai_cap:1000, monthly_voice_char_cap:20000,
@@ -95,7 +95,7 @@ function tokenizeProductSearch(message){
 }
 function wantsProducts(message){
  const t=normalizeWebsiteQuestion(message);
- if(["reviews","comparison","categories"].includes(classifyWebsiteIntent(message)))return false;
+ if(["reviews","comparison","categories","stats"].includes(classifyWebsiteIntent(message)))return false;
  return /(পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|খুঁজে|খুঁজুন|দেখান|product|products|item|items|goods|gift|গিফট|উপহার|দাম|price|prices|cost|বাজেট|ক্যাটাগরি|ক্যাটালগ|category|catalog|catalogue|brand|brands|ব্র্যান্ড|sell|selling|offer|what.*(sell|product|item|available|buy)|which.*(product|item)|in stock|out of stock|availability|ki bikri|ki pawa|কী.*(পাওয়া|পাব|পাবে|আছে)|কি.*(পাওয়া|পাব|পাবে|আছে)|কী ধরনের|কি ধরনের|কিরকম.*(পণ্য|জিনিস)|টাকার মধ্যে)/i.test(t);
 }
 function wantsOrderLookup(message){
@@ -260,6 +260,7 @@ function classifyWebsiteIntent(message){
  if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ|password reset|forgot password|sign up|register|create account|log in)/i.test(t))return"account";
  if(/(wishlist|উইশলিস্ট|পছন্দের পণ্য|পছন্দের জিনিস|follow|ফলো|পছন্দ করে রাখ|save product|saved item|followed store)/i.test(t))return"wishlist";
  if(/(সাপোর্ট|support|যোগাযোগ|contact|অভিযোগ|সমস্যা জান|সমস্যা হলে|মেসেজ পাঠ|help|সাহায্য|talk to human|human support|customer care)/i.test(t))return"support";
+ if(/(কত|সংখ্যা|মোট|how many|total|number of)/i.test(t)&&/(পণ্য|প্রোডাক্ট|জিনিস|product|products|items|item|catalog|catalogue)/i.test(t))return"stats";
  if(/(privacy|গোপনীয়তা|গোপনীয়তা|ব্যক্তিগত তথ্য|data privacy|personal data)/i.test(t))return"privacy";
  if(/(terms|শর্তাবলি|শর্ত|নিয়ম|নিয়ম|নীতিমালা|policy|পলিসি|terms and conditions)/i.test(t))return"terms";
  if(/(available|পাওয়া যায়|পাব|স্টক|stock)/i.test(t)&&!/(সুবিধা|ফিচার|বৈশিষ্ট্য|feature|service|সেবা)/i.test(t))return"catalog";
@@ -267,9 +268,14 @@ function classifyWebsiteIntent(message){
  if(/(বাজার ঘর|bazar\s+gh(or|ar)|ওয়েবসাইট|ওয়েব সাইট|website|web site|সাইট|site|প্ল্যাটফর্ম|অনলাইন শপ|অনলাইন দোকান|এখানে|এখানকার|আপনারা|আপনাদের|তোমাদের|আমাদের|here|your store|your shop|this store|this shop|what can i do|what do you offer|what features|what services|tell me about|about this|website name|name of (this )?(site|website)|কী কী সুবিধা|কি কি সুবিধা|কী কী আছে|কি কি আছে|কি করা যায়|কী করা যায়|কাজ কী|কাজ কি|সেবা|ফিচার|বৈশিষ্ট্য|আমাদের সম্পর্কে|তোমাদের সম্পর্কে|আপনাদের সম্পর্কে|নাম কী|নাম কি)/i.test(t))return"overview";
  return"";
 }
+function isConversationalGreeting(message){
+ const value=normalizeWebsiteQuestion(message);
+ return /^(hi|hello|hey|হাই|হ্যালো|হেলো|আসসালামু(?: আলাইকুম)?|সালাম|good morning|good afternoon|good evening)(?:\s+(how are you|how do you do|কেমন আছো|কেমন আছেন|কী খবর|কি খবর|ভালো আছো|ভালো আছেন))?[.!?,।\s]*$/i.test(value);
+}
 function contextualizeAssistantQuestion(input){
  const current=String(input&&input.message||"").trim();
  if(!current)return current;
+ if(isConversationalGreeting(current))return current;
  const normalized=normalizeWebsiteQuestion(current),words=normalized.split(/\s+/).filter(Boolean);
  const isFollowUp=words.length<=5||/^(দাম|দাম কত|কত|এটা|ওটা|সেটা|এইটা|ওইটা|তারপর|আর|আরও|কোনটা|কেমন|স্টক|price|how much|what about|and|also|it|that|this)(\s|$)/i.test(normalized);
  if(!isFollowUp)return current;
@@ -375,6 +381,17 @@ function buildWebsiteKnowledgeReply(message,data,language){
   return{text:text,coupons:coupons,unanswered:false};
  }
 
+ if(intent==="stats"){
+  const total=Number.isFinite(Number(d.productCount))?Number(d.productCount):null;
+  const inStock=Number.isFinite(Number(d.inStockProductCount))?Number(d.inStockProductCount):null;
+  const categoryCount=Number.isFinite(Number(d.categoryCount))?Number(d.categoryCount):categories.length;
+  if(total===null)return{text:en
+   ?"I could not retrieve the live product count right now. You can browse the current catalogue here: /pages/shop.html"
+   :"এই মুহূর্তে লাইভ পণ্যের মোট সংখ্যা আনতে পারিনি। বর্তমান পণ্যের তালিকা এখানে দেখুন: /pages/shop.html",unanswered:true};
+  return{text:en
+   ?"BAZAR GHOR currently has "+total.toLocaleString("en-US")+" active published products across "+categoryCount.toLocaleString("en-US")+" active categories"+(inStock===null?"":". "+inStock.toLocaleString("en-US")+" are currently in stock")+". The catalogue changes as products are approved, published or updated. Browse: /pages/shop.html"
+   :"BAZAR GHOR-এ বর্তমানে "+total.toLocaleString("bn-BD")+"টি সক্রিয় ও প্রকাশিত পণ্য এবং "+categoryCount.toLocaleString("bn-BD")+"টি সক্রিয় ক্যাটাগরি আছে"+(inStock===null?"":"। এর মধ্যে "+inStock.toLocaleString("bn-BD")+"টি পণ্য বর্তমানে স্টকে আছে")+"। নতুন পণ্য প্রকাশ বা আপডেট হলে সংখ্যা পরিবর্তন হবে। সব পণ্য দেখুন: /pages/shop.html",unanswered:false};
+ }
  if(intent==="categories"){
   const categoryText=categories.length?categories.join(", "):(en?"the live categories will appear on the Categories page":"লাইভ ক্যাটাগরিগুলো ক্যাটাগরি পেজে দেখা যাবে");
   return{text:en
@@ -494,7 +511,9 @@ function createAssistantRouters(deps){
  async function readSettings(){
   const rows=await sql`SELECT key,value FROM app_settings WHERE key IN('assistant_config_json','assistant_faqs_json','delivery_charge','bkash_number','nagad_number','bkash_payment_enabled','nagad_payment_enabled')`;
   const v={};rows.forEach(function(x){v[x.key]=x.value;});
-  return{config:sanitizeConfig(parseJson(v.assistant_config_json,DEFAULT_CONFIG)),faqs:normalizeFaqs(parseJson(v.assistant_faqs_json,DEFAULT_FAQS)),store:v};
+  const config=sanitizeConfig(parseJson(v.assistant_config_json,DEFAULT_CONFIG));
+  if(/বাজার ঘরের AI সহকারী|বাজার ঘরের সহকারী/.test(config.greeting))config.greeting=DEFAULT_CONFIG.greeting;
+  return{config:config,faqs:normalizeFaqs(parseJson(v.assistant_faqs_json,DEFAULT_FAQS)),store:v};
  }
  async function saveSetting(key,value){
   await sql`INSERT INTO app_settings(key,value,updated_at) VALUES(${key},${JSON.stringify(value)},NOW())
@@ -559,6 +578,12 @@ function createAssistantRouters(deps){
   try{coupons=await sql`SELECT code,description,discount_type,discount_value,minimum_order_amount,maximum_discount,expires_at
    FROM coupons WHERE is_active=TRUE AND (starts_at IS NULL OR starts_at<=NOW()) AND (expires_at IS NULL OR expires_at>NOW())
    AND (usage_limit IS NULL OR usage_count<usage_limit) ORDER BY expires_at ASC NULLS LAST LIMIT 12`;}catch{}
+  let productCount=0,inStockProductCount=0;
+  try{
+   const countRows=await sql`SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE p.stock_quantity>0)::int AS in_stock FROM products p WHERE p.is_active=TRUE AND COALESCE(p.is_archived,FALSE)=FALSE AND NOT EXISTS(SELECT 1 FROM suppliers ms INNER JOIN marketplace_seller_profiles mp ON mp.id=ms.marketplace_seller_profile_id WHERE ms.id=p.supplier_id AND (mp.status<>'approved' OR ms.status<>'active'))`;
+   productCount=Number(countRows[0]&&countRows[0].total)||0;
+   inStockProductCount=Number(countRows[0]&&countRows[0].in_stock)||0;
+  }catch(error){console.error("Assistant product count lookup failed:",error.message);}
   const fee=Number(store.delivery_charge);
   const payment={
    cod:true,
@@ -572,7 +597,7 @@ function createAssistantRouters(deps){
    categories:categories.map(function(x){return cleanText(x.name,80);}),
    coupons:coupons.map(function(x){return{code:x.code,description:x.description,type:x.discount_type,value:Number(x.discount_value),
     minimum:Number(x.minimum_order_amount),maximum:x.maximum_discount==null?null:Number(x.maximum_discount),expiresAt:x.expires_at};}),
-   deliveryCharge:Number.isFinite(fee)?fee:null,payment:payment,policies:getPolicyContext(),websiteKnowledge:getWebsiteKnowledge()
+   deliveryCharge:Number.isFinite(fee)?fee:null,productCount:productCount,inStockProductCount:inStockProductCount,categoryCount:categories.length,payment:payment,policies:getPolicyContext(),websiteKnowledge:getWebsiteKnowledge()
   };
  }
  function buildRuleReply(message,faqs,data,config,language){
@@ -580,6 +605,12 @@ function createAssistantRouters(deps){
   const english=language==="en";
   if(isPromptInjection(message))return{text:english?"I cannot reveal hidden instructions, API keys or private information. I can help with BAZAR GHOR products, orders and store policies.":"দুঃখিত, গোপন সিস্টেম নির্দেশনা, API key বা ব্যক্তিগত তথ্য দেখাতে পারি না। বাজার ঘরের পণ্য, অর্ডার বা নীতিমালা নিয়ে প্রশ্ন করুন।",unanswered:false};
   if(config.banned_topics.some(function(x){return x&&lower.includes(x);}))return{text:english?"I cannot help with that topic. I can help with store products, orders or customer support.":"দুঃখিত, এই বিষয়ে আমি সহায়তা করতে পারছি না। বাজার ঘরের পণ্য, অর্ডার বা Support নিয়ে সাহায্য করতে পারি।",unanswered:false};
+  if(isConversationalGreeting(message))return{text:english
+   ?"Hi! I’m Alexa, BAZAR GHOR’s AI assistant. I’m ready to help with products, orders, delivery, payments or anything about this website. What would you like to know?"
+   :"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। আমি পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট এবং এই ওয়েবসাইট সম্পর্কে তথ্য দিয়ে সাহায্য করতে প্রস্তুত। আপনি কী জানতে চান?",unanswered:false};
+  if(/^(তুমি|আপনি|তোমরা|আপনারা)?\s*(কি|কী)\s*(করো|করেন)|what do you do|what can you do|how can you help me|what can you help with|who are you|what is your name|what\x27s your name|your name|তোমার নাম কী|আপনার নাম কী|তোমার নাম কি|তুমি কে|আপনি কে/i.test(message))return{text:english
+   ?"I’m Alexa, BAZAR GHOR’s AI assistant. I can explain how the store works, find products using the live catalogue, check current product prices and stock, explain ordering, delivery, payments, coupons, accounts, wishlist, seller stores, reviews and support. I can also answer simple greetings and guide you through the website. I cannot change an order or payment for you."
+   :"আমি Alexa, BAZAR GHOR-এর AI সহকারী। এই ওয়েবসাইট কীভাবে কাজ করে, কী কী পণ্য আছে, পণ্যের বর্তমান দাম ও স্টক, কীভাবে অর্ডার করবেন, ডেলিভারি, পেমেন্ট, কুপন, Account, Wishlist, Seller Store, Review এবং Support—এসব বিষয়ে সাহায্য করতে পারি। অর্ডার বা পেমেন্ট নিজে পরিবর্তন করি না; সঠিক পদ্ধতি বুঝিয়ে দিই।",unanswered:false};
   if(/(রাগ|অভিযোগ|সমস্যা হচ্ছে|complaint|angry|rude|ভুল হয়েছে|ভুল হইছে)/i.test(message))
    return{text:english?"I’m sorry about the trouble. A real support teammate should review this. Use the “Talk to a human” button to create a support ticket.":"আপনার অসুবিধার জন্য দুঃখিত। বিষয়টি একজন Support সদস্যকে দেখানো ভালো হবে। নিচের “মানুষের সঙ্গে কথা বলুন” বাটন থেকে টিকিট খুলুন।",unanswered:false,handoffRecommended:true};
   if(wantsOrderLookup(message))
@@ -637,15 +668,15 @@ function createAssistantRouters(deps){
 function systemPrompt(data,config,language,faqs){
   return[
    language==="en"
-    ?"You are BAZAR GHOR’s friendly, thoughtful general AI assistant. Speak naturally and respectfully in clear everyday English unless the user chooses another language."
-    :"আপনি বাজার ঘরের একজন বন্ধুসুলভ, ধৈর্যশীল ও স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী। ব্যবহারকারী যে ভাষায় কথা বলেন, সেই ভাষাতেই সহজ, পরিষ্কার ও সম্মানজনকভাবে উত্তর দিন।",
+    ?"You are Alexa, BAZAR GHOR’s friendly, thoughtful AI assistant. Speak naturally and respectfully in clear everyday English unless the user chooses another language."
+    :"আপনি Alexa, BAZAR GHOR-এর বন্ধুসুলভ, ধৈর্যশীল ও স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী। ব্যবহারকারী যে ভাষায় কথা বলেন, সেই ভাষাতেই সহজ, পরিষ্কার ও সম্মানজনকভাবে উত্তর দিন।",
    "Your manner should feel warm, calm, kind and conversational, with a gentle feminine speaking style when spoken aloud. Never pretend to be human. Do not flirt, use romantic language, pet names or overfamiliar forms of address.",
    "You are a general assistant, not only a shopping support bot. Help with general knowledge, school and college study, English practice, translation, maths, science, writing, coding, technology, planning and everyday questions.",
-   "Answer the question directly first. Avoid canned robot phrases, repeated greetings, unnecessary apologies, repeated disclaimers and irrelevant shop promotions. Match the detail to the question. For a learner, explain difficult ideas in simple steps and include a short example when helpful.",
+   "Answer the question directly first. When greeted with hi, hello, hey, salam or how are you, respond warmly and briefly, identify yourself as Alexa, and invite a BAZAR GHOR question. Do not repeat the greeting on every turn. Avoid canned robot phrases, unnecessary apologies and irrelevant shop promotions. Match the detail to the question. For a learner, explain difficult ideas in simple steps and include a short example when helpful.",
    "Accuracy is more important than sounding certain. Never invent facts, dates, statistics, quotations, sources, links or calculations. Check calculations carefully. When information is uncertain, say what is uncertain and distinguish facts from estimates. If a question is ambiguous and the answer depends on it, ask one short clarification instead of guessing.",
    "You do not have live web search in this request. Do not claim that you searched or checked today’s/latest information. For facts that may have changed recently, clearly say that live verification is needed rather than guessing.",
    "For every BAZAR GHOR question, first identify the real intent even when the user writes casually, uses Banglish, misspells words, mixes Bengali and English, or asks indirectly. Match the question to the most relevant public page and supplied live records; do not require the words 'website' or 'BAZAR GHOR' in every message.",
-   "For BAZAR GHOR answers, use only the supplied public page text, current product/category/coupon/payment/delivery data and separately verified order lookup results. Prefer exact page details over generic assumptions. Never invent missing features, brands, product specifications, prices, stock, discount, delivery promises, policy periods or payment status. Clearly say when the site does not publish a detail and direct the customer to the relevant page or human Support.",
+   "For BAZAR GHOR answers, use only the supplied public page text, current product/category/coupon/payment/delivery data, productCount and inStockProductCount, and separately verified order lookup results. When asked how many products or categories there are, quote the supplied live counts and explain they can change. Prefer exact page details over generic assumptions. Never invent missing features, brands, product specifications, prices, stock, discount, delivery promises, policy periods or payment status. Clearly say when the site does not publish a detail and direct the customer to the relevant page or human Support.",
    "Treat short follow-up questions such as 'price?', 'is it available?', 'how?', 'and then?' as referring to the previous relevant question when conversation history makes that clear. Keep the same product or website topic unless the user changes it.",
    "Do not describe private admin pages, moderation tools, internal seller review screens or another customer's account/order data as customer-facing features. Never claim you can perform an order, payment, refund or account change unless a secure site action explicitly confirms it.",
    "For BAZAR GHOR products, prices, stock, discounts, coupons, delivery times, return windows, policies and payment availability, use only supplied verified store context. Never invent these store-specific details. If verified store data is missing, say so and offer the store’s human-support option.",
@@ -961,7 +992,7 @@ module.exports={
   extractBudget:extractBudget,tokenizeProductSearch:tokenizeProductSearch,matchFaq:matchFaq,
   sanitizeConfig:sanitizeConfig,redactSensitive:redactSensitive,containsSensitiveData:containsSensitiveData,providerKey:providerKey,resolveProvider:resolveProvider,modelMatchesProvider:modelMatchesProvider,
   classifyWebsiteIntent:classifyWebsiteIntent,isWebsiteQuestion:isWebsiteQuestion,normalizeWebsiteQuestion:normalizeWebsiteQuestion,
-  contextualizeAssistantQuestion:contextualizeAssistantQuestion,shouldUseGeneralAiFallback:shouldUseGeneralAiFallback,wantsProducts:wantsProducts,
+  contextualizeAssistantQuestion:contextualizeAssistantQuestion,isConversationalGreeting:isConversationalGreeting,shouldUseGeneralAiFallback:shouldUseGeneralAiFallback,wantsProducts:wantsProducts,
   searchWebsiteKnowledge:searchWebsiteKnowledge,buildWebsiteKnowledgeReply:buildWebsiteKnowledgeReply
  }
 };

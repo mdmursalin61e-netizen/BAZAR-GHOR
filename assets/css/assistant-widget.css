@@ -158,3 +158,8 @@
  #bghAssistantRoot.bgh-asst-live-session::before{backdrop-filter:none;-webkit-backdrop-filter:none}
  #bghAssistantRoot.bgh-asst-live-session .bgh-asst-live-icon{animation:none!important}
 }
+/* Alexa female voice controls and spoken-answer interruption */
+#bghAssistantVoiceTest{border-color:#d3c4f2;background:linear-gradient(135deg,#f7f1ff,#eaf6ff);color:#583e94;font-weight:800;box-shadow:inset 0 1px 0 #fff}
+#bghAssistantVoiceTest:hover{border-color:#a894dc;background:linear-gradient(135deg,#efe6ff,#e2f2ff)}
+.bgh-asst-live.is-speaking{border-color:rgba(248,205,120,.8);background:linear-gradient(112deg,#9a5b19 0%,#7b3f77 52%,#424c9b 100%)}
+.bgh-asst-live.is-speaking .bgh-asst-live-dot{background:#ffd38c;box-shadow:0 0 0 4px rgba(255,211,140,.2);animation:bgh-asst-mic-pulse 1s ease-in-out infinite}
