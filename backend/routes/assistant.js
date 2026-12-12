@@ -730,7 +730,7 @@ function systemPrompt(data,config,language,faqs){
     }else{
      const allowance=await incrementUsage("ai_requests",1,config.monthly_ai_cap);
      if(allowance===null){
-      if(websiteFallback){reply=websiteFallback.text;provider="website_knowledge";unanswered=false;}
+      if(websiteFallback){reply=websiteFallback.text;provider="website_knowledge";unanswered=Boolean(websiteFallback.unanswered);}
       else{reply=input.language==="en"?"The monthly AI request limit has been reached. Please try again after the site administrator reviews the usage limit.":"এই মাসের AI প্রশ্নের নির্ধারিত সীমা পূর্ণ হয়েছে। Admin সীমা পরীক্ষা করার পর আবার চেষ্টা করুন।";provider="limit";}
      }else{
       try{
@@ -744,7 +744,7 @@ function systemPrompt(data,config,language,faqs){
        }
       }catch(error){
        console.error("Assistant provider error:",error.message);
-       if(websiteFallback){reply=websiteFallback.text;provider="website_knowledge";unanswered=false;}
+       if(websiteFallback){reply=websiteFallback.text;provider="website_knowledge";unanswered=Boolean(websiteFallback.unanswered);}
        else{reply=input.language==="en"?"The AI service is temporarily unavailable. Please try again in a moment.":"AI সেবাটি এই মুহূর্তে সাময়িকভাবে পাওয়া যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।";provider="provider_error";}
       }
      }
