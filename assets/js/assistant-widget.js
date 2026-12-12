@@ -139,9 +139,9 @@
    link.textContent="পণ্যটি দেখুন";
    link.addEventListener("click",function(event){
     const actions=window.BazarGhorAssistantActions;
-    if(actions&&typeof actions.openProduct==="function"){
+    if(actions&&typeof actions.openProduct==="function"&&actions.openProduct(product.id)){
      event.preventDefault();
-     if(actions.openProduct(product.id)&&liveMode)minimizeLiveCall();
+     if(liveMode)minimizeLiveCall();
     }
    });
    const compare=document.createElement("button");compare.type="button";compare.className="bgh-asst-compare-add";
