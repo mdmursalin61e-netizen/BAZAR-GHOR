@@ -225,9 +225,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-voice-screen-2"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-voice-screen-2"));
-    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-mobile-voice-3"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-mobile-voice-3"));
+    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
 });
 
 
@@ -242,22 +242,23 @@ test("assistant launcher stays visible unless a purchase control overlaps its po
     assert.ok(!observer.includes("fab.hidden=visible"));
 });
 
-test("assistant live voice uses continuous Bangla recognition and resumes after spoken replies", () => {
+test("assistant live voice uses one-shot Bangla recognition and safely restarts after replies", () => {
     const widget = read("assets/js/assistant-widget.js");
     const css = read("assets/css/assistant-widget.css");
     const worker = read("service-worker.js");
-    assert.match(widget, /recognition\.continuous=true/);
+    assert.match(widget, /recognition\.continuous=false/);
     assert.match(widget, /recognition\.interimResults=true/);
-    assert.match(widget, /startLiveConversation/);
-    assert.match(widget, /resumeLiveListening/);
-    assert.match(widget, /voiceSilenceTimer/);
-    assert.match(widget, /utterance\.onend=finish/);
-    assert.match(widget, /utterance\.pitch=language==="en"\?1\.08:1\.22/);
+    assert.match(widget, /function startLiveConversation/);
+    assert.match(widget, /function resumeLiveListening/);
+    assert.match(widget, /function finalizeVoiceInput/);
+    assert.match(widget, /window\.setTimeout\(finalizeVoiceInput,900\)/);
+    assert.ok(widget.includes("utterance.onend=function(){settle(true);}"));
+    assert.match(widget, /utterance\.pitch=locale==="en"\?1\.04:1\.08/);
     assert.match(widget, /assistant-avatar-128\.webp/);
-    assert.match(widget, /সাধারণ জ্ঞান/);
+    assert.match(widget, /DEFAULT_CHIPS/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
+    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -372,17 +373,16 @@ test("assistant knowledge index contains public shopping and seller pages but no
     assert.doesNotMatch(index, /pages\/(categories|services|payments|marketplace-sellers)\.html/);
 });
 
-test("browser voice selection prioritizes named female Bangla and English voices", () => {
+test("browser voice selection prefers the named female voice and falls back by language", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /FEMALE_VOICE_NAMES/);
     assert.match(widget, /chooseFemaleVoice/);
+    assert.match(widget, /function chooseSpeechVoice/);
     assert.match(widget, /selectBanglaVoice/);
     assert.match(widget, /selectEnglishVoice/);
-    assert.match(widget, /await selectEnglishVoice\(\)/);
-    assert.match(widget, /await selectBanglaVoice\(\)/);
+    assert.match(widget, /selected\.kind==="device"/);
     assert.match(widget, /bn-BD-NabanitaNeural/);
 });
-
 
 test("website intent detection recognizes casual Banglish and separates dedicated site features", () => {
     assert.equal(assistant.classifyWebsiteIntent("apnader ekhane ki dhoroner jinis pawa jay?"), "catalog");
@@ -469,13 +469,21 @@ test("public assistant index includes more customer-facing knowledge but exclude
 });
 
 
-test("Alexa greets naturally and presents clear BAZAR GHOR capabilities", () => {
+test("Alexa greets naturally in Bangla, Banglish and English without requiring an AI provider", () => {
     const route = read("backend/routes/assistant.js");
     assert.match(route, /function isConversationalGreeting/);
-    assert.match(route, /Hi! I’m Alexa/);
-    assert.match(route, /আমি Alexa, BAZAR GHOR-এর AI সহকারী/);
-    assert.match(route, /what can you do/);
+    assert.match(route, /function getConversationalReply/);
+    assert.match(route, /আমি ভালো আছি, ধন্যবাদ/);
     assert.match(route, /You are Alexa, BAZAR GHOR/);
+    assert.equal(assistant.isConversationalGreeting("Hi, how are you?"), true);
+    assert.equal(assistant.isConversationalGreeting("হ্যালো, কী অবস্থা?"), true);
+    assert.equal(assistant.isConversationalGreeting("হ্যালো, কি অবস্থা?"), true);
+    assert.equal(assistant.isConversationalGreeting("hello ki obostha"), true);
+    assert.equal(assistant.isConversationalGreeting("আসসালামু আলাইকুম"), true);
+    assert.equal(assistant.isConversationalGreeting("How do I order?"), false);
+    assert.match(assistant.getConversationalReply("হ্যালো, কী অবস্থা?", "bn"), /আমি ভালো আছি/);
+    assert.match(assistant.getConversationalReply("hello ki obostha", "bn"), /আমি ভালো আছি/);
+    assert.match(assistant.getConversationalReply("How are you?", "en"), /I’m doing well/);
 });
 
 test("Alexa reports current active product and in-stock counts from live catalogue queries", () => {
@@ -487,27 +495,31 @@ test("Alexa reports current active product and in-stock counts from live catalog
     assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে মোট কত প্রোডাক্ট আছে?"), "stats");
 });
 
-test("browser voice uses a verified female voice or keeps the written reply available", () => {
+test("browser voice prefers a named female voice and falls back to a locale-matched device voice", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /const MALE_VOICE_NAMES/);
-    assert.match(widget, /if\(!voice\)/);
-    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
-    assert.match(widget, /utterance\.voice=voice/);
+    assert.match(widget, /function chooseSpeechVoice/);
+    assert.match(widget, /selected\.kind==="device"/);
+    assert.ok(widget.includes("if(selected.voice)utterance.voice=selected.voice;"));
     assert.doesNotMatch(widget, /utterance\.voice=null/);
-    assert.match(widget, /bghAssistantVoiceTest/);
-    assert.match(widget, /নারী কণ্ঠ পরীক্ষা করুন/);
+    assert.doesNotMatch(widget, /id="bghAssistantVoiceTest"/);
+    assert.doesNotMatch(widget, /\$\("bghAssistantVoiceTest"\)/);
     assert.match(widget, /function speakFromUserGesture/);
     assert.match(widget, /function addSpeechControl/);
-    assert.match(widget, /primeSpeechOutput\(\)/);
     assert.match(widget, /bgh-asst-speak-button/);
-
 });
 
-test("live voice supports interrupting Alexa and pauses before finalizing a spoken question", () => {
+test("live voice uses one start control and finalizes Bengali phrases safely", () => {
     const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /function startLiveConversation/);
     assert.match(widget, /function interruptAssistantSpeech/);
-    assert.match(widget, /if\(liveMode&&isSpeaking\)\{interruptAssistantSpeech\(\);return;\}/);
-    assert.match(widget, /\},1800\);/);
+    assert.match(widget, /function finalizeVoiceInput/);
+    assert.match(widget, /recognition\.continuous=false/);
+    assert.match(widget, /window\.setTimeout\(finalizeVoiceInput,900\)/);
+    assert.match(widget, /\$\("bghAssistantLive"\)\.addEventListener/);
+    assert.doesNotMatch(widget, /id="bghAssistantMic"/);
+    assert.doesNotMatch(widget, /\$\("bghAssistantMic"\)\.addEventListener/);
+    assert.doesNotMatch(widget, /\$\("bghAssistantVoiceTest"\)/);
     assert.match(widget, /থামিয়ে প্রশ্ন করুন/);
 });
 
@@ -515,9 +527,9 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-voice-screen-2/);
-    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-voice-screen-2/);
-    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
+    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-mobile-voice-3/);
+    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-mobile-voice-3/);
+    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
 });
 
 
@@ -552,7 +564,7 @@ test("Alexa answers product-count questions from supplied live totals rather tha
 test("Alexa mobile voice chunks long answers and guards speech-recognition startup", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /function splitSpeechText/);
-    assert.match(widget, /splitSpeechText\(text,220\)/);
+    assert.match(widget, /splitSpeechText\(text,180\)/);
     assert.match(widget, /recognitionStarting=false;recognitionRetryCount=0;if\(recognitionStartTimer\)/);
     assert.match(widget, /recognitionActive\|\|recognitionStarting/);
     assert.match(widget, /recognitionStartTimer=window\.setTimeout/);
@@ -600,13 +612,14 @@ test("Assistant product cards open the real product modal without reloading the 
     assert.match(index, /typeof productId/);
 });
 
-test("Alexa does not use an unverified system voice when a named female voice is unavailable", () => {
+test("Alexa uses a locale-matched browser voice fallback without falsely labelling it female", () => {
     const widget = read("assets/js/assistant-widget.js");
-    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
-    assert.match(widget, /utterance\.voice=voice/);
+    assert.match(widget, /function chooseSpeechVoice/);
+    assert.match(widget, /selected\.kind==="device"/);
+    assert.ok(widget.includes("if(selected.voice)utterance.voice=selected.voice;"));
     assert.doesNotMatch(widget, /utterance\.voice=null/);
+    assert.match(widget, /লেখা উত্তর/);
 });
-
 
 test("Alexa recognition retries stop after a fixed number of attempts", () => {
     const widget = read("assets/js/assistant-widget.js");

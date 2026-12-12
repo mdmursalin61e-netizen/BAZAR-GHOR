@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v81-alexa-voice-screen";
+const CACHE_VERSION = "bazar-ghor-pwa-v82-alexa-mobile-voice";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -21,9 +21,9 @@ const APP_SHELL = [
     "/assets/js/home-hero-carousel.js?v=20261212-storefront-polish-1",
     "/assets/css/cart-bag-animation-v2.css?v=20261212-center-pack-1",
     "/assets/js/cart-bag-animation.js?v=20261212-center-pack-1",
-    "/assets/css/assistant-widget.css?v=20261212-alexa-voice-screen-2",
-    "/assets/js/assistant-widget.js?v=20261212-alexa-voice-screen-2",
-    "/assets/js/assistant-loader.js?v=20261212-alexa-voice-screen-2",
+    "/assets/css/assistant-widget.css?v=20261212-alexa-mobile-voice-3",
+    "/assets/js/assistant-widget.js?v=20261212-alexa-mobile-voice-3",
+    "/assets/js/assistant-loader.js?v=20261212-alexa-mobile-voice-3",
     "/assets/assistant/assistant-avatar-128.webp",
     "/assets/js/responsive-primary-nav.js?v=20261212-form9-1",
     "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
