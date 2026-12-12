@@ -1,10 +1,12 @@
 /* BAZAR GHOR Supplier Portal Design System v1 */
-:root{--bgh-ink:#10243a;--bgh-green:#176b4b;--bgh-green2:#21845e;--bgh-bg:#f3f7f5;--bgh-line:#e1e9e4;--bgh-muted:#647486;--bgh-text:#1d2d3e;--bgh-shadow:0 12px 32px rgba(16,36,58,.07);--bgh-radius:16px}
+@import url("/assets/css/design-system.css?v=20261212-premium-1");
+
+:root{--bgh-ink:var(--bgh-secondary);--bgh-green:var(--bgh-brand);--bgh-green2:var(--bgh-brand-strong);--bgh-bg:var(--bgh-page);--bgh-line:var(--bgh-border);--bgh-muted:var(--bgh-text-muted);--bgh-shadow:var(--bgh-shadow-card);--bgh-radius:var(--bgh-radius-lg)}
 body.supplier-auth-page,body.supplier-dashboard-page,body.supplier-admin-page,body.supplier-center-page,body.supplier-info-page{background:var(--bgh-bg)!important;color:var(--bgh-text)!important;font-family:Inter,"Hind Siliguri","Noto Sans Bengali",Arial,sans-serif!important;line-height:1.6}
 .supplier-auth-page *,.supplier-dashboard-page *,.supplier-admin-page *,.supplier-center-page *,.supplier-info-page *{box-sizing:border-box}
 .supplier-auth-page{min-height:100vh;display:grid;place-items:center;padding:28px 18px!important;background:radial-gradient(circle at 12% 15%,#d8eee2 0,transparent 34%),linear-gradient(135deg,#eef5f1,#f6f8fb)!important}
 .supplier-auth-shell{width:min(100%,1040px);min-height:620px;display:grid;grid-template-columns:1.02fr .98fr;overflow:hidden;border:1px solid #e2eae5;border-radius:26px;background:#fff;box-shadow:0 24px 70px rgba(16,36,58,.13)}
-.supplier-auth-aside{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:42px;color:#fff;background:radial-gradient(circle at 90% 12%,#ffffff26,transparent 28%),linear-gradient(145deg,#10243a,#14553f 72%,#1d7654)}
+.supplier-auth-aside{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:42px;color:#fff;background:radial-gradient(circle at 90% 12%,#ffffff26,transparent 28%),var(--bgh-gradient-admin)}
 .supplier-auth-brand{display:flex;align-items:center;gap:13px;color:#fff;text-decoration:none;font-size:21px;font-weight:900}
 .supplier-auth-brand img{width:54px;height:54px;object-fit:contain;border-radius:14px;background:#fff;padding:5px}
 .supplier-auth-brand small{display:block;color:#d8e9df;font-size:11px;font-weight:700;letter-spacing:.12em}
@@ -69,7 +71,7 @@ body.supplier-auth-page,body.supplier-dashboard-page,body.supplier-admin-page,bo
 .supplier-dashboard-page tr:last-child td,.supplier-admin-page tr:last-child td{border-bottom:0}
 .supplier-admin-page{min-height:100vh;padding:22px!important}
 .supplier-admin-page .container{width:min(100%,1320px);margin:auto}
-.supplier-admin-page .top-brand{padding:17px 21px!important;border-radius:15px!important;background:linear-gradient(110deg,#10243a,#176b4b)!important;box-shadow:var(--bgh-shadow)}
+.supplier-admin-page .top-brand{padding:17px 21px!important;border-radius:15px!important;background:var(--bgh-gradient-admin)!important;box-shadow:var(--bgh-shadow)}
 .supplier-admin-page .top-brand small{color:#d2e5d9!important}
 .supplier-admin-page .header{gap:15px}
 .supplier-admin-page h1,.supplier-admin-page h2,.supplier-admin-page h3{color:var(--bgh-ink)!important}

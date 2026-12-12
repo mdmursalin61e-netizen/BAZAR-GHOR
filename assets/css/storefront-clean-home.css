@@ -1,5 +1,7 @@
 /* BAZAR GHOR — clean single-hero, top-appbar storefront.
    No bottom navigation/assurance strip, no decorative 3D, and no mobile motion. */
+@import url("/assets/css/design-system.css?v=20261212-premium-1");
+
 
 .market-bottom-nav,
 .bgh-product-mobile-nav,
