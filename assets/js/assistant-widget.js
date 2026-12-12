@@ -746,10 +746,18 @@
   // Keep the assistant out of the way of checkout and visible product action buttons.
   if(/checkout|place-order/i.test(window.location.pathname))return;
   if(!document.body)return;
-  let result;
-  try{
-   result=await fetch(API+"/config",{credentials:"include",cache:"no-store"}).then(function(r){return r.json();});
-  }catch{return;}
+  let result=null;
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    const response=await fetch(API+"/config",{credentials:"include",cache:"no-store"});
+    if(!response.ok)throw new Error("Assistant config request failed: "+response.status);
+    const payload=await response.json();
+    if(payload&&payload.success){result=payload;break;}
+   }catch(error){
+    if(attempt===2)console.warn("Alexa config unavailable after retries:",error&&error.message||error);
+   }
+   if(attempt<2)await new Promise(function(resolve){window.setTimeout(resolve,450*(attempt+1));});
+  }
   if(!result||!result.success||!result.enabled)return;
   config=result;
    if(/বাজার ঘরের AI সহকারী|বাজার ঘরের সহকারী/.test(config.greeting||""))config.greeting="হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।";
