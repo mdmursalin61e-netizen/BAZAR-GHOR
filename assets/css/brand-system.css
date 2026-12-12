@@ -1,0 +1,70 @@
+/* BAZAR GHOR unified accessible theme — logo-derived blue/orange, refined for readable UI. */
+:root{
+  --bgh-primary:#0f4c4a;--bgh-primary-hover:#0b3937;--bgh-primary-tint:#eaf4f3;
+  --bgh-accent:#b83b17;--bgh-accent-hover:#982e12;--bgh-orange-brand:#f36f21;
+  --bgh-heading:#111827;--bgh-body:#374151;--bgh-muted:#4b5563;--bgh-placeholder:#6b7280;
+  --bgh-bg:#f8fafc;--bgh-surface:#fff;--bgh-border:#d1d5db;
+  --bgh-success:#166534;--bgh-success-bg:#dcfce7;--bgh-warning:#854d0e;--bgh-warning-bg:#fef3c7;
+  --bgh-error:#991b1b;--bgh-error-bg:#fee2e2;--bgh-info:#1e40af;--bgh-info-bg:#dbeafe;
+  --navy:var(--bgh-primary);--blue:var(--bgh-primary);--orange:var(--bgh-accent);--gold:#854d0e;
+  --bg:var(--bgh-bg);--text:var(--bgh-heading);--muted:var(--bgh-muted);--border:var(--bgh-border);--bgh-tint:#edf6f5;
+}
+html{scroll-behavior:smooth}
+body{color:var(--bgh-heading);background:var(--bgh-bg);font-family:"Hind Siliguri","Noto Sans Bengali",Inter,Arial,sans-serif;line-height:1.7}
+h1,h2,h3,h4,h5,h6{color:var(--bgh-heading)}
+p,li,td,th,label{color:var(--bgh-body)}
+a{color:var(--bgh-primary)}a:hover{color:var(--bgh-primary-hover)}
+:where(.muted,.meta,.subtitle,.sub,.card-sub,.section-subtitle,.field-help,.form-text,.help-text,.seller-sales-note,.support-ticket-meta,.review-summary,.review-muted,.product-view-description,.product-view-old,.old-price,.benefit small,.service-card p,.msg-box,.market-section-heading p,.home-category-copy small,.market-benefit small,.support-history-meta,.timeline-item,.empty){color:var(--bgh-muted)!important}
+input::placeholder,textarea::placeholder,select::placeholder{color:var(--bgh-placeholder)!important;opacity:1!important}
+input,textarea,select{color:var(--bgh-heading)}
+input:disabled,textarea:disabled,select:disabled,button:disabled,[aria-disabled="true"]{color:#4b5563!important}
+:focus-visible{outline:3px solid #0f4c4a!important;outline-offset:2px}
+button,.btn,.primary,.primary-btn,.btn-primary,.save-btn,.add-btn,.buy-now-btn,.detail-add-btn,.checkout-button,.big-btn,button[type=submit],input[type=submit]{background:var(--bgh-accent)!important;border-color:var(--bgh-accent)!important;color:#fff!important}
+button:hover,.btn:hover,.primary:hover,.primary-btn:hover,.btn-primary:hover,.save-btn:hover,.add-btn:hover,.buy-now-btn:hover,.detail-add-btn:hover,.checkout-button:hover,.big-btn:hover,button[type=submit]:hover,input[type=submit]:hover{background:var(--bgh-accent-hover)!important;border-color:var(--bgh-accent-hover)!important;color:#fff!important}
+button:disabled,.btn:disabled,.primary:disabled,.primary-btn:disabled,.add-btn:disabled{background:#e5e7eb!important;border-color:#d1d5db!important;color:#4b5563!important;opacity:1!important;cursor:not-allowed!important}
+.secondary,.secondary-btn,.btn-secondary,.view-btn,.continue-button{background:#eaf4f3!important;border:1px solid #b8d3d0!important;color:#0f4c4a!important}
+.secondary:hover,.secondary-btn:hover,.btn-secondary:hover,.view-btn:hover,.continue-button:hover{background:#dcecea!important;color:#0b3937!important}
+.quick-btn,.product-actions .view-btn,.market-category-link,.market-help-link{background:#eaf4f3!important;border:1px solid #b8d3d0!important;color:#0f4c4a!important}
+.price,.product-view-price,.cart-price,.price-row .price,.search-suggestion-price,.product-view-save{color:#9c3414!important}
+.discount-badge,.discount,.sale-badge{background:#b42318!important;color:#fff!important}
+.stock-badge{background:#0f4c4a!important;color:#fff!important}
+.badge.gold,.badge.warning,.status.warning,.status-pending,.status.pending,.tag.warning{background:#fef3c7!important;color:#854d0e!important}
+.badge.green,.badge.success,.status.success,.status-paid,.status.delivered,.tag.success{background:#dcfce7!important;color:#166534!important}
+.badge.red,.badge.error,.status.error,.status-cancelled,.tag.error{background:#fee2e2!important;color:#991b1b!important}
+.badge.blue,.badge.info,.status.info,.tag.info{background:#dbeafe!important;color:#1e40af!important}
+input:not([type=checkbox]):not([type=radio]),textarea,select{border-color:#9ca3af!important;background:#fff!important;color:#111827!important}
+input::placeholder,textarea::placeholder{color:#6b7280!important}
+.market-header{background:linear-gradient(112deg,#102d70 0%,#0f4c4a 100%)!important}
+.market-header .market-brand-copy small{color:#e5eefc!important}
+.market-header .market-search-button{background:#b83b17!important;color:#fff!important}
+.market-header .market-search-clear{color:#4b5563!important}
+.market-header .bgh-primary-nav .bgh-nav-item{color:#fff!important}
+.market-primary-nav a{color:#374151!important}
+.market-primary-nav a:hover,.market-primary-nav a.nav-highlight{color:#0f4c4a!important;border-color:#0f4c4a!important}
+.bgh-static-hero,.market-hero,.supplier-dashboard-page .welcome,.supplier-auth-aside,.supplier-center-page .hero{color:#fff!important}
+.bgh-static-hero p,.market-hero p,.supplier-dashboard-page .welcome p,.supplier-auth-aside p,.supplier-center-page .hero p{color:#f8fafc!important}
+.bgh-static-hero small,.market-hero small,.supplier-dashboard-page .welcome small,.supplier-auth-aside small,.supplier-center-page .hero small{color:#fef3c7!important}
+footer,.market-footer{background:#102d70!important;color:#fff!important}
+footer p,.market-footer p,.footer-bottom{color:#e5eefc!important}
+.sidebar,.admin-sidebar,.side-nav{background:#102d70!important;color:#fff!important}
+.menu a,.sidebar nav a,.admin-sidebar a,.side-nav a{color:#f8fafc!important}
+.menu a:hover,.menu a.active,.sidebar nav a.active,.admin-sidebar a.active,.side-nav a.active{background:#0f4c4a!important;color:#fff!important}
+.welcome,.hero,.page-intro{color:#111827}
+.welcome h1,.welcome h2,.hero h1,.hero h2,.page-intro h1,.page-intro h2{color:#111827!important}
+.welcome p,.hero p,.page-intro p{color:#374151!important}
+.card,.panel,.section,.stat-card,.table-wrap,.table-container,.chart-card,.widget,.report-card,.settings-card,.form-card{background:#fff}
+th{background:#eaf4f3!important;color:#0f4c4a!important}
+tr:nth-child(even) td{background:#f8fafc}
+.notice{background:#fef3c7!important;color:#854d0e!important;border-color:#d6a94b!important}
+.status.error,.message.error,.alert.error{background:#fee2e2!important;color:#991b1b!important}
+.status.success,.message.success,.alert.success{background:#dcfce7!important;color:#166534!important}
+@media(max-width:768px){
+  body{font-size:14px;line-height:1.75}
+  p,li,td,th,label,.muted,.meta,.subtitle,.card-sub,.section-subtitle,.help-text,.field-help,.seller-sales-note,.support-ticket-meta{font-size:14px!important;line-height:1.7!important}
+  .product h3,.product-card h3,.product-details h3,.service-card p,.market-section-heading p,.home-category-copy small,.market-benefit small,.review-summary,.old-price,.product-view-old{font-size:14px!important;line-height:1.55!important}
+  .product .price,.product-view-price,.cart-price{font-size:16px!important}
+  input:not([type=checkbox]):not([type=radio]),textarea,select{font-size:16px!important;min-height:44px}
+  button,.btn,.primary,.secondary,.primary-btn,.secondary-btn,.save-btn,.add-btn,.view-btn,.quick-btn{font-size:14px!important;min-height:40px}
+  .bgh-primary-nav .bgh-nav-label{font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
