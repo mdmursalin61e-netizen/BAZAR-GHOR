@@ -1662,15 +1662,21 @@ app.use(
 
 const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","privacy-policy.html","terms.html","shipping-policy.html","return-refund-policy.html","store-categories.html","category-products.html","cart.html","notifications.html","my-account.html","wishlist.html","track-order.html","register.html","advanced-product-search.html","customer-support.html","my-support-messages.html","order-invoice.html","product-reviews.html","returns.html","compare-products.html","shop.html","apply-coupon.html","push-notification-settings.html"]);
 function injectBazarGhorCustomerNavigation(html) {
-    if (html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) return html;
-    const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261212-form9-1">' +
-        '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form11-fonts-1">' +
-        '<meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">';
-    const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261212-form9-1"></script>';
-    const headIndex = html.toLowerCase().lastIndexOf('</head>');
-    if (headIndex >= 0) html = html.slice(0, headIndex) + styleTag + '\n' + html.slice(headIndex);
-    const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
-    if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + scriptTag + '\n' + html.slice(bodyIndex);
+    if (!html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) {
+        const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261212-form9-1">' +
+            '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form11-fonts-1">' +
+            '<meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">';
+        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261212-form9-1"></script>';
+        const headIndex = html.toLowerCase().lastIndexOf('</head>');
+        if (headIndex >= 0) html = html.slice(0, headIndex) + styleTag + '\n' + html.slice(headIndex);
+        const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
+        if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + scriptTag + '\n' + html.slice(bodyIndex);
+    }
+    if (!html.includes("/assets/js/assistant-loader.js")) {
+        const loader = '<script src="/assets/js/assistant-loader.js?v=20261212-form10-1" defer></script>';
+        const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
+        if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + loader + '\n' + html.slice(bodyIndex);
+    }
     return html;
 }
 app.get('/pages/:fileName', (req, res, next) => {
