@@ -12,7 +12,7 @@ Branch: `feature/premium-design-system-form7`
 - Added consistent focus treatment, 44px interaction target minimums, responsive table overflow protection and reduced-motion overrides.
 - Updated Admin sidebar, active state, forms, tables and chart/error colors to use the shared palette.
 - Applied the design layer after the existing custom styles in My Account and My Store without changing their existing page logic or API handlers.
-- Replaced known missing legacy logo image paths with the existing checked-in SVG. Admin sidebar, Admin login and invoice now reference the same artwork.
+- Standardized the seller/admin header logo presentation on the checked-in SVG artwork; existing WebP app-icon assets were retained. Admin sidebar, Admin login and invoice reference the same logo.
 - Added the logo, branded heading, action button and footer treatment to the existing password-reset email body. Delivery config and feature gating were left unchanged.
 - Kept the existing favicon and PWA assets; no new app icon or manifest artwork was invented.
 
