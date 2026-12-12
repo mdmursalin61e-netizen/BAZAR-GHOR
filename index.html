@@ -5668,6 +5668,7 @@ async function loadProducts(){
 
     const productPathMatch = window.location.pathname.match(/^\/product\/(\d+)\/?$/);
     const requestedProductId = new URLSearchParams(window.location.search).get("product") || (productPathMatch ? productPathMatch[1] : "");
+    if (requestedProductId) {
       const matchingProduct = allProducts.find(item => String(item.id) === String(requestedProductId));
       if (matchingProduct) {
         openProductModal(matchingProduct.id);
