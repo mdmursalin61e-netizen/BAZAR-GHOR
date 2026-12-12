@@ -2,6 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const validation = require("./validation");
 const permissions = require("./permissions");
 const { hashResetToken } = require("../routes/password-reset");
@@ -139,4 +141,12 @@ test("marketplace router paths are classified for manager seller permissions", (
 test("unknown Admin roles cannot reach the Admin API or pages", () => {
   assert.equal(permissions.canAccessAdminApi("unknown", "GET", "/api/admin/dashboard-stats"), false);
   assert.equal(permissions.canAccessAdminPage("unknown", "dashboard.html"), false);
+});
+
+
+test("launch checklist page is protected behind Admin authorization", () => {
+  const serverSource = fs.readFileSync(path.resolve(__dirname, "../server.js"), "utf8");
+  assert.match(serverSource, /app\.get\(["']\/healthz["']/);
+  assert.match(serverSource, /ADMIN_ONLY_PAGES[\s\S]*?["']launch-checklist\.html["']/);
+  assert.match(serverSource, /app\.use\(["']\/pages["'], \(req, res, next\) => \{[\s\S]*?requireAdminPage\(req, res, next\)/);
 });
