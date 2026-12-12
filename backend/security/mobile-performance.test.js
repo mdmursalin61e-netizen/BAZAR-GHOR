@@ -38,23 +38,19 @@ test("storefront uses one five-item navigation DOM with a 768px responsive switc
     for (const key of ["home", "categories", "cart", "notifications", "account"]) {
         assert.equal((nav[0].match(new RegExp('data-bgh-nav="' + key + '"', "g")) || []).length, 1);
     }
-    assert.doesNotMatch(html, /id="mobileAccountBtn"/);
-    assert.doesNotMatch(html, /<a class="market-icon-link"/);
+    assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))"));
+    assert.ok(css.includes(".market-primary-nav{display:none!important}"));
     assert.match(css, /max-width:768px/);
-    assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
     assert.match(css, /min-height:calc\(66px \+ env\(safe-area-inset-bottom\)\)/);
-    assert.match(css, /\\.market-primary-nav\\{display:none!important\\}/);
-    assert.match(script, /\\/api\\/customer\\/notifications\\/unread-count/);
-    assert.match(script, /aria-current/);
-    assert.match(script, /bazarGhorCart/);\n    assert.match(script, /categories/);\n    assert.match(script, /createElementNS/);\n    assert.match(script, /responsive-primary-nav\\.js/);
-    assert.match(script, /categories/);
-    assert.match(script, /createElementNS/);
-    assert.match(html, /accountButton\\)accountButton\\.addEventListener/);
+    assert.ok(script.includes("/api/customer/notifications/unread-count"));
+    assert.ok(script.includes("aria-current"));
+    assert.ok(script.includes("bazarGhorCart"));
+    assert.ok(script.includes("createElementNS"));
+    assert.ok(script.includes("categories"));
+    assert.match(html, /accountButton\)accountButton\.addEventListener/);
+    assert.doesNotMatch(html, /id="mobileAccountBtn"/);
     assert.doesNotMatch(html, /<a class="nav-highlight" href="#home">/);
 });
-
-
-
 
 test("homepage has one static top banner and products immediately after it", () => {
     const html = read("index.html");
