@@ -1743,6 +1743,24 @@ app.use("/pages", (req, res, next) => {
     return requireAdminPage(req, res, next);
 });
 
+function injectBazarGhorAdminBrandSystem(html) {
+    if (html.includes('id="bgh-brand-system-css"')) return html;
+    const link = '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form9-1">';
+    const headIndex = html.toLowerCase().lastIndexOf('</head>');
+    if (headIndex >= 0) html = html.slice(0, headIndex) + link + '\n' + html.slice(headIndex);
+    return html;
+}
+app.get('/pages/:fileName', (req, res, next) => {
+    const fileName = path.basename(String(req.params.fileName || '')).toLowerCase();
+    if (!ADMIN_ONLY_PAGES.has(fileName)) return next();
+    const pagePath = path.join(__dirname, '..', 'pages', fileName);
+    fs.readFile(pagePath, 'utf8', (error, html) => {
+        if (error) return next(error);
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.type('html').send(injectBazarGhorAdminBrandSystem(html));
+    });
+});
+
 // Public HTML pages
 app.use("/pages", express.static(path.join(__dirname, "..", "pages"), {
     index: false,
