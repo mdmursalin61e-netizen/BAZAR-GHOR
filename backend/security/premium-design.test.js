@@ -50,7 +50,7 @@ test("Bangla-first system font fallback avoids third-party font requests", () =>
     const home = read("index.html");
     assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
     assert.doesNotMatch(home, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
-    assert.match(css, /--bgh-font-body:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Segoe UI","Inter"/);
+    assert.match(css, /--bgh-font-body:"Hind Siliguri","Inter","Nirmala UI","Segoe UI"/);
     assert.match(css, /--bgh-font-latin:"Inter","Segoe UI",Arial/);
     assert.match(css, /:lang\(en\)/);
     assert.match(css, /font-size:15px/);
@@ -79,7 +79,7 @@ test("motion automatically disables on reduced-motion, low-memory, low-CPU and d
     assert.match(js, /hardwareConcurrency/);
     assert.match(js, /saveData/);
     assert.match(js, /effectiveType/);
-    assert.match(js, /IntersectionObserver/);
+    assert.match(js, /IntersectionObserver/);\n    assert.match(js, /PerformanceObserver/);\n    assert.match(js, /slow-main-thread/);
     assert.doesNotMatch(js, /requestAnimationFrame|addEventListener\(["']scroll|setInterval/);
     assert.match(css, /html\.bgh-motion-off/);
     assert.match(css, /prefers-reduced-motion/);
