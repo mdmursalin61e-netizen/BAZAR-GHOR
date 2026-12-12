@@ -217,5 +217,8 @@
 - No real domain was supplied. No DNS records, absolute URLs, production environment values, payments, checkout logic, database schema/data, products, images, or customer/order records were modified.
 - No database migration is part of this branch. Rollback is a code revert/redeploy; no database rollback is required.
 - Verification boundary: the live site could not be inspected by the web fetcher. Full browser console/link crawl, all viewport screenshots, Core Web Vitals, physical phone, role-by-role E2E, payment failure, last-stock concurrency, return/refund, backup restore and load tests remain NOT TESTED. Do not treat static CI as proof of those tests.
-- CI status at branch preparation: pending. Update this section after the branch workflows complete.
+- VERIFIED on final branch head `bfcbba1b5093bfbe7b589c6b07dc76224ed6494f`: `BAZAR GHOR CI` run `48985429161`, `BAZAR GHOR Futuristic CI` run `48985429219`, and `Validate BAZAR GHOR` run `48985429183` all passed. `npm ci` found 0 vulnerabilities; `npm test` passed 99/99; static validation checked 78 HTML pages and 111 JavaScript files/inline scripts; `npm run build` and PWA manifest validation passed. These are automated checks only, not full live-browser/device or end-to-end payment verification.
+  - CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48985429161
+  - Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48985429219
+  - Validate: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48985429183
 - Branch: `feat/launch-readiness-bangladesh`. PR will remain unmerged until automated checks pass and account-dependent/legal/phone tests are completed by the responsible adult site owner.
