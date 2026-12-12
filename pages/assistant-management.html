@@ -75,7 +75,7 @@
    <h2>AI Provider</h2>
    <div class="asst-field"><label for="provider">Provider</label><select id="provider"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Google Gemini</option></select></div>
    <div class="asst-field" style="margin-top:11px"><label for="model">Model name</label><input id="model" maxlength="100" placeholder="gpt-4o-mini"></div>
-   <div class="asst-note">API key এই Admin পেজে দেওয়া যাবে না। Render → Environment-এ key যোগ করতে হবে। Browser-এ key পাঠানো হয় না। Key না থাকলে FAQ matcher চালু থাকবে।</div>
+   <div class="asst-note">এই সংযোগ চালু হলে সহকারী সাধারণ জ্ঞান, পড়াশোনা, ইংরেজি, বিজ্ঞান, প্রযুক্তি, লেখা ও দৈনন্দিন প্রশ্নের উত্তর দেবে—শুধু দোকানের Support নয়। API key এই Admin পেজে দেওয়া যাবে না; সাইটের মালিক/অনুমোদিত ব্যক্তি Render → Environment-এ নিরাপদে key যোগ করবেন। Browser-এ key পাঠানো হয় না। Key না থাকলে কেবল FAQ ও যাচাইকৃত দোকান-সহায়তা চলবে।</div>
    <h2 style="margin-top:16px">Server credential status</h2>
    <div class="asst-status-row" id="providerStatuses">লোড হচ্ছে…</div>
    <h2 style="margin-top:16px">Optional Azure Voice</h2>
@@ -105,7 +105,7 @@
   </article>
   <article class="asst-card">
    <h2>Test console</h2>
-   <div class="asst-field"><label for="asstTestQuestion">প্রশ্ন লিখে পরীক্ষা করুন</label><textarea id="asstTestQuestion" rows="3" maxlength="500" placeholder="যেমন: ৫০০ টাকার মধ্যে একটা গিফট দেখাও"></textarea></div>
+   <div class="asst-field"><label for="asstTestQuestion">প্রশ্ন লিখে পরীক্ষা করুন</label><textarea id="asstTestQuestion" rows="3" maxlength="4000" placeholder="যেমন: পদার্থবিজ্ঞানের একটি বিষয় সহজ করে বোঝাও"></textarea></div>
    <button class="asst-btn" id="asstTest" type="button">Test Assistant</button>
    <div id="asstTestResult" class="asst-result" role="status"></div>
   </article>
