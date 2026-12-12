@@ -624,7 +624,7 @@
   if(!Mic){if(liveButton)liveButton.hidden=true;$("bghAssistantMicInfo").textContent="এই ব্রাউজারে মাইক্রোফোন ভয়েস ইনপুট নেই। লেখা দিয়ে প্রশ্ন করতে পারবেন।";return;}
   recognition=new Mic();recognition.lang="bn-BD";recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=3;
   recognition.onstart=function(){
-   recognitionStarting=false;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}
+   recognitionStarting=false;recognitionRetryCount=0;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}
    if(!liveMode||microphoneMuted){try{recognition.abort();}catch{try{recognition.stop();}catch{}}return;}
    recognitionActive=true;$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে বাংলায় বলুন";updateLiveButton();
   };
