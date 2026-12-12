@@ -161,4 +161,14 @@ test("SEO product routes and live merchant feed endpoints exist", () => {
   assert.match(serverSource, /marketplace_profile\.status <> 'approved'/);
   assert.ok(serverSource.includes('"@type": "Product"'));
   assert.ok(homeSource.includes("window.location.pathname.match(/^\\/product\\/(\\d+)\\/?$/)"));
+  assert.ok(homeSource.includes("product-share-actions"));
+  assert.ok(homeSource.includes("https://wa.me/"));
+  assert.ok(homeSource.includes("facebook.com/sharer/sharer.php"));
+  assert.ok(homeSource.includes("navigator.share"));
+  assert.match(serverSource, /app\.get\(["']\/sitemap\.xml["']/);
+  assert.match(serverSource, /app\.get\(["']\/robots\.txt["']/);
+  const sellerPolicy = fs.readFileSync(path.resolve(__dirname, "../../pages/seller-policy.html"), "utf8");
+  assert.match(sellerPolicy, /name="robots" content="noindex,nofollow"/);
+  assert.match(sellerPolicy, /পর্যালোচনাধীন খসড়া/);
+  assert.ok(homeSource.includes("/pages/seller-policy.html"));
 });
