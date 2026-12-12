@@ -76,3 +76,17 @@
 - Migration `009_platform_foundation.sql` remains unapplied and must not be applied to production without a verified Neon backup.
 - NOT TESTED: browser/mobile manual role-by-role flows, real-world Admin dashboard data review, and COD/bKash/Nagad end-to-end checkout regression. The PR did not modify the existing checkout implementation; CI is not a payment-provider test.
 - No production data was deleted or reset.
+
+## FORM 8 — Light Micro-Animations (2026-12-12)
+- Branch: `feature/light-micro-animations-form8`, based on deployed `main` commit `b635cb946e36d5e62857116daa2d2f04d5dc4bb4`. Open PR #50 remains separate.
+- Added shared `motion-lite.css` / `motion-lite.js` with 220–520 ms timing tokens and transform/opacity-only effects.
+- Motion disables for reduced-motion, Save-Data, device memory at/below 4 GB, CPU cores at/below 4, a finite initial frame sample with a gap over 45 ms, repeated long tasks, and active/recent scrolling.
+- Cart thumbnail flight is attempted only after the existing cart save/render and only when the product image and header cart are visible. Otherwise flight is skipped. Cart count, button feedback and View Cart toast are optional; Buy Now can skip animation.
+- Wishlist and quantity feedback run after successful local state updates. Product reveal is once per card identity when it first intersects the viewport.
+- Order success panel and tracking link appear only after the existing `/api/orders` endpoint succeeds; order number comes from its response.
+- Admin Orders compares IDs from successive successful active-order API responses; initial load and archived/hidden views do not trigger false alerts.
+- Added v64 PWA cache assets and source-contract tests. No database writes/migrations, data deletion, image deletion, secrets, dependencies or payment-flow edits.
+- PASS (source contracts): finite transform/opacity motion, reduced-motion/Save-Data/low-end/slow-frame/scroll guards, post-save cart hook, confirmed-order panel, API-backed Admin new-order check and v64 PWA assets.
+- NOT TESTED: live browser animation, physical phones, throttled mobile before/after FPS and tap/scroll latency, requested five widths, live reduced-motion runtime and COD/bKash/Nagad end-to-end. CI is not device performance testing.
+- No numeric before/after claim is made because no throttled browser/device trace was captured.
+- Deploy only after manual performance and order/payment QA; verify Render main is live and PWA cache v64 activates. Roll back by reverting the merge or redeploying prior main; no database rollback is needed.
