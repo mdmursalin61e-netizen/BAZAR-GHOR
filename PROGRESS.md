@@ -203,3 +203,58 @@
 - Updated regression coverage for Bangla greetings, single-button voice calls, phrase finalization, device voice fallback and PWA cache version. No cart, checkout, order, COD, bKash, Nagad, product image or database data logic was changed.
 - **Provider limitation remains:** production has no approved AI model or Azure Speech credentials. Unscripted general knowledge conversations and premium neural female TTS cannot become functional through frontend changes alone. No provider secret was added or requested.
 - **Validation boundary:** GitHub Actions verifies syntax, regression/security tests and build validation; it does not verify microphone permission, actual spoken audio, voice gender, or device compatibility. Android/iPhone physical-device testing remains outstanding.
+
+
+## FORM 13 — Premium Design, Fonts, Light Motion & Mobile Performance (2026-12-12)
+- Branch: `feat/form13-premium-mobile-design`. Production `main` was not changed; this branch is not deployed.
+- Read this file and recent merged work first. Preserved existing storefront checkout, cart state, orders, COD/bKash/Nagad flows, database schema/data, customer records, seller data, product images and production environment settings.
+- Reworked `assets/css/brand-system.css` as the shared central design-token layer: deep teal/orange brand colors, neutral surfaces, semantic status colors, spacing/radius/shadow/motion scales, Bangla-first system-font fallback, larger mobile controls/text and shared component styling. Selected foreground/background token pairs have automated WCAG AA normal-text contrast tests; this does not claim every legacy page/color combination has been audited.
+- Removed external Google Fonts preconnect/stylesheet/import references from the main stylesheet and homepage. The current font stack uses two primary families (Hind Siliguri for Bangla, Inter for Latin) with OS fallback fonts. **Self-hosted WOFF2 files/subsetting and font preload are NOT DONE** because no font binaries are included/available in this repository integration; no fake local font URL was added.
+- Replaced the legacy glass/3D stylesheet entry points with flat low-cost surfaces and simple language-toggle styling. Removed active blur/backdrop-filter effects, perspective/3D/tilt styling and heavy background treatment from those legacy theme layers. The homepage continues not to load a WebGL/3D rendering engine.
+- Added a capability-aware one-time reveal controller using IntersectionObserver/MutationObserver only. No scroll listener, animation loop, RAF polling or interval is used. Motion disables for prefers-reduced-motion, low memory (<=4 GB reported), <=4 hardware threads, Save-Data, slow 2G/3G, unsupported IntersectionObserver, or repeated >=80 ms main-thread long tasks where the Long Tasks API is available.
+- Replaced cart bag styling with a flat 2D centre-stage bag and shortened transform/opacity transitions. Cart persistence/action remains independent of the visual; cart motion is skipped when reduced-motion or low-capability state is detected.
+- Updated the shared responsive navigation to five mobile destinations (Home, Categories, Cart, Notifications, Account) using inline SVG line icons and one navigation DOM. Mobile hides the duplicate upper category nav row; desktop keeps the category row and hides the duplicate category item in the compact primary nav. Cart and unread-notification badges remain data-backed.
+- Refreshed PWA service-worker cache to `bazar-ghor-pwa-v84-form13-five-nav` and added new theme/motion/nav assets to the app shell.
+- Added `scripts/performance-budget.js`; `npm run build` now runs static validation and fails if homepage HTML exceeds 260 KB, critical CSS exceeds 140 KB, initial JS exceeds 110 KB, or combined HTML/CSS/JS gzip exceeds 180 KB.
+- Latest verified branch head: `c50617a57f571a52d00c547c7e07d460a681b372`.
+- Latest CI results on that exact head: BAZAR GHOR CI run `48989228507` PASS; BAZAR GHOR Futuristic CI run `48989228549` PASS. `npm ci` reported 0 vulnerabilities; tests passed `105/105`; static validation checked 77 HTML pages and 111 JavaScript files/inline scripts; build and performance budget passed.
+  - CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48989228507
+  - Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48989228549
+- Measured source/build budget on CI (not a Lighthouse measurement): homepage HTML 244.1 KB / 260 KB; critical CSS 123.1 KB / 140 KB; initial JS 93.3 KB / 110 KB; combined gzip payload 105.8 KB / 180 KB. All budget checks passed.
+- **PARTLY DONE:** broad shared theme styling is applied through the home, customer and Admin page pipelines and shared seller/storefront CSS. Visual QA of every customer, seller, Admin and assistant page remains outstanding. All old pages and all existing CSS foreground/background pairs have not been audited exhaustively.
+- **NOT DONE / NOT TESTED:** self-hosted/subset WOFF2 assets; full page-specific bundle splitting/tree-shaking; AVIF/WebP conversion pipeline and srcset rollout for all existing uploaded images (originals untouched); backend index/query-batching redesign; real infinite scroll/virtualisation beyond the existing mobile paginated product list; before/after Lighthouse runs; INP/LCP/CLS/Core Web Vitals on a throttled mid-range phone; real browser screenshots for home/product/cart/checkout/My Account/Admin/seller at 360/390/768/1366/1920; real-phone touch/scroll/freeze/layout-shift tests; actual reduced-motion and low-end browser behavior; cart interaction tests with motion on/off; live console/broken-link crawl.
+- No new image assets, third-party icon/font libraries, external API credentials, secrets, database migrations, production data writes, orders, payment setting changes, Render environment changes or production deploys were made.
+- Rollback for this code-only branch: revert its merge commit or use the previous successful Render deployment. No database rollback is needed. Keep the PR unmerged until the owner completes real-device and visual QA.
+
+
+### FORM 13 final verification addendum — 2026-12-12
+- Final code head after cache-key and seller/public-page integration fixes: `aadd767e5e1d033c9d34c57115dadcb671d3d5d7`.
+- Fixed the homepage responsive-navigation CSS cache key to `20261213-form13-nav-2`, matching the script, server-injected pages and PWA app-shell cache. Added an automated regression test to prevent the old four-item CSS from remaining cached on the homepage.
+- Added a final generic `/pages/:fileName` HTML renderer for existing public/legacy/seller pages not handled by customer/Admin page renderers. It injects the same premium surface/theme/motion assets, uses `no-cache` for HTML and passes missing files to the normal static fallback. The existing Admin access guard remains earlier in the middleware chain; no authorization rules were removed or relaxed.
+- Final PR-head verification:
+  - BAZAR GHOR CI: run `48990319330` PASS.
+  - BAZAR GHOR Futuristic CI: run `48990319349` PASS.
+  - Validate BAZAR GHOR: run `48990319393` PASS.
+  - Push CI also passed: `48990314898` and `48990314953`.
+- Final automated tests: `107/107` PASS; `npm ci` reported 0 vulnerabilities. Static validator checked 77 HTML pages and 111 JavaScript files/inline scripts. Build and all four performance budget limits passed (homepage HTML 244.1 KB, critical CSS 123.1 KB, initial JS 93.3 KB, combined gzip 105.8 KB).
+- Live Render browser verification was attempted but the available page reader could not access `https://bazar-ghor.onrender.com`. Therefore real-browser console checks, live broken-link crawl, Lighthouse scores, screenshots and device tests remain NOT TESTED; no live performance claim is made.
+- The earlier FORM 13 status above is superseded by this final addendum. Current PR remains Draft and is not merged/deployed.
+
+
+### FORM 13 deploy / rollback steps
+1. Before deployment, complete the outstanding real-browser and phone checks listed above. Keep the PR unmerged until those checks are accepted.
+2. Review and merge PR #73 into `main`.
+3. In Render Dashboard, open the BAZAR GHOR service and confirm whether Auto-Deploy is enabled for `main`. If enabled, inspect the deployment triggered by the merge. If disabled, deploy the latest `main` commit manually.
+4. After a successful deployment, check `https://bazar-ghor.onrender.com/healthz` returns HTTP 200, then manually smoke-test homepage, search, product details, cart, checkout page display, account login and Admin access. Do not submit a real payment as a smoke test.
+5. Rollback option A: Render Dashboard → BAZAR GHOR service → Deploys → select the last known-good deployment → redeploy that deployment.
+6. Rollback option B: GitHub → PR #73 → revert the merge commit, then inspect the resulting Render deployment. Revert is code-only; no database rollback is expected because this FORM 13 change contains no database migration.
+7. Keep existing environment variables and database settings unchanged during deploy/rollback.
+
+
+## Ultimate Marketplace Master Prompt — acceptance audit (2026-12-12)
+- Added `docs/MASTER_PROMPT_ACCEPTANCE.md` with a conservative Phase 0–12 status matrix, production/PR evidence, credential gates and explicit acceptance blockers.
+- The audit confirms Phase 0 repository/static audit is complete, but Phases 1–12 remain partially complete until all listed code, provider, browser, device, backup/restore and end-to-end checks pass. Existing source code or CI alone is not treated as proof of full acceptance.
+- On the existing Draft PR #73 branch, added `GET /healthz` as a lightweight process-only health endpoint. It returns HTTP 200 JSON with `Cache-Control: no-store` and does not query PostgreSQL. Existing `/api/health` and `/api/health/db` endpoints remain intact.
+- Updated static project validation to require the Render process health endpoint. New CI must pass before this branch is eligible for merge.
+- Render service healthCheckPath itself remains unconfigured because the connected Render actions do not expose service configuration updates. No Render configuration, database, customer, order, product, image, payment or environment value was changed.
+- No claim is made that the full Master Prompt is complete or that PR #73 is deployed.

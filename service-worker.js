@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v82-alexa-mobile-voice";
+const CACHE_VERSION = "bazar-ghor-pwa-v84-form13-five-nav";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -15,21 +15,23 @@ const APP_SHELL = [
     "/assets/css/page-transitions.css?v=20261202-slide-nav-2",
     "/assets/css/mobile-performance.css?v=20261211-mobile-lite-1",
     "/assets/css/storefront-clean-home.css?v=20261211-clean-home-1",
-    "/assets/css/brand-system.css?v=20261212-form11-fonts-1",
-    "/assets/css/responsive-nav.css?v=20261212-form9-1",
+    "/assets/css/brand-system.css?v=20261213-form13-theme-1",
+    "/assets/css/futuristic-motion-system.css?v=20261213-form13-motion-1",
+    "/assets/js/futuristic-motion-system.js?v=20261213-form13-motion-1",
+    "/assets/css/responsive-nav.css?v=20261213-form13-nav-2",
     "/assets/css/storefront-interaction-polish.css?v=20261212-storefront-polish-1",
     "/assets/js/home-hero-carousel.js?v=20261212-storefront-polish-1",
-    "/assets/css/cart-bag-animation-v2.css?v=20261212-center-pack-1",
-    "/assets/js/cart-bag-animation.js?v=20261212-center-pack-1",
+    "/assets/css/cart-bag-animation-v2.css?v=20261213-form13-cart-motion-1",
+    "/assets/js/cart-bag-animation.js?v=20261213-form13-cart-motion-1",
     "/assets/css/assistant-widget.css?v=20261212-alexa-mobile-voice-3",
     "/assets/js/assistant-widget.js?v=20261212-alexa-mobile-voice-3",
     "/assets/js/assistant-loader.js?v=20261212-alexa-mobile-voice-3",
     "/assets/assistant/assistant-avatar-128.webp",
-    "/assets/js/responsive-primary-nav.js?v=20261212-form9-1",
+    "/assets/js/responsive-primary-nav.js?v=20261213-form13-nav-2",
     "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
     "/assets/js/mobile-search-dock.js?v=20261202-search-dock-1",
     "/assets/js/page-transitions.js?v=20261202-slide-nav-1",
-    "/assets/js/universal-3d-experience.js?v=20261211-language-only-1",
+    "/assets/js/universal-3d-experience.js?v=20261213-form13-lite-1",
     "/assets/css/mobile-sticky-buybar.css?v=20261208-buybar-1",
     "/assets/brand/bazar-ghor-icon-192.webp?v=20261130-brand2",
     "/assets/brand/bazar-ghor-icon-512.webp?v=20261130-brand2",

@@ -183,6 +183,9 @@ function run() {
         !serverSource.includes("return_requests_status_check")) {
         reportFailure("Return/refund compatibility columns or status migration is missing");
     }
+    if (!serverSource.includes('app.get("/healthz"')) {
+        reportFailure("Render process health endpoint is missing");
+    }
     if (!serverSource.includes('app.get("/api/health/db"')) {
         reportFailure("Database health endpoint is missing");
     }

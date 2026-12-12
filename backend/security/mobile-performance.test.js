@@ -28,28 +28,43 @@ test("clean storefront removes the fixed bottom app navigation and lower promise
     assert.match(css, /\.promise-bar[\s\S]*?display:\s*none\s*!important/);
 });
 
-test("storefront uses one four-item navigation DOM with a 768px responsive switch", () => {
+test("homepage and all page pipelines use current design and navigation cache keys", () => {
+    const home = read("index.html");
+    const worker = read("service-worker.js");
+    const server = read("backend/server.js");
+    assert.ok(home.includes("responsive-nav.css?v=20261213-form13-nav-2"));
+    assert.ok(home.includes("responsive-primary-nav.js?v=20261213-form13-nav-2"));
+    assert.ok(worker.includes("responsive-nav.css?v=20261213-form13-nav-2"));
+    assert.ok(worker.includes("responsive-primary-nav.js?v=20261213-form13-nav-2"));
+    assert.ok(server.includes("responsive-nav.css?v=20261213-form13-nav-2"));
+    assert.ok(server.includes("responsive-primary-nav.js?v=20261213-form13-nav-2"));
+    assert.ok(home.includes("brand-system.css?v=20261213-form13-theme-1"));
+    assert.ok(home.includes("futuristic-motion-system.css?v=20261213-form13-motion-1"));
+});
+
+test("storefront uses one five-item navigation DOM with a 768px responsive switch", () => {
     const html = read("index.html");
     const css = read("assets/css/responsive-nav.css");
     const script = read("assets/js/responsive-primary-nav.js");
     const nav = html.match(/<nav id="bghPrimaryNav"[\s\S]*?<\/nav>/);
     assert.ok(nav, "homepage has one primary navigation");
     assert.equal((html.match(/id="bghPrimaryNav"/g) || []).length, 1);
-    for (const key of ["home", "notifications", "cart", "account"]) {
+    for (const key of ["home", "categories", "cart", "notifications", "account"]) {
         assert.equal((nav[0].match(new RegExp('data-bgh-nav="' + key + '"', "g")) || []).length, 1);
     }
-    assert.doesNotMatch(html, /id="mobileAccountBtn"/);
-    assert.doesNotMatch(html, /<a class="market-icon-link"/);
+    assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))"));
+    assert.ok(css.includes(".market-primary-nav{display:none!important}"));
     assert.match(css, /max-width:768px/);
-    assert.match(css, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
     assert.match(css, /min-height:calc\(66px \+ env\(safe-area-inset-bottom\)\)/);
-    assert.match(script, /\/api\/customer\/notifications\/unread-count/);
-    assert.match(script, /aria-current/);
-    assert.match(script, /bazarGhorCart/);
+    assert.ok(script.includes("/api/customer/notifications/unread-count"));
+    assert.ok(script.includes("aria-current"));
+    assert.ok(script.includes("bazarGhorCart"));
+    assert.ok(script.includes("createElementNS"));
+    assert.ok(script.includes("categories"));
     assert.match(html, /accountButton\)accountButton\.addEventListener/);
+    assert.doesNotMatch(html, /id="mobileAccountBtn"/);
     assert.doesNotMatch(html, /<a class="nav-highlight" href="#home">/);
 });
-
 
 test("homepage has one static top banner and products immediately after it", () => {
     const html = read("index.html");
@@ -78,14 +93,23 @@ test("homepage campaign banner carousel rotates up to three slides with manual c
     assert.doesNotMatch(html, /BAZAR_GHOR_HERO_CAROUSEL_SCRIPT_V4/);
 });
 
-test("decorative 3D and scroll-motion engines are not loaded by the homepage", () => {
+test("homepage loads only the lightweight motion controller and no 3D rendering engine", () => {
     const html = read("index.html");
     const engine = read("assets/js/universal-3d-experience.js");
+    const motion = read("assets/js/futuristic-motion-system.js");
     assert.doesNotMatch(html, /threejs-hero-scene\.js|immersive-product-story\.js|3d-product-zones\.js/);
     assert.doesNotMatch(html, /hero-3d-banners\.css|hero-3d-characters\.css|threejs-hero-scene\.css|immersive-product-story\.css/);
-    assert.doesNotMatch(html, /futuristic-motion-system\.js|futuristic-motion-system\.css/);
+    assert.match(html, /futuristic-motion-system\.js\?v=20261213-form13-motion-1/);
+    assert.match(html, /futuristic-motion-system\.css\?v=20261213-form13-motion-1/);
     assert.doesNotMatch(engine, /WebGLRenderer|requestAnimationFrame|createShader|addStage\(\)|function tilt\(/);
     assert.match(engine, /function addLanguageToggle\(/);
+    assert.match(motion, /deviceMemory/);
+    assert.match(motion, /hardwareConcurrency/);
+    assert.match(motion, /saveData/);
+    assert.match(motion, /effectiveType/);
+    assert.match(motion, /prefers-reduced-motion/);
+    assert.match(motion, /IntersectionObserver/);
+    assert.doesNotMatch(motion, /requestAnimationFrame|addEventListener\(["']scroll|setInterval/);
 });
 
 test("product catalogue stays paginated with skeleton and retry", () => {
@@ -108,12 +132,15 @@ test("home product and flash sale categories remain connected to real catalog da
     assert.match(html, /renderHomeCategoryDirectory\(allProducts\)/);
 });
 
-test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
+test("PWA refreshes the clean-home app shell and new Form 13 design assets", () => {
     const worker = read("service-worker.js");
-    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
+    assert.match(worker, /bazar-ghor-pwa-v84-form13-five-nav/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
-    assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
-    assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|futuristic-motion-system/);
+    assert.match(worker, /universal-3d-experience\.js\?v=20261213-form13-lite-1/);
+    assert.match(worker, /brand-system\.css\?v=20261213-form13-theme-1/);
+    assert.match(worker, /futuristic-motion-system\.js\?v=20261213-form13-motion-1/);
+    assert.match(worker, /cart-bag-animation-v2\.css\?v=20261213-form13-cart-motion-1/);
+    assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|20261212-form11-fonts-1/);
     assert.match(worker, /\/pages\/forgot-password/);
     assert.match(worker, /\/pages\/password-reset/);
 });

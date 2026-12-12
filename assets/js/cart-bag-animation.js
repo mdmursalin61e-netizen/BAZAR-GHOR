@@ -4,7 +4,13 @@
  window.__BGH_PREMIUM_BAG_READY=true;
 
  const reducedMotion=function(){
-  return Boolean(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return true;
+  if(window.BazarGhorMotion&&window.BazarGhorMotion.enabled===false)return true;
+  const nav=window.navigator||{};
+  const connection=nav.connection||nav.mozConnection||nav.webkitConnection||null;
+  return (typeof nav.deviceMemory==="number"&&nav.deviceMemory<=4)||
+   (typeof nav.hardwareConcurrency==="number"&&nav.hardwareConcurrency<=4)||
+   Boolean(connection&&(connection.saveData||/^(slow-2g|2g|3g)$/i.test(String(connection.effectiveType||""))));
  };
  const wait=function(ms){return new Promise(function(resolve){window.setTimeout(resolve,ms);});};
  function getCartTarget(){
@@ -66,7 +72,7 @@
   });
  }
  function pulseCart(node){
-  if(!node)return;
+  if(!node||reducedMotion())return;
   node.classList.remove("bgh-pack-arrival");
   void node.offsetWidth;
   node.classList.add("bgh-pack-arrival");
@@ -75,7 +81,7 @@
   if(badge){
    badge.classList.remove("cart-count-animate");void badge.offsetWidth;badge.classList.add("cart-count-animate");
   }
-  window.setTimeout(function(){node.classList.remove("bgh-pack-arrival");},780);
+  window.setTimeout(function(){node.classList.remove("bgh-pack-arrival");},520);
  }
  function installAnimation(){
   window.bazarShowPackingAnimation=async function(product,button){
@@ -115,19 +121,19 @@
     pulseCart(cart);
    };
    try{
-    stage.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out",fill:"forwards"});
+    stage.animate([{opacity:0},{opacity:1}],{duration:150,easing:"ease-out",fill:"forwards"});
     // 1. A small premium shopping bag emerges from the selected product and moves to screen centre.
     await play(bag,[
-     {transform:"translate(-50%,-50%) translate(0px,0px) scale(.24) rotate(-8deg)",opacity:.15},
+     {transform:"translate(-50%,-50%) translate(0px,0px) scale(.24) rotate(-6deg)",opacity:.2},
      {transform:"translate(-50%,-50%) translate("+toCenterX+"px,"+toCenterY+"px) scale(1) rotate(0deg)",opacity:1}
-    ],{duration:500,easing:"cubic-bezier(.16,.82,.22,1)",fill:"forwards"});
+    ],{duration:220,easing:"cubic-bezier(.16,.82,.22,1)",fill:"forwards"});
     if(!stage.isConnected)return;
     bag.style.left=centerX+"px";bag.style.top=centerY+"px";
     bag.style.transform="translate(-50%,-50%) scale(1)";
 
     // 2. Open the bag at the centre of the screen.
     bag.classList.add("is-opening");
-    await wait(250);
+    await wait(140);
     if(!stage.isConnected)return;
 
     // 3. The actual selected product image flies into the open bag.
@@ -135,7 +141,7 @@
     await play(movingItem,[
      {transform:"translate(-50%,-50%) translate(0px,0px) scale(1)",opacity:1},
      {transform:"translate(-50%,-50%) translate("+toCenterX+"px,"+(toCenterY-14)+"px) scale(.88)",opacity:1}
-    ],{duration:460,easing:"cubic-bezier(.2,.82,.24,1)",fill:"forwards"});
+    ],{duration:180,easing:"cubic-bezier(.2,.82,.24,1)",fill:"forwards"});
     if(!stage.isConnected)return;
     movingItem.style.left=centerX+"px";
     movingItem.style.top=(centerY-14)+"px";
@@ -143,24 +149,24 @@
     await play(movingItem,[
      {transform:"translate(-50%,-50%) scale(.88)",opacity:1},
      {transform:"translate(-50%,-50%) translate(0px,48px) scale(.16)",opacity:0}
-    ],{duration:330,easing:"cubic-bezier(.3,.0,.7,1)",fill:"forwards"});
+    ],{duration:150,easing:"cubic-bezier(.3,.0,.7,1)",fill:"forwards"});
     if(!stage.isConnected)return;
     movingItem.remove();
     bag.classList.add("has-product");
-    await wait(180);
+    await wait(100);
     if(!stage.isConnected)return;
 
     // 4. Close and secure the bag before it leaves the centre.
     bag.classList.remove("is-opening");
     bag.classList.add("is-closing");
-    await wait(300);
+    await wait(130);
     if(!stage.isConnected)return;
 
     // 5. The closed bag travels from the centre to the real Cart icon.
     await play(bag,[
      {transform:"translate(-50%,-50%) translate(0px,0px) scale(1) rotate(0deg)",opacity:1},
      {transform:"translate(-50%,-50%) translate("+toCartX+"px,"+toCartY+"px) scale(.16) rotate(8deg)",opacity:.88}
-    ],{duration:700,easing:"cubic-bezier(.18,.76,.22,1)",fill:"forwards"});
+    ],{duration:220,easing:"cubic-bezier(.18,.76,.22,1)",fill:"forwards"});
     cleanup();
    }catch(error){
     cleanup();

@@ -17,7 +17,7 @@ test("mobile navigation is single bottom bar and legacy duplicate controls are h
  const css=read("assets/css/storefront-interaction-polish.css"),nav=read("assets/css/responsive-nav.css");
  assert.match(css,/\.market-bottom-nav\{display:none!important\}/);
  assert.match(css,/\.market-actions > :not\(#bghPrimaryNav\)\{display:none!important\}/);
- assert.match(nav,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(nav,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(nav,/@media\(min-width:769px\)/);
 });
 test("hero supports 3 slides, five-second autoplay, controls, swipe and reduced motion",()=>{
@@ -55,7 +55,9 @@ test("existing COD, bKash and Nagad checkout integration stays present",()=>{
 test("shared typography and desktop product hover feedback are explicitly styled",()=>{
  const brand=read("assets/css/brand-system.css"),css=read("assets/css/storefront-interaction-polish.css"),bag=read("assets/js/cart-bag-animation.js");
  assert.ok(brand.includes("Hind Siliguri"));
- assert.ok(brand.includes("family=Inter:wght@400;500;600;700;800;900"));
+ assert.ok(brand.includes("--bgh-font-body"));
+ assert.ok(brand.includes("Nirmala UI"));
+ assert.doesNotMatch(brand,/fonts\.googleapis\.com/);
  assert.match(css,/html body #productList \.product:hover/);
  assert.match(css,/prefers-reduced-motion/);
  assert.match(bag,/getCartTarget/);

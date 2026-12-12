@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap");
 /* BAZAR GHOR unified accessible theme — logo-derived blue/orange, refined for readable UI. */
 :root{
   --bgh-primary:#0f4c4a;--bgh-primary-hover:#0b3937;--bgh-primary-tint:#eaf4f3;
@@ -138,4 +137,195 @@ html body .admin-info #adminName{font-family:"Inter","Hind Siliguri","Noto Sans 
  html body .market-brand-copy strong{font-size:18px!important}
  html body .market-brand-copy small{font-size:9px!important}
  html body .bgh-primary-nav .bgh-nav-label{font-size:12px!important}
+}
+
+
+/* FORM 13 — BAZAR GHOR central design tokens and low-cost components.
+   Bangla-first system stack; no remote font, icon-font, or image requests. */
+:root{
+  color-scheme:light;
+  --bgh-primary:#0f4c4a;
+  --bgh-primary-hover:#0b3937;
+  --bgh-primary-soft:#eaf4f3;
+  --bgh-accent:#b83b17;
+  --bgh-accent-hover:#932e12;
+  --bgh-orange-brand:#f36f21;
+  --bgh-ink:#111827;
+  --bgh-body:#374151;
+  --bgh-muted:#4b5563;
+  --bgh-placeholder:#6b7280;
+  --bgh-bg:#f8fafc;
+  --bgh-surface:#ffffff;
+  --bgh-surface-subtle:#f1f5f9;
+  --bgh-border:#d1d5db;
+  --bgh-success:#166534;
+  --bgh-success-bg:#dcfce7;
+  --bgh-warning:#854d0e;
+  --bgh-warning-bg:#fef3c7;
+  --bgh-danger:#991b1b;
+  --bgh-danger-bg:#fee2e2;
+  --bgh-info:#1e40af;
+  --bgh-info-bg:#dbeafe;
+  --bgh-space-1:4px;
+  --bgh-space-2:8px;
+  --bgh-space-3:12px;
+  --bgh-space-4:16px;
+  --bgh-space-5:20px;
+  --bgh-space-6:24px;
+  --bgh-space-8:32px;
+  --bgh-radius-sm:8px;
+  --bgh-radius-md:12px;
+  --bgh-radius-lg:16px;
+  --bgh-radius-pill:999px;
+  --bgh-shadow-sm:0 1px 3px rgba(15,23,42,.07);
+  --bgh-shadow-md:0 4px 12px rgba(15,23,42,.08);
+  --bgh-motion-fast:160ms;
+  --bgh-motion-base:220ms;
+  --bgh-motion-ease:cubic-bezier(.2,.72,.2,1);
+  --bgh-font-body:"Hind Siliguri","Inter","Nirmala UI","Segoe UI",Arial,sans-serif;
+  --bgh-font-bangla:"Hind Siliguri","Nirmala UI","Segoe UI",Arial,sans-serif;
+  --bgh-font-latin:"Inter","Segoe UI",Arial,sans-serif;
+  --navy:var(--bgh-primary);
+  --blue:var(--bgh-primary);
+  --orange:var(--bgh-accent);
+  --gold:#854d0e;
+  --bg:var(--bgh-bg);
+  --text:var(--bgh-ink);
+  --muted:var(--bgh-muted);
+  --border:var(--bgh-border);
+}
+html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html body{
+  color:var(--bgh-ink)!important;
+  background:var(--bgh-bg);
+  font-family:var(--bgh-font-body)!important;
+  font-size:16px;
+  line-height:1.65;
+}
+html body :where(h1,h2,h3,h4,h5,h6){color:var(--bgh-ink)}
+html body :where(p,li,td,th,label,legend){color:var(--bgh-body)}
+html body :where(.muted,.meta,.subtitle,.sub,.card-sub,.section-subtitle,.field-help,.form-text,.help-text,.support-ticket-meta,.review-muted,.empty-state,.form-help){color:var(--bgh-muted)!important}
+html body :where(input,textarea,select)::placeholder{color:var(--bgh-placeholder)!important;opacity:1}
+html body :where(input,textarea,select){font-family:var(--bgh-font-body)}
+html body :where(button,a,input,select,textarea,[role=button]):focus-visible{
+  outline:3px solid #0f4c4a!important;
+  outline-offset:2px!important;
+}
+html body :where(input:not([type=checkbox]):not([type=radio]),select,textarea){
+  min-height:44px;
+  border:1px solid #9ca3af;
+  border-radius:var(--bgh-radius-sm);
+  background:var(--bgh-surface);
+  color:var(--bgh-ink);
+  font-size:16px!important;
+  line-height:1.4;
+}
+html body :where(button,.btn,.primary-btn,.btn-primary,.save-btn,.add-btn,.checkout-button,.big-btn,button[type=submit],input[type=submit]){
+  min-height:42px;
+  border-radius:var(--bgh-radius-sm);
+  font-family:var(--bgh-font-body);
+  font-weight:700;
+  transition:background-color var(--bgh-motion-fast) ease,border-color var(--bgh-motion-fast) ease,transform var(--bgh-motion-fast) ease;
+}
+html body :where(.bgh-btn,.btn-primary,.primary-btn,.save-btn,.add-btn,.checkout-button,.big-btn,button[type=submit],input[type=submit]){
+  background:var(--bgh-accent)!important;
+  border-color:var(--bgh-accent)!important;
+  color:#fff!important;
+}
+html body :where(.bgh-btn,.btn-primary,.primary-btn,.save-btn,.add-btn,.checkout-button,.big-btn,button[type=submit],input[type=submit]):hover{
+  background:var(--bgh-accent-hover)!important;
+  border-color:var(--bgh-accent-hover)!important;
+}
+html body :where(.bgh-btn-secondary,.secondary,.secondary-btn,.btn-secondary,.view-btn,.continue-button,.quick-btn){
+  background:var(--bgh-primary-soft)!important;
+  border:1px solid #b8d3d0!important;
+  color:var(--bgh-primary)!important;
+}
+html body :where(.bgh-card,.card,.panel,.section,.stat-card,.dashboard-card,.form-card,.settings-card,.order-card,.review-card){
+  border:1px solid var(--bgh-border);
+  border-radius:var(--bgh-radius-md);
+  background:var(--bgh-surface);
+  box-shadow:var(--bgh-shadow-sm);
+}
+html body :where(.bgh-badge,.badge,.status,.tag){
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:24px;
+  padding:3px 9px;
+  border-radius:var(--bgh-radius-pill);
+  font-size:12px;
+  font-weight:700;
+  line-height:1.35;
+}
+html body :where(.bgh-success,.status.success,.badge.success,.tag.success){background:var(--bgh-success-bg)!important;color:var(--bgh-success)!important}
+html body :where(.bgh-warning,.status.warning,.badge.warning,.tag.warning){background:var(--bgh-warning-bg)!important;color:var(--bgh-warning)!important}
+html body :where(.bgh-danger,.status.error,.badge.error,.tag.error){background:var(--bgh-danger-bg)!important;color:var(--bgh-danger)!important}
+html body :where(.bgh-info,.status.info,.badge.info,.tag.info){background:var(--bgh-info-bg)!important;color:var(--bgh-info)!important}
+html body :where(th,.bgh-table th){background:var(--bgh-primary-soft);color:var(--bgh-primary);font-weight:800}
+html body :where(table,.bgh-table){border-collapse:collapse}
+html body :where(td,th){border-color:var(--bgh-border)}
+html body :where(.bgh-tab,[role=tab]){min-height:40px;border-radius:var(--bgh-radius-sm)}
+html body :where(.bgh-toast,.toast,.cart-toast){border-radius:var(--bgh-radius-md);box-shadow:var(--bgh-shadow-md)}
+html body :where(.bgh-empty-state,.empty-state,.empty-cart){color:var(--bgh-muted);text-align:center}
+html body :where(.bgh-bottom-sheet){border-radius:var(--bgh-radius-lg) var(--bgh-radius-lg) 0 0;background:#fff;box-shadow:0 -4px 16px rgba(15,23,42,.10)}
+html body :where(.price,.product-view-price,.cart-price,.price-row .price){color:#9c3414}
+html body :where(.old-price,.product-view-old,.muted-price){color:#4b5563}
+html body :where(button:disabled,input:disabled,textarea:disabled,select:disabled){
+  opacity:1;
+  color:#4b5563!important;
+  background:#e5e7eb!important;
+  border-color:#d1d5db!important;
+}
+@media(max-width:768px){
+  html body{font-size:15px;line-height:1.68}
+  html body :where(p,li,td,th,label,legend){font-size:15px!important;line-height:1.65}
+  html body :where(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important;min-height:46px}
+  html body :where(button,.btn,.primary-btn,.secondary-btn,.save-btn,.add-btn,.view-btn,.quick-btn){min-height:44px}
+  html body :where(.muted,.meta,.subtitle,.sub,.card-sub,.field-help,.help-text,.support-ticket-meta,.review-muted){font-size:14px!important;line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){
+  html body *,html body *::before,html body *::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+
+/* Latin text gets the Latin family; Bengali keeps the Bangla-first system stack. */
+html :lang(en){font-family:var(--bgh-font-latin)}
+html :lang(en) :where(button,input,textarea,select){font-family:var(--bgh-font-latin)}
+
+/* FORM 13 mobile readability refinements for actual catalogue cards and small states. */
+html body #productList .product h3,
+html body #flashSaleList .product h3{
+  color:var(--bgh-ink)!important;
+  font-size:15px!important;
+  line-height:1.48!important;
+  min-height:2.95em;
+}
+html body .product-actions .view-btn,
+html body .product-actions .add-btn{
+  font-size:13px!important;
+  line-height:1.35!important;
+}
+html body .discount-badge{
+  background:#991b1b!important;
+  color:#fff!important;
+  font-size:12px!important;
+}
+html body .stock-badge{
+  background:#1f2937!important;
+  color:#fff!important;
+  font-size:12px!important;
+}
+html body .old-price,
+html body .product-view-old,
+html body .muted-price{
+  color:#4b5563!important;
+}
+html body .cart-toast-text{
+  color:#fff!important;
+  font-size:13px!important;
 }

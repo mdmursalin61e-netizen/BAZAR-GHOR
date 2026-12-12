@@ -1661,12 +1661,35 @@ app.use(
 );
 
 const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","privacy-policy.html","terms.html","shipping-policy.html","return-refund-policy.html","store-categories.html","category-products.html","cart.html","notifications.html","my-account.html","wishlist.html","track-order.html","register.html","advanced-product-search.html","customer-support.html","my-support-messages.html","order-invoice.html","product-reviews.html","returns.html","compare-products.html","shop.html","apply-coupon.html","push-notification-settings.html"]);
+function injectBazarGhorPremiumDesignSystem(html) {
+    // Remove older or duplicate versions, then append the shared design system last.
+    html = html.replace(/<link\b(?=[^>]*href=["'][^"']*\/assets\/css\/(?:brand-system|futuristic-3d-theme|universal-3d-experience|futuristic-motion-system)\.css[^"']*["'])[^>]*>\s*/gi, "");
+    const css = [
+        '<link id="bgh-premium-theme" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form13-theme-1">',
+        '<link id="bgh-premium-surfaces" rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261213-form13-lite-1">',
+        '<link id="bgh-premium-language" rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261213-form13-lite-1">',
+        '<link id="bgh-premium-motion" rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261213-form13-motion-1">'
+    ].join("\n");
+    const headIndex = html.toLowerCase().lastIndexOf("</head>");
+    if (headIndex >= 0) html = html.slice(0, headIndex) + css + "\n" + html.slice(headIndex);
+
+    // Replace only the shared visual helper scripts. Keep all page-specific logic intact.
+    html = html.replace(/<script\b(?=[^>]*src=["'][^"']*\/assets\/js\/futuristic-motion-system\.js[^"']*["'])[^>]*><\/script>\s*/gi, "");
+    html = html.replace(/<script\b(?=[^>]*src=["'][^"']*\/assets\/js\/universal-3d-experience\.js[^"']*["'])[^>]*><\/script>\s*/gi, "");
+    const scripts = [
+        '<script src="/assets/js/futuristic-motion-system.js?v=20261213-form13-motion-1" defer></script>',
+        '<script src="/assets/js/universal-3d-experience.js?v=20261213-form13-lite-1" defer></script>'
+    ].join("\n");
+    const bodyIndex = html.toLowerCase().lastIndexOf("</body>");
+    if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + scripts + "\n" + html.slice(bodyIndex);
+    return html;
+}
 function injectBazarGhorCustomerNavigation(html) {
     if (!html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) {
-        const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261212-form9-1">' +
-            '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form11-fonts-1">' +
+        const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261213-form13-nav-2">' +
+            '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form13-theme-1">' +
             '<meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">';
-        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261212-form9-1"></script>';
+        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form13-nav-2" defer></script>';
         const headIndex = html.toLowerCase().lastIndexOf('</head>');
         if (headIndex >= 0) html = html.slice(0, headIndex) + styleTag + '\n' + html.slice(headIndex);
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
@@ -1677,7 +1700,7 @@ function injectBazarGhorCustomerNavigation(html) {
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
         if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + loader + '\n' + html.slice(bodyIndex);
     }
-    return html;
+    return injectBazarGhorPremiumDesignSystem(html);
 }
 app.get('/pages/:fileName', (req, res, next) => {
     const fileName = path.basename(String(req.params.fileName || ''));
@@ -1752,11 +1775,7 @@ app.use("/pages", (req, res, next) => {
 });
 
 function injectBazarGhorAdminBrandSystem(html) {
-    if (html.includes('/assets/css/brand-system.css')) return html;
-    const link = '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261212-form11-fonts-1">';
-    const headIndex = html.toLowerCase().lastIndexOf('</head>');
-    if (headIndex >= 0) html = html.slice(0, headIndex) + link + '\n' + html.slice(headIndex);
-    return html;
+    return injectBazarGhorPremiumDesignSystem(html);
 }
 app.get('/pages/:fileName', (req, res, next) => {
     const fileName = path.basename(String(req.params.fileName || '')).toLowerCase();
@@ -1766,6 +1785,24 @@ app.get('/pages/:fileName', (req, res, next) => {
         if (error) return next(error);
         res.setHeader('Cache-Control', 'no-cache');
         return res.type('html').send(injectBazarGhorAdminBrandSystem(html));
+    });
+});
+
+// Apply the shared visual system to legacy/public HTML pages that do not
+// use the dedicated customer or Admin page renderers above. Access guards
+// remain earlier in the middleware chain and are not weakened by this route.
+app.get('/pages/:fileName', (req, res, next) => {
+    const fileName = path.basename(String(req.params.fileName || '')).toLowerCase();
+    if (!fileName.endsWith('.html')) return next();
+
+    const pagePath = path.join(__dirname, '..', 'pages', fileName);
+    fs.readFile(pagePath, 'utf8', (error, html) => {
+        if (error) {
+            if (error.code === 'ENOENT') return next();
+            return next(error);
+        }
+        res.setHeader('Cache-Control', 'no-cache');
+        return res.type('html').send(injectBazarGhorPremiumDesignSystem(html));
     });
 });
 
@@ -1828,8 +1865,16 @@ app.get("/", (req, res, next) => {
 // HEALTH CHECK
 // =====================================
 
+// Lightweight process health endpoint for Render and external uptime checks.
+// Keep this independent of PostgreSQL so a cold database does not mark the web process unhealthy.
+app.get("/healthz", (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ success: true, status: "ok", service: "bazar-ghor" });
+});
+
 app.get("/api/health", (req, res) => {
-    res.json({ success: true, message: "Backend is running." });
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ success: true, message: "Backend is running." });
 });
 
 app.get("/api/health/db", async (req, res) => {
