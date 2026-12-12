@@ -32,7 +32,11 @@ html body .product-actions .wishlist-add-btn:active,html body .quick-card:active
 .bgh-flight-item img{width:100%;height:100%;object-fit:contain}
 .bgh-flight-bag.is-opening .bgh-flight-bag-handle{transform:rotate(-14deg) translateY(-3px)}
 .bgh-flight-bag.is-opening .bgh-flight-bag-body{transform:perspective(70px) rotateX(-9deg)}
-.bgh-flight-item.is-inside{opacity:.18;transform:translateY(10px) scale(.46)}
+.bgh-flight-item.is-inside{opacity:.42;transform:translateY(10px) scale(.46)}
+.bgh-flight-bag.is-closing .bgh-flight-bag-handle{transform:rotate(10deg) translateY(2px)}
+.bgh-flight-bag.is-closing .bgh-flight-bag-body{transform:perspective(70px) rotateX(0deg) scaleY(.94)}
+.bgh-flight-bag.is-closing .bgh-flight-bag-opening{height:2px;opacity:.35;transform:scaleX(.78)}
+.bgh-flight-bag.is-closing .bgh-flight-item{opacity:0!important;transform:translateY(12px) scale(.24)!important}
 .bgh-cart-arrive{animation:bghCartArrive .62s cubic-bezier(.2,.8,.2,1)!important}
 @keyframes bghCartArrive{0%,100%{transform:scale(1)}35%{transform:translateY(-5px) scale(1.22)}65%{transform:translateY(1px) scale(.96)}}
 @media(max-width:768px){
