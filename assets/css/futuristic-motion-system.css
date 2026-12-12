@@ -1,99 +1,21 @@
-/* BAZAR GHOR — unified motion layer (visual-only; no business logic changes) */
-:root{
-  --bgh-motion-fast:160ms;
-  --bgh-motion-medium:280ms;
-  --bgh-motion-slow:520ms;
-  --bgh-motion-ease:cubic-bezier(.2,.72,.2,1);
-  --bgh-motion-progress:0;
-}
-html::after{
-  content:"";
-  position:fixed;
-  inset:0 auto auto 0;
-  z-index:10050;
-  width:100%;
-  height:3px;
-  pointer-events:none;
-  transform:scaleX(var(--bgh-motion-progress));
-  transform-origin:left center;
-  background:linear-gradient(90deg,#38bdf8 0%,#818cf8 52%,#10b981 100%);
-  box-shadow:0 0 12px rgba(56,189,248,.35);
-}
-header,.market-header,.market-primary-nav,.market-hero,#marketHeroCarousel,.welcome{
-  animation:bgh-spatial-enter 620ms var(--bgh-motion-ease) both;
-}
-.market-section-heading,.section-title,.toolbar{
-  animation:bgh-soft-enter 460ms var(--bgh-motion-ease) both;
-}
-@keyframes bgh-spatial-enter{
-  from{opacity:0;transform:translate3d(0,-12px,0) scale(.992)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
-}
-@keyframes bgh-soft-enter{
-  from{opacity:0;transform:translate3d(0,12px,0)}
-  to{opacity:1;transform:translate3d(0,0,0)}
-}
-.bgh-motion-ready .bgh-motion-reveal{
-  opacity:0;
-  transform:translate3d(0,20px,0) scale(.988);
-  transition:opacity 420ms var(--bgh-motion-ease),transform 520ms var(--bgh-motion-ease);
-  transition-delay:var(--bgh-motion-delay,0ms);
-}
-.bgh-motion-ready .bgh-motion-reveal.bgh-motion-visible{
-  opacity:1;
-  transform:translate3d(0,0,0) scale(1);
-}
-.product,.service-card,.category-card,.home-category-card,.benefit,.notification,
-.order-card,.review-card,.stat,.stat-card,.dashboard-card,.form-card,.settings-card,
-.market-cart-box,.market-contact-box,.cart-box,.contact-box,.flash-section{
-  transition:transform var(--bgh-motion-medium) var(--bgh-motion-ease),
-    box-shadow var(--bgh-motion-medium) ease,border-color var(--bgh-motion-medium) ease;
-}
-button:not(:disabled),a,.category,.category-card,.market-bottom-nav a,.market-bottom-nav button{
-  transition:transform var(--bgh-motion-fast) var(--bgh-motion-ease),
-    box-shadow var(--bgh-motion-fast) ease,filter var(--bgh-motion-fast) ease,
-    background-color var(--bgh-motion-fast) ease,border-color var(--bgh-motion-fast) ease;
-}
-button:not(:disabled):active,.market-bottom-nav a:active,.market-bottom-nav button:active{
-  transform:translate3d(0,1px,0) scale(.97);
-}
-@media(hover:hover) and (pointer:fine){
-  .product:hover,.service-card:hover,.category-card:hover,.home-category-card:hover,
-  .benefit:hover,.notification:hover,.order-card:hover,.review-card:hover,
-  .stat:hover,.stat-card:hover,.dashboard-card:hover,.form-card:hover,.settings-card:hover{
-    transform:translate3d(0,-4px,0);
-    box-shadow:0 15px 30px rgba(20,49,92,.12);
-  }
-  button:not(:disabled):hover,a:hover{filter:brightness(1.025)}
-  .market-bottom-nav a:hover,.market-bottom-nav button:hover{transform:translate3d(0,-2px,0)}
-}
-.modal.open .modal-box{
-  animation:bgh-modal-enter 300ms var(--bgh-motion-ease) both;
-}
-@keyframes bgh-modal-enter{
-  from{opacity:0;transform:translate3d(0,18px,0) scale(.975)}
-  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
-}
-.bgh-nav-leaving-forward body{animation:bgh-page-leave-forward 200ms ease both}
-.bgh-nav-leaving-backward body{animation:bgh-page-leave-backward 200ms ease both}
-.bgh-nav-entering-forward body{animation:bgh-page-enter-forward 360ms var(--bgh-motion-ease) both}
-.bgh-nav-entering-backward body{animation:bgh-page-enter-backward 360ms var(--bgh-motion-ease) both}
-@keyframes bgh-page-leave-forward{to{opacity:.55;transform:translate3d(-12px,0,0)}}
-@keyframes bgh-page-leave-backward{to{opacity:.55;transform:translate3d(12px,0,0)}}
-@keyframes bgh-page-enter-forward{from{opacity:.55;transform:translate3d(12px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@keyframes bgh-page-enter-backward{from{opacity:.55;transform:translate3d(-12px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
-@media(max-width:650px){
-  .bgh-motion-ready .bgh-motion-reveal{transform:translate3d(0,12px,0);transition-duration:320ms}
-  .product:hover,.service-card:hover,.category-card:hover{transform:none}
-  html::after{height:2px}
-}
+/* FORM 13 — one-time transform/opacity-only motion; no scroll progress or infinite animation. */
+:root{--bgh-motion-fast:160ms;--bgh-motion-base:220ms;--bgh-motion-ease:cubic-bezier(.2,.72,.2,1)}
+.bgh-motion-ready .bgh-motion-reveal{opacity:0;transform:translate3d(0,10px,0);transition:opacity 220ms ease,transform 260ms var(--bgh-motion-ease)}
+.bgh-motion-ready .bgh-motion-reveal.bgh-motion-visible{opacity:1;transform:translate3d(0,0,0)}
+button:not(:disabled),a,[role=button]{transition:transform 160ms ease,background-color 160ms ease,border-color 160ms ease}
+button:not(:disabled):active,[role=button]:active{transform:translateY(1px) scale(.99)}
+.modal.open .modal-box{animation:bghModalEnter 220ms ease both}
+@keyframes bghModalEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cart-toast,.toast{transition:opacity 180ms ease,transform 180ms ease}
+.wishlist-heart.is-active,.wishlist-btn.is-active .heart{animation:bghHeartPop 320ms ease both}
+@keyframes bghHeartPop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+html.bgh-motion-off .bgh-motion-reveal{opacity:1!important;transform:none!important;transition:none!important}
+html.bgh-motion-off .bgh-pack-stage{display:none!important}
+html.bgh-motion-off button:not(:disabled),html.bgh-motion-off a,[role=button]{transition:none!important}
 @media(prefers-reduced-motion:reduce){
-  html::after{display:none}
-  *,*::before,*::after{
-    scroll-behavior:auto!important;
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-    transition-duration:.01ms!important;
-  }
-  .bgh-motion-ready .bgh-motion-reveal{opacity:1!important;transform:none!important}
+ .bgh-motion-ready .bgh-motion-reveal{opacity:1!important;transform:none!important;transition:none!important}
+ .modal.open .modal-box{animation:none!important}
+ .cart-toast,.toast{transition:none!important}
+ .wishlist-heart.is-active,.wishlist-btn.is-active .heart{animation:none!important}
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
