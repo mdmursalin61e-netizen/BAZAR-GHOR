@@ -7414,7 +7414,7 @@ $("supportForm").addEventListener("submit",async e=>{
 window.BazarGhorAssistantActions = Object.freeze({
   openProduct: function (productId) {
     const id = String(productId == null ? "" : productId);
-    if (!/^\\d{1,12}$/.test(id)) return false;
+    if (!/^\d{1,12}$/.test(id)) return false;
     const product = allProducts.find(function (item) { return String(item.id) === id; });
     if (!product) return false;
     openProductModal(product.id);
