@@ -100,6 +100,7 @@ test("public mixed-age AI stays disabled until the server approval gate, safegua
     }), null);
     assert.equal(assistant.resolveProvider(config, {}), null);
     assert.equal(assistant.sanitizeConfig({ provider: "gemini", model: "gemini-3.1-flash-lite" }).provider, "openai");
+    assert.equal(assistant.sanitizeConfig({ provider: "gemini", model: "gemini-3.1-flash-lite" }).model, "gpt-4o-mini");
     assert.equal(assistant.modelMatchesProvider("gemini", "gemini-3.1-flash-lite"), false);
     assert.equal(assistant.providerKey("gemini", { GEMINI_API_KEY: "not-usable" }), "");
 });
