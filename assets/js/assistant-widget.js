@@ -5,8 +5,8 @@
  const API="/api/assistant";
  const TOKEN_KEY="bazarGhorCustomerToken";
  const STORAGE_KEY="bghAssistantSessionV1";
- const DEFAULT_CHIPS=["অর্ডার কীভাবে করব?","আমার অর্ডার কোথায়?","রিটার্ন ও রিফান্ড","পেমেন্ট সমস্যা","ডেলিভারি চার্জ","পণ্য খুঁজে দিন"];
- const EN_CHIPS=["How do I order?","Where is my order?","Return and refund","Payment help","Delivery charge","Find products"];
+ const DEFAULT_CHIPS=["সাধারণ জ্ঞানের প্রশ্ন","ইংরেজি শিখতে সাহায্য করুন","বিজ্ঞান সহজ করে বুঝিয়ে দিন","একটি গণিতের সমস্যা বুঝিয়ে দিন","পণ্য খুঁজে দিন","অর্ডার বা পেমেন্টে সাহায্য"];
+ const EN_CHIPS=["Ask a general question","Help me practise English","Explain a science topic","Help me understand maths","Find a product","Order or payment help"];
  const $=function(id){return document.getElementById(id);};
  let config=null,sessionId="",history=[],lastConversationId=null,language="bn",speakerOn=true,recognition=null;
  let currentAudio=null,typing=false,panelOpen=false,recognitionLanguageFallback=false;
@@ -37,7 +37,7 @@
   root.innerHTML=
    '<button type="button" id="bghAssistantFab" aria-label="BAZAR GHOR AI সহকারী খুলুন" aria-expanded="false">'+
     '<img src="/assets/assistant/assistant-avatar-128.webp" alt=""></button>'+
-   '<section id="bghAssistantPanel" role="dialog" aria-modal="false" aria-label="BAZAR GHOR AI Shopping Assistant" hidden>'+
+   '<section id="bghAssistantPanel" role="dialog" aria-modal="false" aria-label="BAZAR GHOR General AI Assistant" hidden>'+
     '<header class="bgh-asst-header">'+
      '<img src="/assets/assistant/assistant-avatar-128.webp" alt="">'+
      '<div class="bgh-asst-title"><strong>বাজার ঘর সহকারী</strong><small>AI সহকারী · বাংলা / English</small></div>'+
@@ -63,7 +63,7 @@
       '<span id="bghAssistantMicInfo">মাইক চাপলে কথা শনাক্ত হবে</span>'+
      '</div>'+
      '<form class="bgh-asst-input-row" id="bghAssistantForm">'+
-      '<textarea class="bgh-asst-input" id="bghAssistantInput" rows="1" maxlength="500" placeholder="আপনার প্রশ্ন লিখুন..." aria-label="আপনার প্রশ্ন"></textarea>'+
+      '<textarea class="bgh-asst-input" id="bghAssistantInput" rows="1" maxlength="4000" placeholder="আপনার যেকোনো প্রশ্ন লিখুন..." aria-label="আপনার প্রশ্ন"></textarea>'+
       '<button class="bgh-asst-send" id="bghAssistantSend" type="submit" aria-label="পাঠান">➤</button>'+
      '</form>'+
      '<button class="bgh-asst-human" id="bghAssistantHuman" type="button">মানুষের সঙ্গে কথা বলুন · Support Ticket</button>'+
@@ -251,7 +251,7 @@
   language=value==="en"?"en":"bn";
   $("bghAssistantLanguage").textContent=language==="en"?"বাংলা":"English";
   $("bghAssistantLanguage").setAttribute("aria-pressed",String(language==="en"));
-  $("bghAssistantInput").placeholder=language==="en"?"Write your question...":"আপনার প্রশ্ন লিখুন...";
+  $("bghAssistantInput").placeholder=language==="en"?"Ask me anything...":"আপনার যেকোনো প্রশ্ন লিখুন...";
   $("bghAssistantHuman").textContent=language==="en"?"Talk to a human · Support Ticket":"মানুষের সঙ্গে কথা বলুন · Support Ticket";
   $("bghAssistantMicInfo").textContent=language==="en"?"Tap the mic to speak":"মাইক চাপলে কথা শনাক্ত হবে";
   const chips=$("bghAssistantChips");chips.replaceChildren();
@@ -277,7 +277,7 @@
   setBusy(true);
   updateLiveButton();
   try{
-   const result=await api("/",{message:message,sessionId:sessionId,history:history.slice(-6),language:language});
+   const result=await api("/",{message:message,sessionId:sessionId,history:history.slice(-8),language:language});
    if(result.sensitiveInput){
     pendingNode.textContent=result.reply;
     pendingNode.classList.remove("is-pending");
@@ -361,7 +361,7 @@
  }
  function startPromptTicker(){
   const node=$("bghAssistantPrompt");if(!node)return;
-  const prompts=["আপনার কী লাগবে? আমি কীভাবে সাহায্য করতে পারি?","কোনো পণ্য খুঁজছেন? নাম বা বাজেট বলুন।","অর্ডার, ডেলিভারি বা পেমেন্ট নিয়ে প্রশ্ন করুন."].concat(config&&config.generalAiAvailable?["সাধারণ জ্ঞান বা অন্য প্রশ্নও করতে পারেন।"]:["দোকানের তথ্য ও FAQ নিয়ে প্রশ্ন করুন।"]);
+  const prompts=["যেকোনো প্রশ্ন স্বাভাবিকভাবে করুন—আমি বুঝে উত্তর দেওয়ার চেষ্টা করব।","পড়াশোনা, ইংরেজি, বিজ্ঞান বা সাধারণ জ্ঞান নিয়ে জিজ্ঞেস করুন।","পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট নিয়েও সাহায্য চাইতে পারেন."].concat(config&&config.generalAiAvailable?["সাধারণ AI কথোপকথন চালু আছে।"]:["সাধারণ AI উত্তর চালু করতে Server API key এখনো যোগ করা হয়নি."]);
   let index=0;if(promptTimer)clearInterval(promptTimer);
   promptTimer=window.setInterval(function(){
    if(!node.isConnected){clearInterval(promptTimer);promptTimer=null;return;}
@@ -501,7 +501,7 @@
   config=result;sessionId=safeSession();
   // Build the widget DOM before writing to any of its child elements.
   const root=createRoot();
-  $("bghAssistantPrivacy").textContent="আমি AI সহকারী। কথোপকথন সর্বোচ্চ "+(Number(config.retentionDays)||30)+" দিন সংরক্ষণ হতে পারে; Clear Chat চাপলে এই সেশনের ইতিহাস মুছে যাবে। "+(config.generalAiAvailable?"সাধারণ প্রশ্নও করতে পারেন।":"পূর্ণ AI সাধারণ-প্রশ্নের উত্তর চালু নেই; দোকানের পণ্য, অর্ডার ও FAQ-তে সাহায্য করতে পারি।")+" Voice input browser-এ প্রক্রিয়াকৃত হয়। পাসওয়ার্ড, PIN বা OTP লিখবেন না।";
+  $("bghAssistantPrivacy").textContent="আমি AI সহকারী। কথোপকথন সর্বোচ্চ "+(Number(config.retentionDays)||30)+" দিন সংরক্ষণ হতে পারে; Clear Chat চাপলে এই সেশনের ইতিহাস মুছে যাবে। "+(config.generalAiAvailable?"সাধারণ জ্ঞান, পড়াশোনা, ইংরেজি, প্রযুক্তি এবং দৈনন্দিন যেকোনো প্রশ্ন করতে পারেন।":"সাধারণ AI সংযোগ এখনো চালু হয়নি; দোকানের পণ্য, অর্ডার ও FAQ-তে সাহায্য করতে পারি।")+" Voice input browser-এ প্রক্রিয়াকৃত হয়। পাসওয়ার্ড, PIN বা OTP লিখবেন না।";
   if(!config.voiceEnabled){$("bghAssistantMicInfo")&&($("bghAssistantMicInfo").textContent="Voice বন্ধ আছে; লিখে প্রশ্ন করুন।");}
   setLanguage("bn");
   setupEvents(root);

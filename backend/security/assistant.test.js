@@ -17,12 +17,12 @@ test("Bangladeshi phone numbers normalize for guest order verification", () => {
     assert.deepEqual(assistant.normalizePhoneCandidates("1234"), []);
 });
 
-test("assistant input enforces the 500-character limit and creates a UUID session", () => {
+test("assistant input supports longer conversational questions and creates a UUID session", () => {
     const tooLong = assistant.normalizeAssistantInput({
-        message: "x".repeat(900),
+        message: "x".repeat(4500),
         language: "en"
     });
-    assert.equal(tooLong.message.length, 500);
+    assert.equal(tooLong.message.length, 4000);
     assert.equal(tooLong.tooLong, true);
     assert.equal(tooLong.language, "en");
     assert.match(tooLong.sessionId, /^[0-9a-f-]{36}$/i);
@@ -164,7 +164,7 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const worker = read("service-worker.js");
     assert.ok(index.includes("assistant-loader.js?v=20261212-visible-chat-1"));
     assert.ok(loader.includes("assistant-widget.js?v=20261212-visible-chat-1"));
-    assert.match(worker, /bazar-ghor-pwa-v71-visible-voice-chat/);
+    assert.match(worker, /bazar-ghor-pwa-v72-general-ai-chat/);
 });
 
 
@@ -194,7 +194,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v71-visible-voice-chat/);
+    assert.match(worker, /bazar-ghor-pwa-v72-general-ai-chat/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -207,7 +207,7 @@ test("assistant config exposes only safe voice and AI availability flags", () =>
 
 test("assistant AI prompt answers general knowledge but protects live store facts", () => {
     const route = read("backend/routes/assistant.js");
-    assert.match(route, /general knowledge, education, language, technology and everyday questions/);
+    assert.match(route, /general knowledge, education, language, technology and everyday questions/);\n    assert.match(route, /সাধারণ প্রশ্নের উত্তর দেওয়ার AI এখনো/);\n    assert.match(route, /maxOutputTokens:1800/);\n    assert.match(route, /max_tokens:1800/);
     assert.match(route, /use only supplied verified store context/);
     assert.match(route, /This restriction does not apply to general knowledge questions/);
 });
@@ -220,7 +220,7 @@ test("live voice conversation displays interim user speech and visible assistant
     assert.ok(widget.includes('pendingNode=addTextMessage("assistant"'));
     assert.ok(widget.includes("pendingNode.textContent=result.reply"));
     assert.ok(widget.includes('pendingNode.classList.remove("is-pending")'));
-    assert.match(widget, /আপনি বলছেন:/);
+    assert.match(widget, /আপনি বলছেন:/);\n    assert.match(widget, /maxlength="4000"/);\n    assert.match(widget, /Ask me anything/);
     assert.match(css, /bgh-asst-live-session::before/);
     assert.ok(css.includes(".bgh-asst-message.assistant::before"));
     assert.match(css, /max-width:94%/);
