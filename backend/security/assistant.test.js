@@ -225,9 +225,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-voice-screen-2"));
+    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-mobile-voice-3"));
     assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-voice-screen-2"));
-    assert.match(worker, /bazar-ghor-pwa-v81-alexa-voice-screen/);
+    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
 });
 
 
@@ -372,17 +372,16 @@ test("assistant knowledge index contains public shopping and seller pages but no
     assert.doesNotMatch(index, /pages\/(categories|services|payments|marketplace-sellers)\.html/);
 });
 
-test("browser voice selection prioritizes named female Bangla and English voices", () => {
+test("browser voice selection prefers the named female voice and falls back by language", () => {
     const widget = read("assets/js/assistant-widget.js");
     assert.match(widget, /FEMALE_VOICE_NAMES/);
     assert.match(widget, /chooseFemaleVoice/);
+    assert.match(widget, /function chooseSpeechVoice/);
     assert.match(widget, /selectBanglaVoice/);
     assert.match(widget, /selectEnglishVoice/);
-    assert.match(widget, /await selectEnglishVoice\(\)/);
-    assert.match(widget, /await selectBanglaVoice\(\)/);
+    assert.match(widget, /selected\.kind==="device"/);
     assert.match(widget, /bn-BD-NabanitaNeural/);
 });
-
 
 test("website intent detection recognizes casual Banglish and separates dedicated site features", () => {
     assert.equal(assistant.classifyWebsiteIntent("apnader ekhane ki dhoroner jinis pawa jay?"), "catalog");
