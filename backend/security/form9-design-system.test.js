@@ -108,15 +108,21 @@ test("existing order and payment flow handlers remain present", () => {
 });
 
 
-test("bilingual web fonts are loaded and applied across shared storefront and Admin styles", () => {
+test("Bangla-first system font fallbacks avoid remote font requests", () => {
     const css = read("assets/css/brand-system.css");
-    assert.ok(css.includes("fonts.googleapis.com/css2?family=Hind+Siliguri"));
-    assert.ok(css.includes("family=Inter:wght@400;500;600;700;800;900"));
-    assert.match(css, /font-family:"Inter","Hind Siliguri","Noto Sans Bengali"/);
-    assert.match(css, /font-family:"Inter","Hind Siliguri","Noto Sans Bengali",Arial,sans-serif!important/);
-    assert.match(css, /h1,h2,h3,h4,h5,h6/);
+    const home = read("index.html");
+    assert.doesNotMatch(css, /fonts\\.googleapis\\.com|fonts\\.gstatic\\.com/);
+    assert.doesNotMatch(home, /fonts\\.googleapis\\.com|fonts\\.gstatic\\.com/);
+    assert.match(css, /--bgh-font-body:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Segoe UI","Inter"/);
+    assert.match(css, /--bgh-font-latin:"Inter","Segoe UI",Arial/);
+    assert.match(css, /:lang\\(en\\)/);
+    assert.match(css, /font-size:15px/);
+    assert.match(css, /font-size:16px!important;min-height:46px/);
+    assert.match(css, /font-size:14px!important;line-height:1.55/);
     for (const file of ["assets/css/storefront-theme.css","assets/css/admin-theme.css","assets/supplier-portal.css"]) {
-        assert.match(read(file), /brand-system\.css\?v=20261212-form11-fonts-1/);
+        assert.match(read(file), /brand-system\\.css\\?v=20261213-form13-theme-1/);
     }
-    assert.match(read("backend/server.js"), /brand-system\.css\?v=20261212-form11-fonts-1/);
+    const server = read("backend/server.js");
+    assert.match(server, /brand-system\\.css\\?v=20261213-form13-theme-1/);
+    assert.match(server, /injectBazarGhorPremiumDesignSystem/);
 });
