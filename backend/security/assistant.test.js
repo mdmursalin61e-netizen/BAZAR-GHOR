@@ -231,9 +231,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-site-assistant-accurate-qa-1"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-site-assistant-accurate-qa-1"));
-    assert.match(worker, /bazar-ghor-pwa-v76-site-assistant-accurate-qa/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-female-bargein-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-female-bargein-1"));
+    assert.match(worker, /bazar-ghor-pwa-v77-alexa-female-bargein/);
 });
 
 
@@ -263,7 +263,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v76-site-assistant-accurate-qa/);
+    assert.match(worker, /bazar-ghor-pwa-v77-alexa-female-bargein/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -456,4 +456,51 @@ test("public assistant index includes more customer-facing knowledge but exclude
     assert.match(index, /pages\/store-categories\.html/);
     assert.match(index, /pages\/product-reviews\.html/);
     assert.doesNotMatch(index, /pages\/(assistant-management|services|returns|payments)\.html/);
+});
+
+
+test("Alexa greets naturally and presents clear BAZAR GHOR capabilities", () => {
+    const route = read("backend/routes/assistant.js");
+    assert.match(route, /function isConversationalGreeting/);
+    assert.match(route, /Hi! I’m Alexa/);
+    assert.match(route, /আমি Alexa, BAZAR GHOR-এর AI সহকারী/);
+    assert.match(route, /what can you do/);
+    assert.match(route, /You are Alexa, BAZAR GHOR/);
+});
+
+test("Alexa reports current active product and in-stock counts from live catalogue queries", () => {
+    const route = read("backend/routes/assistant.js");
+    assert.match(route, /COUNT\(\*\)::int AS total/);
+    assert.match(route, /inStockProductCount:inStockProductCount/);
+    assert.match(route, /intent==="stats"/);
+    assert.match(route, /সক্রিয় ও প্রকাশিত পণ্য/);
+    assert.equal(assistant.classifyWebsiteIntent("এই ওয়েবসাইটে মোট কত প্রোডাক্ট আছে?"), "stats");
+});
+
+test("browser voice never falls back to the device default male voice", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /const MALE_VOICE_NAMES/);
+    assert.match(widget, /if\(!voice\)/);
+    assert.match(widget, /I will not switch to a male voice/);
+    assert.match(widget, /utterance\.voice=voice/);
+    assert.match(widget, /bghAssistantVoiceTest/);
+    assert.match(widget, /নারী কণ্ঠ পরীক্ষা করুন/);
+    assert.doesNotMatch(widget, /if\(voice\)utterance\.voice=voice/);
+});
+
+test("live voice supports interrupting Alexa and pauses before finalizing a spoken question", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    assert.match(widget, /function interruptAssistantSpeech/);
+    assert.match(widget, /if\(liveMode&&isSpeaking\)\{interruptAssistantSpeech\(\);return;\}/);
+    assert.match(widget, /\},1800\);/);
+    assert.match(widget, /থামিয়ে প্রশ্ন করুন/);
+});
+
+test("Alexa uses fresh assistant assets and PWA cache version", () => {
+    const index = read("index.html");
+    const loader = read("assets/js/assistant-loader.js");
+    const worker = read("service-worker.js");
+    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-female-bargein-1/);
+    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-female-bargein-1/);
+    assert.match(worker, /bazar-ghor-pwa-v77-alexa-female-bargein/);
 });
