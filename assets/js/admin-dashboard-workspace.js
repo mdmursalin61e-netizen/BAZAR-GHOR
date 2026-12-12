@@ -63,8 +63,8 @@
     }
     function applyRoleNavigation(role) {
         const visible = {
-            super_admin: ["dashboard","products","inventory","orders","delivery-management","payments","order-management","customers","review-management","services","messages","security-center","categories","banner-editor","settings","admin-team"],
-            manager: ["dashboard","products","inventory","orders","delivery-management","payments","order-management","customers","review-management","services","messages","categories","banner-editor","settings"],
+            super_admin: ["dashboard","products","inventory","orders","delivery-management","payments","order-management","customers","review-management","services","messages","security-center","categories","banner-editor","settings","assistant-management","admin-team"],
+            manager: ["dashboard","products","inventory","orders","delivery-management","payments","order-management","customers","review-management","services","messages","categories","banner-editor","settings","assistant-management"],
             order_staff: ["dashboard","orders","delivery-management","payments","order-management","customers"],
             support_agent: ["messages"]
         }[role] || ["dashboard"];
