@@ -239,3 +239,13 @@
 - Final automated tests: `107/107` PASS; `npm ci` reported 0 vulnerabilities. Static validator checked 77 HTML pages and 111 JavaScript files/inline scripts. Build and all four performance budget limits passed (homepage HTML 244.1 KB, critical CSS 123.1 KB, initial JS 93.3 KB, combined gzip 105.8 KB).
 - Live Render browser verification was attempted but the available page reader could not access `https://bazar-ghor.onrender.com`. Therefore real-browser console checks, live broken-link crawl, Lighthouse scores, screenshots and device tests remain NOT TESTED; no live performance claim is made.
 - The earlier FORM 13 status above is superseded by this final addendum. Current PR remains Draft and is not merged/deployed.
+
+
+### FORM 13 deploy / rollback steps
+1. Before deployment, complete the outstanding real-browser and phone checks listed above. Keep the PR unmerged until those checks are accepted.
+2. Review and merge PR #73 into `main`.
+3. In Render Dashboard, open the BAZAR GHOR service and confirm whether Auto-Deploy is enabled for `main`. If enabled, inspect the deployment triggered by the merge. If disabled, deploy the latest `main` commit manually.
+4. After a successful deployment, check `https://bazar-ghor.onrender.com/healthz` returns HTTP 200, then manually smoke-test homepage, search, product details, cart, checkout page display, account login and Admin access. Do not submit a real payment as a smoke test.
+5. Rollback option A: Render Dashboard → BAZAR GHOR service → Deploys → select the last known-good deployment → redeploy that deployment.
+6. Rollback option B: GitHub → PR #73 → revert the merge commit, then inspect the resulting Render deployment. Revert is code-only; no database rollback is expected because this FORM 13 change contains no database migration.
+7. Keep existing environment variables and database settings unchanged during deploy/rollback.
