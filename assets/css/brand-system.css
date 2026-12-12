@@ -182,8 +182,8 @@ html body .admin-info #adminName{font-family:"Inter","Hind Siliguri","Noto Sans 
   --bgh-motion-fast:160ms;
   --bgh-motion-base:220ms;
   --bgh-motion-ease:cubic-bezier(.2,.72,.2,1);
-  --bgh-font-body:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Segoe UI","Inter",Arial,sans-serif;
-  --bgh-font-bangla:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Segoe UI",Arial,sans-serif;
+  --bgh-font-body:"Hind Siliguri","Inter","Nirmala UI","Segoe UI",Arial,sans-serif;
+  --bgh-font-bangla:"Hind Siliguri","Nirmala UI","Segoe UI",Arial,sans-serif;
   --bgh-font-latin:"Inter","Segoe UI",Arial,sans-serif;
   --navy:var(--bgh-primary);
   --blue:var(--bgh-primary);
