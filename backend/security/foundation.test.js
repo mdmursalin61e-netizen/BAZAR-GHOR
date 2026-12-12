@@ -150,3 +150,15 @@ test("launch checklist page is protected behind Admin authorization", () => {
   assert.match(serverSource, /ADMIN_ONLY_PAGES[\s\S]*?["']launch-checklist\.html["']/);
   assert.match(serverSource, /app\.use\(["']\/pages["'], \(req, res, next\) => \{[\s\S]*?requireAdminPage\(req, res, next\)/);
 });
+
+
+test("SEO product routes and live merchant feed endpoints exist", () => {
+  const serverSource = fs.readFileSync(path.resolve(__dirname, "../server.js"), "utf8");
+  const homeSource = fs.readFileSync(path.resolve(__dirname, "../../index.html"), "utf8");
+  assert.match(serverSource, /app\.get\(["']\/product\/:id["']/);
+  assert.match(serverSource, /app\.get\(["']\/feeds\/google-products\.xml["']/);
+  assert.match(serverSource, /app\.get\(["']\/feeds\/facebook-products\.csv["']/);
+  assert.match(serverSource, /marketplace_profile\.status <> 'approved'/);
+  assert.match(serverSource, /schema\.org\/Product/);
+  assert.match(homeSource, /window\.location\.pathname\.match\(\/\^\\\/product/);
+});
