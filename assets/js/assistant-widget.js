@@ -451,6 +451,7 @@
   const message=String(raw||"").trim();if(!message||typing)return;
   const settings=options||{};
   stopSpeaking();
+  primeSpeechOutput();
   if(settings.fromVoice&&liveDraftNode){
    liveDraftNode.textContent=message;
    liveDraftNode.classList.remove("is-draft");
@@ -583,7 +584,7 @@
    $("bghAssistantMicInfo").textContent="এই ব্রাউজারে live voice input নেই। Chrome বা Android Chrome-এ চেষ্টা করুন।";return;
   }
   recognition=new Mic();recognition.lang="bn-BD";recognition.interimResults=true;recognition.continuous=true;
-  recognition.onstart=function(){recognitionActive=true;stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
+  recognition.onstart=function(){recognitionActive=true;if(isSpeaking)stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
   recognition.onresult=function(event){
    let interim="";
    for(let i=event.resultIndex;i<event.results.length;i++){
