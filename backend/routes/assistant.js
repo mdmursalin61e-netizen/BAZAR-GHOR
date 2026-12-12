@@ -17,7 +17,7 @@ const DEFAULT_FAQS = [
 
 const DEFAULT_CONFIG = {
  assistant_enabled:true, voice_enabled:true, premium_voice_enabled:false,
- provider:"gemini", model:"gemini-3.8-flash", voice_name:"bn-BD-NabanitaNeural",
+ provider:"gemini", model:"gemini-3.5-flash-lite", voice_name:"bn-BD-NabanitaNeural",
  voice_rate:0, voice_pitch:0,
  greeting:"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।",
  quick_replies:["অর্ডার কীভাবে করব?","আমার অর্ডার কোথায়?","রিটার্ন ও রিফান্ড","পেমেন্ট সমস্যা","ডেলিভারি চার্জ","পণ্য খুঁজে দিন"],
@@ -135,6 +135,7 @@ function sanitizeConfig(input){
  c.premium_voice_enabled=source.premium_voice_enabled===true;
  c.provider=sanitizeProvider(source.provider);
  c.model=cleanText(source.model||DEFAULT_CONFIG.model,100).replace(/[^A-Za-z0-9._:-]/g,"")||DEFAULT_CONFIG.model;
+ if(c.provider==="gemini"&&c.model==="gemini-3.8-flash")c.model="gemini-3.5-flash-lite";
  c.voice_name=VOICES.has(source.voice_name)?source.voice_name:DEFAULT_CONFIG.voice_name;
  c.voice_rate=Math.max(-20,Math.min(20,Number(source.voice_rate)||0));
  c.voice_pitch=Math.max(-10,Math.min(10,Number(source.voice_pitch)||0));
@@ -150,7 +151,7 @@ function sanitizeConfig(input){
  return c;
 }
 function xmlEscape(value){return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");}
-const PROVIDER_DEFAULT_MODELS={openai:"gpt-4o-mini",anthropic:"claude-haiku-4-5-20251001",gemini:"gemini-3.8-flash"};
+const PROVIDER_DEFAULT_MODELS={openai:"gpt-4o-mini",anthropic:"claude-haiku-4-5-20251001",gemini:"gemini-3.5-flash-lite"};
 function providerKey(provider,environment){
  const env=environment||process.env;
  if(provider==="anthropic")return env.ANTHROPIC_API_KEY||"";
