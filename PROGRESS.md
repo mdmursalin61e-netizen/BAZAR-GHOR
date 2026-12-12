@@ -88,7 +88,7 @@
 - Mobile readability baseline: 14px content text and 16px form inputs; bottom-nav labels are 12–13px.
 - Added a WCAG contrast calculator regression test and docs/FORM9_COLOR_CONTRAST_AUDIT.md with representative before/after ratios and token-level limitations.
 - PWA app-shell cache is v64 and precaches responsive nav/theme assets.
-- VERIFIED on final feature head 67ac755e5a340c3a14499ae9a3e6325d29d1ecaf: all three GitHub Actions workflows passed. npm ci found 0 vulnerabilities; npm test passed 32/32 (0 failures); static validation and build checks passed.
+- VERIFIED on application-code head 67ac755e5a340c3a14499ae9a3e6325d29d1ecaf and again on documentation head 42ff2cb2aa95bc4e54138b5b52a61fb8a56df9bd: all three GitHub Actions workflows passed. npm ci found 0 vulnerabilities; npm test passed 32/32 (0 failures); static validation and build checks passed.
   - BAZAR GHOR CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696505
   - BAZAR GHOR Futuristic CI: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696332
   - Validate BAZAR GHOR: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928696406
