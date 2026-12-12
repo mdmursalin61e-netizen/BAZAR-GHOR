@@ -1,5 +1,6 @@
 /* BAZAR GHOR admin workspace — visual-only theme. */
 @import url("/assets/css/design-system.css?v=20261212-premium-1");
+
 :root{--navy:var(--bgh-secondary);--blue:var(--bgh-accent);--gold:var(--bgh-brand-warm);--bg:var(--bgh-page);--text:var(--bgh-text);--muted:var(--bgh-text-muted);--border:var(--bgh-border)}
 *{box-sizing:border-box}
 body{background:#f8f4ef!important;color:#30251f!important;font-family:"Hind Siliguri","Noto Sans Bengali",Inter,Arial,sans-serif!important}
@@ -17,11 +18,11 @@ header a,.topbar a,.admin-topbar a{color:#9f4d1c}
 .card p,.card-sub,.welcome p,.muted{color:#817368}
 button,.btn,.quick-btn,.save-btn,.primary-btn,.action-btn,button[type=submit],input[type=submit]{background:var(--bgh-brand)!important;border-color:var(--bgh-brand)!important;color:#fff!important;border-radius:8px!important;font-weight:800!important}
 button:hover,.btn:hover,.quick-btn:hover,.save-btn:hover,.primary-btn:hover,.action-btn:hover,button[type=submit]:hover{background:var(--bgh-brand-strong)!important}
-.quick-btn{background:var(--bgh-brand-soft)!important;color:var(--bgh-brand-strong)!important;border:1px solid #f0d5bf!important}
+.quick-btn{background:#fff0e3!important;color:#a34d1d!important;border:1px solid #f0d5bf!important}
 input:not([type=checkbox]):not([type=radio]),select,textarea{border:1px solid #e7d9ce!important;border-radius:9px!important;background:#fff!important;color:#30251f!important}
 input:focus,select:focus,textarea:focus{outline:3px solid #1f5fcb2b!important;border-color:var(--bgh-accent)!important}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
-th{background:#fff0e3!important;color:#7c411f!important;font-weight:900}td,th{border-color:#eee1d6!important}tr:nth-child(even) td{background:#fffcf9}
+th{background:var(--bgh-brand-soft)!important;color:var(--bgh-brand-strong)!important;font-weight:900}td,th{border-color:#eee1d6!important}tr:nth-child(even) td{background:#fffcf9}
 .status,.badge,.tag{border-radius:999px!important}a:hover{color:#d85b1b}
 .notice,.alert,.message{border-radius:10px}.logout{background:#b53c34!important}
 @media(max-width:700px){.sidebar,.admin-sidebar,.side-nav{width:100%!important}.content,.page-content{padding:14px!important}.topbar,.admin-topbar{padding:14px!important}table{display:block;overflow-x:auto;white-space:nowrap}}
