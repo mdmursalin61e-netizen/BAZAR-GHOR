@@ -15,6 +15,7 @@ const createSupplierProductsRouter = require("./supplier-products");
 const createSupplierAuth = require("./supplier-auth");
 const createMarketplaceSellerRouter = require("./marketplace-sellers");
 const { createPasswordResetRouter } = require("./routes/password-reset");
+const { createAssistantRouters } = require("./routes/assistant");
 const { requirePermission, canAccessAdminApi, canAccessAdminPage, normalizeAdminRole, isSuperAdmin, getAdminRoleLabel } = require("./security/permissions");
 const objectStorage = require("./services/object-storage");
 
@@ -1729,6 +1730,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "stock-movements.html",
     "suppliers.html",
     "support-management.html",
+    "assistant-management.html",
     "tracking-management.html"
 ]);
 
@@ -11325,6 +11327,18 @@ app.put("/api/admin/settings", requireAdmin, async (req, res) => {
     }
 });
 
+// FORM 10 — BAZAR GHOR Bangla AI shopping assistant.
+// The schema is additive and uses IF NOT EXISTS / ON CONFLICT DO NOTHING.
+const assistantRouters = createAssistantRouters({
+    sql,
+    requireCustomer,
+    optionalCustomer,
+    requireAdmin,
+    rateLimit
+});
+app.use("/api/assistant", assistantRouters.publicRouter);
+app.use("/api/admin/assistant", assistantRouters.adminRouter);
+
 // =====================================
 // GLOBAL ERROR HANDLER & STARTUP
 // =====================================
@@ -11339,6 +11353,7 @@ async function startServer() {
     try {
         await testConnection();
         await runMigrations();
+        await assistantRouters.ensureSchema();
         app.listen(PORT, () => {
             console.log(`BAZAR GHOR server running on port ${PORT}`);
         });
