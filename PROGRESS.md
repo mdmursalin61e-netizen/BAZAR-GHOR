@@ -171,3 +171,16 @@
 - No API key, external provider credential, product/order/customer data, database migration, or COD/bKash/Nagad checkout code was added or changed.
 - Render production still has no AI provider or Azure Speech credentials. General-purpose model answers and premium neural female TTS cannot be verified or enabled by this code-only patch. Browser speech quality and female voice availability vary by device/browser.
 - Required verification: GitHub Actions on this branch, Render deploy status after merge, and real mobile-device voice/microphone testing. CI does not prove physical-device audio playback.
+
+
+## FORM 16 — Voice-call controls and voice + screen product browsing
+- Based on main commit `933c07e9ba73a56d01fd6c1aca6b6984726d1618`; implementation branch: `feature/alexa-voice-screen-mobile-call`.
+- Added separate microphone mute, explicit end-call, minimize and restore controls. Minimizing keeps browser speech recognition active and provides a compact restore/end dock while customers browse; restoring retains the same assistant conversation.
+- Changed the active-call layout so it no longer places a full-screen dark overlay over the storefront. Mobile uses a smaller bottom call panel with a persistent minimized dock.
+- Added an allowlisted homepage bridge for opening an already-loaded published catalogue product in the existing product detail modal. Assistant product-card clicks therefore do not reload the homepage when this bridge is available.
+- Added an in-assistant comparison table for up to four returned catalogue items, using only the name, published price, stock, category and description returned by the store. Missing specifications are not guessed.
+- Removed unverified system-voice fallback behaviour: Alexa now uses a voice matching the configured language and female-voice selection rules, or leaves the written answer available with an honest notice.
+- Refreshed assistant asset versions and PWA cache version to v81.
+- No database migration, database data, product image, cart, checkout, order, account, seller or COD/bKash/Nagad payment logic was changed.
+- **Provider blocker remains:** Render has no AI or Azure Speech provider credentials. Browser speech recognition plus text API requests are not a WebRTC real-time voice service. No real-time provider session, premium neural female voice, or generalized AI answer is claimed as working until an eligible provider is approved/configured by the responsible adult site owner.
+- **Not physically verified:** Android Chrome/iPhone Safari microphone, mute behaviour, audio playback, and the live minimized dock on an actual phone. Automated regression checks and production smoke checks are required before claiming those devices work.
