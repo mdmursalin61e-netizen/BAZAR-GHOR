@@ -4616,6 +4616,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
   
   <link rel="stylesheet" href="/assets/css/mobile-performance.css?v=20261211-mobile-lite-1">
   <link rel="stylesheet" href="/assets/css/storefront-clean-home.css?v=20261211-clean-home-1">
+  <link rel="stylesheet" href="/assets/css/motion-lite.css?v=20261212-motion-lite-1">
 </head>
 
 <body>
@@ -4625,6 +4626,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 <div id="cartToast" class="cart-toast" role="status" aria-live="polite">
   <span class="cart-toast-icon">✓</span>
   <span id="cartToastText" class="cart-toast-text">পণ্যটি সফলভাবে কার্টে যোগ হয়েছে!</span>
+  <a id="cartToastView" class="bgh-cart-toast-view" href="/pages/cart.html" hidden>কার্ট দেখুন</a>
 </div>
 
 
@@ -5020,6 +5022,16 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <button type="submit" class="big-btn" id="placeOrderBtn">Place Order</button>
       <p class="form-msg" id="checkoutMessage" aria-live="polite"></p>
     </form>
+    <section id="orderSuccessPanel" class="bgh-order-success-panel" hidden aria-live="polite">
+      <span class="bgh-order-success-mark" aria-hidden="true">✓</span>
+      <h3>অর্ডার সফলভাবে সম্পন্ন হয়েছে!</h3>
+      <p class="bgh-order-success-bag" aria-hidden="true">🛍️</p>
+      <p>আপনার Order Number:</p>
+      <strong id="orderSuccessNumber" class="bgh-order-success-number">—</strong>
+      <p id="orderSuccessNote" class="bgh-order-success-note"></p>
+      <a class="bgh-order-track-link" href="/pages/track-order.html">অর্ডার ট্র্যাক করুন</a>
+      <button type="button" class="bgh-order-continue" data-close="checkoutModal">কেনাকাটা চালিয়ে যান</button>
+    </section>
   </div>
 </div>
 
@@ -5297,33 +5309,17 @@ function saveCart(){
   updateCartCount();
 }
 
-function updateCartCount(animate=false){
+function updateCartCount(){
   const total=cart.reduce((s,i)=>s+Number(i.qty||0),0);
-  ["desktopCartCount","mobileCartCount"].forEach(id=>{
-    const el=$(id);
-    if(!el) return;
-    el.textContent=total;
-    if(animate){
-      el.classList.remove("cart-count-animate");
-      void el.offsetWidth;
-      el.classList.add("cart-count-animate");
-    }
-  });
-  const link=document.querySelector("header .cart-link");
-  if(link && animate){
-    link.classList.remove("cart-bounce");
-    void link.offsetWidth;
-    link.classList.add("cart-bounce");
-  }
+  ["desktopCartCount","mobileCartCount"].forEach(id=>{const el=$(id);if(el)el.textContent=total;});
 }
-
-function showCartToast(msg){
-  const toast=$("cartToast");
-  if(!toast) return;
+function showCartToast(msg,showViewCart=false){
+  const toast=$("cartToast");if(!toast)return;
   $("cartToastText").textContent=msg;
-  toast.classList.add("show");
-  clearTimeout(cartToastTimer);
-  cartToastTimer=setTimeout(()=>toast.classList.remove("show"),2300);
+  const viewLink=$("cartToastView");if(viewLink)viewLink.hidden=!showViewCart;
+  toast.classList.toggle("bgh-toast-interactive",Boolean(showViewCart));
+  toast.classList.add("show");clearTimeout(cartToastTimer);
+  cartToastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
 }
 
 function openModal(id){
@@ -6151,18 +6147,13 @@ function addToCart(id, btn, skipAnimation=false){
   saveCart();
   renderCart();
 
-  if(btn){
-    btn.classList.remove("added");
-    void btn.offsetWidth;
-    btn.classList.add("added");
-  }
-  updateCartCount(true);
-  showCartToast("✓ পণ্যটি কার্টে যোগ হয়েছে।");
-  if(!skipAnimation && window.bazarShowPackingAnimation) window.bazarShowPackingAnimation(p);
+  updateCartCount();
+  showCartToast("✓ পণ্যটি কার্টে যোগ হয়েছে।",true);
+  if(!skipAnimation){try{window.BazarGhorMotion?.cartAdded({product:p,button:btn});}catch(error){/* Animation cannot block cart state. */}}
 
 }
 
-function saveToWishlist(id){
+function saveToWishlist(id,button){
   const product=findProduct(id);
   if(!product) return;
   const key="bazar_ghor_wishlist_v1";
@@ -6184,6 +6175,7 @@ function saveToWishlist(id){
   });
   try{
     localStorage.setItem(key,JSON.stringify(items));
+    try{window.BazarGhorMotion?.wishlistSaved(button);}catch(error){/* Motion is optional. */}
     try {
       const token = localStorage.getItem("bazarGhorCustomerToken") || "";
       if (token) {
@@ -6244,6 +6236,7 @@ function changeQty(id,delta){
   else cart[idx].qty=next;
   saveCart();
   renderCart();
+  try{window.BazarGhorMotion?.quantityChanged(id);}catch(error){/* Motion is optional. */}
 }
 
 function removeFromCart(id){
@@ -6279,7 +6272,7 @@ function renderCart(){
         </div>
         <div class="quantity-controls">
           <button type="button" data-qty="${p.id}" data-d="-1" aria-label="একটি কমান">−</button>
-          <span>${qty}</span>
+          <span class="bgh-quantity-value" data-bgh-quantity="${p.id}">${qty}</span>
           <button type="button" data-qty="${p.id}" data-d="1" aria-label="একটি বাড়ান">+</button>
           <button type="button" class="remove-btn" data-rem="${p.id}">বাদ দিন</button>
         </div>
@@ -6536,6 +6529,8 @@ function renderProfessionalCheckoutSummary(){
 // ------------------------------------------
 
 async function openCheckout(){
+
+    $("checkoutForm").hidden=false;$("orderSuccessPanel").hidden=true;$("checkoutSummary").hidden=false;$("orderSuccessNote").textContent="";
 
     if(!cart.length){
 
@@ -6881,6 +6876,12 @@ const customerName =
             "অর্ডার সফল হয়েছে! Order Number: " + orderNumber + "." + addressSaveWarning,
             true
         );
+        $("orderSuccessNumber").textContent=String(orderNumber);
+        $("orderSuccessNote").textContent=addressSaveWarning;
+        $("checkoutSummary").hidden=true;
+        $("checkoutForm").hidden=true;
+        $("orderSuccessPanel").hidden=false;
+        try{window.BazarGhorMotion?.orderPlaced();}catch(error){/* Order success is independent of motion. */}
 
         if(customer){
             loadOrders();
@@ -7152,10 +7153,11 @@ document.addEventListener("click",e=>{
   if(addBtn) addToCart(addBtn.dataset.add,addBtn);
 
   const wishlistBtn=e.target.closest("[data-wishlist-add]");
-  if(wishlistBtn) saveToWishlist(wishlistBtn.dataset.wishlistAdd);
+  if(wishlistBtn) saveToWishlist(wishlistBtn.dataset.wishlistAdd,wishlistBtn);
 
-  const dAdd=e.target.closest("[data-detail-add]")?.dataset.detailAdd;
-  if(dAdd) addToCart(dAdd);
+  const detailAddButton=e.target.closest("[data-detail-add]");
+  const dAdd=detailAddButton?.dataset.detailAdd;
+  if(dAdd) addToCart(dAdd,detailAddButton);
 
   const buyNow=e.target.closest("[data-buy-now]")?.dataset.buyNow;
   if(buyNow){addToCart(buyNow,null,true);closeModal("productModal");openCheckout()}
@@ -7684,25 +7686,7 @@ if(new URLSearchParams(window.location.search).get("login")==="1"){
 <script>window.bazarShowPackingAnimation=function(){ return; };</script>
 
 
-<!-- BAZAR_GHOR_WISHLIST_HEART_FEEDBACK_V1 -->
-<script id="bazarWishlistHeartFeedback">
-(function(){
-  "use strict";
-  if(window.__bazarWishlistHeartFeedbackReady)return;
-  window.__bazarWishlistHeartFeedbackReady=true;
-  document.addEventListener("click",function(event){
-    var target=event.target instanceof Element?event.target:null;
-    var button=target&&target.closest(".wishlist-add-btn:not(.compare-add-btn)");
-    if(!button)return;
-    button.classList.remove("bazar-heart-pop");
-    void button.offsetWidth;
-    button.classList.add("bazar-heart-pop");
-    window.setTimeout(function(){
-      if(button.isConnected)button.classList.remove("bazar-heart-pop");
-    },820);
-  });
-})();
-</script>
+<!-- Wishlist micro-feedback runs after a successful save. -->
 
 <!-- BAZAR_GHOR_SUBTLE_2D_DEPTH_EFFECT_V1 -->
 
@@ -7806,8 +7790,7 @@ body{
 <script src="/assets/js/universal-3d-experience.js?v=20261211-language-only-1" defer></script>
   
 <script src="/assets/js/universal-form-experience.js?v=20261208-form-1" defer></script>
-
-
+<script src="/assets/js/motion-lite.js?v=20261212-motion-lite-1" defer></script>
 
 </body>
 </html>

@@ -422,6 +422,7 @@ select, .admin-note-input {
 .order-product-cell img,.order-product-placeholder{width:46px;height:46px;object-fit:contain;border-radius:8px;background:#f4f6fb;flex-shrink:0}
 .order-product-cell span{overflow-wrap:anywhere}
 </style>
+<link rel="stylesheet" href="/assets/css/motion-lite.css?v=20261212-motion-lite-1">
 <link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261201-ghorer-refresh">
 <link rel="stylesheet" href="/assets/css/futuristic-3d-theme.css?v=20261202-crystal-glass-2">
   <link rel="stylesheet" href="/assets/css/universal-3d-experience.css?v=20261208-ultra-1">
@@ -523,6 +524,7 @@ let allOrders = [];
 let showingArchived = false;
 let showingDeleted = false;
 let supplierHandoffs = [];
+let knownActiveOrderIds = null;
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -630,7 +632,17 @@ async function loadOrders() {
         );
 
         allOrders = Array.isArray(data.orders) ? data.orders : [];
-
+        if(!showingArchived && !showingDeleted){
+            const currentIds = new Set(allOrders.map(order => String(order.id)));
+            if(knownActiveOrderIds){
+                let addedCount = 0;
+                currentIds.forEach(id => { if(!knownActiveOrderIds.has(id)) addedCount += 1; });
+                if(addedCount > 0){
+                    try{window.BazarGhorMotion?.adminNewOrderNotice(addedCount);}catch(error){/* Admin refresh remains successful. */}
+                }
+            }
+            knownActiveOrderIds = currentIds;
+        }
         filterOrders();
 
     } catch (error) {
@@ -1583,5 +1595,6 @@ loadOrders();
 <script src="/assets/seo.js" defer></script>
   <script src="/assets/js/universal-3d-experience.js?v=20261208-ultra-1" defer></script>
   <script src="/assets/js/futuristic-motion-system.js?v=20261208-motion-1" defer></script>
+<script src="/assets/js/motion-lite.js?v=20261212-motion-lite-1" defer></script>
 </body>
 </html>

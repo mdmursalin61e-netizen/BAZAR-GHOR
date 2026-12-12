@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v63-clean-home";
+const CACHE_VERSION = "bazar-ghor-pwa-v64-motion-lite";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -15,6 +15,8 @@ const APP_SHELL = [
     "/assets/css/page-transitions.css?v=20261202-slide-nav-2",
     "/assets/css/mobile-performance.css?v=20261211-mobile-lite-1",
     "/assets/css/storefront-clean-home.css?v=20261211-clean-home-1",
+    "/assets/css/motion-lite.css?v=20261212-motion-lite-1",
+    "/assets/js/motion-lite.js?v=20261212-motion-lite-1",
     "/assets/css/mobile-search-dock.css?v=20261202-search-dock-1",
     "/assets/js/mobile-search-dock.js?v=20261202-search-dock-1",
     "/assets/js/page-transitions.js?v=20261202-slide-nav-1",
