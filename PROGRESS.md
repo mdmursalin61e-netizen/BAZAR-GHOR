@@ -95,3 +95,12 @@
 - NOT TESTED: browser screenshots of home/product/cart/account/Admin/mobile navigation; physical/emulated viewport sweeps at 360/390/768/1366/1920; full computed-style contrast audit of every inherited inline/dynamic state; authenticated unread badge browser rendering.
 - No database migrations, records, product images, uploads or COD/bKash/Nagad checkout/payment handlers were changed. No production deployment was made.
 - Keep PR unmerged and in draft until manual browser/device viewport, clipping, badge and full rendered-contrast checks pass.
+
+
+### FORM 9 final verification — 2026-12-12
+- Final code/documentation head before this progress note: 590d115c84c53bfc8cd6de4deedfd07fc03609be.
+- Final follow-up keeps the homepage Cart count visible at zero and synchronized with the existing same-tab updateCartCount() behavior; no cart data logic changed.
+- VERIFIED: BAZAR GHOR CI, BAZAR GHOR Futuristic CI, and Validate BAZAR GHOR all passed on that exact head.
+- VERIFIED: npm ci reported 0 vulnerabilities; npm test reported 32 tests, 32 passed, 0 failed; static validation and build checks passed.
+- Workflow runs: https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928998231 ; https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928998233 ; https://github.com/mdmursalin61e-netizen/BAZAR-GHOR/actions/runs/48928998199 .
+- Manual browser screenshots and five target viewport checks remain NOT TESTED; PR #52 stays draft/unmerged.
