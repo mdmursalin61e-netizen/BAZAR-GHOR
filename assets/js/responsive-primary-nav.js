@@ -93,6 +93,7 @@
   }
   updateCart();updateUnread();
   window.addEventListener("pageshow",function(){updateCart();updateUnread();});
+  window.addEventListener("bazar-ghor:customer-auth-changed",function(){updateUnread();});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)updateUnread();});
   window.addEventListener("storage",function(event){if(event.key==="bazarGhorCart"||event.key===TOKEN_KEY){updateCart();updateUnread();}});
   window.BazarGhorRefreshNavigationBadges=function(){updateCart();updateUnread();};
