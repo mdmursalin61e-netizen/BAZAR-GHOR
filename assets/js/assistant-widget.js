@@ -185,19 +185,33 @@
   const textLabel=document.createElement("label");textLabel.textContent="আপনার সমস্যাটি লিখুন";
   const message=document.createElement("textarea");message.required=true;message.minLength=5;message.maxLength=4000;message.placeholder="কী সমস্যা হচ্ছে সংক্ষেপে লিখুন...";
   const idLabel=document.createElement("label");idLabel.textContent="Order ID (ঐচ্ছিক)";
-  const order=document.createElement("input");order.maxLength=30;order.placeholder="অর্ডার নম্বর থাকলে লিখুন";
+  const order=document.createElement("input");order.maxLength=40;order.placeholder="অর্ডার নম্বর থাকলে লিখুন";
+  let guestName=null,guestPhone=null,guestEmail=null;
+  if(!token()){
+   const nameLabel=document.createElement("label");nameLabel.textContent="আপনার নাম";
+   guestName=document.createElement("input");guestName.required=true;guestName.maxLength=150;guestName.placeholder="নাম লিখুন";
+   const phoneLabel=document.createElement("label");phoneLabel.textContent="ফোন নম্বর";
+   guestPhone=document.createElement("input");guestPhone.required=true;guestPhone.inputMode="tel";guestPhone.maxLength=24;guestPhone.placeholder="অর্ডারে দেওয়া ফোন নম্বর";
+   const emailLabel=document.createElement("label");emailLabel.textContent="Email (ঐচ্ছিক)";
+   guestEmail=document.createElement("input");guestEmail.type="email";guestEmail.maxLength=255;guestEmail.placeholder="Email থাকলে লিখুন";
+   card.append(nameLabel,guestName,phoneLabel,guestPhone,emailLabel,guestEmail);
+  }
   const submit=document.createElement("button");submit.className="bgh-asst-action";submit.type="submit";submit.textContent="Support Ticket তৈরি করুন";
   card.append(title,textLabel,message,idLabel,order,submit);
   card.addEventListener("submit",async function(event){
    event.preventDefault();submit.disabled=true;
    try{
-    const result=await api("/handoff",{subject:"BAZAR GHOR AI Assistant Support",message:message.value.trim(),orderId:order.value.trim(),sessionId:sessionId,category:"general"});
+    const result=await api("/handoff",{
+     subject:"BAZAR GHOR AI Assistant Support",message:message.value.trim(),
+     orderId:order.value.trim(),sessionId:sessionId,category:"general",
+     guestName:guestName?guestName.value.trim():"",guestPhone:guestPhone?guestPhone.value.trim():"",
+     guestEmail:guestEmail?guestEmail.value.trim():""
+    });
     addTextMessage("assistant","আপনার Support Ticket তৈরি হয়েছে। Ticket Number: "+result.ticket.ticket_number+"। একজন Support সদস্য উত্তর দেবেন।");
     card.remove();
    }catch(error){
     if(error.status===401){
-     addTextMessage("assistant","Support Ticket খুলতে আগে লগইন করুন। লগইন করার পর আবার চেষ্টা করুন।");
-     const link=document.createElement("a");link.href="/pages/my-account.html";link.textContent="লগইন / My Account খুলুন";link.style.display="inline-block";link.style.margin="5px";link.style.color="#12636c";$("bghAssistantMessages").appendChild(link);
+     addTextMessage("assistant","আপনার সেশন যাচাই হয়নি। লগইন করুন অথবা Guest হিসেবে নাম ও ফোন নম্বর দিন।");
     }else addTextMessage("assistant",error.message);
    }finally{submit.disabled=false;scrollBottom();}
   });
