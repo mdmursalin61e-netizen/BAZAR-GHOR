@@ -199,12 +199,12 @@ function classifyWebsiteIntent(message){
  if(/(রিটার্ন|return|refund|রিফান্ড|ফেরত|বদল|ক্ষতিগ্রস্ত|ভুল পণ্য|নষ্ট পণ্য)/i.test(t))return"returns";
  if(/(ডেলিভারি|delivery|shipping|কুরিয়ার|কুরিয়ার|পার্সেল|পৌঁছ|পৌছ|ভাড়া|ভাড়া|চার্জ|কবে পাব)/i.test(t))return"delivery";
  if(/(বিকাশ|bkash|নগদ|nagad|পেমেন্ট|payment|টাকা দিব|টাকা দেব|pay|ক্যাশ অন|cash on delivery|cod)/i.test(t))return"payment";
- if(/(অর্ডার কোথায়|অর্ডার কোথায়|আমার অর্ডার|অর্ডার স্ট্যাটাস|order status|track|tracking|ট্র্যাক|পার্সেল কোথায়|পার্সেল কোথায়|প্যাকেজ কোথায়|প্যাকেজ কোথায়)/i.test(t))return"tracking";
- if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|কিনব|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন)/i.test(t))return"checkout";
+ if(/(অর্ডার.*কোথায়|অর্ডার.*কোথায়|আমার অর্ডার|অর্ডার স্ট্যাটাস|order status|track|tracking|ট্র্যাক|পার্সেল.*কোথায়|পার্সেল.*কোথায়|প্যাকেজ.*কোথায়|প্যাকেজ.*কোথায়|কোথায়.*অর্ডার)/i.test(t))return"tracking";
+ if(/(কার্ট|cart|checkout|চেকআউট|অর্ডার কর|কিনব|কিনতে হলে|কিনতে চাই|কেনাকাটা|অর্ডার দিব|অর্ডার দেব|কীভাবে কিন|কিভাবে কিন)/i.test(t))return"checkout";
  if(/(অ্যাকাউন্ট|একাউন্ট|account|লগইন|login|রেজিস্ট|নিবন্ধন|প্রোফাইল|ঠিকানা সংরক্ষণ)/i.test(t))return"account";
  if(/(wishlist|উইশলিস্ট|পছন্দের পণ্য|পছন্দের জিনিস|follow|ফলো|পছন্দ করে রাখ)/i.test(t))return"wishlist";
  if(/(ব্যবসা|business account|ব্যবসায়িক|ব্যবসায়িক|বিক্রেতা|বিক্রি করতে|seller|supplier|সাপ্লায়ার|সাপ্লায়ার|দোকান খুল|নিজের দোকান)/i.test(t))return"business";
- if(/(সাপোর্ট|support|যোগাযোগ|contact|অভিযোগ|সমস্যা জান|মেসেজ পাঠ|help|সাহায্য)/i.test(t))return"support";
+ if(/(সাপোর্ট|support|যোগাযোগ|contact|অভিযোগ|সমস্যা জান|সমস্যা হলে|মেসেজ পাঠ|help|সাহায্য)/i.test(t))return"support";
  if(/(ক্যাটাগরি|ক্যাটাগরী|বিভাগ|পণ্য|প্রোডাক্ট|জিনিস|মালপত্র|product|products|shop|শপ|দাম|price|স্টক|stock|কী পাওয়া যায়|কি পাওয়া যায়)/i.test(t))return"catalog";
  if(/(privacy|গোপনীয়তা|গোপনীয়তা|ব্যক্তিগত তথ্য)/i.test(t))return"privacy";
  if(/(terms|শর্তাবলি|শর্ত|নিয়ম|নিয়ম|নীতিমালা|policy|পলিসি)/i.test(t))return"terms";
@@ -212,7 +212,9 @@ function classifyWebsiteIntent(message){
  return"";
 }
 function searchWebsiteKnowledge(message,knowledge){
- const docs=Array.isArray(knowledge)?knowledge:[],tokens=normalizeWebsiteQuestion(message).split(/\s+/).filter(function(x){return x.length>2;});
+ const docs=Array.isArray(knowledge)?knowledge:[],rawTokens=normalizeWebsiteQuestion(message).split(/\s+/).filter(function(x){return x.length>2;});
+ const aliases={"ট্র্যাকিং":"tracking","ট্র্যাক":"track","নম্বর":"number","ডেলিভারি":"delivery","অর্ডার":"order","অ্যাকাউন্ট":"account","একাউন্ট":"account","পেমেন্ট":"payment","পণ্য":"product","প্রোডাক্ট":"product","ক্যাটাগরি":"category","ফেরত":"return","রিটার্ন":"return","রিফান্ড":"refund","কুরিয়ার":"courier","কুরিয়ার":"courier"};
+ const tokens=Array.from(new Set(rawTokens.concat(rawTokens.map(function(x){return aliases[x]||"";}).filter(Boolean))));
  if(!tokens.length)return null;
  let best=null;
  docs.forEach(function(doc){
@@ -364,7 +366,7 @@ function createAssistantRouters(deps){
   const store={};rows.forEach(function(x){store[x.key]=x.value;});
   const budget=extractBudget(message),tokens=tokenizeProductSearch(message),patterns=tokens.map(function(x){return"%"+x+"%";});
   let products=[];
-  if(wantsProducts(message)){
+  if(wantsProducts(message)||classifyWebsiteIntent(message)==="catalog"){
    try{
     if(patterns.length){
      products=await sql`SELECT p.id,p.name,p.description,
