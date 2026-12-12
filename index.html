@@ -7155,8 +7155,9 @@ document.addEventListener("click",e=>{
   const wishlistBtn=e.target.closest("[data-wishlist-add]");
   if(wishlistBtn) saveToWishlist(wishlistBtn.dataset.wishlistAdd,wishlistBtn);
 
-  const dAdd=e.target.closest("[data-detail-add]")?.dataset.detailAdd;
-  if(dAdd) addToCart(dAdd);
+  const detailAddButton=e.target.closest("[data-detail-add]");
+  const dAdd=detailAddButton?.dataset.detailAdd;
+  if(dAdd) addToCart(dAdd,detailAddButton);
 
   const buyNow=e.target.closest("[data-buy-now]")?.dataset.buyNow;
   if(buyNow){addToCart(buyNow,null,true);closeModal("productModal");openCheckout()}

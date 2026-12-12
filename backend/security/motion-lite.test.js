@@ -10,7 +10,7 @@ test("motion gates cover Save-Data, low memory, few cores, slow frames and scrol
 });
 test("cart animation follows cart save and cannot gate add-to-cart",()=>{
  const html=read("index.html"),start=html.indexOf("function addToCart(id, btn, skipAnimation=false)"),end=html.indexOf("function saveToWishlist",start),fn=html.slice(start,end);
- assert.ok(fn.indexOf("saveCart();")<fn.indexOf("BazarGhorMotion?.cartAdded"));assert.match(fn,/try\{window\.BazarGhorMotion\?\.cartAdded/);assert.match(html,/id="cartToastView"/);
+ assert.ok(fn.indexOf("saveCart();")<fn.indexOf("BazarGhorMotion?.cartAdded"));assert.match(fn,/try\{window\.BazarGhorMotion\?\.cartAdded/);assert.match(html,/id="cartToastView"/);assert.match(html,/const detailAddButton=e.target.closest/);
 });
 test("order success UI follows successful existing order API response",()=>{
  const html=read("index.html"),start=html.indexOf("async function submitOrder(e)"),response=html.indexOf('const response = await api("/api/orders"',start),panel=html.indexOf('$("orderSuccessPanel").hidden=false;',response);

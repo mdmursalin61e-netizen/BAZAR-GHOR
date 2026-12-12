@@ -46,7 +46,7 @@ function fly(button,target){
 }
 function cartAdded(options){
  options=options||{};if(!enabled())return false;
- var btn=options.button||null;if(btn)animate(btn,[{transform:"scale(1)"},{transform:"scale(.96)"},{transform:"scale(1)"}],240);
+ var btn=options.button||null;if(btn){btn.classList.add("bgh-motion-add-button");animate(btn,[{transform:"scale(1)"},{transform:"scale(.96)"},{transform:"scale(1)"}],240);root.setTimeout(function(){if(btn.isConnected)btn.classList.remove("bgh-motion-add-button");},460);}
  var target=cartTarget();
  if(target&&!doc.querySelector(".modal.open")){if(!options.skipFlight)fly(btn,target);animate(target,[{transform:"translateY(0) scale(1)",opacity:1},{transform:"translateY(-4px) scale(1.06)",opacity:1},{transform:"translateY(0) scale(1)",opacity:1}],320);var count=target.querySelector("span")||doc.getElementById("desktopCartCount");animate(count,[{transform:"scale(.82)",opacity:.65},{transform:"scale(1.22)",opacity:1},{transform:"scale(1)",opacity:1}],280);}
  return true;
@@ -62,7 +62,7 @@ function adminNewOrderNotice(count){
 }
 function observeCards(container){
  if(!container||!root.IntersectionObserver)return;
- if(!observer)observer=new root.IntersectionObserver(function(entries){entries.forEach(function(entry){if(!entry.isIntersecting)return;var card=entry.target;observer.unobserve(card);var id=String(card.getAttribute("data-id")||card.getAttribute("data-product-id")||"");var key=id||card;if(seenProducts.has(key))return;seenProducts.add(key);card.setAttribute("data-bgh-motion-seen","true");animate(card,[{transform:"translateY(7px)",opacity:0},{transform:"translateY(0)",opacity:1}],320);});},{root:null,rootMargin:"0px 0px 12px 0px",threshold:.08});
+ if(!observer)observer=new root.IntersectionObserver(function(entries){entries.forEach(function(entry){if(!entry.isIntersecting)return;var card=entry.target;observer.unobserve(card);var id=String(card.getAttribute("data-id")||card.getAttribute("data-product-id")||"");var key=id||card;if(seenProducts.has(key))return;seenProducts.add(key);card.setAttribute("data-bgh-motion-seen","true");animate(card,[{transform:"translateY(7px)",opacity:0},{transform:"translateY(0)",opacity:1}],320);card.querySelectorAll(".price,.discount-badge,.bazar-discount-badge").forEach(function(badge){animate(badge,[{opacity:0},{opacity:1}],250);});});},{root:null,rootMargin:"0px 0px 12px 0px",threshold:.08});
  container.querySelectorAll(".product:not([data-bgh-motion-observed])").forEach(function(card){card.setAttribute("data-bgh-motion-observed","true");observer.observe(card);});
 }
 function init(){["productList","flashSaleList"].forEach(function(id){var node=doc.getElementById(id);if(!node)return;observeCards(node);var mo=new root.MutationObserver(function(){observeCards(node);});mo.observe(node,{childList:true,subtree:true});});}
