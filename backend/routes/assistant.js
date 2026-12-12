@@ -17,7 +17,7 @@ const DEFAULT_FAQS = [
 
 const DEFAULT_CONFIG = {
  assistant_enabled:true, voice_enabled:true, premium_voice_enabled:false,
- provider:"gemini", model:"gemini-3.1-flash-lite", voice_name:"bn-BD-NabanitaNeural",
+ provider:"openai", model:"gpt-4o-mini", voice_name:"bn-BD-NabanitaNeural",
  voice_rate:0, voice_pitch:0,
  greeting:"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।",
  quick_replies:["অর্ডার কীভাবে করব?","আমার অর্ডার কোথায়?","রিটার্ন ও রিফান্ড","পেমেন্ট সমস্যা","ডেলিভারি চার্জ","পণ্য খুঁজে দিন"],
@@ -127,7 +127,7 @@ function matchFaq(message,faqs){
  faqs.forEach(function(f){const score=faqScore(message,f);if(score>bestScore){best=f;bestScore=score;}});
  return bestScore>=4?best:null;
 }
-function sanitizeProvider(value){const p=String(value||"").toLowerCase();return["openai","anthropic","gemini"].includes(p)?p:"openai";}
+function sanitizeProvider(value){return String(value||"").toLowerCase()==="openai"?"openai":"openai";}
 function sanitizeConfig(input){
  const source=input||{},c=Object.assign({},DEFAULT_CONFIG);
  c.assistant_enabled=source.assistant_enabled!==false;
@@ -135,7 +135,6 @@ function sanitizeConfig(input){
  c.premium_voice_enabled=source.premium_voice_enabled===true;
  c.provider=sanitizeProvider(source.provider);
  c.model=cleanText(source.model||DEFAULT_CONFIG.model,100).replace(/[^A-Za-z0-9._:-]/g,"")||DEFAULT_CONFIG.model;
- if(c.provider==="gemini"&&c.model==="gemini-3.8-flash")c.model="gemini-3.1-flash-lite";
  c.voice_name=VOICES.has(source.voice_name)?source.voice_name:DEFAULT_CONFIG.voice_name;
  c.voice_rate=Math.max(-20,Math.min(20,Number(source.voice_rate)||0));
  c.voice_pitch=Math.max(-10,Math.min(10,Number(source.voice_pitch)||0));
@@ -154,30 +153,23 @@ function xmlEscape(value){return String(value).replace(/&/g,"&amp;").replace(/</
 const PROVIDER_DEFAULT_MODELS={openai:"gpt-4o-mini",anthropic:"claude-haiku-4-5-20251001",gemini:"gemini-3.1-flash-lite"};
 function providerKey(provider,environment){
  const env=environment||process.env;
- if(provider==="anthropic")return env.ANTHROPIC_API_KEY||"";
- if(provider==="gemini")return env.GEMINI_API_KEY||"";
  if(provider==="openai")return env.OPENAI_API_KEY||"";
  return "";
 }
 function modelMatchesProvider(provider,model){
- const value=String(model||"");
- if(provider==="gemini")return /^gemini-[A-Za-z0-9._-]+$/i.test(value);
- if(provider==="anthropic")return /^claude-[A-Za-z0-9._-]+$/i.test(value)&&
-  !/^claude-(?:3-5-haiku|3-haiku)(?:-|$)/i.test(value);
- if(provider==="openai")return /^(gpt-|o[1-9])/i.test(value);
- return false;
+ return provider==="openai"&&/^(gpt-|o[1-9])/i.test(String(model||""));
 }
 function resolveProvider(config,environment){
  const env=environment||process.env;
- const preferred=sanitizeProvider(config&&config.provider);
- const order=[preferred,"gemini","openai","anthropic"].filter(function(value,index,array){return array.indexOf(value)===index;});
- const selected=order.find(function(value){return Boolean(providerKey(value,env));});
- if(!selected)return null;
+ // Public mixed-age AI remains disabled unless the responsible site owner has
+ // explicitly approved the safeguarding/consent implementation on the server.
+ if(String(env.PUBLIC_ASSISTANT_AI_APPROVED||"").toLowerCase()!=="true")return null;
+ const selected="openai";
+ if(!providerKey(selected,env))return null;
  const configuredModel=cleanText(config&&config.model,100);
- const modelEnvKey={openai:"OPENAI_MODEL",anthropic:"ANTHROPIC_MODEL",gemini:"GEMINI_MODEL"}[selected];
- const envModel=modelEnvKey?cleanText(env[modelEnvKey],100):"";
+ const envModel=cleanText(env.OPENAI_MODEL,100);
  const model=envModel&&modelMatchesProvider(selected,envModel)?envModel:
-  (selected===preferred&&modelMatchesProvider(selected,configuredModel)?configuredModel:PROVIDER_DEFAULT_MODELS[selected]);
+  (modelMatchesProvider(selected,configuredModel)?configuredModel:PROVIDER_DEFAULT_MODELS.openai);
  return Object.assign({},config||{},{provider:selected,model:model});
 }
 function htmlToText(input){
@@ -929,7 +921,8 @@ function systemPrompt(data,config,language,faqs){
    const usage=await sql`SELECT ai_requests,voice_characters,prompt_tokens,completion_tokens,reported_cost_usd FROM assistant_usage WHERE month_key=${month}`;
    return res.json({success:true,config:s.config,faqs:s.faqs,provider:{provider:s.config.provider,model:s.config.model,configured:Boolean(resolveProvider(s.config)),activeProvider:(resolveProvider(s.config)||{}).provider||null,activeModel:(resolveProvider(s.config)||{}).model||null,
     premiumVoiceConfigured:Boolean(process.env.AZURE_SPEECH_KEY&&process.env.AZURE_SPEECH_REGION)},
-    providers:{openai:Boolean(process.env.OPENAI_API_KEY),anthropic:Boolean(process.env.ANTHROPIC_API_KEY),gemini:Boolean(process.env.GEMINI_API_KEY),azure:Boolean(process.env.AZURE_SPEECH_KEY&&process.env.AZURE_SPEECH_REGION)},
+    publicAiApproved:String(process.env.PUBLIC_ASSISTANT_AI_APPROVED||"").toLowerCase()==="true",
+    providers:{openai:Boolean(String(process.env.PUBLIC_ASSISTANT_AI_APPROVED||"").toLowerCase()==="true"&&process.env.OPENAI_API_KEY),anthropic:false,gemini:false,azure:Boolean(process.env.AZURE_SPEECH_KEY&&process.env.AZURE_SPEECH_REGION)},
     usage:usage[0]||{ai_requests:0,voice_characters:0,prompt_tokens:0,completion_tokens:0,reported_cost_usd:0}});
   }catch(error){console.error("Admin assistant config error:",error.message);return res.status(500).json({success:false,message:"Assistant Admin settings load হয়নি।"});}
  });
