@@ -10,7 +10,7 @@
  const $=function(id){return document.getElementById(id);};
  let config=null,sessionId="",history=[],lastConversationId=null,language="bn",speakerOn=true,recognition=null;
  let currentAudio=null,typing=false,panelOpen=false,recognitionLanguageFallback=false;
- let liveMode=false,recognitionActive=false,recognitionStarting=false,recognitionRetryCount=0,voiceProcessing=false,voiceBuffer="";
+ let liveMode=false,recognitionActive=false,recognitionStarting=false,recognitionRetryCount=0,recognitionStartTimer=null,voiceProcessing=false,voiceBuffer="";
  let liveDraftNode=null,isSpeaking=false,speechVersion=0;
  let speechOutputPrimed=false;
  let voiceSilenceTimer=null,voiceRestartTimer=null,finishCurrentSpeech=null,promptTimer=null;
@@ -536,7 +536,18 @@
   if(!liveMode||!recognition||!panelOpen||typing||voiceProcessing||recognitionActive||recognitionStarting)return;
   if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
   recognitionStarting=true;
-  try{recognition.lang=language==="en"?"en-US":(recognitionLanguageFallback?"bn-IN":"bn-BD");recognition.start();}
+  try{
+   recognition.lang=language==="en"?"en-US":(recognitionLanguageFallback?"bn-IN":"bn-BD");
+   recognition.start();
+   recognitionStartTimer=window.setTimeout(function(){
+    recognitionStartTimer=null;
+    if(!liveMode||recognitionActive)return;
+    recognitionStarting=false;
+    recognitionRetryCount=Math.min(recognitionRetryCount+1,4);
+    const delay=Math.min(500*Math.pow(2,recognitionRetryCount-1),2200);
+    voiceRestartTimer=window.setTimeout(function(){voiceRestartTimer=null;startRecognition();},delay);
+   },5500);
+  }
   catch(error){
    recognitionStarting=false;
    if(!liveMode)return;
@@ -573,6 +584,7 @@
  }
  function stopLiveConversation(){
   liveMode=false;voiceProcessing=false;voiceBuffer="";recognitionStarting=false;recognitionRetryCount=0;
+  if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}
   if(liveDraftNode){liveDraftNode.classList.remove("is-draft");if(!liveDraftNode.textContent.trim())liveDraftNode.remove();liveDraftNode=null;}
   if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
   if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
@@ -605,7 +617,7 @@
    $("bghAssistantMicInfo").textContent="এই ব্রাউজারে live voice input নেই। Chrome বা Android Chrome-এ চেষ্টা করুন।";return;
   }
   recognition=new Mic();recognition.lang="bn-BD";recognition.interimResults=true;recognition.continuous=true;
-  recognition.onstart=function(){recognitionStarting=false;recognitionRetryCount=0;recognitionActive=true;if(isSpeaking)stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
+  recognition.onstart=function(){recognitionStarting=false;recognitionRetryCount=0;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}recognitionActive=true;if(isSpeaking)stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
   recognition.onresult=function(event){
    let interim="";
    for(let i=event.resultIndex;i<event.results.length;i++){
@@ -629,7 +641,7 @@
    }
   };
   recognition.onerror=function(event){
-   recognitionStarting=false;
+   recognitionStarting=false;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}
    if(event.error==="language-not-supported"&&!recognitionLanguageFallback&&language==="bn"){
     recognitionLanguageFallback=true;$("bghAssistantMicInfo").textContent="bn-BD পাওয়া যায়নি; bn-IN দিয়ে চেষ্টা করছি।";return;
    }
@@ -638,7 +650,7 @@
    }else if(event.error!=="no-speech"&&event.error!=="aborted")$("bghAssistantMicInfo").textContent="Voice input সাময়িক বন্ধ হয়েছে। আবার শুনছি…";
   };
   recognition.onend=function(){
-   recognitionActive=false;recognitionStarting=false;$("bghAssistantMic").setAttribute("aria-pressed","false");
+   recognitionActive=false;recognitionStarting=false;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}$("bghAssistantMic").setAttribute("aria-pressed","false");
    if(liveMode&&!voiceProcessing){$("bghAssistantMicInfo").textContent="আবার শুনছি… বাংলায় বলুন";resumeLiveListening();}
   };
   $("bghAssistantMicInfo").textContent="লাইভ কথা চালু করতে নীল বাটন চাপুন।";
