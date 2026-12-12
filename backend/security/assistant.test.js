@@ -242,19 +242,20 @@ test("assistant launcher stays visible unless a purchase control overlaps its po
     assert.ok(!observer.includes("fab.hidden=visible"));
 });
 
-test("assistant live voice uses continuous Bangla recognition and resumes after spoken replies", () => {
+test("assistant live voice uses one-shot Bangla recognition and safely restarts after replies", () => {
     const widget = read("assets/js/assistant-widget.js");
     const css = read("assets/css/assistant-widget.css");
     const worker = read("service-worker.js");
-    assert.match(widget, /recognition\.continuous=true/);
+    assert.match(widget, /recognition\.continuous=false/);
     assert.match(widget, /recognition\.interimResults=true/);
-    assert.match(widget, /startLiveConversation/);
-    assert.match(widget, /resumeLiveListening/);
-    assert.match(widget, /voiceSilenceTimer/);
-    assert.match(widget, /utterance\.onend=finish/);
-    assert.match(widget, /utterance\.pitch=language==="en"\?1\.08:1\.22/);
+    assert.match(widget, /function startLiveConversation/);
+    assert.match(widget, /function resumeLiveListening/);
+    assert.match(widget, /function finalizeVoiceInput/);
+    assert.match(widget, /window\.setTimeout\(finalizeVoiceInput,900\)/);
+    assert.match(widget, /utterance\.onend=function\(\)\{settle\(true\)\}/);
+    assert.match(widget, /utterance\.pitch=locale==="en"\?1\.04:1\.08/);
     assert.match(widget, /assistant-avatar-128\.webp/);
-    assert.match(widget, /সাধারণ জ্ঞান/);
+    assert.match(widget, /DEFAULT_CHIPS/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
     assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
@@ -611,13 +612,14 @@ test("Assistant product cards open the real product modal without reloading the 
     assert.match(index, /typeof productId/);
 });
 
-test("Alexa does not use an unverified system voice when a named female voice is unavailable", () => {
+test("Alexa uses a locale-matched browser voice fallback without falsely labelling it female", () => {
     const widget = read("assets/js/assistant-widget.js");
-    assert.match(widget, /নিশ্চিত নারী বাংলা কণ্ঠ পাওয়া যায়নি/);
-    assert.match(widget, /utterance\.voice=voice/);
+    assert.match(widget, /function chooseSpeechVoice/);
+    assert.match(widget, /selected\.kind==="device"/);
+    assert.match(widget, /if\(selected\.voice\)utterance\.voice=selected\.voice/);
     assert.doesNotMatch(widget, /utterance\.voice=null/);
+    assert.match(widget, /লেখা উত্তর/);
 });
-
 
 test("Alexa recognition retries stop after a fixed number of attempts", () => {
     const widget = read("assets/js/assistant-widget.js");
