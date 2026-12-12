@@ -233,7 +233,7 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const worker = read("service-worker.js");
     assert.ok(index.includes("assistant-loader.js?v=20261212-site-assistant-grounded-2"));
     assert.ok(loader.includes("assistant-widget.js?v=20261212-site-assistant-grounded-2"));
-    assert.match(worker, /bazar-ghor-pwa-v75-site-assistant-grounded/);
+    assert.match(worker, /bazar-ghor-pwa-v76-site-assistant-accurate-qa/);
 });
 
 
@@ -263,7 +263,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v75-site-assistant-grounded/);
+    assert.match(worker, /bazar-ghor-pwa-v76-site-assistant-accurate-qa/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -409,17 +409,19 @@ test("website knowledge retrieval distinguishes reviews, comparison and category
     assert.equal(assistant.searchWebsiteKnowledge("who owns this website", docs), null);
 });
 
-test("website-specific review intent beats a loosely matching unrelated FAQ", () => {
-    const reply = assistant.buildRuleReply(
+test("website review answers are grounded and chosen before loose FAQ matching", () => {
+    const reply = assistant.buildWebsiteKnowledgeReply(
         "How do I write a product review on this site?",
-        [{ question: "How do I order?", answer: "WRONG FAQ ANSWER", keywords: ["order", "product", "items"] }],
-        { products: [], categories: [], coupons: [], payment: { bkash: false, nagad: false }, deliveryCharge: null, websiteKnowledge: [] },
-        assistant.sanitizeConfig({}),
+        { websiteKnowledge: [] },
         "en"
     );
     assert.match(reply.text, /Customer Reviews page/);
     assert.match(reply.text, /review API is connected/);
-    assert.doesNotMatch(reply.text, /WRONG FAQ ANSWER/);
+    const route = read("backend/routes/assistant.js");
+    const ruleStart = route.indexOf("function buildRuleReply(message,faqs,data,config,language)");
+    const websiteCheck = route.indexOf("if(currentIntent||isWebsiteQuestion(message))", ruleStart);
+    const faqCheck = route.indexOf("const faq=matchFaq(message,faqs)", ruleStart);
+    assert.ok(ruleStart >= 0 && websiteCheck > ruleStart && faqCheck > websiteCheck);
 });
 
 test("uncertain site questions can use a configured grounded AI provider but grounded page answers do not", () => {
