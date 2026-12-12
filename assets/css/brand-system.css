@@ -296,3 +296,36 @@ html body :where(button:disabled,input:disabled,textarea:disabled,select:disable
 /* Latin text gets the Latin family; Bengali keeps the Bangla-first system stack. */
 html :lang(en){font-family:var(--bgh-font-latin)}
 html :lang(en) :where(button,input,textarea,select){font-family:var(--bgh-font-latin)}
+
+/* FORM 13 mobile readability refinements for actual catalogue cards and small states. */
+html body #productList .product h3,
+html body #flashSaleList .product h3{
+  color:var(--bgh-ink)!important;
+  font-size:15px!important;
+  line-height:1.48!important;
+  min-height:2.95em;
+}
+html body .product-actions .view-btn,
+html body .product-actions .add-btn{
+  font-size:13px!important;
+  line-height:1.35!important;
+}
+html body .discount-badge{
+  background:#991b1b!important;
+  color:#fff!important;
+  font-size:12px!important;
+}
+html body .stock-badge{
+  background:#1f2937!important;
+  color:#fff!important;
+  font-size:12px!important;
+}
+html body .old-price,
+html body .product-view-old,
+html body .muted-price{
+  color:#4b5563!important;
+}
+html body .cart-toast-text{
+  color:#fff!important;
+  font-size:13px!important;
+}
