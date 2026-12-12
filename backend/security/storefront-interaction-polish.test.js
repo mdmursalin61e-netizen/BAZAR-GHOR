@@ -17,7 +17,7 @@ test("mobile navigation is single bottom bar and legacy duplicate controls are h
  const css=read("assets/css/storefront-interaction-polish.css"),nav=read("assets/css/responsive-nav.css");
  assert.match(css,/\.market-bottom-nav\{display:none!important\}/);
  assert.match(css,/\.market-actions > :not\(#bghPrimaryNav\)\{display:none!important\}/);
- assert.match(nav,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(nav,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(nav,/@media\(min-width:769px\)/);
 });
 test("hero supports 3 slides, five-second autoplay, controls, swipe and reduced motion",()=>{
