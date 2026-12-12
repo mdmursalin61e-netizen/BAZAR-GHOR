@@ -7413,7 +7413,8 @@ $("supportForm").addEventListener("submit",async e=>{
 /* BAZAR_GHOR_ASSISTANT_SAFE_PRODUCT_ACTIONS_V1 */
 window.BazarGhorAssistantActions = Object.freeze({
   openProduct: function (productId) {
-    const id = String(productId == null ? "" : productId);
+    if (typeof productId !== "number" && typeof productId !== "string") return false;
+    const id = String(productId);
     if (!/^\d{1,12}$/.test(id)) return false;
     const product = allProducts.find(function (item) { return String(item.id) === id; });
     if (!product) return false;
