@@ -74,6 +74,22 @@ test("FAQ matcher uses configured questions and keywords", () => {
     assert.equal(assistant.matchFaq("unrelated topic", faqs), null);
 });
 
+test("provider resolver selects a configured provider and matching model automatically", () => {
+    const fallback = assistant.resolveProvider(
+        { provider: "openai", model: "gpt-4o-mini" },
+        { GEMINI_API_KEY: "test-only", GEMINI_MODEL: "" }
+    );
+    assert.equal(fallback.provider, "gemini");
+    assert.equal(fallback.model, "gemini-3.8-flash");
+
+    const preferred = assistant.resolveProvider(
+        { provider: "openai", model: "gpt-4o-mini" },
+        { OPENAI_API_KEY: "test-only", GEMINI_API_KEY: "test-only" }
+    );
+    assert.equal(preferred.provider, "openai");
+    assert.equal(preferred.model, "gpt-4o-mini");
+    assert.equal(assistant.resolveProvider({ provider: "openai", model: "gpt-4o-mini" }, {}), null);
+});
 test("provider, voice, usage limits and privacy retention are clamped", () => {
     const config = assistant.sanitizeConfig({
         provider: "unknown",
@@ -162,9 +178,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-general-ai-chat-1"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-general-ai-chat-1"));
-    assert.match(worker, /bazar-ghor-pwa-v72-general-ai-chat/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-auto-gemini-natural-chat-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-auto-gemini-natural-chat-1"));
+    assert.match(worker, /bazar-ghor-pwa-v73-auto-gemini-natural-chat/);
 });
 
 
@@ -194,25 +210,27 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v72-general-ai-chat/);
+    assert.match(worker, /bazar-ghor-pwa-v73-auto-gemini-natural-chat/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
 test("assistant config exposes only safe voice and AI availability flags", () => {
     const route = read("backend/routes/assistant.js");
     assert.match(route, /voiceName:s\.config\.voice_name/);
-    assert.match(route, /generalAiAvailable:Boolean\(providerKey\(s\.config\.provider\)\)/);
+    assert.match(route, /generalAiAvailable:Boolean\(resolveProvider\(s\.config\)\)/);
     assert.doesNotMatch(route, /res\.json\(\{[^}]*OPENAI_API_KEY/);
 });
 
 test("assistant AI prompt answers general knowledge but protects live store facts", () => {
     const route = read("backend/routes/assistant.js");
-    assert.match(route, /general knowledge, education, language, technology and everyday questions/);
-    assert.match(route, /সাধারণ প্রশ্নের উত্তর দেওয়ার AI এখনো/);
+    assert.match(route, /general knowledge, school and college study, English practice, translation, maths, science/);
+    assert.match(route, /স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী/);
+    assert.match(route, /Never invent facts, dates, statistics, quotations, sources, links or calculations/);
+    assert.match(route, /gemini-3.8-flash/);
     assert.match(route, /maxOutputTokens:1800/);
     assert.match(route, /max_tokens:1800/);
     assert.match(route, /use only supplied verified store context/);
-    assert.match(route, /This restriction does not apply to general knowledge questions/);
+    assert.match(route, /You do not have live web search in this request/);
 });
 
 

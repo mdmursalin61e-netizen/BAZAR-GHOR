@@ -5,10 +5,10 @@
  function loadAssistant(){
   if(document.getElementById("bgh-assistant-widget-script"))return;
   const css=document.createElement("link");
-  css.rel="stylesheet";css.href="/assets/css/assistant-widget.css?v=20261212-general-ai-chat-1";
+  css.rel="stylesheet";css.href="/assets/css/assistant-widget.css?v=20261212-auto-gemini-natural-chat-1";
   css.media="all";document.head.appendChild(css);
   const script=document.createElement("script");
-  script.id="bgh-assistant-widget-script";script.src="/assets/js/assistant-widget.js?v=20261212-general-ai-chat-1";
+  script.id="bgh-assistant-widget-script";script.src="/assets/js/assistant-widget.js?v=20261212-auto-gemini-natural-chat-1";
   script.async=true;document.body.appendChild(script);
  }
  function schedule(){

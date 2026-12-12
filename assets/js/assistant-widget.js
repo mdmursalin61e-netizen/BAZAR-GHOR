@@ -40,7 +40,7 @@
    '<section id="bghAssistantPanel" role="dialog" aria-modal="false" aria-label="BAZAR GHOR General AI Assistant" hidden>'+
     '<header class="bgh-asst-header">'+
      '<img src="/assets/assistant/assistant-avatar-128.webp" alt="">'+
-     '<div class="bgh-asst-title"><strong>বাজার ঘর সহকারী</strong><small>AI সহকারী · বাংলা / English</small></div>'+
+     '<div class="bgh-asst-title"><strong>বাজার ঘর AI</strong><small>স্বাভাবিক বাংলা কথোপকথন · বাংলা / English</small></div>'+
      '<div class="bgh-asst-head-tools">'+
       '<button class="bgh-asst-icon-btn" id="bghAssistantClear" type="button" aria-label="কথোপকথন মুছুন" title="কথোপকথন মুছুন">⌫</button>'+
       '<button class="bgh-asst-icon-btn" id="bghAssistantClose" type="button" aria-label="বন্ধ করুন">×</button>'+
@@ -255,7 +255,7 @@
   $("bghAssistantHuman").textContent=language==="en"?"Talk to a human · Support Ticket":"মানুষের সঙ্গে কথা বলুন · Support Ticket";
   $("bghAssistantMicInfo").textContent=language==="en"?"Tap the mic to speak":"মাইক চাপলে কথা শনাক্ত হবে";
   const chips=$("bghAssistantChips");chips.replaceChildren();
-  (language==="en"?EN_CHIPS:(config&&config.quickReplies)||DEFAULT_CHIPS).forEach(function(label){
+  (language==="en"?EN_CHIPS:DEFAULT_CHIPS).forEach(function(label){
    const btn=document.createElement("button");btn.className="bgh-asst-chip";btn.type="button";btn.textContent=label;
    btn.addEventListener("click",function(){sendMessage(label);});
    chips.appendChild(btn);
@@ -361,7 +361,7 @@
  }
  function startPromptTicker(){
   const node=$("bghAssistantPrompt");if(!node)return;
-  const prompts=["যেকোনো প্রশ্ন স্বাভাবিকভাবে করুন—আমি বুঝে উত্তর দেওয়ার চেষ্টা করব।","পড়াশোনা, ইংরেজি, বিজ্ঞান বা সাধারণ জ্ঞান নিয়ে জিজ্ঞেস করুন।","পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট নিয়েও সাহায্য চাইতে পারেন."].concat(config&&config.generalAiAvailable?["সাধারণ AI কথোপকথন চালু আছে।"]:["সাধারণ AI উত্তর চালু করতে Server API key এখনো যোগ করা হয়নি."]);
+  const prompts=["যেকোনো প্রশ্ন স্বাভাবিকভাবে করুন—আমি বুঝে উত্তর দেওয়ার চেষ্টা করব।","পড়াশোনা, ইংরেজি, বিজ্ঞান বা সাধারণ জ্ঞান নিয়ে জিজ্ঞেস করুন।","পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট নিয়েও সাহায্য চাইতে পারেন."].concat(config&&config.generalAiAvailable?["সাধারণ AI কথোপকথন চালু আছে।"]:["সাধারণ AI উত্তর সংযোগের কাজ চলছে।"]);
   let index=0;if(promptTimer)clearInterval(promptTimer);
   promptTimer=window.setInterval(function(){
    if(!node.isConnected){clearInterval(promptTimer);promptTimer=null;return;}
@@ -498,10 +498,12 @@
    result=await fetch(API+"/config",{credentials:"include",cache:"no-store"}).then(function(r){return r.json();});
   }catch{return;}
   if(!result||!result.success||!result.enabled)return;
-  config=result;sessionId=safeSession();
+  config=result;
+   if(config.greeting==="আসসালামু আলাইকুম! আমি বাজার ঘরের সহকারী। কীভাবে সাহায্য করতে পারি?")config.greeting="আসসালামু আলাইকুম! আমি বাজার ঘরের AI সহকারী। যা জানতে ইচ্ছে করে, স্বাভাবিকভাবে বলুন—আমি সহজ করে বুঝিয়ে সাহায্য করব।";
+   sessionId=safeSession();
   // Build the widget DOM before writing to any of its child elements.
   const root=createRoot();
-  $("bghAssistantPrivacy").textContent="আমি AI সহকারী। কথোপকথন সর্বোচ্চ "+(Number(config.retentionDays)||30)+" দিন সংরক্ষণ হতে পারে; Clear Chat চাপলে এই সেশনের ইতিহাস মুছে যাবে। "+(config.generalAiAvailable?"সাধারণ জ্ঞান, পড়াশোনা, ইংরেজি, প্রযুক্তি এবং দৈনন্দিন যেকোনো প্রশ্ন করতে পারেন।":"সাধারণ AI সংযোগ এখনো চালু হয়নি; দোকানের পণ্য, অর্ডার ও FAQ-তে সাহায্য করতে পারি।")+" Voice input browser-এ প্রক্রিয়াকৃত হয়। পাসওয়ার্ড, PIN বা OTP লিখবেন না।";
+  $("bghAssistantPrivacy").textContent="আমি AI সহকারী। কথোপকথন সর্বোচ্চ "+(Number(config.retentionDays)||30)+" দিন সংরক্ষণ হতে পারে; Clear Chat চাপলে এই সেশনের ইতিহাস মুছে যাবে। "+(config.generalAiAvailable?"সাধারণ জ্ঞান, পড়াশোনা, ইংরেজি, প্রযুক্তি এবং দৈনন্দিন যেকোনো প্রশ্ন করতে পারেন।":"সাধারণ AI উত্তর এখনো চালু হয়নি; যাচাইকৃত দোকান-সহায়তা চালু আছে।")+" Voice input browser-এ প্রক্রিয়াকৃত হয়। পাসওয়ার্ড, PIN বা OTP লিখবেন না।";
   if(!config.voiceEnabled){$("bghAssistantMicInfo")&&($("bghAssistantMicInfo").textContent="Voice বন্ধ আছে; লিখে প্রশ্ন করুন।");}
   setLanguage("bn");
   setupEvents(root);
