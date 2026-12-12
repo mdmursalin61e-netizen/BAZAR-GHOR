@@ -231,9 +231,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-voice-fallback-2"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-voice-fallback-2"));
-    assert.match(worker, /bazar-ghor-pwa-v78-alexa-voice-fallback/);
+    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-mobile-audio-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-mobile-audio-1"));
+    assert.match(worker, /bazar-ghor-pwa-v79-mobile-alexa-audio/);
 });
 
 
@@ -263,7 +263,7 @@ test("assistant live voice uses continuous Bangla recognition and resumes after 
     assert.match(widget, /সাধারণ জ্ঞান/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v78-alexa-voice-fallback/);
+    assert.match(worker, /bazar-ghor-pwa-v79-mobile-alexa-audio/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -486,6 +486,10 @@ test("browser voice prefers a named female voice and keeps speech audible with a
     assert.match(widget, /bghAssistantVoiceTest/);
     assert.match(widget, /নারী কণ্ঠ পরীক্ষা করুন/);
     assert.match(widget, /if\(voice\)utterance\.voice=voice/);
+    assert.match(widget, /function speakFromUserGesture/);
+    assert.match(widget, /function addSpeechControl/);
+    assert.match(widget, /primeSpeechOutput\(\)/);
+    assert.match(widget, /bgh-asst-speak-button/);
 });
 
 test("live voice supports interrupting Alexa and pauses before finalizing a spoken question", () => {
@@ -500,9 +504,9 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-voice-fallback-2/);
-    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-voice-fallback-2/);
-    assert.match(worker, /bazar-ghor-pwa-v78-alexa-voice-fallback/);
+    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-mobile-audio-1/);
+    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-mobile-audio-1/);
+    assert.match(worker, /bazar-ghor-pwa-v79-mobile-alexa-audio/);
 });
 
 

@@ -164,3 +164,19 @@
 #bghAssistantVoiceTest:hover{border-color:#a894dc;background:linear-gradient(135deg,#efe6ff,#e2f2ff)}
 .bgh-asst-live.is-speaking{border-color:rgba(248,205,120,.8);background:linear-gradient(112deg,#9a5b19 0%,#7b3f77 52%,#424c9b 100%)}
 .bgh-asst-live.is-speaking .bgh-asst-live-dot{background:#ffd38c;box-shadow:0 0 0 4px rgba(255,211,140,.2);animation:bgh-asst-mic-pulse 1s ease-in-out infinite}
+
+/* Mobile-friendly, user-initiated Alexa playback */
+.bgh-asst-speak-button{
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ min-height:38px;margin:9px 0 0;padding:7px 13px;
+ border:1px solid #9fc9d7;border-radius:999px;
+ background:linear-gradient(135deg,#eaf8ff,#eef1ff);
+ color:#164d68;font:800 12px/1.2 "Hind Siliguri",Inter,sans-serif;
+ box-shadow:0 2px 8px rgba(21,78,107,.08);
+ cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.bgh-asst-speak-button:active{transform:scale(.98);background:#dceeff}
+.bgh-asst-speak-button:focus-visible{outline:3px solid #f8cb80;outline-offset:2px}
+@media(max-width:600px){
+ .bgh-asst-speak-button{min-height:44px;width:max-content;max-width:100%;font-size:13px;padding:9px 15px}
+}

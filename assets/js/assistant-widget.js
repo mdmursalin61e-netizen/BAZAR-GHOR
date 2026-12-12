@@ -12,6 +12,7 @@
  let currentAudio=null,typing=false,panelOpen=false,recognitionLanguageFallback=false;
  let liveMode=false,recognitionActive=false,voiceProcessing=false,voiceBuffer="";
  let liveDraftNode=null,isSpeaking=false,speechVersion=0;
+ let speechOutputPrimed=false;
  let voiceSilenceTimer=null,voiceRestartTimer=null,finishCurrentSpeech=null,promptTimer=null;
  let lastFabTouchActivation=0;
  function token(){try{return localStorage.getItem(TOKEN_KEY)||"";}catch{return "";}}
@@ -83,6 +84,24 @@
   messages.appendChild(node);
   scrollBottom();
   return node;
+ }
+ function addSpeechControl(node,text){
+  if(!node||!text||node.querySelector(".bgh-asst-speak-button"))return;
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="bgh-asst-speak-button";
+  button.textContent=language==="en"?"🔊 Listen":"🔊 শুনুন";
+  button.setAttribute("aria-label",language==="en"?"Play this Alexa answer":"Alexa-র উত্তর শুনুন");
+  button.addEventListener("click",function(){
+   if(!speakerOn){
+    speakerOn=true;
+    $("bghAssistantSpeaker").setAttribute("aria-pressed","true");
+    $("bghAssistantSpeaker").textContent="🔊";
+   }
+   primeSpeechOutput();
+   speakFromUserGesture(text);
+  });
+  node.appendChild(button);
  }
  function scrollBottom(){const box=$("bghAssistantScroll");if(box)box.scrollTop=box.scrollHeight;}
  function setStatus(text){const node=$("bghAssistantStatus");if(node)node.textContent=text||"";}
@@ -177,6 +196,97 @@
  async function selectEnglishVoice(){
   const voices=await getBrowserVoices();
   return chooseFemaleVoice(voices,"en","");
+ }
+ function primeSpeechOutput(){
+  const synth=window.speechSynthesis;
+  if(!synth||typeof SpeechSynthesisUtterance==="undefined")return false;
+  try{
+   synth.resume();
+   if(!speechOutputPrimed){
+    const silent=new SpeechSynthesisUtterance(" ");
+    silent.lang=language==="en"?"en-US":"bn-BD";
+    silent.volume=0;
+    silent.rate=10;
+    synth.speak(silent);
+    speechOutputPrimed=true;
+   }
+   return true;
+  }catch(error){
+   console.warn("Alexa audio could not be primed:",error&&error.message||error);
+   return false;
+  }
+ }
+ function speakFromUserGesture(text){
+  if(!text||!config||!config.voiceEnabled)return false;
+  const synth=window.speechSynthesis;
+  if(!synth||typeof SpeechSynthesisUtterance==="undefined"){
+   const info=$("bghAssistantMicInfo");
+   if(info)info.textContent="এই মোবাইল ব্রাউজারে Speech Synthesis সমর্থিত নয়।";
+   return false;
+  }
+  stopSpeaking();
+  const thisSpeechVersion=speechVersion;
+  const voices=synth.getVoices()||[];
+  const locale=language==="en"?"en":"bn";
+  const prefix=locale==="en"?/^en(-|_)/i:/^bn(-|_)/i;
+  let voice=chooseFemaleVoice(voices,locale,locale==="bn"&&config?config.voiceName:"");
+  if(!voice){
+   const localized=voices.filter(function(item){
+    const identity=String((item.name||"")+" "+(item.voiceURI||""));
+    return prefix.test(item.lang||"")&&!MALE_VOICE_NAMES.test(identity);
+   });
+   voice=localized.find(function(item){return item.default;})||localized[0]||null;
+  }
+  if(!voice){
+   const isNotKnownMale=function(item){
+    return !MALE_VOICE_NAMES.test(String((item.name||"")+" "+(item.voiceURI||"")));
+   };
+   voice=voices.find(function(item){return item.default&&isNotKnownMale(item);})||
+    voices.find(isNotKnownMale)||null;
+  }
+  const utterance=new SpeechSynthesisUtterance(String(text).slice(0,6000));
+  utterance.lang=language==="en"?"en-US":"bn-BD";
+  if(voice)utterance.voice=voice;
+  utterance.rate=language==="en"?0.98:0.91;
+  utterance.pitch=language==="en"?1.08:1.18;
+  utterance.volume=1;
+  const info=$("bghAssistantMicInfo");
+  if(info)info.textContent=voice&&prefix.test(voice.lang||"")
+   ?"Alexa-র কণ্ঠ চালু হচ্ছে…"
+   :"এই ডিভাইসে বাংলা ভয়েস পাওয়া না গেলে ফোনের ডিফল্ট কণ্ঠ ব্যবহার হবে।";
+  isSpeaking=true;
+  updateLiveButton();
+  if($("bghAssistantRoot"))$("bghAssistantRoot").classList.add("bgh-asst-speaking");
+  let finished=false;
+  const finish=function(){
+   if(finished)return;finished=true;
+   if(finishCurrentSpeech===finish)finishCurrentSpeech=null;
+   if(thisSpeechVersion===speechVersion){
+    isSpeaking=false;
+    if($("bghAssistantRoot"))$("bghAssistantRoot").classList.remove("bgh-asst-speaking");
+    updateLiveButton();
+   }
+  };
+  finishCurrentSpeech=finish;
+  utterance.onstart=function(){
+   if(thisSpeechVersion===speechVersion&&info)info.textContent="Alexa কথা বলছে…";
+  };
+  utterance.onend=finish;
+  utterance.onerror=function(event){
+   if(thisSpeechVersion===speechVersion&&info){
+    info.textContent="মোবাইলে কণ্ঠ চালু হয়নি ("+String(event&&event.error||"playback error")+"). ফোনের Media Volume ও Text-to-Speech সেটিংস পরীক্ষা করুন।";
+   }
+   finish();
+  };
+  try{
+   synth.resume();
+   synth.speak(utterance);
+   return true;
+  }catch(error){
+   if(info)info.textContent="এই ব্রাউজারে Alexa-র কণ্ঠ চালানো যাচ্ছে না।";
+   finish();
+   return false;
+  }
  }
  async function speakReply(text){
   if(!speakerOn||!config||!config.voiceEnabled||!text)return;
@@ -341,6 +451,7 @@
   const message=String(raw||"").trim();if(!message||typing)return;
   const settings=options||{};
   stopSpeaking();
+  primeSpeechOutput();
   if(settings.fromVoice&&liveDraftNode){
    liveDraftNode.textContent=message;
    liveDraftNode.classList.remove("is-draft");
@@ -366,6 +477,7 @@
    pendingNode.textContent=result.reply;
    pendingNode.classList.remove("is-pending");
    pendingNode.setAttribute("aria-label","সহকারীর উত্তর: "+result.reply);
+   addSpeechControl(pendingNode,result.reply);
    showProducts(result.products);
    lastConversationId=result.conversationId||null;
    addFeedback(lastConversationId);
@@ -419,6 +531,7 @@
  }
  function startLiveConversation(){
   if(!recognition){$("bghAssistantMicInfo").textContent="এই ব্রাউজারে voice input সমর্থিত নয়। Chrome বা Android Chrome ব্যবহার করুন।";return;}
+  primeSpeechOutput();
   if(!panelOpen)togglePanel(true);
   liveMode=true;voiceProcessing=false;voiceBuffer="";liveDraftNode=null;updateLiveButton();
   $("bghAssistantMicInfo").textContent="মাইক্রোফোন অনুমতি দিন, তারপর স্বাভাবিকভাবে বাংলায় বলুন।";
@@ -471,7 +584,7 @@
    $("bghAssistantMicInfo").textContent="এই ব্রাউজারে live voice input নেই। Chrome বা Android Chrome-এ চেষ্টা করুন।";return;
   }
   recognition=new Mic();recognition.lang="bn-BD";recognition.interimResults=true;recognition.continuous=true;
-  recognition.onstart=function(){recognitionActive=true;stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
+  recognition.onstart=function(){recognitionActive=true;if(isSpeaking)stopSpeaking();$("bghAssistantMic").setAttribute("aria-pressed","true");$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে কথা বলুন";updateLiveButton();};
   recognition.onresult=function(event){
    let interim="";
    for(let i=event.resultIndex;i<event.results.length;i++){
@@ -555,18 +668,18 @@
   if(window.PointerEvent){
    fab.addEventListener("pointerup",function(event){
     if(event.pointerType!=="touch"&&event.pointerType!=="pen")return;
-    event.preventDefault();lastFabTouchActivation=Date.now();togglePanel();
+    event.preventDefault();lastFabTouchActivation=Date.now();primeSpeechOutput();togglePanel();
    });
    fab.addEventListener("click",function(event){
     if(Date.now()-lastFabTouchActivation<900){event.preventDefault();return;}
-    togglePanel();
+    primeSpeechOutput();togglePanel();
    });
-  }else fab.addEventListener("click",function(){togglePanel();});
+  }else fab.addEventListener("click",function(){primeSpeechOutput();togglePanel();});
   $("bghAssistantClose").addEventListener("click",function(){togglePanel(false);});
-  $("bghAssistantForm").addEventListener("submit",function(event){event.preventDefault();sendMessage($("bghAssistantInput").value);});
+  $("bghAssistantForm").addEventListener("submit",function(event){event.preventDefault();primeSpeechOutput();sendMessage($("bghAssistantInput").value);});
   $("bghAssistantInput").addEventListener("input",function(){if(isSpeaking&&this.value.trim())stopSpeaking();});
   $("bghAssistantInput").addEventListener("keydown",function(event){
-   if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendMessage($("bghAssistantInput").value);}
+   if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();primeSpeechOutput();sendMessage($("bghAssistantInput").value);}
   });
   $("bghAssistantClear").addEventListener("click",async function(){
    stopSpeaking();
@@ -582,13 +695,13 @@
   });
   $("bghAssistantSpeaker").addEventListener("click",function(){
    speakerOn=!speakerOn;$("bghAssistantSpeaker").setAttribute("aria-pressed",String(speakerOn));
-   $("bghAssistantSpeaker").textContent=speakerOn?"🔊":"🔇";if(!speakerOn)stopSpeaking();
+   $("bghAssistantSpeaker").textContent=speakerOn?"🔊":"🔇";if(!speakerOn)stopSpeaking();else primeSpeechOutput();
   });
   $("bghAssistantStop").addEventListener("click",function(){stopLiveConversation();stopSpeaking();});
   $("bghAssistantVoiceTest").addEventListener("click",function(){
    if(!speakerOn){speakerOn=true;$("bghAssistantSpeaker").setAttribute("aria-pressed","true");$("bghAssistantSpeaker").textContent="🔊";}
    const sample=language==="en"?"Hello! I am Alexa, the BAZAR GHOR assistant. How can I help you?":"হ্যালো! আমি Alexa, বাজার ঘরের AI সহকারী। আপনাকে কীভাবে সাহায্য করতে পারি?";
-   speakReply(sample);
+   primeSpeechOutput();speakFromUserGesture(sample);
   });
 
   $("bghAssistantHuman").addEventListener("click",renderHandoffForm);
