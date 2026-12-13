@@ -14,7 +14,7 @@ function startFixture() {
     }
     if (req.url === "/") {
       res.writeHead(200, { ...headers, "content-type": "text/html" });
-      return res.end('<html><title>BAZAR GHOR</title><h1>বাজার ঘর</h1><link rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1"><link rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1"><script src="/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1"></script><input role="combobox"><a class="bgh-skip-link" href="#products">মূল কনটেন্টে যান</a></html>');
+      return res.end('<html><title>BAZAR GHOR</title><h1>বাজার ঘর</h1><link rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1"><link rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form26-mobile-1"><script src="/assets/js/cart-bag-animation.js?v=20261213-form26-mobile-1"></script><input role="combobox"><a class="bgh-skip-link" href="#products">মূল কনটেন্টে যান</a></html>');
     }
     if (req.url.startsWith("/assets/css/bgh-professional-grocery-refresh.css")) {
       res.writeHead(200, { ...headers, "content-type": "text/css" });
