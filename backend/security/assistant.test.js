@@ -227,7 +227,7 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const worker = read("service-worker.js");
     assert.ok(index.includes("assistant-loader.js?v=20261213-text-and-voice-chat-3"));
     assert.ok(loader.includes("assistant-widget.js?v=20261213-text-and-voice-chat-3"));
-    assert.match(worker, /bazar-ghor-pwa-v89-form24-grocery/);
+    assert.match(worker, /bazar-ghor-pwa-v90-form25-a11y-search/);
 });
 
 
@@ -258,7 +258,7 @@ test("assistant live voice uses one-shot Bangla recognition and safely restarts 
     assert.match(widget, /DEFAULT_CHIPS/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v89-form24-grocery/);
+    assert.match(worker, /bazar-ghor-pwa-v90-form25-a11y-search/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -529,7 +529,7 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const worker = read("service-worker.js");
     assert.match(index, /assistant-loader\.js\?v=20261213-text-and-voice-chat-3/);
     assert.match(loader, /assistant-widget\.js\?v=20261213-text-and-voice-chat-3/);
-    assert.match(worker, /bazar-ghor-pwa-v89-form24-grocery/);
+    assert.match(worker, /bazar-ghor-pwa-v90-form25-a11y-search/);
 });
 
 
@@ -671,7 +671,7 @@ test("assistant UI asset and PWA cache versions are aligned for the voice-first 
     assert.ok(index.includes("assistant-loader.js?v=" + key));
     assert.ok(loader.includes("assistant-widget.js?v=" + key));
     assert.ok(loader.includes("assistant-widget.css?v=" + key));
-    assert.match(worker, /bazar-ghor-pwa-v89-form24-grocery/);
+    assert.match(worker, /bazar-ghor-pwa-v90-form25-a11y-search/);
     assert.ok(worker.includes("assistant-widget.js?v=" + key));
     assert.ok(worker.includes("assistant-widget.css?v=" + key));
 });
