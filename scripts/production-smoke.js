@@ -59,20 +59,21 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
   const retryDelayMs = options.retryDelayMs ?? 10000;
   let health;
   let home;
+  const groceryThemeHref = "/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1";
 
-  // Render free services can cold-start or redeploy. Wait for both app liveness and storefront readiness.
+  // Render free services can cold-start or redeploy. Wait for liveness and the current release shell, not just an old homepage still serving during rollout.
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     try {
       [health, home] = await Promise.all([
         fetchText(origin, "/healthz", { ...options, attempts: 1 }),
         fetchText(origin, "/", { ...options, attempts: 1 })
       ]);
-      if (health.response.status === 200 && home.response.status === 200) break;
+      if (health.response.status === 200 && home.response.status === 200 && home.body.includes(groceryThemeHref)) break;
     } catch {
       // Retry below; no production state is changed by these GET requests.
     }
     if (attempt === attempts) {
-      throw new Error("Production did not become ready: /healthz and homepage must both return HTTP 200.");
+      throw new Error("Production did not become ready: /healthz, homepage HTTP 200 and the current grocery theme version must all be available.");
     }
     await sleep(retryDelayMs);
   }
@@ -92,6 +93,47 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
     throw new Error("Homepage returned an unexpected response.");
   }
   record("storefront homepage");
+
+  if (!home.body.includes(groceryThemeHref) ||
+      !home.body.includes("/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1") ||
+      !home.body.includes("/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1") ||
+      !/role="combobox"/.test(home.body) ||
+      !/class="bgh-skip-link"/.test(home.body)) {
+    throw new Error("Homepage is missing the current accessible grocery theme, search combobox or bag animation assets.");
+  }
+
+  const [groceryTheme, bagCss, bagScript] = await Promise.all([
+    fetchText(origin, groceryThemeHref, options),
+    fetchText(origin, "/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1", options),
+    fetchText(origin, "/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1", options)
+  ]);
+  if (groceryTheme.response.status !== 200 || !groceryTheme.body.includes("--bgh-grocery-forest:#14532D")) {
+    throw new Error("Professional grocery theme stylesheet is missing or stale.");
+  }
+  record("professional grocery theme asset");
+  if (bagCss.response.status !== 200 || !bagCss.body.includes(".bgh-pack-stage") || !bagCss.body.includes(".bgh-pack-bag.is-opening")) {
+    throw new Error("Branded bag animation stylesheet is missing or stale.");
+  }
+  if (bagScript.response.status !== 200 || !bagScript.body.includes("window.bazarShowPackingAnimation")) {
+    throw new Error("Branded bag animation script is missing or stale.");
+  }
+  record("branded bag packing assets");
+
+  const manifest = await fetchText(origin, "/manifest.webmanifest", options);
+  let manifestJson;
+  try { manifestJson = JSON.parse(manifest.body); } catch { throw new Error("PWA manifest is not valid JSON."); }
+  if (manifest.response.status !== 200 || manifestJson.theme_color !== "#14532D" || manifestJson.background_color !== "#F5F8F5") {
+    throw new Error("PWA manifest colors do not match the grocery storefront theme.");
+  }
+  record("PWA grocery brand colors");
+
+  const categoryPage = await fetchText(origin, "/pages/store-categories.html", options);
+  if (categoryPage.response.status !== 200 ||
+      !categoryPage.body.includes('<meta name="theme-color" content="#14532D">') ||
+      !categoryPage.body.includes(groceryThemeHref)) {
+    throw new Error("Customer category page is missing the injected grocery theme.");
+  }
+  record("customer category page theme injection");
 
   const robots = await fetchText(origin, "/robots.txt", options);
   if (robots.response.status !== 200 || !/User-agent:\s*\*/i.test(robots.body) || !/Sitemap:\s*https?:\/\//i.test(robots.body)) {
