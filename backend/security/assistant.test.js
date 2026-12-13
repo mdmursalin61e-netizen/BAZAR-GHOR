@@ -292,7 +292,7 @@ test("live voice conversation displays interim user speech and visible assistant
     assert.ok(widget.includes('pendingNode.classList.remove("is-pending")'));
     assert.match(widget, /আপনি বলছেন:/);
     assert.doesNotMatch(widget, /id="bghAssistantInput"/);
-    assert.match(widget, /Ask me anything/);
+    assert.doesNotMatch(widget, /Ask me anything|আপনার যেকোনো প্রশ্ন লিখুন/);
     assert.match(css, /bgh-asst-live-session::before/);
     assert.ok(css.includes(".bgh-asst-message.assistant::before"));
     assert.match(css, /max-width:94%/);
