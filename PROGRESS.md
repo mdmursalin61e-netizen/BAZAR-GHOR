@@ -317,3 +317,14 @@
 - Added a visible keyboard focus state, kept the bar free of backdrop blur, and bumped the PWA shell to v88 so phones refresh the new CSS.
 - Added source regression checks for the five unique destinations, one-row layout, non-wrapping labels, compact height and cache version alignment.
 - Automated CI and live deploy results will be recorded after merge. Physical Android/iPhone visual screenshots still require a real device.
+
+
+## FORM 24 — Professional grocery storefront and branded add-to-cart animation (2026-12-13)
+- Added a fresh, light grocery storefront palette: forest green primary, soft sage surfaces, warm market accents, restrained borders/shadows and clearer product/section hierarchy. The refresh is delivered as a lightweight CSS layer on the homepage and public customer-facing pages; no external font, heavy image, blur or animation dependency was added.
+- Refined the mobile storefront spacing, product cards, search/header, category/service panels, cart, checkout summary, focus states and footer while preserving existing page content and interaction targets.
+- Reworked the existing BAZAR GHOR shopping tote into a branded green-and-gold grocery bag. On a valid Add to Cart action, the selected product travels to the centre-stage bag, the bag opens, the product enters it, the bag closes and travels to the actual cart icon; the cart count update remains the existing data flow.
+- Fixed the low-power mobile animation bug: the shared motion controller previously hid the whole bag stage when it disabled optional page reveals on low-memory/CPU or data-saving devices. Reduced-motion preference still skips the animated sequence, but low-power mode no longer suppresses it.
+- Corrected stale bag asset versions in the PWA shell and bumped its cache to v89. The public customer-page injection also provides the matching bag assets and professional theme stylesheet where a page does not already load them.
+- Added regression coverage for palette contrast, customer-page injection, bag sequence/visibility, cart update order and current PWA assets. Updated existing cache-version assertions.
+- No database migration, customer/order/stock/product-image mutation, payment configuration, COD/bKash/Nagad flow, API contract, environment variable or external paid service was changed.
+- Automated CI, Render deployment and post-deploy smoke results will be recorded after merge. Real Android/iPhone screenshots and live browser visual inspection remain NOT TESTED in this environment.
