@@ -299,3 +299,12 @@
 - PR #78 was merged at `c3399a550813e0e8541632c9604f863bd549cfcf`; Render deploy `dep-dcf7mkek1f9s73ai7teg` reports `live` (finished `2026-12-13T11:03:56Z`). Render logs say `Your service is live` and identify `https://bazar-ghor.onrender.com` as the primary URL.
 - Render service setting `healthCheckPath` remains empty; the app route `/healthz` is implemented, but configure the Render Dashboard Health Check Path to `/healthz` as a remaining manual operational step. No Render settings or environment variables were changed.
 - A public-browser HTTP request, live product-detail/feed browser smoke test, and Admin login/Color Health checklist flow were not directly exercised by this environment; platform deploy state and startup logs are verified, but those browser tests remain NOT TESTED.
+
+
+## FORM 22 — Production smoke monitoring (2026-12-13)
+- Added a no-secret, read-only production smoke runner and tests. It checks `/healthz`, storefront homepage, `robots.txt`, `sitemap.xml`, Google XML product feed, Facebook CSV product feed, Admin-only Color Health and Launch Readiness route guards, and one sitemap-listed public product route when available.
+- Added `npm run smoke:production`; added local fixture tests into `npm test`. Uses Node built-in fetch only; no dependency or database change.
+- Added GitHub Actions production smoke workflow on relevant `main` updates, manual dispatch and every six hours. The workflow waits/retries for Render cold starts/redeploy completion and performs GET-only checks; no customer/order/payment data is changed.
+- NOT TESTED yet on the live site from this environment because the public Render hostname could not be resolved/opened here. The post-merge GitHub Actions run is the first real external smoke result; do not infer PASS until that run finishes.
+- Render service Health Check Path still requires a Dashboard setting change to `/healthz`; the connected Render actions currently expose service reads/deploys but not the live web-service configuration update. No service settings were modified.
+- Browser screenshots, physical Android/iPhone, accessibility/reader testing, Lighthouse, payment sandbox, external merchant/courier/SMS credentials, backup/restore rehearsal and legal approval remain dependent on real devices, account-owner credentials or qualified human review.
