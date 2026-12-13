@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0F4C4A">
+  <title>লঞ্চ প্রস্তুতি | BAZAR GHOR Admin</title>
+  <link rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form16-colors-1">
+  <style>
+    body{margin:0;background:var(--bgh-sem-page-bg);color:var(--bgh-sem-text-primary);font:16px/1.65 system-ui,sans-serif}
+    .launch-head{padding:22px max(16px,calc((100vw - 1120px)/2));color:var(--bgh-sem-text-on-brand);background:var(--bgh-sem-gradient-brand)}
+    .launch-head h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.25;color:var(--bgh-sem-text-on-brand)}
+    .launch-head p{margin:8px 0 0;color:var(--bgh-sem-text-on-brand)}
+    main{width:min(1120px,calc(100% - 28px));margin:22px auto 52px}
+    .notice{padding:14px 16px;border:1px solid var(--bgh-sem-warning-solid);border-radius:12px;background:var(--bgh-sem-warning-soft);color:var(--bgh-sem-warning-text)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+    .actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 14px;border:1px solid var(--bgh-sem-brand-primary);border-radius:9px;background:var(--bgh-sem-brand-primary);color:var(--bgh-sem-text-on-brand);text-decoration:none;font-weight:700}
+    .actions a.secondary{background:var(--bgh-sem-surface);color:var(--bgh-sem-brand-primary)}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+    article{min-width:0;padding:18px;border:1px solid var(--bgh-sem-border);border-radius:14px;background:var(--bgh-sem-surface)}
+    h2{font-size:19px;line-height:1.4;margin:9px 0;color:var(--bgh-sem-text-primary)}
+    p,li{color:var(--bgh-sem-text-secondary)}
+    ul{padding-left:21px;margin:8px 0 0}
+    li{margin:6px 0}
+    .state{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:800}
+    .done{color:var(--bgh-sem-success-text);background:var(--bgh-sem-success-soft)}
+    .partial{color:var(--bgh-sem-warning-text);background:var(--bgh-sem-warning-soft)}
+    .pending{color:var(--bgh-sem-info-text);background:var(--bgh-sem-info-soft)}
+    .wide{grid-column:1/-1}
+    .foot{font-size:13px;color:var(--bgh-sem-text-muted);margin-top:18px}
+    a{color:var(--bgh-sem-link)}
+    :focus-visible{outline:3px solid var(--bgh-sem-focus-ring);outline-offset:3px}
+    @media(max-width:700px){main{margin-top:16px}.grid{grid-template-columns:1fr}article{padding:15px}.wide{grid-column:auto}}
+    @media print{body,article,.launch-head{color:#000!important;background:#fff!important;border-color:#000!important}}
+  </style>
+</head>
+<body>
+<header class="launch-head">
+  <h1>BAZAR GHOR — লঞ্চ প্রস্তুতি</h1>
+  <p>Admin checklist · কোড প্রস্তুতি আর বাস্তব launch approval এক জিনিস নয়।</p>
+</header>
+<main>
+  <div class="notice" role="note">
+    <strong>গুরুত্বপূর্ণ:</strong> এই checklist repository ও automated-test-এর অবস্থা দেখায়। এটি পূর্ণ production launch approval নয়। বাস্তব ব্রাউজার, ফোন, payment sandbox, role-by-role access এবং backup restore পরীক্ষা না করে সাইটকে সম্পূর্ণ launch-ready ধরে নেবেন না।
+  </div>
+  <div class="actions">
+    <a href="/pages/dashboard.html">Admin Dashboard</a>
+    <a class="secondary" href="/pages/settings.html">Store Settings</a>
+    <a class="secondary" href="/pages/color-health.html">Color Health</a>
+  </div>
+  <section class="grid">
+    <article>
+      <span class="state done">CODE IMPLEMENTED</span>
+      <h2>Storefront ও catalogue</h2>
+      <ul>
+        <li>Homepage, product catalogue, category browsing, cart, customer account এবং order API implementation আছে।</li>
+        <li>শুধু active, non-archived এবং public seller-এর পণ্য SEO page, sitemap ও merchant feed-এ বিবেচিত হয়।</li>
+        <li>Product feed-এ usable image না থাকলে সেটি বাদ যায়; sitemap-এ active product image ছাড়াও রাখা হয়।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="state done">CODE IMPLEMENTED</span>
+      <h2>SEO, product sharing ও feeds</h2>
+      <ul>
+        <li><code>/product/:id</code> route-এ canonical URL, Open Graph/Twitter metadata এবং Product/Offer JSON-LD তৈরি হয়।</li>
+        <li><code>/sitemap.xml</code>, <code>/robots.txt</code>, Google XML feed এবং Facebook CSV feed server-side catalogue থেকে তৈরি হয়।</li>
+        <li>Product page-এ Admin Settings-এ WhatsApp number থাকলেই WhatsApp link দেখায়; Facebook share ও native share/copy fallback আছে।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="state done">CODE IMPLEMENTED</span>
+      <h2>Admin, security ও design</h2>
+      <ul>
+        <li>Admin page route server-side role check-এর পেছনে থাকে; Launch Readiness পেজ Super Admin-only।</li>
+        <li>Form 15-এর mobile navigation, motion/performance layer এবং Form 16-এর Color Health ও contrast checker main branch-এ আছে।</li>
+        <li>Seller Policy Draft noindex এবং draft label-সহ; এটি অনুমোদিত/চূড়ান্ত চুক্তি নয়।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="state done">CODE IMPLEMENTED</span>
+      <h2>Health ও deployment</h2>
+      <ul>
+        <li><code>/healthz</code> একটি lightweight liveness endpoint; এটি Neon database query করে না।</li>
+        <li>Render service <code>main</code> branch থেকে auto-deploy করে।</li>
+        <li>Render Dashboard-এর Health Check Path এখনো <code>/healthz</code> করা বাকি—service settings-এ সেট করতে হবে।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="state partial">OWNER SETUP REQUIRED</span>
+      <h2>Domain ও SEO account</h2>
+      <ul>
+        <li>নিজস্ব domain এবং DNS/HTTPS/www redirect এখনো সরবরাহ বা configure করা হয়নি।</li>
+        <li>Custom domain যুক্ত হলে Render-এর <code>APP_BASE_URL</code> environment variable-এ verified origin দিতে হবে; এখন fallback হিসেবে Render URL ব্যবহৃত হয়।</li>
+        <li>Google Search Console এবং Google/Facebook Merchant feed account-এ registration/acceptance এখনো owner-এর কাজ।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="state partial">OWNER SETUP REQUIRED</span>
+      <h2>Payments, delivery ও marketing</h2>
+      <ul>
+        <li>Official bKash/Nagad Merchant credentials, merchant destinations এবং sandbox confirmation ছাড়া online payment configuration সম্পূর্ণ নয়।</li>
+        <li>Courier/SMS account, delivery-zone tariffs, GA4/Meta IDs এবং consent rules owner-এর সিদ্ধান্ত/credentials অপেক্ষায়।</li>
+        <li>কোনো merchant number, tracking ID বা delivery charge অনুমান করে বসানো হয়নি।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="state partial">OWNER SETUP REQUIRED</span>
+      <h2>Storage, backup ও recovery</h2>
+      <ul>
+        <li>Object storage account/credentials এখনো যুক্ত করা হয়নি; Free local filesystem-কে permanent upload storage ধরে নেওয়া যাবে না।</li>
+        <li>Automated off-site database backup এবং আলাদা test database-এ restore rehearsal বাকি।</li>
+        <li>Production database-এ test restore বা destructive migration চালানো হয়নি।</li>
+      </ul>
+    </article>
+    <article>
+      <span class="state partial">OWNER / LEGAL REVIEW</span>
+      <h2>Business identity ও seller agreement</h2>
+      <ul>
+        <li>Verified legal business name, address, trade licence details, support contact, commission/payout এবং dispute terms দেওয়া হয়নি।</li>
+        <li>Seller Policy Draft-এ placeholder রাখা হয়েছে; দায়িত্বপ্রাপ্ত প্রাপ্তবয়স্ক ব্যবসার মালিক ও প্রয়োজনে আইনজীবীর review ছাড়া এটি publish/কার্যকর করবেন না।</li>
+      </ul>
+    </article>
+    <article class="wide">
+      <span class="state pending">NOT TESTED</span>
+      <h2>বাস্তব browser ও end-to-end checks</h2>
+      <ul>
+        <li>Home, search, category, product, cart, checkout, My Account, tracking, seller, Admin ও assistant-এর সব browser screenshots এবং computed-color audit।</li>
+        <li>360, 390, 768, 1366 ও 1920px viewport sweep, grayscale/color-blind simulation, Lighthouse mobile ও throttled-device performance।</li>
+        <li>বাস্তব Android/iPhone, Chrome/Safari, keyboard/screen-reader এবং role-by-role live login test।</li>
+        <li>Payment sandbox, checkout failure, last-stock concurrency, return/refund, courier handoff এবং backup restore test।</li>
+      </ul>
+    </article>
+    <article class="wide">
+      <h2>আগে যে কাজগুলো owner-কে করতে হবে</h2>
+      <ul>
+        <li>নিজস্ব domain, legal business information এবং official provider/account credentials দায়িত্বপ্রাপ্ত প্রাপ্তবয়স্ক owner-এর মাধ্যমে নিশ্চিত করুন।</li>
+        <li>Render Dashboard-এ BAZAR-GHOR service-এর Health Check Path <code>/healthz</code> সেট করুন।</li>
+        <li>Merchant sandbox, courier/SMS এবং storage credentials আলাদা staging/test environment-এ যোগ করুন; production secrets repository-তে রাখবেন না।</li>
+        <li>নিজের বাস্তব ফোনে guest checkout, order tracking, account, বাংলা typography, assistant এবং product/cart flows পরীক্ষা করুন।</li>
+      </ul>
+    </article>
+  </section>
+  <p class="foot">বিস্তারিত checklist, rollback, domain, backup, SEO ও external-account dependency-এর ব্যাখ্যা repository-র <a href="/docs/LAUNCH_READINESS_BN.md">বাংলা Launch Readiness Guide</a>-এ আছে। এই পেজ Admin-only এবং search indexing বন্ধ।</p>
+</main>
+</body>
+</html>

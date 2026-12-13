@@ -376,6 +376,13 @@ main.container{padding-top:20px;padding-bottom:35px}
 .product-view-save{color:var(--green);font-size:11px;font-weight:800}
 .product-view-stock{font-size:11px;margin:10px 0;font-weight:700;color:var(--green)}
 .product-view-stock.out{color:var(--red)}
+.product-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.product-share-link,.product-share-button{display:flex;align-items:center;justify-content:center;min-height:44px;padding:9px 11px;border:1px solid var(--bgh-sem-border);border-radius:10px;background:var(--bgh-sem-surface-alt);color:var(--bgh-sem-brand-primary);text-align:center;text-decoration:none;font:inherit;font-size:13px;font-weight:700;line-height:1.45;cursor:pointer}
+.product-share-link.whatsapp{background:var(--bgh-sem-success-soft);border-color:var(--bgh-sem-success-solid);color:var(--bgh-sem-success-text)}
+.product-share-link.facebook{background:var(--bgh-sem-info-soft);border-color:var(--bgh-sem-info-solid);color:var(--bgh-sem-info-text)}
+.product-share-button{grid-column:1/-1;background:var(--bgh-sem-brand-primary);color:var(--bgh-sem-text-on-brand);border-color:var(--bgh-sem-brand-primary)}
+.product-share-muted{grid-column:1/-1;padding:9px 11px;border:1px dashed var(--bgh-sem-border);border-radius:10px;color:var(--bgh-sem-text-muted);background:var(--bgh-sem-surface-alt);font-size:13px}
+@media(max-width:420px){.product-share-actions{grid-template-columns:1fr}.product-share-button{grid-column:auto}}
 .product-view-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
 .buy-now-btn,.detail-add-btn{border:0;border-radius:8px;padding:12px 7px;color:#fff;font-weight:900;font-size:11px}
 .buy-now-btn{background:var(--blue)}
@@ -4782,6 +4789,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
     <a href="/pages/customer-support.html">সাপোর্ট</a>
     <a href="/pages/supplier-register.html">Supplier হোন</a>
     <a href="/pages/supplier-login.html">Supplier Login</a>
+    <a href="/pages/seller-policy.html">বিক্রেতা নীতিমালা (খসড়া)</a>
     <a href="/pages/push-notification-settings.html">নোটিফিকেশন সেটিংস</a>
     <a href="/pages/track-order.html">অর্ডার ট্র্যাক</a>
     <a href="/pages/my-account.html">আমার অ্যাকাউন্ট</a>
@@ -5667,7 +5675,8 @@ async function loadProducts(){
     renderHomeCategoryDirectory(allProducts);
     renderProducts();
 
-    const requestedProductId = new URLSearchParams(window.location.search).get("product");
+    const productPathMatch = window.location.pathname.match(/^\/product\/(\d+)\/?$/);
+    const requestedProductId = new URLSearchParams(window.location.search).get("product") || (productPathMatch ? productPathMatch[1] : "");
     if (requestedProductId) {
       const matchingProduct = allProducts.find(item => String(item.id) === String(requestedProductId));
       if (matchingProduct) {
@@ -5804,6 +5813,14 @@ function openProductModal(id){
   const defaultMediaMode=model3DUrl?"3d":(has360View?"360":"photo");
   const hasInteractiveView=Boolean(model3DUrl||has360View);
   const publicLinks=getPublicLinks(p);
+  const productPageUrl=new URL("/product/"+encodeURIComponent(String(p.id)),window.location.origin).toString();
+  let whatsappDigits=String(typeof settings==="object"&&settings?settings.whatsapp_number||"":"").replace(/\D/g,"");
+  if(whatsappDigits.startsWith("00"))whatsappDigits=whatsappDigits.slice(2);
+  if(whatsappDigits.startsWith("0"))whatsappDigits="880"+whatsappDigits.slice(1);
+  else if(whatsappDigits&&!whatsappDigits.startsWith("880"))whatsappDigits="880"+whatsappDigits;
+  const whatsappOrderUrl=whatsappDigits.length>=10&&whatsappDigits.length<=15
+    ?"https://wa.me/"+whatsappDigits+"?text="+encodeURIComponent("আমি এই পণ্যটি সম্পর্কে জানতে চাই: "+p.name+" "+productPageUrl)
+    :"";
 
   const thumbsHtml = gallery.length > 1
     ? `<div class="gallery-thumbs" id="detailThumbs">
@@ -5878,6 +5895,13 @@ function openProductModal(id){
         <button type="button" class="product-detail-wishlist-btn" data-wishlist-add="${p.id}" aria-label="Wishlist-এ সংরক্ষণ করুন">
           <span aria-hidden="true">♡</span> Wishlist-এ সংরক্ষণ করুন
         </button>
+        <div class="product-share-actions" aria-label="পণ্য শেয়ার ও ব্যবসার সঙ্গে যোগাযোগ">
+          ${whatsappOrderUrl
+            ? `<a class="product-share-link whatsapp" href="${esc(whatsappOrderUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp-এ পণ্য সম্পর্কে জিজ্ঞাসা করুন</a>`
+            : '<span class="product-share-muted">WhatsApp নম্বর Admin Settings-এ সেট করা নেই।</span>'}
+          <a class="product-share-link facebook" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productPageUrl)}" target="_blank" rel="noopener noreferrer">Facebook-এ পণ্য শেয়ার</a>
+          <button type="button" class="product-share-button" id="productShareButton">পণ্য শেয়ার / লিংক কপি</button>
+        </div>
       </div>
       <div class="bgh-sticky-buy-bar" aria-label="দ্রুত পণ্য কেনাকাটা">
         <span class="bgh-sticky-buy-price">৳${money(pr.final)}</span>
@@ -5893,6 +5917,23 @@ function openProductModal(id){
     </section>
     ${relatedProductsHTML(p)}
   `;
+
+  const productShareButton=$("productShareButton");
+  if(productShareButton)productShareButton.addEventListener("click",async()=>{
+    const shareData={title:p.name,text:"BAZAR GHOR-এ এই পণ্যটি দেখুন।",url:productPageUrl};
+    try{
+      if(typeof navigator.share==="function"){
+        await navigator.share(shareData);
+      }else if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+        await navigator.clipboard.writeText(productPageUrl);
+        showCartToast("পণ্যের লিংক কপি হয়েছে।");
+      }else{
+        showCartToast("এই ব্রাউজারে share/copy সুবিধা পাওয়া যাচ্ছে না।");
+      }
+    }catch(error){
+      if(!error||error.name!=="AbortError")showCartToast("পণ্য শেয়ার করা যায়নি। লিংকটি আবার চেষ্টা করুন।");
+    }
+  });
 
   const mediaTabs=$("bazarMediaTabs");
   function setProductMediaMode(mode){
