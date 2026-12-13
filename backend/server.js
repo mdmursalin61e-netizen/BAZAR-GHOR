@@ -1702,7 +1702,7 @@ function injectBazarGhorCustomerNavigation(html) {
     html = html.replace(/cart-bag-animation\.js\?v=[^"'\s]+/g, "cart-bag-animation.js?v=20261213-form24-grocery-1");
     const customerStyleLinks = [
         '<link id="bgh-cart-bag-animation-css" rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1">',
-        '<link id="bgh-professional-grocery-refresh-css" rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form24-grocery-1">'
+        '<link id="bgh-professional-grocery-refresh-css" rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1">'
     ];
     const customerHeadIndex = html.toLowerCase().lastIndexOf("</head>");
     if (customerHeadIndex >= 0) {
@@ -1713,6 +1713,15 @@ function injectBazarGhorCustomerNavigation(html) {
         const bagScript = '<script src="/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1" defer></script>';
         const customerBodyIndex = html.toLowerCase().lastIndexOf("</body>");
         if (customerBodyIndex >= 0) html = html.slice(0, customerBodyIndex) + bagScript + "\n" + html.slice(customerBodyIndex);
+    }
+
+    const groceryThemeMeta = '<meta name="theme-color" content="#14532D">';
+    const existingThemeMeta = /<meta\b(?=[^>]*\bname=["']theme-color["'])[^>]*>/i;
+    if (existingThemeMeta.test(html)) {
+        html = html.replace(existingThemeMeta, groceryThemeMeta);
+    } else {
+        const themeHeadIndex = html.toLowerCase().lastIndexOf("</head>");
+        if (themeHeadIndex >= 0) html = html.slice(0, themeHeadIndex) + groceryThemeMeta + "\n" + html.slice(themeHeadIndex);
     }
     return html;
 }

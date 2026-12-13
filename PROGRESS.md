@@ -328,3 +328,15 @@
 - Added regression coverage for palette contrast, customer-page injection, bag sequence/visibility, cart update order and current PWA assets. Updated existing cache-version assertions.
 - No database migration, customer/order/stock/product-image mutation, payment configuration, COD/bKash/Nagad flow, API contract, environment variable or external paid service was changed.
 - Automated CI, Render deployment and post-deploy smoke results will be recorded after merge. Real Android/iPhone screenshots and live browser visual inspection remain NOT TESTED in this environment.
+
+
+## FORM 25 — Search accessibility, storefront polish and stronger production verification (2026-12-13)
+- Added a keyboard-accessible product-search combobox with correct expanded/controls/active-descendant semantics, Arrow Up/Down selection, Enter to choose a suggestion, Escape to close, and visible selected-result styling. Suggestions remain sourced from the same public product catalogue; search and product data APIs are unchanged.
+- Added a visible-on-focus “মূল কনটেন্টে যান” skip link, product-specific accessible names for detail/Add to Cart buttons, and polite cart item/total announcements.
+- Removed a duplicate struck-through/saving-price row from product cards; the primary price, discount percentage and saving message remain visible once. Localized product stock labels in Bangla.
+- Aligned browser theme color, PWA install background and PWA theme color with the current forest-green/sage storefront palette. Customer-facing category and account pages receive the same theme-color metadata through the existing HTML injection route.
+- Versioned the updated professional grocery stylesheet and bumped PWA cache to v90 so returning PWA users refresh the corrected assets.
+- Expanded the read-only production smoke checks to verify the current homepage release shell, grocery CSS, bag animation CSS/JS, PWA manifest colors and a customer category page's injected theme. The readiness loop waits for the current versioned homepage before checking release assets.
+- Added Form 25 regression tests for accessible search keyboard handling, skip/cart announcements, product-card duplicate pricing, PWA brand colors and release cache alignment. Existing cache assertions were updated.
+- No database migration, API contract, customer/order/stock/product image mutation, payment configuration, COD/bKash/Nagad checkout logic, secret, environment variable or external paid service was changed.
+- CI, production smoke, Render deploy and post-deploy route/asset results will be recorded after merge. Real Android/iPhone and browser-rendered screenshots remain NOT TESTED in this environment.

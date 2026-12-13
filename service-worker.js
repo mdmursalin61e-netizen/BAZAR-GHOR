@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v89-form24-grocery";
+const CACHE_VERSION = "bazar-ghor-pwa-v90-form25-a11y-search";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -22,7 +22,7 @@ const APP_SHELL = [
     "/assets/css/futuristic-motion-system.css?v=20261213-form15-motion-1",
     "/assets/js/futuristic-motion-system.js?v=20261213-form15-motion-1",
     "/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1",
-    "/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form24-grocery-1",
+    "/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1",
     "/assets/js/home-hero-carousel.js?v=20261212-storefront-polish-1",
     "/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1",
     "/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1",
