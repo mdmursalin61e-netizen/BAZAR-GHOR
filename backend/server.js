@@ -1714,6 +1714,15 @@ function injectBazarGhorCustomerNavigation(html) {
         const customerBodyIndex = html.toLowerCase().lastIndexOf("</body>");
         if (customerBodyIndex >= 0) html = html.slice(0, customerBodyIndex) + bagScript + "\n" + html.slice(customerBodyIndex);
     }
+
+    const groceryThemeMeta = '<meta name="theme-color" content="#14532D">';
+    const existingThemeMeta = /<meta\b(?=[^>]*\bname=["']theme-color["'])[^>]*>/i;
+    if (existingThemeMeta.test(html)) {
+        html = html.replace(existingThemeMeta, groceryThemeMeta);
+    } else {
+        const themeHeadIndex = html.toLowerCase().lastIndexOf("</head>");
+        if (themeHeadIndex >= 0) html = html.slice(0, themeHeadIndex) + groceryThemeMeta + "\n" + html.slice(themeHeadIndex);
+    }
     return html;
 }
 app.get('/pages/:fileName', (req, res, next) => {
