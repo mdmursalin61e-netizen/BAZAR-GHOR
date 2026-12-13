@@ -225,9 +225,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261213-voice-first-chat-1"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261213-voice-first-chat-1"));
-    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
+    assert.ok(index.includes("assistant-loader.js?v=20261213-voice-first-chat-2"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261213-voice-first-chat-2"));
+    assert.match(worker, /bazar-ghor-pwa-v84-fullscreen-voice-chat/);
 });
 
 
@@ -258,7 +258,7 @@ test("assistant live voice uses one-shot Bangla recognition and safely restarts 
     assert.match(widget, /DEFAULT_CHIPS/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
+    assert.match(worker, /bazar-ghor-pwa-v84-fullscreen-voice-chat/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -527,9 +527,9 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.match(index, /assistant-loader\.js\?v=20261213-voice-first-chat-1/);
-    assert.match(loader, /assistant-widget\.js\?v=20261213-voice-first-chat-1/);
-    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
+    assert.match(index, /assistant-loader\.js\?v=20261213-voice-first-chat-2/);
+    assert.match(loader, /assistant-widget\.js\?v=20261213-voice-first-chat-2/);
+    assert.match(worker, /bazar-ghor-pwa-v84-fullscreen-voice-chat/);
 });
 
 
@@ -642,7 +642,7 @@ test("voice-first assistant removes the typing composer and begins listening fro
     assert.match(widget, /startWatchdog=window\.setTimeout/);
     assert.match(widget, /8500/);
     assert.match(widget, /আবার শুনুন/);
-    assert.match(css, /width:min\(820px/);
+    assert.match(css, /width:min\(1500px/);
     assert.match(css, /\.bgh-asst-privacy/);
     assert.doesNotMatch(widget, /\bAlexa\b/i);
     assert.doesNotMatch(route, /\bAlexa\b/i);
@@ -652,11 +652,25 @@ test("assistant UI asset and PWA cache versions are aligned for the voice-first 
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    const key = "20261213-voice-first-chat-1";
+    const key = "20261213-voice-first-chat-2";
     assert.ok(index.includes("assistant-loader.js?v=" + key));
     assert.ok(loader.includes("assistant-widget.js?v=" + key));
     assert.ok(loader.includes("assistant-widget.css?v=" + key));
-    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
+    assert.match(worker, /bazar-ghor-pwa-v84-fullscreen-voice-chat/);
     assert.ok(worker.includes("assistant-widget.js?v=" + key));
     assert.ok(worker.includes("assistant-widget.css?v=" + key));
+});
+
+
+test("full-screen voice conversation dedicates the main area to large visible transcripts", () => {
+    const css = read("assets/css/assistant-widget.css");
+    const widget = read("assets/js/assistant-widget.js");
+    assert.ok(css.includes("width:min(1500px"));
+    assert.ok(css.includes("height:calc(100dvh - 24px)"));
+    assert.ok(css.includes("font-size:19px!important"));
+    assert.ok(css.includes("font-size:17px!important"));
+    assert.ok(css.includes("#bghAssistantRoot.bgh-asst-live-session .bgh-asst-privacy,"));
+    assert.ok(css.includes(".bgh-asst-human{display:none!important}"));
+    assert.ok(css.includes("width:auto!important;height:auto!important;max-width:none!important"));
+    assert.doesNotMatch(widget, /id="bghAssistantInput"|id="bghAssistantForm"|id="bghAssistantSend"/);
 });
