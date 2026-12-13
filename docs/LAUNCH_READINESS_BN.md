@@ -83,3 +83,11 @@ Record each such test as PASS only after running it against the correct environm
 - Static project validation and production build passed.
 - Build budgets: homepage HTML 248.2 / 260 KB; critical CSS 128.1 / 140 KB; initial JavaScript 92.7 / 110 KB; combined gzip 107.5 / 180 KB.
 - These CI results are source/build checks, not a manual live-browser, payment, physical device or Lighthouse certification.
+
+
+## Current production deployment — verified 2026-12-13
+- PR #78 merged into `main`: merge commit `c3399a550813e0e8541632c9604f863bd549cfcf`.
+- Render service `BAZAR-GHOR` checked out that exact `main` commit and deployed it as `dep-dcf7mkek1f9s73ai7teg`; Render reports status `live`, finished `2026-12-13T11:03:56Z`. The Render logs state `Your service is live` and list `https://bazar-ghor.onrender.com` as the primary URL.
+- GitHub checks on the final PR branch commit `2017ff722c4a18b51d35f573e84e5e628b516282`: BAZAR GHOR CI, BAZAR GHOR Futuristic CI and Validate BAZAR GHOR all PASS; 122/122 tests pass.
+- The Render service still has an empty `healthCheckPath` setting. The app's `/healthz` route exists; a workspace owner must set the Render Dashboard Health Check Path to `/healthz` manually. This setting was not modified by the deploy.
+- Direct public browser response, individual Product/Feed endpoint content, Admin login and on-device behavior remain NOT TESTED here. Platform `live` status does not replace those checks.
