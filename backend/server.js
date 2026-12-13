@@ -1698,10 +1698,10 @@ function injectBazarGhorCustomerNavigation(html) {
     }
 
     // FORM 24 — keep the grocery theme and lightweight packing animation on customer storefront pages.
-    html = html.replace(/cart-bag-animation-v2\.css\?v=[^"'\s]+/g, "cart-bag-animation-v2.css?v=20261213-form24-grocery-1");
-    html = html.replace(/cart-bag-animation\.js\?v=[^"'\s]+/g, "cart-bag-animation.js?v=20261213-form24-grocery-1");
+    html = html.replace(/cart-bag-animation-v2\.css\?v=[^"'\s]+/g, "cart-bag-animation-v2.css?v=20261213-form26-mobile-1");
+    html = html.replace(/cart-bag-animation\.js\?v=[^"'\s]+/g, "cart-bag-animation.js?v=20261213-form26-mobile-1");
     const customerStyleLinks = [
-        '<link id="bgh-cart-bag-animation-css" rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1">',
+        '<link id="bgh-cart-bag-animation-css" rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form26-mobile-1">',
         '<link id="bgh-professional-grocery-refresh-css" rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1">'
     ];
     const customerHeadIndex = html.toLowerCase().lastIndexOf("</head>");
@@ -1710,7 +1710,7 @@ function injectBazarGhorCustomerNavigation(html) {
         if (missingCustomerStyles.length) html = html.slice(0, customerHeadIndex) + missingCustomerStyles.join("\n") + "\n" + html.slice(customerHeadIndex);
     }
     if (!html.includes("/assets/js/cart-bag-animation.js")) {
-        const bagScript = '<script src="/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1" defer></script>';
+        const bagScript = '<script src="/assets/js/cart-bag-animation.js?v=20261213-form26-mobile-1" defer></script>';
         const customerBodyIndex = html.toLowerCase().lastIndexOf("</body>");
         if (customerBodyIndex >= 0) html = html.slice(0, customerBodyIndex) + bagScript + "\n" + html.slice(customerBodyIndex);
     }

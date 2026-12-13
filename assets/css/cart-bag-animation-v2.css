@@ -102,5 +102,21 @@
  .bgh-pack-item{width:50px;height:50px;border-radius:12px}
 }
 @media(prefers-reduced-motion:reduce){
- .bgh-pack-stage,.bgh-pack-bag,.bgh-pack-item{animation:none!important;transition:none!important}
+ /* Keep the bag opening/closing perceptible, but remove decorative easing. */
+ .bgh-pack-stage,.bgh-pack-bag,.bgh-pack-item{animation:none!important}
+ .bgh-pack-handle,.bgh-pack-body,.bgh-pack-rim,.bgh-pack-inset{transition-duration:.08s!important}
+}
+/* Mobile/tablet: keep the full-screen stage above drawers, sticky bars and dialogs. */
+.bgh-pack-stage{
+ width:100%;height:100vh;height:100dvh;min-height:100%;
+ z-index:2147483000;isolation:isolate;touch-action:none;
+}
+@media(max-width:600px){
+ .bgh-pack-stage{
+  position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;
+  overflow:hidden;display:block!important;
+  background:radial-gradient(ellipse at 50% 46%,rgba(20,83,45,.19),rgba(18,43,28,.07) 48%,rgba(18,43,28,0) 78%);
+ }
+ .bgh-pack-bag{width:clamp(142px,42vw,164px);height:clamp(164px,48vw,188px)}
+ .bgh-pack-item{width:clamp(48px,14vw,56px);height:clamp(48px,14vw,56px)}
 }

@@ -24,10 +24,10 @@ test("FORM 24 customer design stylesheet is linked on homepage and injected afte
 });
 test("FORM 24 lightweight branded bag is included on homepage and injected customer pages",()=>{
  const html=read("index.html"),server=read("backend/server.js"),bag=read("assets/css/cart-bag-animation-v2.css"),js=read("assets/js/cart-bag-animation.js");
- assert.match(html,/cart-bag-animation-v2\.css\?v=20261213-form24-grocery-1/);
- assert.match(html,/cart-bag-animation\.js\?v=20261213-form24-grocery-1/);
- assert.match(server,/cart-bag-animation-v2\.css\?v=20261213-form24-grocery-1/);
- assert.match(server,/cart-bag-animation\.js\?v=20261213-form24-grocery-1/);
+ assert.match(html,/cart-bag-animation-v2\.css\?v=20261213-form26-mobile-1/);
+ assert.match(html,/cart-bag-animation\.js\?v=20261213-form26-mobile-1/);
+ assert.match(server,/cart-bag-animation-v2\.css\?v=20261213-form26-mobile-1/);
+ assert.match(server,/cart-bag-animation\.js\?v=20261213-form26-mobile-1/);
  for(const selector of [".bgh-pack-stage",".bgh-pack-bag",".bgh-pack-handle",".bgh-pack-body",".bgh-pack-inset",".bgh-pack-item",".bgh-pack-bag.is-opening",".bgh-pack-bag.has-product",".bgh-pack-bag.is-closing"])assert.ok(bag.includes(selector),selector);
  assert.match(js,/window\.bazarShowPackingAnimation/);
  assert.match(js,/stage\.appendChild\(movingItem\)/);
@@ -53,9 +53,28 @@ test("FORM 24 only runs packing motion after a valid cart update and leaves Buy 
 });
 test("FORM 24 PWA cache includes the current grocery palette and bag assets",()=>{
  const sw=read("service-worker.js"),pkg=read("package.json");
- assert.match(sw,/bazar-ghor-pwa-v90-form25-a11y-search/);
+ assert.match(sw,/bazar-ghor-pwa-v91-form26-mobile-cart/);
  assert.match(sw,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
- assert.match(sw,/cart-bag-animation-v2\.css\?v=20261213-form24-grocery-1/);
- assert.match(sw,/cart-bag-animation\.js\?v=20261213-form24-grocery-1/);
+ assert.match(sw,/cart-bag-animation-v2\.css\?v=20261213-form26-mobile-1/);
+ assert.match(sw,/cart-bag-animation\.js\?v=20261213-form26-mobile-1/);
  assert.match(pkg,/form24-professional-grocery-refresh\.test\.js/);
+});
+
+test("FORM 26 keeps the complete branded bag animation visible on reduced-motion and mobile devices",()=>{
+ const js=read("assets/js/cart-bag-animation.js"),css=read("assets/css/cart-bag-animation-v2.css");
+ assert.doesNotMatch(js,/if\(reducedMotion\(\)\)\{pulseCart\(cart\);return;\}/);
+ assert.match(js,/const duration=function\(ms\)/);
+ assert.match(js,/const viewport=window\.visualViewport/);
+ assert.match(js,/\[data-bgh-nav='cart'\]/);
+ assert.match(css,/@media\(max-width:600px\)/);
+ assert.match(css,/height:100dvh/);
+ assert.match(css,/z-index:2147483000/);
+ assert.match(css,/Keep the bag opening\/closing perceptible/);
+});
+test("FORM 26 asset cache versions are aligned across homepage, injected pages, PWA and smoke checks",()=>{
+ const html=read("index.html"),server=read("backend/server.js"),sw=read("service-worker.js"),smoke=read("scripts/production-smoke.js");
+ for(const source of [html,server,sw,smoke]){
+  assert.match(source,/20261213-form26-mobile-1/);
+ }
+ assert.match(sw,/bazar-ghor-pwa-v91-form26-mobile-cart/);
 });
