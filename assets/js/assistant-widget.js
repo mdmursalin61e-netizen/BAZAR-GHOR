@@ -181,7 +181,13 @@
  }
  function stopSpeaking(){
   speechVersion++;
-  try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch{}
+  const cancelQueuedSpeech=isSpeaking||Boolean(currentAudio)||Boolean(finishCurrentSpeech);
+  try{
+   if(window.speechSynthesis){
+    if(cancelQueuedSpeech)window.speechSynthesis.cancel();
+    else window.speechSynthesis.resume();
+   }
+  }catch{}
   if(currentAudio){try{currentAudio.pause();currentAudio.removeAttribute("src");}catch{}currentAudio=null;}
   if(finishCurrentSpeech){const finish=finishCurrentSpeech;finishCurrentSpeech=null;finish();}
   isSpeaking=false;
@@ -742,7 +748,7 @@
  }
  function setupEvents(root){
   const fab=$("bghAssistantFab");
-  const activateAssistant=function(){primeSpeechOutput();startLiveConversation();};
+  const activateAssistant=function(){startLiveConversation();};
   if(window.PointerEvent){
    fab.addEventListener("pointerup",function(event){
     if(event.pointerType!=="touch"&&event.pointerType!=="pen")return;
