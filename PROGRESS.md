@@ -217,3 +217,15 @@
 - No checkout, order, stock, payment, COD, bKash/Nagad, customer records, product images or database migration logic was changed. No API secrets or paid provider credentials were added.
 - **Not yet verified:** actual Android/iPhone microphone permission and spoken playback, desktop/mobile visual screenshots, and live end-to-end customer account flows. Browser speech availability depends on the device/browser and microphone permission; the UI reports unsupported/blocked cases rather than claiming voice is available.
 - Next acceptance step: require all GitHub Actions workflows to pass on the latest branch head, then perform the available live smoke checks before release. Do not claim a physical-phone audio test without an actual phone test.
+
+
+## FORM 20 — Full-screen voice conversation and transcript-first layout
+- Implementation branch: `fix/assistant-fullscreen-conversation-space`, based on production main commit `c527b79536d4d9dd8e87a9fad1d3c30cdd4bebf0`.
+- Expanded the active voice-conversation panel from a fixed 820px desktop maximum to a centered 1500px maximum / near-full viewport layout, with edge-to-edge safe-area sizing on phones.
+- Increased transcript size and spacing so recognized user speech and assistant replies are the primary content.
+- Removed redundant call-status, privacy copy and human-support button from the active voice-call footer/header to reclaim vertical space; compact BAZAR GHOR identity and essential voice controls remain.
+- Text composer remains absent; opening the assistant launcher still requires a user tap, after which microphone recognition and spoken replies operate automatically when the browser supports them and permission is granted.
+- Updated assistant asset URLs and PWA cache version to invalidate stale cached layout.
+- Added regression checks for full-screen sizing, transcript typography, no text composer, and hidden redundant voice-call decoration.
+- No backend, API, database, product, order, stock, checkout, COD, bKash or Nagad logic was changed. No production records, product images or banner assets were deleted.
+- Physical Android/iPhone and desktop browser visual verification remain untested; automated tests and deployment state must be recorded after CI and Render deployment.
