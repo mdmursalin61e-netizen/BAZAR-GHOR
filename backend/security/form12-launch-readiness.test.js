@@ -65,7 +65,7 @@ test("Merchant feeds omit missing images and use escaped live catalogue fields",
 
 test("Product sharing uses a configured WhatsApp number and offers safe share/copy fallback",()=>{
  const home=read("index.html");
- assert.match(home,/window\\.location\\.pathname\\.match/);
+ assert.ok(home.includes("window.location.pathname.match"));
  assert.match(home,/productPathMatch/);
  assert.ok(home.includes("productPathMatch[1]"));
  assert.ok(home.includes("replace(/"+String.fromCharCode(92)+"D/g"));
