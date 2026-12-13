@@ -225,9 +225,9 @@ test("assistant widget creates its DOM before accessing child elements during bo
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.ok(index.includes("assistant-loader.js?v=20261212-alexa-mobile-voice-3"));
-    assert.ok(loader.includes("assistant-widget.js?v=20261212-alexa-mobile-voice-3"));
-    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
+    assert.ok(index.includes("assistant-loader.js?v=20261213-voice-first-chat-1"));
+    assert.ok(loader.includes("assistant-widget.js?v=20261213-voice-first-chat-1"));
+    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
 });
 
 
@@ -258,7 +258,7 @@ test("assistant live voice uses one-shot Bangla recognition and safely restarts 
     assert.match(widget, /DEFAULT_CHIPS/);
     assert.match(css, /\.bgh-asst-live\.is-live/);
     assert.match(css, /\.bgh-asst-prompt/);
-    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
+    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
     assert.match(worker, /assistant-avatar-128\.webp/);
 });
 
@@ -474,7 +474,7 @@ test("Alexa greets naturally in Bangla, Banglish and English without requiring a
     assert.match(route, /function isConversationalGreeting/);
     assert.match(route, /function getConversationalReply/);
     assert.match(route, /আমি ভালো আছি, ধন্যবাদ/);
-    assert.match(route, /You are Alexa, BAZAR GHOR/);
+    assert.match(route, /You are the BAZAR GHOR AI assistant/);
     assert.equal(assistant.isConversationalGreeting("Hi, how are you?"), true);
     assert.equal(assistant.isConversationalGreeting("হ্যালো, কী অবস্থা?"), true);
     assert.equal(assistant.isConversationalGreeting("হ্যালো, কি অবস্থা?"), true);
@@ -527,9 +527,9 @@ test("Alexa uses fresh assistant assets and PWA cache version", () => {
     const index = read("index.html");
     const loader = read("assets/js/assistant-loader.js");
     const worker = read("service-worker.js");
-    assert.match(index, /assistant-loader\.js\?v=20261212-alexa-mobile-voice-3/);
-    assert.match(loader, /assistant-widget\.js\?v=20261212-alexa-mobile-voice-3/);
-    assert.match(worker, /bazar-ghor-pwa-v82-alexa-mobile-voice/);
+    assert.match(index, /assistant-loader\.js\?v=20261213-voice-first-chat-1/);
+    assert.match(loader, /assistant-widget\.js\?v=20261213-voice-first-chat-1/);
+    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
 });
 
 
@@ -538,7 +538,7 @@ test("Alexa recognizes natural Bangla and English greetings without treating the
     assert.equal(assistant.isConversationalGreeting("হাই, কেমন আছেন?"), true);
     assert.equal(assistant.isConversationalGreeting("আসসালামু আলাইকুম"), true);
     assert.equal(assistant.isConversationalGreeting("How do I order?"), false);
-    assert.match(assistant.sanitizeConfig({}).greeting, /Alexa/);
+    assert.match(assistant.sanitizeConfig({}).greeting, /বাজার ঘরের AI সহকারী/);
     assert.equal(
         assistant.contextualizeAssistantQuestion({
             message: "হাই, কেমন আছেন?",
@@ -599,7 +599,7 @@ test("Alexa mute stops microphone recognition and provides a separate end-call a
     assert.match(widget, /function setMicrophoneMuted\(muted\)/);
     assert.match(widget, /id=\"bghAssistantMute\"/);
     assert.match(widget, /id=\"bghAssistantStop\" type=\"button\" aria-label=\"কল শেষ করুন\"/);
-    assert.match(widget, /মাইক মিউট। Alexa আপনার কথা শুনছে না/);
+    assert.match(widget, /মাইক মিউট। বাজার ঘর সহকারী আপনার কথা শুনছে না/);
 });
 
 test("Assistant product cards open the real product modal without reloading the homepage", () => {
@@ -626,4 +626,37 @@ test("Alexa recognition retries stop after a fixed number of attempts", () => {
     assert.match(widget, /recognitionRetryCount>=4/);
     assert.match(widget, /if\(!liveMode\|\|microphoneMuted\)return/);
     assert.match(widget, /মাইক্রোফোন স্বয়ংক্রিয়ভাবে চালু করা যায়নি/);
+});
+
+
+test("voice-first assistant removes the typing composer and begins listening from the launcher tap", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const css = read("assets/css/assistant-widget.css");
+    const route = read("backend/routes/assistant.js");
+    assert.doesNotMatch(widget, /id="bghAssistantInput"|id="bghAssistantForm"|id="bghAssistantSend"/);
+    assert.match(widget, /const activateAssistant=function\(\)\{primeSpeechOutput\(\);startLiveConversation\(\);\}/);
+    assert.match(widget, /stopSpeaking\(\);primeSpeechOutput\(\);liveMode=true/);
+    assert.match(widget, /function primeSpeechOutput\(\)/);
+    assert.match(widget, /speechOutputPrimed=true/);
+    assert.match(widget, /synth\.getVoices\(\)\|\|\[\]/);
+    assert.match(widget, /startWatchdog=window\.setTimeout/);
+    assert.match(widget, /8500/);
+    assert.match(widget, /আবার শুনুন/);
+    assert.match(css, /width:min\(820px/);
+    assert.match(css, /\.bgh-asst-privacy/);
+    assert.doesNotMatch(widget, /\bAlexa\b/i);
+    assert.doesNotMatch(route, /\bAlexa\b/i);
+});
+
+test("assistant UI asset and PWA cache versions are aligned for the voice-first release", () => {
+    const index = read("index.html");
+    const loader = read("assets/js/assistant-loader.js");
+    const worker = read("service-worker.js");
+    const key = "20261213-voice-first-chat-1";
+    assert.ok(index.includes("assistant-loader.js?v=" + key));
+    assert.ok(loader.includes("assistant-widget.js?v=" + key));
+    assert.ok(loader.includes("assistant-widget.css?v=" + key));
+    assert.match(worker, /bazar-ghor-pwa-v83-voice-first-chat/);
+    assert.ok(worker.includes("assistant-widget.js?v=" + key));
+    assert.ok(worker.includes("assistant-widget.css?v=" + key));
 });
