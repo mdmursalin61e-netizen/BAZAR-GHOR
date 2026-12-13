@@ -1663,10 +1663,10 @@ app.use(
 const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","seller-policy.html","privacy-policy.html","terms.html","shipping-policy.html","return-refund-policy.html","store-categories.html","category-products.html","cart.html","notifications.html","my-account.html","wishlist.html","track-order.html","register.html","advanced-product-search.html","customer-support.html","my-support-messages.html","order-invoice.html","product-reviews.html","returns.html","compare-products.html","shop.html","apply-coupon.html","push-notification-settings.html"]);
 function injectBazarGhorCustomerNavigation(html) {
     if (!html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) {
-        const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261213-form15-nav-1">' +
+        const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261213-form22-compact-nav-1">' +
             '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form16-colors-1">' +
             '<meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">';
-        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form15-nav-1" defer></script>';
+        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form22-compact-nav-1" defer></script>';
         const headIndex = html.toLowerCase().lastIndexOf('</head>');
         if (headIndex >= 0) html = html.slice(0, headIndex) + styleTag + '\n' + html.slice(headIndex);
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
@@ -1678,8 +1678,8 @@ function injectBazarGhorCustomerNavigation(html) {
         if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + loader + '\n' + html.slice(bodyIndex);
     }
     html = html.replaceAll("brand-system.css?v=20261212-form11-fonts-1", "brand-system.css?v=20261213-form16-colors-1");
-    html = html.replaceAll("responsive-nav.css?v=20261212-form9-1", "responsive-nav.css?v=20261213-form15-nav-1");
-    html = html.replaceAll("responsive-primary-nav.js?v=20261212-form9-1", "responsive-primary-nav.js?v=20261213-form15-nav-1");
+    html = html.replaceAll("responsive-nav.css?v=20261212-form9-1", "responsive-nav.css?v=20261213-form22-compact-nav-1");
+    html = html.replaceAll("responsive-primary-nav.js?v=20261212-form9-1", "responsive-primary-nav.js?v=20261213-form22-compact-nav-1");
     // Append the latest lightweight visual layer after page-specific legacy CSS.
     if (!html.includes("form15-performance-polish.css")) {
         const link = '<link id="bgh-form15-performance" rel="stylesheet" href="/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1">';

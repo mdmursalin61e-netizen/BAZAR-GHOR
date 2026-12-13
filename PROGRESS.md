@@ -308,3 +308,12 @@
 - NOT TESTED yet on the live site from this environment because the public Render hostname could not be resolved/opened here. The post-merge GitHub Actions run is the first real external smoke result; do not infer PASS until that run finishes.
 - Render service Health Check Path still requires a Dashboard setting change to `/healthz`; the connected Render actions currently expose service reads/deploys but not the live web-service configuration update. No service settings were modified.
 - Browser screenshots, physical Android/iPhone, accessibility/reader testing, Lighthouse, payment sandbox, external merchant/courier/SMS credentials, backup/restore rehearsal and legal approval remain dependent on real devices, account-owner credentials or qualified human review.
+
+
+## FORM 23 — Compact one-row mobile navigation (2026-12-13)
+- Kept one shared five-item navigation (Home, Categories, Cart, Notifications and Account), its existing destinations, active states, count badges and homepage Account-button behavior.
+- Fixed the visual cause: mobile labels could wrap, creating an uneven second line (most visible on Account/Notifications). All labels are now single-line, centered and scaled down for narrow phone widths.
+- Set five equal columns and one explicit grid row. All icons and labels use matching size/spacing; touch targets remain at least 48px. Reduced the fixed bottom bar to 58px plus the device safe-area inset and reduced page bottom clearance. Desktop navigation remains unchanged.
+- Added a visible keyboard focus state, kept the bar free of backdrop blur, and bumped the PWA shell to v88 so phones refresh the new CSS.
+- Added source regression checks for the five unique destinations, one-row layout, non-wrapping labels, compact height and cache version alignment.
+- Automated CI and live deploy results will be recorded after merge. Physical Android/iPhone visual screenshots still require a real device.
