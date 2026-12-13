@@ -278,8 +278,7 @@
 /* BAZAR GHOR — voice-first conversation panel, larger transcript and no typing row. */
 #bghAssistantRoot .bgh-asst-notice,
 #bghAssistantRoot .bgh-asst-prompt,
-#bghAssistantRoot .bgh-asst-chips,
-#bghAssistantRoot .bgh-asst-input-row{display:none!important}
+#bghAssistantRoot .bgh-asst-chips{display:none!important}
 #bghAssistantRoot .bgh-asst-privacy{
  margin:5px 2px 0;padding:0 2px;color:#647783;
  font:500 10px/1.4 "Hind Siliguri",Inter,sans-serif;text-align:center;
@@ -455,4 +454,36 @@
 }
 @media(prefers-reduced-motion:reduce){
  #bghAssistantRoot.bgh-asst-live-session #bghAssistantPanel{scroll-behavior:auto}
+}
+
+
+/* FORM 21 — Keep typed chat available beside live voice conversation. */
+#bghAssistantRoot .bgh-asst-input-row{
+ display:flex!important;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:0;
+}
+#bghAssistantRoot .bgh-asst-input{
+ flex:1 1 auto;min-width:0;width:auto;min-height:44px;max-height:90px;
+ padding:10px 13px;border:1px solid #bfd3dc;border-radius:13px;
+ background:#f8fbfd;color:#16384b;font:500 15px/1.4 "Hind Siliguri",Inter,sans-serif;
+ outline:none;resize:none;
+}
+#bghAssistantRoot .bgh-asst-input::placeholder{color:#738997;opacity:1}
+#bghAssistantRoot .bgh-asst-input:focus{
+ border-color:#398d9a;box-shadow:0 0 0 3px rgba(36,127,143,.13);background:#fff;
+}
+#bghAssistantRoot .bgh-asst-send{
+ display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;
+ border:0;border-radius:13px;background:linear-gradient(145deg,#ed8a3c,#dc5b27);
+ color:#fff;font-size:20px;font-weight:800;cursor:pointer;touch-action:manipulation;
+}
+#bghAssistantRoot .bgh-asst-send:disabled{opacity:.48;cursor:not-allowed}
+#bghAssistantRoot.bgh-asst-live-session .bgh-asst-input-row{margin-top:7px}
+#bghAssistantRoot.bgh-asst-live-session .bgh-asst-input{min-height:42px;max-height:42px;font-size:15px}
+#bghAssistantRoot.bgh-asst-live-session .bgh-asst-send{width:42px;height:42px;min-height:42px;flex-basis:42px}
+@media(max-width:700px){
+ #bghAssistantRoot .bgh-asst-input-row{gap:6px;margin-top:6px}
+ #bghAssistantRoot .bgh-asst-input{min-height:42px;padding:9px 11px;font-size:16px;border-radius:11px}
+ #bghAssistantRoot .bgh-asst-send{width:42px;height:42px;min-height:42px;flex-basis:42px;border-radius:11px}
+ #bghAssistantRoot.bgh-asst-live-session .bgh-asst-input{min-height:40px;max-height:40px}
+ #bghAssistantRoot.bgh-asst-live-session .bgh-asst-send{width:40px;height:40px;min-height:40px;flex-basis:40px}
 }
