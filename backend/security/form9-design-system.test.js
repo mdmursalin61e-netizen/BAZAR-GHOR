@@ -111,16 +111,16 @@ test("existing order and payment flow handlers remain present", () => {
 test("Bangla-first system font fallbacks avoid remote font requests", () => {
     const css = read("assets/css/brand-system.css");
     const home = read("index.html");
-    assert.doesNotMatch(css, /fonts\\.googleapis\\.com|fonts\\.gstatic\\.com/);
-    assert.doesNotMatch(home, /fonts\\.googleapis\\.com|fonts\\.gstatic\\.com/);
+    assert.doesNotMatch(css, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
+    assert.doesNotMatch(home, /fonts\.googleapis\.com|fonts\.gstatic\.com/);
     assert.match(css, /--bgh-font-body:"Hind Siliguri","Inter","Nirmala UI","Segoe UI"/);
     assert.match(css, /--bgh-font-latin:"Inter","Segoe UI",Arial/);
-    assert.match(css, /:lang\\(en\\)/);
+    assert.match(css, /:lang\(en\)/);
     assert.match(read("assets/css/form15-performance-polish.css"), /font-size:15px!important/);
     assert.match(read("assets/css/form15-performance-polish.css"), /min-height:44px/);
     for (const file of ["assets/css/storefront-theme.css","assets/css/admin-theme.css","assets/supplier-portal.css"]) {
-        assert.match(read(file), /brand-system\\.css\\?v=20261213-form15-theme-1/);
+        assert.match(read(file), /brand-system\.css\?v=20261213-form15-theme-1/);
     }
     const server = read("backend/server.js");
-    assert.match(server, /brand-system\\.css\\?v=20261213-form15-theme-1/);
+    assert.match(server, /brand-system\.css\?v=20261213-form15-theme-1/);
 });
