@@ -4,6 +4,9 @@ Allow: /
 # Private administration pages
 Disallow: /pages/admin.html
 Disallow: /pages/admin-security.html
+Disallow: /pages/launch-checklist.html
+Disallow: /pages/design-system.html
+Disallow: /pages/color-health.html
 Disallow: /pages/dashboard.html
 Disallow: /pages/customers.html
 Disallow: /pages/messages.html
