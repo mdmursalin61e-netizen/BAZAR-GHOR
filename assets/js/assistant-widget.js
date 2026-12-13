@@ -109,8 +109,7 @@
  function setStatus(text){const node=$("bghAssistantStatus");if(node)node.textContent=text||"";}
  function setBusy(value){
   typing=Boolean(value);
-  const send=$("bghAssistantSend");
-  if(send)send.disabled=typing;
+
   if(typing)setStatus(language==="en"?"Writing a reply…":"উত্তর তৈরি হচ্ছে…");
   else setStatus("");
  }
