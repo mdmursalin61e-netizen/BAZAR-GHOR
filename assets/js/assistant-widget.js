@@ -11,7 +11,7 @@
  const EN_GENERAL_CHIPS=["Ask a general question","Practise English","Explain a science topic","Help me with maths"];
  const $=function(id){return document.getElementById(id);};
  let config=null,sessionId="",history=[],lastConversationId=null,language="bn",speakerOn=true,recognition=null;
- let currentAudio=null,typing=false,panelOpen=false,recognitionLanguageFallback=false;
+ let currentAudio=null,typing=false,panelOpen=false,recognitionLanguageFallback=false,textComposerFocused=false;
  let liveMode=false,recognitionActive=false,recognitionStarting=false,recognitionRetryCount=0,recognitionStartTimer=null,voiceProcessing=false,voiceBuffer="";
  let liveDraftNode=null,isSpeaking=false,speechVersion=0;
  let speechOutputPrimed=false;
@@ -65,6 +65,10 @@
       '<button class="bgh-asst-tool" id="bghAssistantLanguage" type="button" aria-pressed="false">English</button>'+
       '<span id="bghAssistantMicInfo">মাইক চালু হলে স্বয়ংক্রিয়ভাবে শুনবে ও উত্তর বলবে</span>'+
      '</div>'+
+     '<form class="bgh-asst-input-row" id="bghAssistantTextForm" autocomplete="off" aria-label="লিখে প্রশ্ন পাঠান">'+
+      '<input class="bgh-asst-input" id="bghAssistantTextInput" type="text" maxlength="2000" placeholder="এখানে প্রশ্ন লিখুন..." aria-label="আপনার প্রশ্ন লিখুন">'+
+      '<button class="bgh-asst-send" id="bghAssistantTextSend" type="submit" aria-label="প্রশ্ন পাঠান" title="পাঠান">➤</button>'+
+     '</form>'+
      '<p class="bgh-asst-privacy" id="bghAssistantPrivacy">পাসওয়ার্ড, PIN বা OTP বলবেন না। ভয়েস ইনপুট এই ব্রাউজারেই শনাক্ত হয়।</p>'+
      '<button class="bgh-asst-human" id="bghAssistantHuman" type="button">মানুষের সঙ্গে কথা বলুন · Support Ticket</button>'+
     '</footer>'+
@@ -109,7 +113,8 @@
  function setStatus(text){const node=$("bghAssistantStatus");if(node)node.textContent=text||"";}
  function setBusy(value){
   typing=Boolean(value);
-
+  const sendButton=$("bghAssistantTextSend");
+  if(sendButton)sendButton.disabled=typing;
   if(typing)setStatus(language==="en"?"Writing a reply…":"উত্তর তৈরি হচ্ছে…");
   else setStatus("");
  }
@@ -471,6 +476,8 @@
 
   $("bghAssistantHuman").textContent=language==="en"?"Talk to a human · Support Ticket":"মানুষের সঙ্গে কথা বলুন · Support Ticket";
   $("bghAssistantMicInfo").textContent=language==="en"?"Tap the voice button and speak clearly":"কথা বলুন—মাইক একবার চাপুন";
+  const textInput=$("bghAssistantTextInput");
+  if(textInput)textInput.placeholder=language==="en"?"Type your question here…":"এখানে প্রশ্ন লিখুন...";
   const chips=$("bghAssistantChips");if(chips)chips.replaceChildren();
   const defaults=language==="en"?EN_CHIPS:DEFAULT_CHIPS,general=language==="en"?EN_GENERAL_CHIPS:GENERAL_CHIPS;
   defaults.concat(config&&config.generalAiAvailable?general:[]).forEach(function(label){
@@ -567,7 +574,7 @@
   voiceRestartTimer=window.setTimeout(function(){voiceRestartTimer=null;startRecognition();},delay);
  }
  function startRecognition(){
-  if(!liveMode||microphoneMuted||!recognition||typing||voiceProcessing||recognitionActive||recognitionStarting)return;
+  if(!liveMode||microphoneMuted||!recognition||typing||textComposerFocused||voiceProcessing||recognitionActive||recognitionStarting)return;
   if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
   recognitionStarting=true;
   try{
@@ -587,12 +594,12 @@
   }
  }
  function resumeLiveListening(){
-  if(!liveMode||microphoneMuted||typing||voiceProcessing||recognitionActive||recognitionStarting)return;
+  if(!liveMode||microphoneMuted||typing||textComposerFocused||voiceProcessing||recognitionActive||recognitionStarting)return;
   if(voiceRestartTimer)clearTimeout(voiceRestartTimer);
   voiceRestartTimer=window.setTimeout(startRecognition,350);
  }
  function finalizeVoiceInput(){
-  if(!liveMode||microphoneMuted||voiceProcessing)return false;
+  if(!liveMode||microphoneMuted||textComposerFocused||voiceProcessing)return false;
   if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
   const phrase=voiceBuffer.trim();voiceBuffer="";
   if(!phrase)return false;
@@ -651,11 +658,11 @@
   recognition=new Mic();recognition.lang="bn-BD";recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=3;
   recognition.onstart=function(){
    recognitionStarting=false;recognitionRetryCount=0;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}
-   if(!liveMode||microphoneMuted){try{recognition.abort();}catch{try{recognition.stop();}catch{}}return;}
+   if(!liveMode||microphoneMuted||textComposerFocused){try{recognition.abort();}catch{try{recognition.stop();}catch{}}return;}
    recognitionActive=true;$("bghAssistantMicInfo").textContent="শুনছি… স্বাভাবিকভাবে বাংলায় বলুন";updateLiveButton();
   };
   recognition.onresult=function(event){
-   if(!liveMode||microphoneMuted){voiceBuffer="";return;}
+   if(!liveMode||microphoneMuted||textComposerFocused){voiceBuffer="";return;}
    let interim="";
    for(let i=event.resultIndex;i<event.results.length;i++){
     const item=event.results[i],candidates=[];
@@ -695,7 +702,7 @@
   recognition.onend=function(){
    recognitionActive=false;recognitionStarting=false;if(recognitionStartTimer){clearTimeout(recognitionStartTimer);recognitionStartTimer=null;}
    updateLiveButton();
-   if(liveMode&&!voiceProcessing&&!microphoneMuted){
+   if(liveMode&&!voiceProcessing&&!microphoneMuted&&!textComposerFocused){
     if(voiceBuffer.trim()){finalizeVoiceInput();return;}
     $("bghAssistantMicInfo").textContent="আবার শুনছি… বাংলায় বলুন";resumeLiveListening();
    }
@@ -746,6 +753,42 @@
   }
  }
  function setupEvents(root){
+  const textForm=$("bghAssistantTextForm");
+  const textInput=$("bghAssistantTextInput");
+  if(textForm&&textInput){
+   textInput.addEventListener("focus",function(){
+    textComposerFocused=true;
+    if(liveMode){
+     if(voiceSilenceTimer){clearTimeout(voiceSilenceTimer);voiceSilenceTimer=null;}
+     voiceBuffer="";
+     if(liveDraftNode){liveDraftNode.classList.remove("is-draft");if(!liveDraftNode.textContent.trim())liveDraftNode.remove();liveDraftNode=null;}
+     recognitionStarting=false;
+     if(recognition){try{recognition.abort();}catch{try{recognition.stop();}catch{}}}
+     const info=$("bghAssistantMicInfo");if(info)info.textContent="এখন লিখে প্রশ্ন করুন। পাঠালে আবার ভয়েস শোনা শুরু হবে।";
+     updateLiveButton();
+    }
+   });
+   textInput.addEventListener("blur",function(){
+    textComposerFocused=false;
+    if(liveMode&&!microphoneMuted&&!voiceProcessing)resumeLiveListening();
+   });
+   textInput.addEventListener("keydown",function(event){
+    if(event.key==="Enter"&&!event.shiftKey){
+     event.preventDefault();
+     if(textForm.requestSubmit)textForm.requestSubmit();
+     else textForm.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+    }
+   });
+   textForm.addEventListener("submit",function(event){
+    event.preventDefault();
+    const message=textInput.value.trim();
+    if(!message||typing)return;
+    textComposerFocused=false;
+    textInput.value="";
+    sendMessage(message,{fromText:true});
+    textInput.blur();
+   });
+  }
   const fab=$("bghAssistantFab");
   const activateAssistant=function(){startLiveConversation();};
   if(window.PointerEvent){
