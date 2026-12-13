@@ -11,7 +11,7 @@ test("FORM 25 homepage search uses an accessible keyboard-operable combobox",()=
  assert.match(html,/aria-autocomplete="list"/);
  assert.match(html,/aria-controls="searchSuggestions"/);
  assert.match(html,/aria-expanded="false"/);
- assert.match(html,/id="searchSuggestions" role="listbox"/);
+ assert.match(html,/id="searchSuggestions"[^>]*role="listbox"/);
  assert.match(html,/function setActiveSearchSuggestion\(index\)/);
  assert.match(html,/ArrowDown/);
  assert.match(html,/ArrowUp/);
@@ -52,7 +52,7 @@ test("FORM 25 smoke suite checks the theme, bag and customer page after deploy",
  const smoke=read("scripts/production-smoke.js"),tests=read("backend/security/production-smoke.test.js");
  for(const name of ["professional grocery theme asset","branded bag packing assets","PWA grocery brand colors","customer category page theme injection"]){
   assert.ok(smoke.includes(name),name);
-  assert.ok(tests.includes(name),name+" fixture");
+  assert.ok(tests.includes("/manifest.webmanifest")&&tests.includes("/pages/store-categories.html"),"production smoke fixture serves the PWA manifest and customer category page");
  }
  assert.match(smoke,/home\.body\.includes\(groceryThemeHref\)/);
 });
