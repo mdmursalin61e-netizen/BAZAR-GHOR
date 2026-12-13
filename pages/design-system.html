@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>ডিজাইন গাইড | বাজার ঘর</title>
+<link rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form15-theme-1">
+<link rel="stylesheet" href="/assets/css/admin-theme.css?v=20261213-form15-admin-1">
+<link rel="stylesheet" href="/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8fafc;color:#111827;font-family:"Hind Siliguri","Nirmala UI","Segoe UI",Arial,sans-serif}
+.guide{max-width:1180px;margin:auto;padding:24px 18px 52px}
+.guide-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.guide-head img{width:58px;height:58px;object-fit:contain;background:#fff;border:1px solid #d1d5db;border-radius:13px;padding:4px}
+.guide-head h1{margin:0;font-size:28px;line-height:1.25}
+.guide-head p{margin:3px 0 0;color:#4b5563}
+.guide-back{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;padding:9px 14px;border:1px solid #0f4c4a;border-radius:9px;background:#eaf4f3;color:#0f4c4a;text-decoration:none;font-weight:800}
+.section{margin:18px 0;padding:18px;border:1px solid #d1d5db;border-radius:14px;background:#fff}
+.section h2{margin:0 0 12px;font-size:20px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.swatch{border:1px solid #d1d5db;border-radius:10px;overflow:hidden}
+.swatch-color{height:66px}
+.swatch-copy{padding:9px 11px}
+.swatch-copy strong,.swatch-copy code{display:block}
+.swatch-copy code{font-size:12px;color:#4b5563}
+.samples{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sample-btn{min-height:44px;padding:10px 16px;border-radius:9px;border:1px solid #b83b17;background:#b83b17;color:#fff;font:700 15px inherit}
+.sample-secondary{background:#eaf4f3;color:#0f4c4a;border-color:#b8d3d0}
+.sample-card{max-width:320px;padding:14px;border:1px solid #d1d5db;border-radius:12px;background:#fff}
+.state{display:inline-flex;min-height:26px;align-items:center;padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px}
+.success{background:#dcfce7;color:#166534}.warning{background:#fef3c7;color:#854d0e}.error{background:#fee2e2;color:#991b1b}.info{background:#dbeafe;color:#1e40af}
+.tokens{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.token{padding:9px 10px;border:1px solid #d1d5db;border-radius:8px;background:#f8fafc}
+.token code{display:block;color:#4b5563;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:640px){.guide{padding:15px 12px 34px}.guide-head{align-items:flex-start;flex-wrap:wrap}.guide-head h1{font-size:23px}.guide-back{margin-left:0}}
+</style>
+</head>
+<body>
+<main class="guide">
+<header class="guide-head">
+<img src="/assets/brand/bazar-ghor-icon-512.webp?v=20261202-brand3" alt="বাজার ঘর-এর আসল লোগো">
+<div><h1>বাজার ঘর ডিজাইন গাইড</h1><p>Admin only · নকশা, রং, লেখা ও component-এর একক নিয়ম</p></div>
+<a class="guide-back" href="/pages/dashboard.html">ড্যাশবোর্ডে ফিরুন</a>
+<a class="guide-back" href="/pages/color-health.html">রঙের স্বাস্থ্য যাচাই</a>
+</header>
+<section class="section"><h2>ব্র্যান্ড রং</h2><p>এই release-এ সাইটে ব্যবহৃত design token অনুযায়ী রংগুলো দেখানো হয়েছে। আসল app logo ও PWA icon অপরিবর্তিত রাখা হয়েছে।</p>
+<div class="swatches">
+<div class="swatch"><div class="swatch-color" style="background:#0f4c4a"></div><div class="swatch-copy"><strong>প্রধান Teal</strong><code>#0F4C4A</code></div></div>
+<div class="swatch"><div class="swatch-color" style="background:#B83B17"></div><div class="swatch-copy"><strong>Action Rust</strong><code>#B83B17</code></div></div>
+<div class="swatch"><div class="swatch-color" style="background:#F36F21"></div><div class="swatch-copy"><strong>Brand Orange</strong><code>#F36F21</code></div></div>
+<div class="swatch"><div class="swatch-color" style="background:#111827"></div><div class="swatch-copy"><strong>Heading Ink</strong><code>#111827</code></div></div>
+<div class="swatch"><div class="swatch-color" style="background:#F8FAFC"></div><div class="swatch-copy"><strong>Page Surface</strong><code>#F8FAFC</code></div></div>
+<div class="swatch"><div class="swatch-color" style="background:#D1D5DB"></div><div class="swatch-copy"><strong>Border</strong><code>#D1D5DB</code></div></div>
+</div></section>
+<section class="section"><h2>টাইপোগ্রাফি</h2><p style="font-size:19px">বাংলা: Hind Siliguri → Nirmala UI → Segoe UI fallback</p><p style="font-size:16px">English: Inter → Segoe UI → Arial fallback</p><p>Remote Google Fonts request সরানো হয়েছে। Self-hosted WOFF2 font এখনো যুক্ত হয়নি; তাই device-এর installed font অনুযায়ী fallback হবে।</p></section>
+<section class="section"><h2>Spacing ও radius</h2><div class="tokens">
+<div class="token">৪px <code>--bgh-space-1</code></div><div class="token">৮px <code>--bgh-space-2</code></div><div class="token">১২px <code>--bgh-space-3</code></div><div class="token">১৬px <code>--bgh-space-4</code></div><div class="token">২০px <code>--bgh-space-5</code></div><div class="token">২৪px <code>--bgh-space-6</code></div><div class="token">৩২px <code>--bgh-space-8</code></div><div class="token">৮ / ১২ / ১৬px <code>--bgh-radius-sm/md/lg</code></div>
+</div></section>
+<section class="section"><h2>Buttons, cards ও status</h2><div class="samples">
+<button class="sample-btn">প্রধান কাজ</button><button class="sample-btn sample-secondary">সহায়ক কাজ</button>
+<span class="state success">সফল</span><span class="state warning">অপেক্ষমাণ</span><span class="state error">সমস্যা</span><span class="state info">তথ্য</span>
+<div class="sample-card"><strong>নমুনা পণ্য কার্ড</strong><p>প্রতিটি কার্ডে একটি প্রধান action, পরিষ্কার মূল্য এবং ১:১ image ratio রাখুন।</p></div>
+</div></section>
+<section class="section"><h2>Image, banner ও seasonal theme</h2><p>Banner যোগ করতে Admin → Banner Editor ব্যবহার করুন। বিদ্যমান upload/original image মুছবেন না। এই পর্যায়ে season/theme picker, scheduled theme publishing বা automatic AVIF/WebP pipeline যোগ করা হয়নি।</p><p>Design token বদলানোর আগে foreground/background contrast পরীক্ষা, preview এবং rollback যোগ করা পরবর্তী ধাপ। এই guide নিজে কোনো live theme setting পরিবর্তন করে না।</p></section>
+<section class="section"><h2>Motion ও performance নীতি</h2><p>শুধু ছোট transform/opacity motion; prefers-reduced-motion, Save-Data, low-memory/low-CPU এবং slow-network পরিবেশে decorative motion বন্ধ। কোনো WebGL scene বা particle layer এই change-এ যোগ হয়নি।</p><p>Actual Lighthouse, Core Web Vitals এবং 360–1920px screenshot sweep browser/device ছাড়া যাচাই করা যায়নি।</p></section>
+</main>
+</body></html>

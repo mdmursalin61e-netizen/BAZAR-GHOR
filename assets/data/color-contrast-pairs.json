@@ -1,0 +1,591 @@
+{
+  "version": 1,
+  "standard": "WCAG relative-luminance contrast ratio; normal text AA 4.5:1, large text and UI/focus 3:1.",
+  "thresholds": {
+    "normalText": 4.5,
+    "largeText": 3,
+    "ui": 3
+  },
+  "tokens": {
+    "surface": {
+      "cssVar": "--bgh-sem-surface",
+      "value": "#FFFFFF"
+    },
+    "surface-alt": {
+      "cssVar": "--bgh-sem-surface-alt",
+      "value": "#F1F5F9"
+    },
+    "page-bg": {
+      "cssVar": "--bgh-sem-page-bg",
+      "value": "#F8FAFC"
+    },
+    "border": {
+      "cssVar": "--bgh-sem-border",
+      "value": "#CBD5E1"
+    },
+    "surface-disabled": {
+      "cssVar": "--bgh-sem-surface-disabled",
+      "value": "#E5E7EB"
+    },
+    "text-primary": {
+      "cssVar": "--bgh-sem-text-primary",
+      "value": "#111827"
+    },
+    "text-secondary": {
+      "cssVar": "--bgh-sem-text-secondary",
+      "value": "#374151"
+    },
+    "text-muted": {
+      "cssVar": "--bgh-sem-text-muted",
+      "value": "#4B5563"
+    },
+    "text-placeholder": {
+      "cssVar": "--bgh-sem-text-placeholder",
+      "value": "#6B7280"
+    },
+    "text-on-brand": {
+      "cssVar": "--bgh-sem-text-on-brand",
+      "value": "#FFFFFF"
+    },
+    "text-on-action": {
+      "cssVar": "--bgh-sem-text-on-action",
+      "value": "#FFFFFF"
+    },
+    "text-on-orange": {
+      "cssVar": "--bgh-sem-text-on-orange",
+      "value": "#2B1708"
+    },
+    "link": {
+      "cssVar": "--bgh-sem-link",
+      "value": "#0F4C4A"
+    },
+    "link-hover": {
+      "cssVar": "--bgh-sem-link-hover",
+      "value": "#0B3937"
+    },
+    "focus-ring": {
+      "cssVar": "--bgh-sem-focus-ring",
+      "value": "#0F4C4A"
+    },
+    "overlay": {
+      "cssVar": "--bgh-sem-overlay",
+      "value": "#0B1F20"
+    },
+    "brand-primary": {
+      "cssVar": "--bgh-sem-brand-primary",
+      "value": "#0F4C4A"
+    },
+    "brand-primary-hover": {
+      "cssVar": "--bgh-sem-brand-primary-hover",
+      "value": "#0B3937"
+    },
+    "brand-primary-deep": {
+      "cssVar": "--bgh-sem-brand-primary-deep",
+      "value": "#073B39"
+    },
+    "brand-primary-soft": {
+      "cssVar": "--bgh-sem-brand-primary-soft",
+      "value": "#EAF4F3"
+    },
+    "action": {
+      "cssVar": "--bgh-sem-action",
+      "value": "#B83B17"
+    },
+    "action-hover": {
+      "cssVar": "--bgh-sem-action-hover",
+      "value": "#982E12"
+    },
+    "brand-orange": {
+      "cssVar": "--bgh-sem-brand-orange",
+      "value": "#F36F21"
+    },
+    "price": {
+      "cssVar": "--bgh-sem-price",
+      "value": "#9C3414"
+    },
+    "success-solid": {
+      "cssVar": "--bgh-sem-success-solid",
+      "value": "#166534"
+    },
+    "success-soft": {
+      "cssVar": "--bgh-sem-success-soft",
+      "value": "#DCFCE7"
+    },
+    "success-text": {
+      "cssVar": "--bgh-sem-success-text",
+      "value": "#14532D"
+    },
+    "warning-solid": {
+      "cssVar": "--bgh-sem-warning-solid",
+      "value": "#854D0E"
+    },
+    "warning-soft": {
+      "cssVar": "--bgh-sem-warning-soft",
+      "value": "#FEF3C7"
+    },
+    "warning-text": {
+      "cssVar": "--bgh-sem-warning-text",
+      "value": "#713F12"
+    },
+    "error-solid": {
+      "cssVar": "--bgh-sem-error-solid",
+      "value": "#991B1B"
+    },
+    "error-soft": {
+      "cssVar": "--bgh-sem-error-soft",
+      "value": "#FEE2E2"
+    },
+    "error-text": {
+      "cssVar": "--bgh-sem-error-text",
+      "value": "#7F1D1D"
+    },
+    "info-solid": {
+      "cssVar": "--bgh-sem-info-solid",
+      "value": "#1E40AF"
+    },
+    "info-soft": {
+      "cssVar": "--bgh-sem-info-soft",
+      "value": "#DBEAFE"
+    },
+    "info-text": {
+      "cssVar": "--bgh-sem-info-text",
+      "value": "#1E3A8A"
+    },
+    "order-pending-text": {
+      "cssVar": "--bgh-sem-order-pending-text",
+      "value": "#78350F"
+    },
+    "order-pending-soft": {
+      "cssVar": "--bgh-sem-order-pending-soft",
+      "value": "#FEF3C7"
+    },
+    "order-confirmed-text": {
+      "cssVar": "--bgh-sem-order-confirmed-text",
+      "value": "#1E40AF"
+    },
+    "order-confirmed-soft": {
+      "cssVar": "--bgh-sem-order-confirmed-soft",
+      "value": "#DBEAFE"
+    },
+    "order-packed-text": {
+      "cssVar": "--bgh-sem-order-packed-text",
+      "value": "#312E81"
+    },
+    "order-packed-soft": {
+      "cssVar": "--bgh-sem-order-packed-soft",
+      "value": "#E0E7FF"
+    },
+    "order-shipped-text": {
+      "cssVar": "--bgh-sem-order-shipped-text",
+      "value": "#581C87"
+    },
+    "order-shipped-soft": {
+      "cssVar": "--bgh-sem-order-shipped-soft",
+      "value": "#F3E8FF"
+    },
+    "order-out-delivery-text": {
+      "cssVar": "--bgh-sem-order-out-delivery-text",
+      "value": "#115E59"
+    },
+    "order-out-delivery-soft": {
+      "cssVar": "--bgh-sem-order-out-delivery-soft",
+      "value": "#CCFBF1"
+    },
+    "order-delivered-text": {
+      "cssVar": "--bgh-sem-order-delivered-text",
+      "value": "#14532D"
+    },
+    "order-delivered-soft": {
+      "cssVar": "--bgh-sem-order-delivered-soft",
+      "value": "#DCFCE7"
+    },
+    "order-cancelled-text": {
+      "cssVar": "--bgh-sem-order-cancelled-text",
+      "value": "#374151"
+    },
+    "order-cancelled-soft": {
+      "cssVar": "--bgh-sem-order-cancelled-soft",
+      "value": "#F3F4F6"
+    },
+    "order-returned-text": {
+      "cssVar": "--bgh-sem-order-returned-text",
+      "value": "#7C2D12"
+    },
+    "order-returned-soft": {
+      "cssVar": "--bgh-sem-order-returned-soft",
+      "value": "#FFEDD5"
+    },
+    "order-refunded-text": {
+      "cssVar": "--bgh-sem-order-refunded-text",
+      "value": "#881337"
+    },
+    "order-refunded-soft": {
+      "cssVar": "--bgh-sem-order-refunded-soft",
+      "value": "#FFE4E6"
+    },
+    "chart-teal": {
+      "cssVar": "--bgh-sem-chart-teal",
+      "value": "#0F4C4A"
+    },
+    "chart-rust": {
+      "cssVar": "--bgh-sem-chart-rust",
+      "value": "#9C3414"
+    },
+    "chart-blue": {
+      "cssVar": "--bgh-sem-chart-blue",
+      "value": "#1D4ED8"
+    },
+    "chart-purple": {
+      "cssVar": "--bgh-sem-chart-purple",
+      "value": "#6B21A8"
+    },
+    "chart-brown": {
+      "cssVar": "--bgh-sem-chart-brown",
+      "value": "#7C2D12"
+    },
+    "chart-green": {
+      "cssVar": "--bgh-sem-chart-green",
+      "value": "#166534"
+    },
+    "print-ink": {
+      "cssVar": "--bgh-sem-print-ink",
+      "value": "#000000"
+    },
+    "print-paper": {
+      "cssVar": "--bgh-sem-print-paper",
+      "value": "#FFFFFF"
+    }
+  },
+  "pairs": [
+    {
+      "id": "heading-on-surface",
+      "label": "Heading on white surface",
+      "foreground": "text-primary",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "body-on-surface",
+      "label": "Body copy on white surface",
+      "foreground": "text-secondary",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "body-on-alt",
+      "label": "Body copy on alternate surface",
+      "foreground": "text-secondary",
+      "background": "surface-alt",
+      "minimum": 4.5
+    },
+    {
+      "id": "muted-on-surface",
+      "label": "Muted copy on white surface",
+      "foreground": "text-muted",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "placeholder-on-surface",
+      "label": "Placeholder on white input",
+      "foreground": "text-placeholder",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "disabled-on-surface",
+      "label": "Disabled text on disabled control",
+      "foreground": "text-muted",
+      "background": "surface-disabled",
+      "minimum": 4.5
+    },
+    {
+      "id": "white-on-brand",
+      "label": "White text on deep teal",
+      "foreground": "text-on-brand",
+      "background": "brand-primary",
+      "minimum": 4.5
+    },
+    {
+      "id": "white-on-brand-deep",
+      "label": "White text on deepest teal",
+      "foreground": "text-on-brand",
+      "background": "brand-primary-deep",
+      "minimum": 4.5
+    },
+    {
+      "id": "white-on-action",
+      "label": "White text on dark rust action",
+      "foreground": "text-on-action",
+      "background": "action",
+      "minimum": 4.5
+    },
+    {
+      "id": "white-on-action-hover",
+      "label": "White text on action hover",
+      "foreground": "text-on-action",
+      "background": "action-hover",
+      "minimum": 4.5
+    },
+    {
+      "id": "dark-on-orange",
+      "label": "Dark text on bright orange",
+      "foreground": "text-on-orange",
+      "background": "brand-orange",
+      "minimum": 4.5
+    },
+    {
+      "id": "link-on-surface",
+      "label": "Link on white surface",
+      "foreground": "link",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "link-hover-on-surface",
+      "label": "Hovered link on white surface",
+      "foreground": "link-hover",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "focus-on-surface",
+      "label": "Focus ring against white",
+      "foreground": "focus-ring",
+      "background": "surface",
+      "minimum": 3
+    },
+    {
+      "id": "price-on-surface",
+      "label": "Price on white surface",
+      "foreground": "price",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "success-on-soft",
+      "label": "Success badge text",
+      "foreground": "success-text",
+      "background": "success-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "warning-on-soft",
+      "label": "Warning badge text",
+      "foreground": "warning-text",
+      "background": "warning-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "error-on-soft",
+      "label": "Error badge text",
+      "foreground": "error-text",
+      "background": "error-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "info-on-soft",
+      "label": "Info badge text",
+      "foreground": "info-text",
+      "background": "info-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "pending-on-soft",
+      "label": "Pending order status",
+      "foreground": "order-pending-text",
+      "background": "order-pending-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "confirmed-on-soft",
+      "label": "Confirmed order status",
+      "foreground": "order-confirmed-text",
+      "background": "order-confirmed-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "packed-on-soft",
+      "label": "Packed order status",
+      "foreground": "order-packed-text",
+      "background": "order-packed-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "shipped-on-soft",
+      "label": "Shipped order status",
+      "foreground": "order-shipped-text",
+      "background": "order-shipped-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "out-delivery-on-soft",
+      "label": "Out for delivery status",
+      "foreground": "order-out-delivery-text",
+      "background": "order-out-delivery-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "delivered-on-soft",
+      "label": "Delivered order status",
+      "foreground": "order-delivered-text",
+      "background": "order-delivered-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "cancelled-on-soft",
+      "label": "Cancelled order status",
+      "foreground": "order-cancelled-text",
+      "background": "order-cancelled-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "returned-on-soft",
+      "label": "Returned order status",
+      "foreground": "order-returned-text",
+      "background": "order-returned-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "refunded-on-soft",
+      "label": "Refunded order status",
+      "foreground": "order-refunded-text",
+      "background": "order-refunded-soft",
+      "minimum": 4.5
+    },
+    {
+      "id": "chart-teal-on-surface",
+      "label": "Teal chart mark / label",
+      "foreground": "chart-teal",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "chart-rust-on-surface",
+      "label": "Rust chart mark / label",
+      "foreground": "chart-rust",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "chart-blue-on-surface",
+      "label": "Blue chart mark / label",
+      "foreground": "chart-blue",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "chart-purple-on-surface",
+      "label": "Purple chart mark / label",
+      "foreground": "chart-purple",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "chart-brown-on-surface",
+      "label": "Brown chart mark / label",
+      "foreground": "chart-brown",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "chart-green-on-surface",
+      "label": "Green chart mark / label",
+      "foreground": "chart-green",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "id": "print-ink-on-paper",
+      "label": "Print-safe black on white",
+      "foreground": "print-ink",
+      "background": "print-paper",
+      "minimum": 4.5
+    }
+  ],
+  "gradients": [
+    {
+      "id": "teal-brand-gradient",
+      "label": "Header / sidebar / brand banner",
+      "foreground": "text-on-brand",
+      "backgroundStops": [
+        "brand-primary",
+        "brand-primary-hover",
+        "brand-primary-deep"
+      ],
+      "minimum": 4.5
+    },
+    {
+      "id": "orange-action-gradient",
+      "label": "Primary action gradient",
+      "foreground": "text-on-action",
+      "backgroundStops": [
+        "action",
+        "action-hover"
+      ],
+      "minimum": 4.5
+    },
+    {
+      "id": "soft-card-gradient",
+      "label": "Soft card gradient",
+      "foreground": "text-secondary",
+      "backgroundStops": [
+        "surface",
+        "surface-alt"
+      ],
+      "minimum": 4.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "eid",
+      "label": "ঈদ",
+      "primary": "#0F4C4A",
+      "accent": "#982E12",
+      "surface": "#F8FAFC",
+      "text": "#111827",
+      "onPrimary": "#FFFFFF",
+      "onAccent": "#FFFFFF"
+    },
+    {
+      "id": "ramadan",
+      "label": "রমজান",
+      "primary": "#1E3A8A",
+      "accent": "#854D0E",
+      "surface": "#F8FAFC",
+      "text": "#111827",
+      "onPrimary": "#FFFFFF",
+      "onAccent": "#FFFFFF"
+    },
+    {
+      "id": "pohela-boishakh",
+      "label": "পহেলা বৈশাখ",
+      "primary": "#166534",
+      "accent": "#991B1B",
+      "surface": "#FFFAF5",
+      "text": "#111827",
+      "onPrimary": "#FFFFFF",
+      "onAccent": "#FFFFFF"
+    },
+    {
+      "id": "winter",
+      "label": "শীত",
+      "primary": "#1F2937",
+      "accent": "#0F4C4A",
+      "surface": "#F8FAFC",
+      "text": "#111827",
+      "onPrimary": "#FFFFFF",
+      "onAccent": "#FFFFFF"
+    },
+    {
+      "id": "mega-sale",
+      "label": "মেগা সেল",
+      "primary": "#7F1D1D",
+      "accent": "#9C3414",
+      "surface": "#FFFFFF",
+      "text": "#111827",
+      "onPrimary": "#FFFFFF",
+      "onAccent": "#FFFFFF"
+    }
+  ]
+}

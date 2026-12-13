@@ -1,0 +1,38 @@
+/* FORM 15 — low-cost presentation guard. Commerce behavior is untouched. */
+:root{
+ --bgh-primary:#0f4c4a;--bgh-primary-hover:#0b3937;--bgh-primary-soft:#eaf4f3;
+ --bgh-accent:#b83b17;--bgh-accent-hover:#932e12;--bgh-orange-brand:#f36f21;
+ --bgh-ink:#111827;--bgh-body:#374151;--bgh-muted:#4b5563;--bgh-bg:#f8fafc;--bgh-surface:#fff;--bgh-border:#d1d5db;
+ --bgh-space-1:4px;--bgh-space-2:8px;--bgh-space-3:12px;--bgh-space-4:16px;--bgh-space-5:20px;--bgh-space-6:24px;--bgh-space-8:32px;
+ --bgh-radius-sm:8px;--bgh-radius-md:12px;--bgh-radius-lg:16px;--bgh-radius-pill:999px;
+ --bgh-shadow-sm:none;--bgh-shadow-md:none;
+}
+html body{font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+html body :where(input,select,textarea){font-size:16px!important;min-height:44px}
+html body :where(a,button,input,select,textarea,[role=button]){touch-action:manipulation}
+html body :where(a,button,input,select,textarea,[role=button]):focus-visible{outline:3px solid #0f4c4a!important;outline-offset:3px!important}
+html body .market-products .product h3,html body #productList .product h3,html body #flashSaleList .product h3{font-size:15px!important;line-height:1.45!important;overflow-wrap:anywhere}
+html body .market-section-heading p,html body .home-category-copy small,html body .market-benefit small,html body .product-view-description{font-size:14px;line-height:1.55}
+html body .product-actions :where(button,a){min-height:44px;font-size:13px}
+html body .market-header .market-search input{min-width:0;font-size:16px!important}
+html body .market-header :where(.market-brand,.market-actions,.market-search){min-width:0;max-width:100%}
+html body :where(.modal,.modal-box,.sidebar,.admin-sidebar,.side-nav,.market-bottom-nav,.market-primary-nav){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body :where(.product,.card,.panel,.section,.stat-card,.dashboard-card,.form-card,.settings-card,.order-card,.review-card,.flash-section,.service-card,.home-category-card,.market-cart-box,.market-contact-box){box-shadow:none!important}
+html body *,html body *::before,html body *::after{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform-style:flat!important;perspective:none!important;
+ transition-property:transform,opacity!important;transition-duration:220ms!important;transition-timing-function:ease-out!important;
+ animation-iteration-count:1!important;animation-duration:600ms!important;
+}
+html body :where(img,svg){filter:none!important}
+html.bgh-motion-off *,html.bgh-motion-off *::before,html.bgh-motion-off *::after{animation:none!important;transition:none!important}
+@media(max-width:768px){
+ html body{font-size:15px!important;line-height:1.65!important}
+ html body :where(p,li,td,th,label,legend){font-size:15px!important;line-height:1.6!important}
+ html body :where(.market-products .product h3,#productList .product h3,#flashSaleList .product h3){font-size:14px!important;line-height:1.45!important}
+ html body :where(.market-products .price,#productList .price,#flashSaleList .price,.product-view-price){font-size:16px!important}
+ html body :where(.muted,.meta,.subtitle,.sub,.card-sub,.section-subtitle,.field-help,.help-text,.support-ticket-meta,.review-muted,.market-section-heading p,.home-category-copy small,.market-benefit small){font-size:14px!important;line-height:1.55!important}
+ html body :where(button,.btn,.primary-btn,.secondary-btn,.save-btn,.add-btn,.view-btn,.quick-btn){min-height:44px}
+ html body .bgh-nav-label{font-size:12px!important}
+}
+@media(max-width:380px){html body .market-brand-copy small{display:none}html body #bghPrimaryNav .bgh-nav-item{padding-inline:1px}}
+@media(prefers-reduced-motion:reduce){html body *,html body *::before,html body *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

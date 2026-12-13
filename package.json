@@ -8,9 +8,11 @@
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
     "db:setup": "node backend/setup-database.js",
-    "check": "node scripts/validate-project.js",
-    "build": "npm run check",
-    "test": "node --test backend/security/foundation.test.js backend/security/mobile-performance.test.js backend/security/form9-design-system.test.js backend/security/storefront-interaction-polish.test.js backend/security/assistant.test.js"
+    "check": "node scripts/check-color-contrast.js && node scripts/validate-project.js",
+    "build": "npm run check && npm run budget",
+    "test": "node --test backend/security/foundation.test.js backend/security/mobile-performance.test.js backend/security/form9-design-system.test.js backend/security/storefront-interaction-polish.test.js backend/security/assistant.test.js backend/security/form15-design-system.test.js backend/security/form16-color-health.test.js",
+    "budget": "node scripts/performance-budget.js",
+    "contrast": "node scripts/check-color-contrast.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
