@@ -1702,7 +1702,7 @@ function injectBazarGhorCustomerNavigation(html) {
     html = html.replace(/cart-bag-animation\.js\?v=[^"'\s]+/g, "cart-bag-animation.js?v=20261213-form24-grocery-1");
     const customerStyleLinks = [
         '<link id="bgh-cart-bag-animation-css" rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1">',
-        '<link id="bgh-professional-grocery-refresh-css" rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form24-grocery-1">'
+        '<link id="bgh-professional-grocery-refresh-css" rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1">'
     ];
     const customerHeadIndex = html.toLowerCase().lastIndexOf("</head>");
     if (customerHeadIndex >= 0) {
