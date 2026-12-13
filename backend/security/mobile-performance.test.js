@@ -124,7 +124,7 @@ test("mobile voice assistant keeps the text question field visible and touch fri
     const css = read("assets/css/assistant-widget.css");
     assert.match(widget, /id="bghAssistantTextInput"/);
     assert.match(widget, /id="bghAssistantTextSend"/);
-    assert.match(css, /\.bgh-asst-input-row\{display:flex!important/);
+    assert.match(css, /\.bgh-asst-input-row\\s*\\{\\s*display:flex!important/);
     assert.match(css, /min-height:40px/);
     assert.match(css, /max-width:700px/);
 });
