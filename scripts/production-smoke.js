@@ -95,8 +95,8 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
   record("storefront homepage");
 
   if (!home.body.includes(groceryThemeHref) ||
-      !home.body.includes("/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1") ||
-      !home.body.includes("/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1") ||
+      !home.body.includes("/assets/css/cart-bag-animation-v2.css?v=20261213-form26-mobile-1") ||
+      !home.body.includes("/assets/js/cart-bag-animation.js?v=20261213-form26-mobile-1") ||
       !/role="combobox"/.test(home.body) ||
       !/class="bgh-skip-link"/.test(home.body)) {
     throw new Error("Homepage is missing the current accessible grocery theme, search combobox or bag animation assets.");
@@ -104,8 +104,8 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
 
   const [groceryTheme, bagCss, bagScript] = await Promise.all([
     fetchText(origin, groceryThemeHref, options),
-    fetchText(origin, "/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1", options),
-    fetchText(origin, "/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1", options)
+    fetchText(origin, "/assets/css/cart-bag-animation-v2.css?v=20261213-form26-mobile-1", options),
+    fetchText(origin, "/assets/js/cart-bag-animation.js?v=20261213-form26-mobile-1", options)
   ]);
   if (groceryTheme.response.status !== 200 || !groceryTheme.body.includes("--bgh-grocery-forest:#14532D")) {
     throw new Error("Professional grocery theme stylesheet is missing or stale.");
