@@ -109,9 +109,8 @@
  function setStatus(text){const node=$("bghAssistantStatus");if(node)node.textContent=text||"";}
  function setBusy(value){
   typing=Boolean(value);
-  const send=$("bghAssistantSend"),input=$("bghAssistantInput");
+  const send=$("bghAssistantSend");
   if(send)send.disabled=typing;
-  if(input)input.disabled=typing;
   if(typing)setStatus(language==="en"?"Writing a reply…":"উত্তর তৈরি হচ্ছে…");
   else setStatus("");
  }
@@ -464,7 +463,7 @@
   language=value==="en"?"en":"bn";
   $("bghAssistantLanguage").textContent=language==="en"?"বাংলা":"English";
   $("bghAssistantLanguage").setAttribute("aria-pressed",String(language==="en"));
-  const input=$("bghAssistantInput");if(input)input.placeholder=language==="en"?(config&&config.generalAiAvailable?"Ask me anything...":"Ask about products, orders or store information..."):(config&&config.generalAiAvailable?"আপনার যেকোনো প্রশ্ন লিখুন...":"পণ্য, অর্ডার বা দোকানের তথ্য লিখুন...");
+
   $("bghAssistantHuman").textContent=language==="en"?"Talk to a human · Support Ticket":"মানুষের সঙ্গে কথা বলুন · Support Ticket";
   $("bghAssistantMicInfo").textContent=language==="en"?"Tap the voice button and speak clearly":"কথা বলুন—মাইক একবার চাপুন";
   const chips=$("bghAssistantChips");if(chips)chips.replaceChildren();
@@ -488,7 +487,7 @@
   }
   if(settings.fromVoice&&liveDraftNode){liveDraftNode.textContent=message;liveDraftNode.classList.remove("is-draft");liveDraftNode.setAttribute("aria-label","আপনি বলেছেন: "+message);liveDraftNode=null;}
   else addTextMessage("user",message);
-  const input=$("bghAssistantInput");if(input)input.value="";
+
   const pendingNode=addTextMessage("assistant",language==="en"?"Thinking…":"উত্তর তৈরি করছি…");
   pendingNode.classList.add("is-pending");setBusy(true);updateLiveButton();
   try{
