@@ -119,8 +119,8 @@ test("Bangla-first system font fallbacks avoid remote font requests", () => {
     assert.match(read("assets/css/form15-performance-polish.css"), /font-size:15px!important/);
     assert.match(read("assets/css/form15-performance-polish.css"), /min-height:44px/);
     for (const file of ["assets/css/storefront-theme.css","assets/css/admin-theme.css","assets/supplier-portal.css"]) {
-        assert.match(read(file), /brand-system\.css\?v=20261213-form15-theme-1/);
+        assert.match(read(file), /brand-system\.css\?v=20261213-form16-colors-1/);
     }
     const server = read("backend/server.js");
-    assert.match(server, /brand-system\.css\?v=20261213-form15-theme-1/);
+    assert.match(server, /brand-system\.css\?v=20261213-form16-colors-1/);
 });
