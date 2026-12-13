@@ -10,16 +10,19 @@
  function getCartTarget(){
   return document.querySelector("#bghPrimaryNav [data-bgh-nav='cart'] .bgh-nav-icon")||
    document.querySelector("#bghPrimaryNav [data-bgh-nav='cart']")||
-   document.querySelector(".market-cart");
+   document.querySelector("[data-bgh-nav='cart'] .bgh-nav-icon")||
+   document.querySelector("[data-bgh-nav='cart']")||
+   document.querySelector(".market-cart")||
+   document.querySelector("a[href='#cart'],a[href$='#cart'],.cart-link");
  }
  function findOrigin(button){
   const card=button&&button.closest(".product");
   const modal=(button&&button.closest("#productModal"))||document.getElementById("productModal");
-  const imageWrap=(card&&card.querySelector(".product-img-wrap"))||
-   (modal&&modal.querySelector(".product-view-image"))||
+  const imageWrap=(card&&card.querySelector(".product-img-wrap,.product-image,.product-media,.product-card-image"))||
+   (modal&&modal.querySelector(".product-view-image,.product-image,.product-media"))||
    (button&&button.getBoundingClientRect?button:null);
-  const image=(card&&card.querySelector(".product-img-wrap img"))||
-   (modal&&modal.querySelector(".product-view-image img"))||
+  const image=(card&&card.querySelector(".product-img-wrap img,.product-image img,.product-media img,.product-card-image img"))||
+   (modal&&modal.querySelector(".product-view-image img,.product-image img,.product-media img"))||
    (!button&&document.querySelector("#productModal .product-view-image img"));
   return{element:imageWrap,image:image&&(image.currentSrc||image.src)||""};
  }
@@ -81,7 +84,11 @@
   window.bazarShowPackingAnimation=async function(product,button){
    const cart=getCartTarget();
    if(!cart)return;
-   if(reducedMotion()){pulseCart(cart);return;}
+   // Reduced-motion users still receive the complete packing story, but with
+   // shorter, calmer movement instead of silently losing the bag animation.
+   const reduced=reducedMotion();
+   const duration=function(ms){return reduced?Math.max(110,Math.round(ms*.48)):ms;};
+   const pause=function(ms){return reduced?Math.max(90,Math.round(ms*.48)):ms;};
    const source=findOrigin(button);
    if(!source.element||!source.element.getBoundingClientRect){pulseCart(cart);return;}
    const origin=source.element.getBoundingClientRect();
@@ -90,13 +97,20 @@
 
    const startX=origin.left+origin.width/2;
    const startY=origin.top+origin.height/2;
-   const centerX=window.innerWidth/2;
-   const centerY=Math.max(140,Math.min(window.innerHeight-140,window.innerHeight*.47));
+   const viewport=window.visualViewport;
+   const viewLeft=viewport?viewport.offsetLeft:0;
+   const viewTop=viewport?viewport.offsetTop:0;
+   const viewWidth=viewport?viewport.width:window.innerWidth;
+   const viewHeight=viewport?viewport.height:window.innerHeight;
+   const centerX=viewLeft+viewWidth/2;
+   const centerY=viewTop+Math.max(130,Math.min(viewHeight-130,viewHeight*.46));
    const toCenterX=centerX-startX;
    const toCenterY=centerY-startY;
    const toCartX=cartRect.left+cartRect.width/2-centerX;
    const toCartY=cartRect.top+cartRect.height/2-centerY;
 
+   // Prevent stacked overlays if a customer taps Add to Cart repeatedly.
+   document.querySelectorAll(".bgh-pack-stage").forEach(function(oldStage){oldStage.remove();});
    const stage=document.createElement("div");
    stage.className="bgh-pack-stage";
    stage.setAttribute("aria-hidden","true");
@@ -115,19 +129,19 @@
     pulseCart(cart);
    };
    try{
-    stage.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out",fill:"forwards"});
+    stage.animate([{opacity:0},{opacity:1}],{duration:duration(180),easing:"ease-out",fill:"forwards"});
     // 1. A small premium shopping bag emerges from the selected product and moves to screen centre.
     await play(bag,[
      {transform:"translate(-50%,-50%) translate(0px,0px) scale(.24) rotate(-8deg)",opacity:.15},
      {transform:"translate(-50%,-50%) translate("+toCenterX+"px,"+toCenterY+"px) scale(1) rotate(0deg)",opacity:1}
-    ],{duration:500,easing:"cubic-bezier(.16,.82,.22,1)",fill:"forwards"});
+    ],{duration:duration(500),easing:"cubic-bezier(.16,.82,.22,1)",fill:"forwards"});
     if(!stage.isConnected)return;
     bag.style.left=centerX+"px";bag.style.top=centerY+"px";
     bag.style.transform="translate(-50%,-50%) scale(1)";
 
     // 2. Open the bag at the centre of the screen.
     bag.classList.add("is-opening");
-    await wait(250);
+    await wait(pause(250));
     if(!stage.isConnected)return;
 
     // 3. The actual selected product image flies into the open bag.
@@ -135,7 +149,7 @@
     await play(movingItem,[
      {transform:"translate(-50%,-50%) translate(0px,0px) scale(1)",opacity:1},
      {transform:"translate(-50%,-50%) translate("+toCenterX+"px,"+(toCenterY-14)+"px) scale(.88)",opacity:1}
-    ],{duration:460,easing:"cubic-bezier(.2,.82,.24,1)",fill:"forwards"});
+    ],{duration:duration(460),easing:"cubic-bezier(.2,.82,.24,1)",fill:"forwards"});
     if(!stage.isConnected)return;
     movingItem.style.left=centerX+"px";
     movingItem.style.top=(centerY-14)+"px";
@@ -143,24 +157,24 @@
     await play(movingItem,[
      {transform:"translate(-50%,-50%) scale(.88)",opacity:1},
      {transform:"translate(-50%,-50%) translate(0px,48px) scale(.16)",opacity:0}
-    ],{duration:330,easing:"cubic-bezier(.3,.0,.7,1)",fill:"forwards"});
+    ],{duration:duration(330),easing:"cubic-bezier(.3,.0,.7,1)",fill:"forwards"});
     if(!stage.isConnected)return;
     movingItem.remove();
     bag.classList.add("has-product");
-    await wait(180);
+    await wait(pause(180));
     if(!stage.isConnected)return;
 
     // 4. Close and secure the bag before it leaves the centre.
     bag.classList.remove("is-opening");
     bag.classList.add("is-closing");
-    await wait(300);
+    await wait(pause(300));
     if(!stage.isConnected)return;
 
     // 5. The closed bag travels from the centre to the real Cart icon.
     await play(bag,[
      {transform:"translate(-50%,-50%) translate(0px,0px) scale(1) rotate(0deg)",opacity:1},
      {transform:"translate(-50%,-50%) translate("+toCartX+"px,"+toCartY+"px) scale(.16) rotate(8deg)",opacity:.88}
-    ],{duration:700,easing:"cubic-bezier(.18,.76,.22,1)",fill:"forwards"});
+    ],{duration:duration(700),easing:"cubic-bezier(.18,.76,.22,1)",fill:"forwards"});
     cleanup();
    }catch(error){
     cleanup();
