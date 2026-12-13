@@ -229,3 +229,14 @@
 - Added regression checks for full-screen sizing, transcript typography, no text composer, and hidden redundant voice-call decoration.
 - No backend, API, database, product, order, stock, checkout, COD, bKash or Nagad logic was changed. No production records, product images or banner assets were deleted.
 - Physical Android/iPhone and desktop browser visual verification remain untested; automated tests and deployment state must be recorded after CI and Render deployment.
+
+
+## FORM 21 — Restore typed messaging alongside voice mode
+- Implementation branch: `fix/assistant-text-and-voice-composer`, based on production main commit `8094538fbfb139e11c4c473c8d223bf680525887`.
+- Restored a compact visible text input and Send control beneath the voice controls while retaining the full-screen transcript area.
+- Typed questions use the same existing assistant API, message history, response rendering and optional spoken-answer behavior as voice questions.
+- Focusing the text field temporarily pauses speech recognition so typed text is not confused with microphone input; submitting or leaving the field allows an active voice session to resume listening.
+- The voice launcher and microphone flow remain available; no backend/API/provider, database, orders, stock, payment, COD, bKash or Nagad logic was changed.
+- Bumped assistant asset and PWA cache versions to prevent the old voice-only UI from being reused.
+- Added tests for text submission, voice coexistence, microphone pause while typing and mobile input visibility.
+- Production data and images remain untouched. Physical-device testing remains outstanding until a real Android/iPhone is available.
