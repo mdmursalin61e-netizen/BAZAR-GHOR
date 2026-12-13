@@ -66,7 +66,7 @@ test("shared typography and desktop product hover feedback are explicitly styled
 test("premium cart packing animation moves to centre, packs product, closes and flies to cart",()=>{
  const home=read("index.html"),animation=read("assets/js/cart-bag-animation.js"),css=read("assets/css/cart-bag-animation-v2.css");
  assert.match(home,/cart-bag-animation-v2\.css/);
- assert.match(animation,/const centerX=window\.innerWidth\/2/);
+ assert.match(animation,/const viewport=window\.visualViewport/);\n assert.match(animation,/const centerX=viewLeft\+viewWidth\/2/);
  assert.match(animation,/bag\.classList\.add\("is-opening"\)/);
  assert.match(animation,/movingItem/);
  assert.match(animation,/bag\.classList\.add\("has-product"\)/);
