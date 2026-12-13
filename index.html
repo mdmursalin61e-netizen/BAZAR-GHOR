@@ -5,7 +5,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0F4C4A">
+<meta name="theme-color" content="#14532D">
 <meta name="description" content="বাজার ঘর (Bazar Ghor) — বাংলাদেশে দৈনন্দিন প্রয়োজনীয় পণ্য অনলাইনে খুঁজুন, তুলনা করুন এবং সুবিধাজনকভাবে অর্ডার করুন।">
 <title>বাজার ঘর (Bazar Ghor) | Online Shopping Bangladesh</title>
 
@@ -4627,9 +4627,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
 </head>
 
 <body>
-
-
-
+<a class="bgh-skip-link" href="#products">মূল কনটেন্টে যান</a>
 <div id="cartToast" class="cart-toast" role="status" aria-live="polite">
   <span class="cart-toast-icon">✓</span>
   <span id="cartToastText" class="cart-toast-text">পণ্যটি সফলভাবে কার্টে যোগ হয়েছে!</span>
@@ -4647,7 +4645,7 @@ body.bazar-image-lightbox-open{overflow:hidden}
     </a>
     <form class="market-search" id="searchForm" role="search">
       <span aria-hidden="true">⌕</span>
-      <input type="search" id="searchInput" placeholder="কি খুঁজছেন?" aria-label="পণ্য খুঁজুন" autocomplete="off" enterkeyhint="search" inputmode="search" autocapitalize="off" spellcheck="false">
+      <input type="search" id="searchInput" role="combobox" aria-autocomplete="list" aria-controls="searchSuggestions" aria-expanded="false" placeholder="কি খুঁজছেন?" aria-label="পণ্য খুঁজুন" autocomplete="off" enterkeyhint="search" inputmode="search" autocapitalize="off" spellcheck="false">
       <button type="submit" class="market-search-button">খুঁজুন</button>
       <button type="button" class="market-search-clear" id="clearSearchBtn" aria-label="Search মুছুন">×</button>
       <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="পণ্যের পরামর্শ" hidden></div>
@@ -4757,8 +4755,8 @@ body.bazar-image-lightbox-open{overflow:hidden}
       <div><h2><span>🛒</span> আমার কার্ট</h2><p>অর্ডার করার আগে পণ্যগুলো দেখে নিন</p></div>
     </div>
     <div class="cart-box market-cart-box">
-      <div id="cartItems"><p class="cart-empty">আপনার কার্ট খালি।</p></div>
-      <div class="cart-total" id="cartTotal">মোট: ৳0</div>
+      <div id="cartItems" aria-live="polite" aria-relevant="additions text removals" aria-atomic="false"><p class="cart-empty">আপনার কার্ট খালি।</p></div>
+      <div class="cart-total" id="cartTotal" aria-live="polite" aria-atomic="true">মোট: ৳0</div>
       <button type="button" class="big-btn market-checkout-button" id="cartCheckoutBtn">Checkout করুন</button>
     </div>
   </section>
@@ -5430,7 +5428,7 @@ function productCardHTML(p, priorityImage=false){
       <div class="product-img-wrap" data-view="${p.id}">
         ${pr.on?`<span class="discount-badge">-${pr.pct}%</span>`:""}
         ${mainImg?`<img src="${esc(mainImg)}" alt="${esc(p.name)}" width="320" height="320" sizes="(max-width: 760px) 50vw, 25vw" loading="${priorityImage?"eager":"lazy"}" fetchpriority="${priorityImage?"high":"low"}" decoding="async">`:`<div class="product-no-img">🛍️</div>`}
-        <span class="stock-badge ${out?"out":""}">${out?"Stock Out":"In Stock ("+st+")"}</span>
+        <span class="stock-badge ${out?"out":""}">${out?"স্টক শেষ":"স্টকে আছে ("+st+")"}</span>
       </div>
       <div class="product-info">
         <h3 data-view="${p.id}">${esc(p.name)}</h3>
@@ -5444,10 +5442,9 @@ ${pr.on ? `<div class="bazar-saving-line">আপনি ৳${money(pr.saved)} স
           <span class="product-rating-stars">${ratingStars}</span>
           ${ratingCount>0?`<strong>${ratingAverage.toFixed(1)}</strong><small>${ratingCount}টি রিভিউ</small>`:`<small>নতুন · এখনো রিভিউ নেই</small>`}
         </div>
-        <div class="old-price-row">${pr.on?`<span class="old-price">৳${money(pr.price)}</span><span class="save-text">Save ৳${money(pr.saved)}</span>`:""}</div>
         <div class="product-actions">
-          <button type="button" class="view-btn" data-view="${p.id}">বিস্তারিত</button>
-          <button type="button" class="add-btn" data-add="${p.id}" ${out?"disabled":""}>${out?"Stock Out":"কার্টে যোগ"}</button>
+          <button type="button" class="view-btn" data-view="${p.id}" aria-label="পণ্যের বিস্তারিত: ${esc(p.name)}">বিস্তারিত</button>
+          <button type="button" class="add-btn" data-add="${p.id}" aria-label="${out?"স্টকে নেই: ":"কার্টে যোগ করুন: "}${esc(p.name)}" ${out?"disabled":""}>${out?"স্টক শেষ":"কার্টে যোগ"}</button>
         </div>
       </div>
     </article>
@@ -7098,10 +7095,52 @@ async function loadSupport(){
   }
 }
 
-/* Product search autocomplete: suggestions use the existing public catalog only. */
+/* Product search autocomplete: accessible combobox powered by the existing public catalog. */
+let activeSearchSuggestion=-1;
+
 function hideSearchSuggestions(){
   const panel=$("searchSuggestions");
+  const input=$("searchInput");
   if(panel) panel.hidden=true;
+  if(input){
+    input.setAttribute("aria-expanded","false");
+    input.removeAttribute("aria-activedescendant");
+  }
+  activeSearchSuggestion=-1;
+}
+
+function setActiveSearchSuggestion(index){
+  const panel=$("searchSuggestions");
+  const input=$("searchInput");
+  if(!panel||!input)return;
+  const options=Array.from(panel.querySelectorAll("[data-search-product]"));
+  if(!options.length){
+    activeSearchSuggestion=-1;
+    input.removeAttribute("aria-activedescendant");
+    return;
+  }
+  activeSearchSuggestion=Math.max(0,Math.min(index,options.length-1));
+  options.forEach((option,optionIndex)=>{
+    const active=optionIndex===activeSearchSuggestion;
+    option.setAttribute("aria-selected",active?"true":"false");
+    option.classList.toggle("is-active",active);
+  });
+  const active=options[activeSearchSuggestion];
+  if(active){
+    input.setAttribute("aria-activedescendant",active.id);
+    active.scrollIntoView({block:"nearest"});
+  }
+}
+
+function selectSearchSuggestion(button){
+  if(!button)return;
+  const product=findProduct(button.dataset.searchProduct);
+  hideSearchSuggestions();
+  if(product){
+    searchInput.value=product.name||"";
+    renderProducts();
+    openProductModal(product.id);
+  }
 }
 
 function renderSearchSuggestions(){
@@ -7126,9 +7165,13 @@ function renderSearchSuggestions(){
     })
     .slice(0,7);
 
+  activeSearchSuggestion=-1;
+  input.removeAttribute("aria-activedescendant");
+
   if(!matches.length){
-    panel.innerHTML='<div class="search-suggestion-empty">কোনো মিল পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
+    panel.innerHTML='<div class="search-suggestion-empty" role="status">কোনো মিল পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</div>';
     panel.hidden=false;
+    input.setAttribute("aria-expanded","true");
     return;
   }
 
@@ -7138,10 +7181,10 @@ function renderSearchSuggestions(){
     const price=pricing(product);
     const title=esc(product.name||"পণ্য");
     const imageHtml=image
-      ?'<img src="'+esc(image)+'" alt="" loading="lazy">'
+      ?'<img src="'+esc(image)+'" alt="" loading="lazy" decoding="async">'
       :'<span class="search-suggestion-placeholder" aria-hidden="true">🛍️</span>';
 
-    return '<button type="button" class="search-suggestion" role="option" aria-label="'+title+' — ৳'+money(price.final)+'" data-search-product="'+id+'">'+
+    return '<button type="button" id="bghSearchSuggestion-'+id+'" class="search-suggestion" role="option" aria-selected="false" tabindex="-1" aria-label="'+title+' — ৳'+money(price.final)+'" data-search-product="'+id+'">'+
       imageHtml+
       '<span class="search-suggestion-copy"><strong>'+title+'</strong><small>'+esc(product.category||"পণ্য")+'</small></span>'+
       '<span class="search-suggestion-price">৳'+money(price.final)+'</span>'+
@@ -7149,6 +7192,7 @@ function renderSearchSuggestions(){
   }).join("");
 
   panel.hidden=false;
+  input.setAttribute("aria-expanded","true");
 }
 
 /* Events */
@@ -7257,22 +7301,33 @@ $("searchSuggestions").addEventListener("mousedown",event=>{
 
 $("searchSuggestions").addEventListener("click",event=>{
   const button=event.target.closest("[data-search-product]");
-  if(!button)return;
-  const product=findProduct(button.dataset.searchProduct);
-  hideSearchSuggestions();
-  if(product){
-    searchInput.value=product.name||"";
-    openProductModal(product.id);
-  }
+  if(button)selectSearchSuggestion(button);
 });
 
 searchInput.addEventListener("keydown",event=>{
+  const panel=$("searchSuggestions");
+  const options=panel?panel.querySelectorAll("[data-search-product]"):[];
   if(event.key==="Escape"){
-    hideSearchSuggestions();
+    if(panel&&!panel.hidden){
+      event.preventDefault();
+      hideSearchSuggestions();
+    }
+    return;
   }
-  if(event.key==="ArrowDown"){
-    const first=$("searchSuggestions").querySelector("[data-search-product]");
-    if(first){event.preventDefault();first.focus();}
+  if((event.key==="ArrowDown"||event.key==="ArrowUp")&&panel&&!panel.hidden&&options.length){
+    event.preventDefault();
+    const next=event.key==="ArrowDown"
+      ?(activeSearchSuggestion<0?0:(activeSearchSuggestion+1)%options.length)
+      :(activeSearchSuggestion<0?options.length-1:(activeSearchSuggestion-1+options.length)%options.length);
+    setActiveSearchSuggestion(next);
+    return;
+  }
+  if(event.key==="Enter"&&activeSearchSuggestion>=0&&panel&&!panel.hidden){
+    const active=panel.querySelectorAll("[data-search-product]")[activeSearchSuggestion];
+    if(active){
+      event.preventDefault();
+      selectSearchSuggestion(active);
+    }
   }
 });
 
