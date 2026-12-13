@@ -81,6 +81,10 @@ test("production smoke suite verifies public pages, feeds, sitemap and Admin gua
   });
   assert.equal(result.ok, true);
   assert.ok(result.checks.includes("liveness /healthz"));
+  assert.ok(result.checks.includes("professional grocery theme asset"));
+  assert.ok(result.checks.includes("branded bag packing assets"));
+  assert.ok(result.checks.includes("PWA grocery brand colors"));
+  assert.ok(result.checks.includes("customer category page theme injection"));
   assert.ok(result.checks.includes("Google product XML feed"));
   assert.ok(result.checks.some(name => name.includes("Admin guard")));
   assert.ok(result.checks.some(name => name.includes("sample public product page")));
