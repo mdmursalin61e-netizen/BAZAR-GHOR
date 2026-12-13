@@ -33,7 +33,7 @@ test("FORM 15 preserves the latest text plus voice assistant and synchronizes it
  const html=read("index.html"),worker=read("service-worker.js"),widget=read("assets/js/assistant-widget.js");
  assert.match(html,/assistant-loader\.js\?v=20261213-text-and-voice-chat-3/);assert.match(widget,/bghAssistantTextInput/);assert.match(widget,/bghAssistantTextSend/);
  const server=read("backend/server.js");assert.match(server,/assistant-loader\.js\?v=20261213-text-and-voice-chat-3/);
- assert.match(worker,/bazar-ghor-pwa-v88-form22-compact-nav/);assert.match(worker,/assistant-widget\.js\?v=20261213-text-and-voice-chat-3/);
+ assert.match(worker,/bazar-ghor-pwa-v89-form24-grocery/);assert.match(worker,/assistant-widget\.js\?v=20261213-text-and-voice-chat-3/);
 });
 
 
@@ -56,7 +56,7 @@ test("FORM 22 mobile navigation keeps all five destinations in one compact row",
  assert.ok(css.includes("white-space:nowrap!important"));
  assert.ok(css.includes("font-size:clamp(8px,2.5vw,10px)!important"));
  assert.ok(css.includes("padding-bottom:calc(66px + env(safe-area-inset-bottom))!important"));
- assert.ok(worker.includes("bazar-ghor-pwa-v88-form22-compact-nav"));
+ assert.ok(worker.includes("bazar-ghor-pwa-v89-form24-grocery"));
  assert.ok(worker.includes("responsive-nav.css?v=20261213-form22-compact-nav-1"));
  assert.ok(server.includes("responsive-nav.css?v=20261213-form22-compact-nav-1"));
  assert.ok(server.includes("responsive-primary-nav.js?v=20261213-form22-compact-nav-1"));
