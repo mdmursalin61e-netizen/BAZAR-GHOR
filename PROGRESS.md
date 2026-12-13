@@ -203,3 +203,17 @@
 - Updated regression coverage for Bangla greetings, single-button voice calls, phrase finalization, device voice fallback and PWA cache version. No cart, checkout, order, COD, bKash, Nagad, product image or database data logic was changed.
 - **Provider limitation remains:** production has no approved AI model or Azure Speech credentials. Unscripted general knowledge conversations and premium neural female TTS cannot become functional through frontend changes alone. No provider secret was added or requested.
 - **Validation boundary:** GitHub Actions verifies syntax, regression/security tests and build validation; it does not verify microphone permission, actual spoken audio, voice gender, or device compatibility. Android/iPhone physical-device testing remains outstanding.
+
+
+## FORM 19 — Voice-first assistant, larger mobile transcript and BAZAR GHOR identity (2026-12-13)
+- Branch: `fix/assistant-voice-first-large-chat-mobile` (based on current production `main` commit `d703044177e70ac60f58f9d4e859f03d75f03ff1`).
+- Replaced the public assistant panel identity with **বাজার ঘর / BAZAR GHOR**; removed the old Alexa name from public greetings, conversational replies, AI persona instructions, voice status labels, floating button labels and Admin voice heading.
+- Removed the bottom text composer from the assistant panel. Voice transcripts now appear directly as message bubbles in the conversation history. Order lookup and human-support forms remain available when those specific features are invoked.
+- Removed the top privacy/prompt banners from the visible conversation area. The privacy notice is retained as a compact footer note rather than removed.
+- Enlarged the conversation panel and transcript, especially on phones. The live panel now uses nearly the full mobile viewport with safe-area spacing; the message area flexes to fill available height.
+- The floating assistant launcher now starts the voice conversation on the user's deliberate tap, allowing the browser to request microphone permission and prime its speech output in the same user interaction. Voice does not start on page load.
+- Improved mobile speech output: the speech engine is primed at call start; normal voice transcription no longer cancels the warm-up queue when there is no active spoken reply; reply voice selection uses the browser's already-loaded voice list synchronously instead of waiting after the network response; a playback-start watchdog reports when automatic speech did not start; each answer retains a clear “আবার শুনুন / Listen again” control as a user-tap fallback.
+- Updated assistant loader, injected script, homepage loader and PWA app-shell cache to `20261213-voice-first-chat-1` / `bazar-ghor-pwa-v83-voice-first-chat`.
+- No checkout, order, stock, payment, COD, bKash/Nagad, customer records, product images or database migration logic was changed. No API secrets or paid provider credentials were added.
+- **Not yet verified:** actual Android/iPhone microphone permission and spoken playback, desktop/mobile visual screenshots, and live end-to-end customer account flows. Browser speech availability depends on the device/browser and microphone permission; the UI reports unsupported/blocked cases rather than claiming voice is available.
+- Next acceptance step: require all GitHub Actions workflows to pass on the latest branch head, then perform the available live smoke checks before release. Do not claim a physical-phone audio test without an actual phone test.
