@@ -1673,7 +1673,7 @@ function injectBazarGhorCustomerNavigation(html) {
         if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + scriptTag + '\n' + html.slice(bodyIndex);
     }
     if (!html.includes("/assets/js/assistant-loader.js")) {
-        const loader = '<script src="/assets/js/assistant-loader.js?v=20261213-voice-first-chat-1" defer></script>';
+        const loader = '<script src="/assets/js/assistant-loader.js?v=20261213-text-and-voice-chat-3" defer></script>';
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
         if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + loader + '\n' + html.slice(bodyIndex);
     }
