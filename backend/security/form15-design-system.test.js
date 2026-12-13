@@ -25,7 +25,7 @@ test("FORM 15 motion guard has no scroll listeners or animation frame loops",()=
  assert.doesNotMatch(js,/requestAnimationFrame|addEventListener\(["']scroll|setInterval/);
 });
 test("FORM 15 design guide is protected by the server Admin page guard and shown only to Super Admin",()=>{
- const server=read("backend/server.js"),dashboard=read("pages/dashboard.html"),workspace=read("assets/js/admin-dashboard-workspace.js"),permissions=require("../permissions");
+ const server=read("backend/server.js"),dashboard=read("pages/dashboard.html"),workspace=read("assets/js/admin-dashboard-workspace.js"),permissions=require("./permissions");
  assert.match(server,/"design-system\.html"/);assert.match(server,/async function requireAdminPage/);assert.match(dashboard,/design-system\.html/);assert.match(workspace,/design-system/);
  assert.equal(permissions.canAccessAdminPage("admin","design-system.html"),true);assert.equal(permissions.canAccessAdminPage("manager","design-system.html"),false);
 });
