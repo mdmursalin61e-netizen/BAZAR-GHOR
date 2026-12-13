@@ -61,5 +61,5 @@ test("FORM 25 versioned design asset and PWA shell cache are aligned",()=>{
  assert.match(html,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
  assert.match(server,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
  assert.match(sw,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
- assert.match(sw,/bazar-ghor-pwa-v90-form25-a11y-search/);
+ assert.match(sw,/bazar-ghor-pwa-v91-form26-mobile-cart/);
 });
