@@ -32,7 +32,7 @@ test("storefront uses one five-item navigation DOM with a 768px responsive switc
     const html = read("index.html");
     const css = read("assets/css/responsive-nav.css");
     const script = read("assets/js/responsive-primary-nav.js");
-    const nav = html.match(/<nav id="bghPrimaryNav"[\\s\\S]*?<\\/nav>/);
+    const nav = html.match(/<nav id="bghPrimaryNav"[\s\S]*?<\/nav>/);
     assert.ok(nav, "homepage has one primary navigation");
     assert.equal((html.match(/id="bghPrimaryNav"/g) || []).length, 1);
     for (const key of ["home", "categories", "cart", "notifications", "account"]) {
@@ -40,13 +40,13 @@ test("storefront uses one five-item navigation DOM with a 768px responsive switc
     }
     assert.ok(css.includes("grid-template-columns:repeat(5,minmax(0,1fr))"));
     assert.match(css, /max-width:768px/);
-    assert.match(css, /min-height:calc\\(66px \\+ env\\(safe-area-inset-bottom\\)\\)/);
+    assert.match(css, /min-height:calc\(66px \+ env\(safe-area-inset-bottom\)\)/);
     assert.match(script, /createElementNS/);
     assert.match(script, /categories/);
-    assert.match(script, /\\/api\\/customer\\/notifications\\/unread-count/);
+    assert.match(script, /\/api\/customer\/notifications\/unread-count/);
     assert.match(script, /aria-current/);
     assert.match(script, /bazarGhorCart/);
-    assert.match(html, /accountButton\\)accountButton\\.addEventListener/);
+    assert.match(html, /accountButton\)accountButton\.addEventListener/);
     assert.doesNotMatch(html, /id="mobileAccountBtn"/);
 });
 
@@ -82,14 +82,14 @@ test("homepage motion is observer-based and disabled for reduced or constrained 
     const html = read("index.html");
     const engine = read("assets/js/universal-3d-experience.js");
     const motion = read("assets/js/futuristic-motion-system.js");
-    assert.doesNotMatch(html, /threejs-hero-scene\\.js|immersive-product-story\\.js|3d-product-zones\\.js/);
-    assert.match(html, /futuristic-motion-system\\.js\\?v=20261213-form15-motion-1/);
-    assert.match(html, /futuristic-motion-system\\.css\\?v=20261213-form15-motion-1/);
-    assert.match(html, /form15-performance-polish\\.css/);
-    assert.doesNotMatch(engine, /WebGLRenderer|requestAnimationFrame|createShader|addStage\\(\\)|function tilt\\(/);
-    assert.match(engine, /function addLanguageToggle\\(/);
+    assert.doesNotMatch(html, /threejs-hero-scene\.js|immersive-product-story\.js|3d-product-zones\.js/);
+    assert.match(html, /futuristic-motion-system\.js\?v=20261213-form15-motion-1/);
+    assert.match(html, /futuristic-motion-system\.css\?v=20261213-form15-motion-1/);
+    assert.match(html, /form15-performance-polish\.css/);
+    assert.doesNotMatch(engine, /WebGLRenderer|requestAnimationFrame|createShader|addStage\(\)|function tilt\(/);
+    assert.match(engine, /function addLanguageToggle\(/);
     for (const token of ["deviceMemory","hardwareConcurrency","saveData","effectiveType","prefers-reduced-motion","IntersectionObserver"]) assert.ok(motion.includes(token));
-    assert.doesNotMatch(motion, /requestAnimationFrame|addEventListener\\(["']scroll|setInterval/);
+    assert.doesNotMatch(motion, /requestAnimationFrame|addEventListener\(["']scroll|setInterval/);
 });
 
 test("product catalogue stays paginated with skeleton and retry", () => {
@@ -117,7 +117,8 @@ test("PWA refreshes the clean-home app shell and removes stale motion assets", (
     assert.match(worker, /bazar-ghor-pwa-v86-form15-visual-design/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
     assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
-    assert.match(worker, /form15-performance-polish\\.css/);\n    assert.match(worker, /futuristic-motion-system\\.js/);
+    assert.match(worker, /form15-performance-polish\.css/);
+    assert.match(worker, /futuristic-motion-system\.js/);
     assert.match(worker, /\/pages\/forgot-password/);
     assert.match(worker, /\/pages\/password-reset/);
 });
