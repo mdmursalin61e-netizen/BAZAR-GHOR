@@ -15,7 +15,7 @@ The source color census in `scripts/check-color-contrast.js` walks application s
 | Placeholder | `#9CA3AF / #FFFFFF` | 2.54:1 FAIL | `#6B7280 / #FFFFFF` | 4.83:1 PASS |
 | Primary CTA | `#FFFFFF / #F36F21` | 2.95:1 FAIL | `#FFFFFF / #B83B17` | 5.71:1 PASS |
 | Price | `#E85F1B / #FFFFFF` | 3.45:1 FAIL | `#9C3414 / #FFFFFF` | 7.20:1 PASS |
-| Warning badge | `#9A6B00 / #FFF4D9` | 4.29:1 FAIL | `#713F12 / #FEF3C7` | 7.1:1 PASS |
+| Warning badge | `#9A6B00 / #FFF4D9` | 4.29:1 FAIL | `#713F12 / #FEF3C7` | 7.79:1 PASS |
 | Body copy | — | — | `#374151 / #F8FAFC` | 9.85:1 PASS |
 | Heading | — | — | `#111827 / #FFFFFF` | 17.74:1 PASS |
 | Focus ring | — | — | `#0F4C4A / #FFFFFF` | 9.75:1 PASS |
@@ -53,6 +53,6 @@ Banner Editor currently uploads image files and does not provide separate overla
 - No database migration, production data, product/order/customer records, uploaded images, payment settings or COD/bKash/Nagad handlers changed.
 
 ## Deploy and rollback
-Merge PR #77 only after all GitHub Actions checks pass. Render is expected to auto-deploy the configured `main` branch; verify the deploy reports `live` and smoke-test the storefront and Admin Color Health route afterwards.
+PR #77 was merged after all GitHub Actions workflows passed. Render confirmed the exact merge commit `f6d074f78ad015e04b4bafe4bd9b30bda7ff5993` deployed as `dep-dcf7ehuk1f9s73ahvt30`, status `live`, on 2026-12-13 at 10:46:54 UTC. The Render service remains configured to deploy commits from `main`. A manual public-browser smoke test and Admin login check still need to be completed on a real browser/device.
 
-Rollback: revert the Form 16 commit / PR #77 merge commit, or redeploy the previous stable main commit `4c2f779f41102e5c948e674386ac4900d24cbce4`. No schema migration or persistent-store write path is part of this patch; clear the local preview using browser site data if required.
+Rollback: revert merge commit `f6d074f78ad015e04b4bafe4bd9b30bda7ff5993`, or redeploy the previous known-good Render deploy `dep-dcf5fq7lk1mc73aaid8g` (commit `4c2f779f41102e5c948e674386ac4900d24cbce4`). A Dashboard rollback may disable auto-deploy; inspect and deliberately re-enable it after the issue is resolved. No schema migration or persistent-store write path is part of this patch; clear the local preview using browser site data if required.

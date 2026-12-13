@@ -243,15 +243,15 @@
 
 
 ## FORM 15 — Advanced Visual Design (2026-12-13)
-- Working branch: `feat/form15-advanced-visual-design`, based on the current production `main` at FORM 21. This is a code-only draft; not merged or deployed.
+- Working branch: `feat/form15-advanced-visual-design`, based on the current production `main` at FORM 21. Merged with PR #77 into `main` on 2026-12-13; Render production deployment is recorded in the Form 16 addendum below.
 - Added the FORM 13 accessible brand token layer and removed remote Google Fonts references from the homepage and shared design system. Font fallbacks are used; self-hosted WOFF2 binaries, subsetting and preload remain NOT DONE.
 - Added a five-item responsive mobile navigation (Home, Categories, Cart, Notifications, Account) with inline SVG icons. Preserved the existing cart/account IDs and data-backed cart/unread badges; the existing assistant markup and latest text+voice asset version remain unchanged.
 - Added an admin-only design reference page backed by the existing server-side Admin page guard; only the existing Super Admin role receives the sidebar link. No customer, seller, staff, checkout, order, stock, image or payment data changed.
 - Added a capability-aware motion controller, shared style tokens and lightweight presentation override. Existing API, database, cart, order, COD/bKash/Nagad, product image upload and assistant provider logic are not changed by the visual layer.
-- Automated checks will cover design tokens, five-item navigation, latest assistant/PWA cache alignment and Admin-only design guide registration.
+- Automated checks passed for design tokens, five-item navigation, latest assistant/PWA cache alignment and Admin-only design guide registration.
 - NOT TESTED: live browser screenshots, Chrome/Safari, 360/390/412/768/1024/1366/1920 viewport sweep, real Android/iPhone, Lighthouse mobile 90+, LCP/INP/CLS, throttled-device speed, keyboard/screen-reader visual pass, all page-by-page styling, WCAG audit for every legacy component.
-- NOT DONE: Admin design editor/theme presets and safe contrast preview/revert; scheduled/seasonal theme switching; complete page-by-page redesign; image crop/compression/AVIF/WebP/srcset processing (original uploads preserved); self-hosted WOFF2 assets; full category/product/cart/checkout/tracking/seller/Admin before/after screenshots; automatic invoice/email/404/offline logo coverage.
-- No production deploy, DB migration, secrets, environment variables or external paid services were added.
+- NOT DONE: Persistent admin theme publishing/revert and scheduled/seasonal theme switching (Color Health preview is browser-local only); complete page-by-page redesign; image crop/compression/AVIF/WebP/srcset processing (original uploads preserved); self-hosted WOFF2 assets; full category/product/cart/checkout/tracking/seller/Admin before/after screenshots; automatic invoice/email/404/offline logo coverage.
+- No DB migration, secrets, environment variables or external paid services were added; PR #77 was merged and deployed to Render (see addendum).
 
 ### FORM 15 final branch verification addendum — 2026-12-13
 - Final verified source head before this documentation-only addendum: `6702091493f667448246ba5601f2c404c1addaaa`.
@@ -261,13 +261,13 @@
 - Automated Node test suite: 109 passed, 0 failed. `npm ci` reported 0 vulnerabilities.
 - Static project validation passed. Build-time source budgets passed: homepage HTML 244.2 KB / 260 KB; critical CSS 128.0 KB / 140 KB; initial JavaScript 92.7 KB / 110 KB; combined gzip payload 106.5 KB / 180 KB.
 - These are CI source-size/build measurements, **not** Lighthouse or Core Web Vitals measurements.
-- PR #77 remains Draft and unmerged; Render auto-deploys from `main`, so production has not been deployed from FORM 15.
+- PR #77 was subsequently merged (merge commit `f6d074f78ad015e04b4bafe4bd9b30bda7ff5993`) and deployed to Render as deploy `dep-dcf7ehuk1f9s73ahvt30` (`live`, 2026-12-13 10:46:54 UTC).
 - Chrome/Safari screenshots, 360/390/412/768/1024/1366/1920 viewport sweep, real-device tests, screen-reader checks, full WCAG audit, throttled-device performance and Lighthouse remain NOT TESTED.
 - The final assistant fallback version for customer pages was aligned with the existing FORM 21 text+voice asset version. No production data, uploaded images, payment/order behavior, environment variables or database migrations changed.
 
 
 ## FORM 16 — Advanced Color System, Grading and Readability (2026-12-13)
-- Working branch / PR: `feat/form15-advanced-visual-design` / PR #77 (ready for review; not yet merged).
+- Merged PR #77: `feat/form15-advanced-visual-design` → `main`; merge commit `f6d074f78ad015e04b4bafe4bd9b30bda7ff5993`.
 - Added a semantic color stylesheet and JSON foreground/background registry with normal-text AA pairs, focus/UI checks, brand/action gradient stops, status badges and nine order status pairs.
 - Added `scripts/check-color-contrast.js`; `npm run contrast` invokes it and `npm run build` runs it before the existing static validator and source budget. The checker compares every registered pair with its CSS token value, checks all registered gradient stops and seasonal preview pairs, blocks raw hex colors in Form 16 component rules, and reports a repository source color census.
 - Added Super Admin-only `/pages/color-health.html` through the existing server-side Admin page guard. It shows registered ratios and an interactive local preview with nearest passing text-token suggestions. Its Save action stores a browser-local draft only; no global theme publish API exists in this change.
@@ -275,4 +275,12 @@
 - Updated shared color references, PWA cache version to v87 and the Bangla brand guide. No database migration, product/order/customer data, uploaded image, payment settings or COD/bKash/Nagad handler changed.
 - Source census and registered-pair checks do not fully resolve every inherited legacy CSS cascade. Full browser-computed contrast across all pages, banner pixels, email/print and dynamic widgets remains NOT TESTED.
 - Full screenshots at 360/390/768/1366/1920, grayscale/color-blind simulations, physical Android/iPhone, screen-reader and Lighthouse/mobile performance checks remain NOT TESTED pending real browser/device results.
-- CI PASS on commit `5a7c9aa2a0f2572a6781fec218aa410051bfe5ff`: BAZAR GHOR CI, BAZAR GHOR Futuristic CI and Validate BAZAR GHOR all passed; 115/115 automated tests passed; contrast registry 35/35, gradient stops 7/7 and seasonal preview pairs 15/15 passed; build validation and source performance budgets passed. Render production deploy and real-browser visual QA remain pending.
+- CI PASS on commit `5a7c9aa2a0f2572a6781fec218aa410051bfe5ff`: BAZAR GHOR CI, BAZAR GHOR Futuristic CI and Validate BAZAR GHOR all passed; 115/115 automated tests passed; contrast registry 35/35, gradient stops 7/7 and seasonal preview pairs 15/15 passed; build validation and source performance budgets passed. Render deployment `dep-dcf7ehuk1f9s73ahvt30` is LIVE on merge commit `f6d074f78ad015e04b4bafe4bd9b30bda7ff5993` (2026-12-13 10:46:54 UTC). Full real-browser and device visual QA remain NOT TESTED.
+
+
+### FORM 15 + 16 production deployment — 2026-12-13
+- PR #77 merged successfully to `main` at `f6d074f78ad015e04b4bafe4bd9b30bda7ff5993`.
+- Render service `BAZAR-GHOR` auto-deployed that exact commit: deploy `dep-dcf7ehuk1f9s73ahvt30`, status `live`, finished `2026-12-13T10:46:54Z`.
+- Previous live deploy on `4c2f779f41102e5c948e674386ac4900d24cbce4` was deactivated by the successful rollout. No Render environment or health-check settings were changed.
+- The deployment platform reports `live`; public-page manual browser verification and requested screenshots/device checks are still NOT TESTED in this environment.
+- Remaining open prior work: PR #72 Form 12 launch-readiness remains Draft and unmergeable / owner-dependent (custom domain, provider accounts and credentials, legal/policy review, external merchant/courier/SMS/storage/backup setup). PR #73 Form 13 is an older overlapping Draft superseded by the Form 15/16 implementation in PR #77; it was not merged separately.
