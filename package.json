@@ -10,7 +10,7 @@
     "db:setup": "node backend/setup-database.js",
     "check": "node scripts/check-color-contrast.js && node scripts/validate-project.js",
     "build": "npm run check && npm run budget",
-    "test": "node --test backend/security/foundation.test.js backend/security/mobile-performance.test.js backend/security/form9-design-system.test.js backend/security/storefront-interaction-polish.test.js backend/security/assistant.test.js backend/security/form15-design-system.test.js backend/security/form16-color-health.test.js backend/security/form12-launch-readiness.test.js backend/security/production-smoke.test.js backend/security/form24-professional-grocery-refresh.test.js",
+    "test": "node --test backend/security/foundation.test.js backend/security/mobile-performance.test.js backend/security/form9-design-system.test.js backend/security/storefront-interaction-polish.test.js backend/security/assistant.test.js backend/security/form15-design-system.test.js backend/security/form16-color-health.test.js backend/security/form12-launch-readiness.test.js backend/security/production-smoke.test.js backend/security/form24-professional-grocery-refresh.test.js backend/security/form25-accessibility-search-polish.test.js",
     "budget": "node scripts/performance-budget.js",
     "contrast": "node scripts/check-color-contrast.js",
     "smoke:production": "node scripts/production-smoke.js"
