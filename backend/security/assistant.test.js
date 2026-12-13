@@ -647,7 +647,7 @@ test("assistant supports typed questions alongside tap-to-start live voice conve
     assert.match(widget, /8500/);
     assert.match(widget, /আবার শুনুন/);
     assert.match(css, /width:min\(1500px/);
-    assert.match(css, /\.bgh-asst-input-row\\s*\\{\\s*display:flex!important/);
+    assert.match(css, /\.bgh-asst-input-row\s*\{\s*display:flex!important/);
     assert.match(css, /\.bgh-asst-privacy/);
     assert.doesNotMatch(widget, /\bAlexa\b/i);
     assert.doesNotMatch(route, /\bAlexa\b/i);
