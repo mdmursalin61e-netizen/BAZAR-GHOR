@@ -240,3 +240,15 @@
 - Bumped assistant asset and PWA cache versions to prevent the old voice-only UI from being reused.
 - Added tests for text submission, voice coexistence, microphone pause while typing and mobile input visibility.
 - Production data and images remain untouched. Physical-device testing remains outstanding until a real Android/iPhone is available.
+
+
+## FORM 15 — Advanced Visual Design (2026-12-13)
+- Working branch: `feat/form15-advanced-visual-design`, based on the current production `main` at FORM 21. This is a code-only draft; not merged or deployed.
+- Added the FORM 13 accessible brand token layer and removed remote Google Fonts references from the homepage and shared design system. Font fallbacks are used; self-hosted WOFF2 binaries, subsetting and preload remain NOT DONE.
+- Added a five-item responsive mobile navigation (Home, Categories, Cart, Notifications, Account) with inline SVG icons. Preserved the existing cart/account IDs and data-backed cart/unread badges; the existing assistant markup and latest text+voice asset version remain unchanged.
+- Added an admin-only design reference page backed by the existing server-side Admin page guard; only the existing Super Admin role receives the sidebar link. No customer, seller, staff, checkout, order, stock, image or payment data changed.
+- Added a capability-aware motion controller, shared style tokens and lightweight presentation override. Existing API, database, cart, order, COD/bKash/Nagad, product image upload and assistant provider logic are not changed by the visual layer.
+- Automated checks will cover design tokens, five-item navigation, latest assistant/PWA cache alignment and Admin-only design guide registration.
+- NOT TESTED: live browser screenshots, Chrome/Safari, 360/390/412/768/1024/1366/1920 viewport sweep, real Android/iPhone, Lighthouse mobile 90+, LCP/INP/CLS, throttled-device speed, keyboard/screen-reader visual pass, all page-by-page styling, WCAG audit for every legacy component.
+- NOT DONE: Admin design editor/theme presets and safe contrast preview/revert; scheduled/seasonal theme switching; complete page-by-page redesign; image crop/compression/AVIF/WebP/srcset processing (original uploads preserved); self-hosted WOFF2 assets; full category/product/cart/checkout/tracking/seller/Admin before/after screenshots; automatic invoice/email/404/offline logo coverage.
+- No production deploy, DB migration, secrets, environment variables or external paid services were added.
