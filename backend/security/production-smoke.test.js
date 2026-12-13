@@ -14,7 +14,27 @@ function startFixture() {
     }
     if (req.url === "/") {
       res.writeHead(200, { ...headers, "content-type": "text/html" });
-      return res.end("<html><title>BAZAR GHOR</title><h1>বাজার ঘর</h1></html>");
+      return res.end('<html><title>BAZAR GHOR</title><h1>বাজার ঘর</h1><link rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1"><link rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form24-grocery-1"><script src="/assets/js/cart-bag-animation.js?v=20261213-form24-grocery-1"></script><input role="combobox"><a class="bgh-skip-link" href="#products">মূল কনটেন্টে যান</a></html>');
+    }
+    if (req.url.startsWith("/assets/css/bgh-professional-grocery-refresh.css")) {
+      res.writeHead(200, { ...headers, "content-type": "text/css" });
+      return res.end("--bgh-grocery-forest:#14532D;");
+    }
+    if (req.url.startsWith("/assets/css/cart-bag-animation-v2.css")) {
+      res.writeHead(200, { ...headers, "content-type": "text/css" });
+      return res.end(".bgh-pack-stage{display:block}.bgh-pack-bag.is-opening{opacity:1}");
+    }
+    if (req.url.startsWith("/assets/js/cart-bag-animation.js")) {
+      res.writeHead(200, { ...headers, "content-type": "application/javascript" });
+      return res.end("window.bazarShowPackingAnimation=function(){};");
+    }
+    if (req.url === "/manifest.webmanifest") {
+      res.writeHead(200, { ...headers, "content-type": "application/manifest+json" });
+      return res.end(JSON.stringify({ theme_color: "#14532D", background_color: "#F5F8F5" }));
+    }
+    if (req.url === "/pages/store-categories.html") {
+      res.writeHead(200, { ...headers, "content-type": "text/html" });
+      return res.end('<html><head><meta name="theme-color" content="#14532D"><link rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1"></head><body>Categories</body></html>');
     }
     if (req.url === "/robots.txt") {
       res.writeHead(200, { ...headers, "content-type": "text/plain" });
