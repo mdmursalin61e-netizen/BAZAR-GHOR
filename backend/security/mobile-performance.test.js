@@ -110,10 +110,21 @@ test("home product and flash sale categories remain connected to real catalog da
 
 test("PWA refreshes the clean-home app shell and removes stale motion assets", () => {
     const worker = read("service-worker.js");
-    assert.match(worker, /bazar-ghor-pwa-v84-fullscreen-voice-chat/);
+    assert.match(worker, /bazar-ghor-pwa-v85-text-and-voice-chat/);
     assert.match(worker, /storefront-clean-home\.css\?v=20261211-clean-home-1/);
     assert.match(worker, /universal-3d-experience\.js\?v=20261211-language-only-1/);
     assert.doesNotMatch(worker, /20261208-mobile-3d-fast-1|futuristic-motion-system/);
     assert.match(worker, /\/pages\/forgot-password/);
     assert.match(worker, /\/pages\/password-reset/);
+});
+
+
+test("mobile voice assistant keeps the text question field visible and touch friendly", () => {
+    const widget = read("assets/js/assistant-widget.js");
+    const css = read("assets/css/assistant-widget.css");
+    assert.match(widget, /id="bghAssistantTextInput"/);
+    assert.match(widget, /id="bghAssistantTextSend"/);
+    assert.match(css, /\.bgh-asst-input-row\{display:flex!important/);
+    assert.match(css, /min-height:40px/);
+    assert.match(css, /max-width:700px/);
 });
