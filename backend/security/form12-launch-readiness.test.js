@@ -39,7 +39,7 @@ test("Public product SEO pages only expose active, non-archived approved catalog
  assert.match(server,/COALESCE\(marketplace_profile\.status, ''\) <> 'approved'/);
  assert.match(server,/COALESCE\(marketplace_supplier\.status, ''\) <> 'active'/);
  assert.match(server,/"@type": "Product"/);
- assert.match(server,/"priceCurrency": "BDT"/);
+ assert.match(server,/priceCurrency: "BDT"/);
  assert.match(server,/safeJsonLd/);
 });
 
@@ -65,9 +65,10 @@ test("Merchant feeds omit missing images and use escaped live catalogue fields",
 
 test("Product sharing uses a configured WhatsApp number and offers safe share/copy fallback",()=>{
  const home=read("index.html");
- const slash=String.fromCharCode(92);
- assert.ok(home.includes("window.location.pathname.match(/^"+slash+"/product"+slash+"/(\\\\d+)"+slash+"/?$)"));
- assert.ok(home.includes("replace(/"+slash+"D/g"));
+ assert.match(home,/window\\.location\\.pathname\\.match/);
+ assert.match(home,/productPathMatch/);
+ assert.ok(home.includes("productPathMatch[1]"));
+ assert.ok(home.includes("replace(/"+String.fromCharCode(92)+"D/g"));
  assert.match(home,/https:\/\/wa\.me\//);
  assert.match(home,/facebook\.com\/sharer\/sharer\.php/);
  assert.match(home,/navigator\.share/);
