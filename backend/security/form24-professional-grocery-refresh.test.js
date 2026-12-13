@@ -14,8 +14,8 @@ test("FORM 24 grocery palette keeps primary and action text readable",()=>{
 });
 test("FORM 24 customer design stylesheet is linked on homepage and injected after legacy styles",()=>{
  const html=read("index.html"),server=read("backend/server.js"),css=read("assets/css/bgh-professional-grocery-refresh.css");
- assert.match(html,/bgh-professional-grocery-refresh\.css\?v=20261213-form24-grocery-1/);
- assert.match(server,/bgh-professional-grocery-refresh\.css\?v=20261213-form24-grocery-1/);
+ assert.match(html,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
+ assert.match(server,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
  assert.match(server,/customerStyleLinks/);
  assert.match(css,/--bgh-grocery-forest:#14532D/);
  assert.match(css,/\.market-section-heading/);
@@ -53,8 +53,8 @@ test("FORM 24 only runs packing motion after a valid cart update and leaves Buy 
 });
 test("FORM 24 PWA cache includes the current grocery palette and bag assets",()=>{
  const sw=read("service-worker.js"),pkg=read("package.json");
- assert.match(sw,/bazar-ghor-pwa-v89-form24-grocery/);
- assert.match(sw,/bgh-professional-grocery-refresh\.css\?v=20261213-form24-grocery-1/);
+ assert.match(sw,/bazar-ghor-pwa-v90-form25-a11y-search/);
+ assert.match(sw,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
  assert.match(sw,/cart-bag-animation-v2\.css\?v=20261213-form24-grocery-1/);
  assert.match(sw,/cart-bag-animation\.js\?v=20261213-form24-grocery-1/);
  assert.match(pkg,/form24-professional-grocery-refresh\.test\.js/);
