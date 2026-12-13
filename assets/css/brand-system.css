@@ -139,7 +139,8 @@ html body .admin-info #adminName{font-family:"Inter","Hind Siliguri","Noto Sans 
  html body .bgh-primary-nav .bgh-nav-label{font-size:12px!important}
 }
 
-\n/* FORM 13 — BAZAR GHOR central design tokens and low-cost components.
+
+/* FORM 13 — BAZAR GHOR central design tokens and low-cost components.
    Bangla-first system stack; no remote font, icon-font, or image requests. */
 :root{
   color-scheme:light;
