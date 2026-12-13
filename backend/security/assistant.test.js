@@ -291,7 +291,7 @@ test("live voice conversation displays interim user speech and visible assistant
     assert.ok(widget.includes("pendingNode.textContent=result.reply"));
     assert.ok(widget.includes('pendingNode.classList.remove("is-pending")'));
     assert.match(widget, /আপনি বলছেন:/);
-    assert.match(widget, /maxlength="4000"/);
+    assert.doesNotMatch(widget, /id="bghAssistantInput"/);
     assert.match(widget, /Ask me anything/);
     assert.match(css, /bgh-asst-live-session::before/);
     assert.ok(css.includes(".bgh-asst-message.assistant::before"));
@@ -634,7 +634,7 @@ test("voice-first assistant removes the typing composer and begins listening fro
     const css = read("assets/css/assistant-widget.css");
     const route = read("backend/routes/assistant.js");
     assert.doesNotMatch(widget, /id="bghAssistantInput"|id="bghAssistantForm"|id="bghAssistantSend"/);
-    assert.match(widget, /const activateAssistant=function\(\)\{primeSpeechOutput\(\);startLiveConversation\(\);\}/);
+    assert.match(widget, /const activateAssistant=function\(\)\{startLiveConversation\(\);\}/);
     assert.match(widget, /stopSpeaking\(\);primeSpeechOutput\(\);liveMode=true/);
     assert.match(widget, /function primeSpeechOutput\(\)/);
     assert.match(widget, /speechOutputPrimed=true/);
