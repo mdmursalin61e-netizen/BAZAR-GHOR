@@ -10,7 +10,6 @@ button:not(:disabled):active,[role=button]:active{transform:translateY(1px) scal
 .wishlist-heart.is-active,.wishlist-btn.is-active .heart{animation:bghHeartPop 320ms ease both}
 @keyframes bghHeartPop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
 html.bgh-motion-off .bgh-motion-reveal{opacity:1!important;transform:none!important;transition:none!important}
-html.bgh-motion-off .bgh-pack-stage{display:none!important}
 html.bgh-motion-off button:not(:disabled),html.bgh-motion-off a,[role=button]{transition:none!important}
 @media(prefers-reduced-motion:reduce){
  .bgh-motion-ready .bgh-motion-reveal{opacity:1!important;transform:none!important;transition:none!important}
