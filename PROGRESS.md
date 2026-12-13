@@ -252,3 +252,15 @@
 - NOT TESTED: live browser screenshots, Chrome/Safari, 360/390/412/768/1024/1366/1920 viewport sweep, real Android/iPhone, Lighthouse mobile 90+, LCP/INP/CLS, throttled-device speed, keyboard/screen-reader visual pass, all page-by-page styling, WCAG audit for every legacy component.
 - NOT DONE: Admin design editor/theme presets and safe contrast preview/revert; scheduled/seasonal theme switching; complete page-by-page redesign; image crop/compression/AVIF/WebP/srcset processing (original uploads preserved); self-hosted WOFF2 assets; full category/product/cart/checkout/tracking/seller/Admin before/after screenshots; automatic invoice/email/404/offline logo coverage.
 - No production deploy, DB migration, secrets, environment variables or external paid services were added.
+
+### FORM 15 final branch verification addendum — 2026-12-13
+- Final verified source head before this documentation-only addendum: `6702091493f667448246ba5601f2c404c1addaaa`.
+- BAZAR GHOR CI run `49097552329`: PASS.
+- BAZAR GHOR Futuristic CI run `49097552361`: PASS.
+- Validate BAZAR GHOR run `49097552362`: PASS.
+- Automated Node test suite: 109 passed, 0 failed. `npm ci` reported 0 vulnerabilities.
+- Static project validation passed. Build-time source budgets passed: homepage HTML 244.2 KB / 260 KB; critical CSS 128.0 KB / 140 KB; initial JavaScript 92.7 KB / 110 KB; combined gzip payload 106.5 KB / 180 KB.
+- These are CI source-size/build measurements, **not** Lighthouse or Core Web Vitals measurements.
+- PR #77 remains Draft and unmerged; Render auto-deploys from `main`, so production has not been deployed from FORM 15.
+- Chrome/Safari screenshots, 360/390/412/768/1024/1366/1920 viewport sweep, real-device tests, screen-reader checks, full WCAG audit, throttled-device performance and Lighthouse remain NOT TESTED.
+- The final assistant fallback version for customer pages was aligned with the existing FORM 21 text+voice asset version. No production data, uploaded images, payment/order behavior, environment variables or database migrations changed.
