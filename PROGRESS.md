@@ -264,3 +264,15 @@
 - PR #77 remains Draft and unmerged; Render auto-deploys from `main`, so production has not been deployed from FORM 15.
 - Chrome/Safari screenshots, 360/390/412/768/1024/1366/1920 viewport sweep, real-device tests, screen-reader checks, full WCAG audit, throttled-device performance and Lighthouse remain NOT TESTED.
 - The final assistant fallback version for customer pages was aligned with the existing FORM 21 text+voice asset version. No production data, uploaded images, payment/order behavior, environment variables or database migrations changed.
+
+
+## FORM 16 — Advanced Color System, Grading and Readability (2026-12-13)
+- Working branch / PR: `feat/form15-advanced-visual-design` / PR #77 (existing Draft PR; Form 16 additions are on that head).
+- Added a semantic color stylesheet and JSON foreground/background registry with normal-text AA pairs, focus/UI checks, brand/action gradient stops, status badges and nine order status pairs.
+- Added `scripts/check-color-contrast.js`; `npm run contrast` invokes it and `npm run build` runs it before the existing static validator and source budget. The checker compares every registered pair with its CSS token value, checks all registered gradient stops and seasonal preview pairs, blocks raw hex colors in Form 16 component rules, and reports a repository source color census.
+- Added Super Admin-only `/pages/color-health.html` through the existing server-side Admin page guard. It shows registered ratios and an interactive local preview with nearest passing text-token suggestions. Its Save action stores a browser-local draft only; no global theme publish API exists in this change.
+- Banner Editor requires a human Desktop/Mobile preview readability acknowledgement before upload. Text baked into an image is not represented as DOM text and is not automatically measured.
+- Updated shared color references, PWA cache version to v87 and the Bangla brand guide. No database migration, product/order/customer data, uploaded image, payment settings or COD/bKash/Nagad handler changed.
+- Source census and registered-pair checks do not fully resolve every inherited legacy CSS cascade. Full browser-computed contrast across all pages, banner pixels, email/print and dynamic widgets remains NOT TESTED.
+- Full screenshots at 360/390/768/1366/1920, grayscale/color-blind simulations, physical Android/iPhone, screen-reader and Lighthouse/mobile performance checks remain NOT TESTED pending real browser/device results.
+- CI/build and Render deployment on the new commit are pending. Do not describe Form 16 as live until all required workflows pass and Render confirms the new main commit is live.

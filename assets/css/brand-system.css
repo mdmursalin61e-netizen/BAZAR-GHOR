@@ -1,4 +1,5 @@
 /* BAZAR GHOR unified accessible theme — logo-derived blue/orange, refined for readable UI. */
+@import url("/assets/css/color-accessibility-system.css?v=20261213-form16-colors-1");
 :root{
   --bgh-primary:#0f4c4a;--bgh-primary-hover:#0b3937;--bgh-primary-tint:#eaf4f3;
   --bgh-accent:#b83b17;--bgh-accent-hover:#982e12;--bgh-orange-brand:#f36f21;

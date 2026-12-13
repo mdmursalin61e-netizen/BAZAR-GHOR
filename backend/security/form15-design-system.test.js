@@ -33,5 +33,5 @@ test("FORM 15 preserves the latest text plus voice assistant and synchronizes it
  const html=read("index.html"),worker=read("service-worker.js"),widget=read("assets/js/assistant-widget.js");
  assert.match(html,/assistant-loader\.js\?v=20261213-text-and-voice-chat-3/);assert.match(widget,/bghAssistantTextInput/);assert.match(widget,/bghAssistantTextSend/);
  const server=read("backend/server.js");assert.match(server,/assistant-loader\.js\?v=20261213-text-and-voice-chat-3/);
- assert.match(worker,/bazar-ghor-pwa-v86-form15-visual-design/);assert.match(worker,/assistant-widget\.js\?v=20261213-text-and-voice-chat-3/);
+ assert.match(worker,/bazar-ghor-pwa-v87-form16-color-health/);assert.match(worker,/assistant-widget\.js\?v=20261213-text-and-voice-chat-3/);
 });

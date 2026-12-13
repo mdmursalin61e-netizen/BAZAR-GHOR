@@ -1664,7 +1664,7 @@ const BAZAR_GHOR_CUSTOMER_PAGES = new Set(["about.html","faq.html","privacy-poli
 function injectBazarGhorCustomerNavigation(html) {
     if (!html.includes("BAZAR_GHOR_RESPONSIVE_NAV_V2")) {
         const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261213-form15-nav-1">' +
-            '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form15-theme-1">' +
+            '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form16-colors-1">' +
             '<meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">';
         const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form15-nav-1" defer></script>';
         const headIndex = html.toLowerCase().lastIndexOf('</head>');
@@ -1677,7 +1677,7 @@ function injectBazarGhorCustomerNavigation(html) {
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
         if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + loader + '\n' + html.slice(bodyIndex);
     }
-    html = html.replaceAll("brand-system.css?v=20261212-form11-fonts-1", "brand-system.css?v=20261213-form15-theme-1");
+    html = html.replaceAll("brand-system.css?v=20261212-form11-fonts-1", "brand-system.css?v=20261213-form16-colors-1");
     html = html.replaceAll("responsive-nav.css?v=20261212-form9-1", "responsive-nav.css?v=20261213-form15-nav-1");
     html = html.replaceAll("responsive-primary-nav.js?v=20261212-form9-1", "responsive-primary-nav.js?v=20261213-form15-nav-1");
     // Append the latest lightweight visual layer after page-specific legacy CSS.
@@ -1725,6 +1725,7 @@ const ADMIN_ONLY_PAGES = new Set([
     "admin-security.html",
     "admin-team.html",
     "design-system.html",
+    "color-health.html",
     "analytics.html",
     "banner-editor.html",
     "coupon-management.html",
@@ -1772,9 +1773,9 @@ app.use("/pages", (req, res, next) => {
 });
 
 function injectBazarGhorAdminBrandSystem(html) {
-    html = html.replace(/brand-system\.css\?v=[^"'\\s]+/g, "brand-system.css?v=20261213-form15-theme-1");
+    html = html.replace(/brand-system\.css\?v=[^"'\\s]+/g, "brand-system.css?v=20261213-form16-colors-1");
     const links = [
-        '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form15-theme-1">',
+        '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form16-colors-1">',
         '<link id="bgh-form15-performance" rel="stylesheet" href="/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1">'
     ];
     const headIndex = html.toLowerCase().lastIndexOf('</head>');

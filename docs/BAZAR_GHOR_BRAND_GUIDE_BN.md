@@ -43,3 +43,18 @@ No live seasonal theme editor currently exists. Do not edit theme colors directl
 
 ## Limits and validation
 Automated contrast tests cover selected text/background pairs only, not every component on every page. Build budgets cover source payload size only; they are not Lighthouse results. Real browser, Safari, phone, screen-reader and throttled-device QA remain required.
+
+
+## FORM 16 — semantic color usage
+Use the shared `assets/css/color-accessibility-system.css` token family:
+- Surfaces: `--bgh-sem-surface`, `--bgh-sem-surface-alt`, `--bgh-sem-page-bg`, `--bgh-sem-border`.
+- Text: `--bgh-sem-text-primary`, `--bgh-sem-text-secondary`, `--bgh-sem-text-muted`, `--bgh-sem-text-placeholder`.
+- On-color: `--bgh-sem-text-on-brand` on deep teal, `--bgh-sem-text-on-action` on dark rust CTA, and `--bgh-sem-text-on-orange` on bright orange.
+- Focus and links: `--bgh-sem-focus-ring`, `--bgh-sem-link`, `--bgh-sem-link-hover`.
+- Status: use the matching `--bgh-sem-*-text` and `--bgh-sem-*-soft` pair; order states use the `--bgh-sem-order-*` family and retain text labels/icons.
+
+Run `npm run contrast` or `npm run build` before adding or changing a token. Add its value and at least one foreground/background pair to `assets/data/color-contrast-pairs.json`; the checker compares the registry with CSS declarations and enforces the registered AA threshold. Prefer an existing token instead of inventing a new gray. Do not add raw colors directly in Form 16 component rules.
+
+Open Admin → Color Health to inspect the contrast table and try a local preview. The preview is browser-local only and does not publish a live theme. Uploaded banner images need a human readability check because text baked into image pixels is not semantic DOM text.
+
+The five seasonal presets are validation/preview examples only. Automatic scheduling and live theme publishing are not enabled. See `docs/FORM16_COLOR_SYSTEM_BN.md` for the audit boundary and QA checklist.

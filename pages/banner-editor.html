@@ -92,6 +92,7 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
     <span id="modeBadge" class="mode default">ডিফল্ট ব্যানার চালু</span>
   </div>
   <div class="top-note">শুধু ছবি আপলোড করুন। হোমপেজে প্রথম ৩টি সক্রিয় স্লাইড দেখা যাবে এবং প্রতি ৫ সেকেন্ডে নিজে থেকে বদলাবে। অতিরিক্ত ব্যানার রেকর্ড তালিকায় থাকবে, নিজে থেকে ডিলিট হবে না।</div>
+  <div class="note" role="note">ছবির ভেতরে আগে থেকে লেখা থাকলে এই পেজ ছবির pixel থেকে তার contrast নির্ভরযোগ্যভাবে মাপতে পারে না। Upload করার আগে Desktop ও Mobile—দুই preview-তেই লেখাগুলো পরিষ্কার দেখা যাচ্ছে কি না নিজে পরীক্ষা করুন।</div>
 
   <div class="layout">
     <section class="panel">
@@ -115,6 +116,10 @@ input[type=color]{height:44px;padding:5px;max-width:96px}
         <div class="preview-grid">
           <div class="preview-wrap"><b>ব্যানার প্রিভিউ</b><div class="preview" id="desktopPreview"><span class="preview-empty">ছবি নির্বাচন করুন</span></div></div>
           <div class="preview-wrap"><b>মোবাইল প্রিভিউ</b><div class="preview mobile" id="mobilePreview"><span class="preview-empty">ছবি নির্বাচন করুন</span></div></div>
+        </div>
+        <div class="bgh-banner-contrast-confirm">
+          <input id="bannerContrastConfirm" type="checkbox" required aria-describedby="bannerContrastHelp">
+          <label id="bannerContrastHelp" for="bannerContrastConfirm">আমি Desktop ও Mobile preview দেখে নিশ্চিত করেছি—ছবির মধ্যে লেখা থাকলে তা পরিষ্কার ও সহজে পড়া যায়।</label>
         </div>
         <div class="actions">
           <button class="btn" id="saveButton" type="submit">ছবি আপলোড করে স্লাইডে যোগ করুন</button>
@@ -275,6 +280,7 @@ $("bannerForm").addEventListener("submit",async function(event){
   event.preventDefault();
   const button=$("saveButton");button.disabled=true;message("formMessage","ছবি প্রস্তুত হচ্ছে...","");
   try{
+    if(!$("bannerContrastConfirm").checked)throw new Error("Desktop ও Mobile preview দেখে লেখার readability নিশ্চিত করুন।");
     const file=$("bannerImage").files&&$("bannerImage").files[0];
     if(!file)throw new Error("একটি ছবি নির্বাচন করুন।");
     const prepared=state.preparedFile===file&&state.preparedImages
