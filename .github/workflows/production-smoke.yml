@@ -1,0 +1,41 @@
+name: BAZAR GHOR Production Smoke
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "backend/server.js"
+      - "index.html"
+      - "pages/**"
+      - "scripts/production-smoke.js"
+      - "backend/security/production-smoke.test.js"
+      - ".github/workflows/production-smoke.yml"
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bazar-ghor-production-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Verify live Render storefront
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+
+      - name: Wait for Render and verify production routes
+        env:
+          BASE_URL: https://bazar-ghor.onrender.com
+        run: npm run smoke:production
