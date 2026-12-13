@@ -1666,7 +1666,7 @@ function injectBazarGhorCustomerNavigation(html) {
         const styleTag = '<link id="bgh-responsive-nav-css" rel="stylesheet" href="/assets/css/responsive-nav.css?v=20261213-form15-nav-1">' +
             '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form15-theme-1">' +
             '<meta name="bgh-responsive-nav" content="BAZAR_GHOR_RESPONSIVE_NAV_V2">';
-        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form15-nav-1"></script>';
+        const scriptTag = '<script src="/assets/js/responsive-primary-nav.js?v=20261213-form15-nav-1" defer></script>';
         const headIndex = html.toLowerCase().lastIndexOf('</head>');
         if (headIndex >= 0) html = html.slice(0, headIndex) + styleTag + '\n' + html.slice(headIndex);
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
@@ -1681,17 +1681,17 @@ function injectBazarGhorCustomerNavigation(html) {
     if (!html.includes("form15-performance-polish.css")) {
         const link = '<link id="bgh-form15-performance" rel="stylesheet" href="/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1">';
         const headIndex = html.toLowerCase().lastIndexOf("</head>");
-        if (headIndex >= 0) html = html.slice(0, headIndex) + link + "\\n" + html.slice(headIndex);
+        if (headIndex >= 0) html = html.slice(0, headIndex) + link + "\n" + html.slice(headIndex);
     }
     if (!html.includes("futuristic-motion-system.css")) {
         const link = '<link id="bgh-form15-motion-css" rel="stylesheet" href="/assets/css/futuristic-motion-system.css?v=20261213-form15-motion-1">';
         const headIndex = html.toLowerCase().lastIndexOf("</head>");
-        if (headIndex >= 0) html = html.slice(0, headIndex) + link + "\\n" + html.slice(headIndex);
+        if (headIndex >= 0) html = html.slice(0, headIndex) + link + "\n" + html.slice(headIndex);
     }
     if (!html.includes("futuristic-motion-system.js")) {
         const script = '<script src="/assets/js/futuristic-motion-system.js?v=20261213-form15-motion-1" defer></script>';
         const bodyIndex = html.toLowerCase().lastIndexOf("</body>");
-        if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + script + "\\n" + html.slice(bodyIndex);
+        if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + script + "\n" + html.slice(bodyIndex);
     }
     return html;
 }
@@ -1769,7 +1769,7 @@ app.use("/pages", (req, res, next) => {
 });
 
 function injectBazarGhorAdminBrandSystem(html) {
-    html = html.replace(/brand-system\\.css\\?v=[^"'\\s]+/g, "brand-system.css?v=20261213-form15-theme-1");
+    html = html.replace(/brand-system\.css\?v=[^"'\\s]+/g, "brand-system.css?v=20261213-form15-theme-1");
     const links = [
         '<link id="bgh-brand-system-css" rel="stylesheet" href="/assets/css/brand-system.css?v=20261213-form15-theme-1">',
         '<link id="bgh-form15-performance" rel="stylesheet" href="/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1">'
@@ -1777,7 +1777,7 @@ function injectBazarGhorAdminBrandSystem(html) {
     const headIndex = html.toLowerCase().lastIndexOf('</head>');
     if (headIndex >= 0) {
         const missing = links.filter(link => !html.includes(link.split(' href=')[1].split('>')[0].replace(/["']/g, '')));
-        if (missing.length) html = html.slice(0, headIndex) + missing.join("\\n") + "\\n" + html.slice(headIndex);
+        if (missing.length) html = html.slice(0, headIndex) + missing.join("\n") + "\n" + html.slice(headIndex);
     }
     return html;
 }
