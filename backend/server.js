@@ -1677,6 +1677,9 @@ function injectBazarGhorCustomerNavigation(html) {
         const bodyIndex = html.toLowerCase().lastIndexOf('</body>');
         if (bodyIndex >= 0) html = html.slice(0, bodyIndex) + loader + '\n' + html.slice(bodyIndex);
     }
+    html = html.replaceAll("brand-system.css?v=20261212-form11-fonts-1", "brand-system.css?v=20261213-form15-theme-1");
+    html = html.replaceAll("responsive-nav.css?v=20261212-form9-1", "responsive-nav.css?v=20261213-form15-nav-1");
+    html = html.replaceAll("responsive-primary-nav.js?v=20261212-form9-1", "responsive-primary-nav.js?v=20261213-form15-nav-1");
     // Append the latest lightweight visual layer after page-specific legacy CSS.
     if (!html.includes("form15-performance-polish.css")) {
         const link = '<link id="bgh-form15-performance" rel="stylesheet" href="/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1">';
