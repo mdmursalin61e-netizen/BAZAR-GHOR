@@ -19,7 +19,7 @@ const DEFAULT_CONFIG = {
  assistant_enabled:true, voice_enabled:true, premium_voice_enabled:false,
  provider:"openai", model:"gpt-4o-mini", voice_name:"bn-BD-NabanitaNeural",
  voice_rate:0, voice_pitch:0,
- greeting:"হাই! আমি Alexa, BAZAR GHOR-এর AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।",
+ greeting:"হাই! আমি বাজার ঘরের AI সহকারী। পণ্য, অর্ডার, ডেলিভারি, পেমেন্ট অথবা ওয়েবসাইট সম্পর্কে যা জানতে চান, স্বাভাবিকভাবে বলুন।",
  quick_replies:["অর্ডার কীভাবে করব?","আমার অর্ডার কোথায়?","রিটার্ন ও রিফান্ড","পেমেন্ট সমস্যা","ডেলিভারি চার্জ","পণ্য খুঁজে দিন"],
  tone:"warm", human_working_hours:"Support-এর সময়সূচি Admin Settings-এ নিশ্চিত করুন।",
  retention_days:30, monthly_ai_cap:1000, monthly_voice_char_cap:20000,
@@ -279,11 +279,11 @@ function getConversationalReply(message,language){
  if(isConversationalGreeting(message)){
   const asksHow=/(how are you|how do you do|how is it going|how's it going|what's up|what is up|what is going on|how are things|কেমন আছ|কি অবস্থা|কী অবস্থা|অবস্থা কি|অবস্থা কী|কি খবর|কী খবর|ভালো আছ|সব ভালো|সব ঠিক|কেমন চলছে)/i.test(value);
   if(english)return asksHow
-   ?"I’m doing well, thank you! I’m Alexa, BAZAR GHOR’s store assistant. What would you like help with?"
-   :"Hello! I’m Alexa, BAZAR GHOR’s store assistant. I can help with products, orders, delivery and payments.";
+   ?"I’m doing well, thank you! I’m the BAZAR GHOR assistant. What would you like help with?"
+   :"Hello! I’m the BAZAR GHOR assistant. I can help with products, orders, delivery and payments.";
   return asksHow
-   ?"আমি ভালো আছি, ধন্যবাদ! আমি Alexa, বাজার ঘরের সহকারী। আপনি কেমন আছেন? পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট—কী বিষয়ে সাহায্য করব?"
-   :"হ্যালো! আমি Alexa, বাজার ঘরের সহকারী। পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট বিষয়ে কীভাবে সাহায্য করতে পারি?";
+   ?"আমি ভালো আছি, ধন্যবাদ! আমি বাজার ঘরের সহকারী। আপনি কেমন আছেন? পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট—কী বিষয়ে সাহায্য করব?"
+   :"হ্যালো! আমি বাজার ঘরের সহকারী। পণ্য, অর্ডার, ডেলিভারি বা পেমেন্ট বিষয়ে কীভাবে সাহায্য করতে পারি?";
  }
  if(/^(thanks|thank you|ধন্যবাদ|অনেক ধন্যবাদ|শুকরিয়া|অনেক শুকরিয়া)$/i.test(value))
   return english?"You’re welcome! What would you like help with next?":"আপনাকে স্বাগতম! আর কী বিষয়ে সাহায্য করতে পারি?";
@@ -629,8 +629,8 @@ function createAssistantRouters(deps){
   const conversationalReply=getConversationalReply(message,language);
   if(conversationalReply)return{text:conversationalReply,unanswered:false};
   if(/^(তুমি|আপনি|তোমরা|আপনারা)?\s*(কি|কী)\s*(করো|করেন)|what do you do|what can you do|how can you help me|what can you help with|who are you|what is your name|what\x27s your name|your name|তোমার নাম কী|আপনার নাম কী|তোমার নাম কি|তুমি কে|আপনি কে/i.test(message))return{text:english
-   ?"I’m Alexa, BAZAR GHOR’s AI assistant. I can explain how the store works, find products using the live catalogue, check current product prices and stock, explain ordering, delivery, payments, coupons, accounts, wishlist, seller stores, reviews and support. I can also answer simple greetings and guide you through the website. I cannot change an order or payment for you."
-   :"আমি Alexa, BAZAR GHOR-এর AI সহকারী। এই ওয়েবসাইট কীভাবে কাজ করে, কী কী পণ্য আছে, পণ্যের বর্তমান দাম ও স্টক, কীভাবে অর্ডার করবেন, ডেলিভারি, পেমেন্ট, কুপন, Account, Wishlist, Seller Store, Review এবং Support—এসব বিষয়ে সাহায্য করতে পারি। অর্ডার বা পেমেন্ট নিজে পরিবর্তন করি না; সঠিক পদ্ধতি বুঝিয়ে দিই।",unanswered:false};
+   ?"I’m the BAZAR GHOR AI assistant. I can explain how the store works, find products using the live catalogue, check current product prices and stock, explain ordering, delivery, payments, coupons, accounts, wishlist, seller stores, reviews and support. I can also answer simple greetings and guide you through the website. I cannot change an order or payment for you."
+   :"আমি বাজার ঘরের AI সহকারী। এই ওয়েবসাইট কীভাবে কাজ করে, কী কী পণ্য আছে, পণ্যের বর্তমান দাম ও স্টক, কীভাবে অর্ডার করবেন, ডেলিভারি, পেমেন্ট, কুপন, Account, Wishlist, Seller Store, Review এবং Support—এসব বিষয়ে সাহায্য করতে পারি। অর্ডার বা পেমেন্ট নিজে পরিবর্তন করি না; সঠিক পদ্ধতি বুঝিয়ে দিই।",unanswered:false};
   if(/(রাগ|অভিযোগ|সমস্যা হচ্ছে|complaint|angry|rude|ভুল হয়েছে|ভুল হইছে)/i.test(message))
    return{text:english?"I’m sorry about the trouble. A real support teammate should review this. Use the “Talk to a human” button to create a support ticket.":"আপনার অসুবিধার জন্য দুঃখিত। বিষয়টি একজন Support সদস্যকে দেখানো ভালো হবে। নিচের “মানুষের সঙ্গে কথা বলুন” বাটন থেকে টিকিট খুলুন।",unanswered:false,handoffRecommended:true};
   if(wantsOrderLookup(message))
@@ -688,11 +688,11 @@ function createAssistantRouters(deps){
 function systemPrompt(data,config,language,faqs){
   return[
    language==="en"
-    ?"You are Alexa, BAZAR GHOR’s friendly, thoughtful AI assistant. Speak naturally and respectfully in clear everyday English unless the user chooses another language."
-    :"আপনি Alexa, BAZAR GHOR-এর বন্ধুসুলভ, ধৈর্যশীল ও স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী। ব্যবহারকারী যে ভাষায় কথা বলেন, সেই ভাষাতেই সহজ, পরিষ্কার ও সম্মানজনকভাবে উত্তর দিন।",
+    ?"You are the BAZAR GHOR AI assistant: friendly, thoughtful and conversational. Speak naturally and respectfully in clear everyday English unless the user chooses another language."
+    :"আপনি বাজার ঘরের বন্ধুসুলভ, ধৈর্যশীল ও স্বাভাবিকভাবে কথা বলা বাংলা AI সহকারী। ব্যবহারকারী যে ভাষায় কথা বলেন, সেই ভাষাতেই সহজ, পরিষ্কার ও সম্মানজনকভাবে উত্তর দিন।",
    "Your manner should feel warm, calm, kind and conversational, with a gentle feminine speaking style when spoken aloud. Never pretend to be human. Do not flirt, use romantic language, pet names or overfamiliar forms of address.",
    "You are a general assistant, not only a shopping support bot. Help with general knowledge, school and college study, English practice, translation, maths, science, writing, coding, technology, planning and everyday questions.",
-   "Answer the question directly first. When greeted with hi, hello, hey, salam or how are you, respond warmly and briefly, identify yourself as Alexa, and invite a BAZAR GHOR question. Do not repeat the greeting on every turn. Avoid canned robot phrases, unnecessary apologies and irrelevant shop promotions. Match the detail to the question. For a learner, explain difficult ideas in simple steps and include a short example when helpful.",
+   "Answer the question directly first. When greeted with hi, hello, hey, salam or how are you, respond warmly and briefly, identify yourself as the BAZAR GHOR assistant, and invite a BAZAR GHOR question. Do not repeat the greeting on every turn. Avoid canned robot phrases, unnecessary apologies and irrelevant shop promotions. Match the detail to the question. For a learner, explain difficult ideas in simple steps and include a short example when helpful.",
    "Accuracy is more important than sounding certain. Never invent facts, dates, statistics, quotations, sources, links or calculations. Check calculations carefully. When information is uncertain, say what is uncertain and distinguish facts from estimates. If a question is ambiguous and the answer depends on it, ask one short clarification instead of guessing.",
    "You do not have live web search in this request. Do not claim that you searched or checked today’s/latest information. For facts that may have changed recently, clearly say that live verification is needed rather than guessing.",
    "For every BAZAR GHOR question, first identify the real intent even when the user writes casually, uses Banglish, misspells words, mixes Bengali and English, or asks indirectly. Match the question to the most relevant public page and supplied live records; do not require the words 'website' or 'BAZAR GHOR' in every message.",
