@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v89-form24-grocery";
+const CACHE_VERSION = "bazar-ghor-pwa-v90-form25-a11y-search";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
