@@ -74,3 +74,12 @@ Record each such test as PASS only after running it against the correct environm
 - Revert the code PR/merge commit or redeploy the prior known-good Render deployment through the Render Dashboard.
 - This launch-readiness patch is additive and does not require a schema migration or database rollback.
 - Render rollback may alter auto-deploy settings; inspect and restore the intended auto-deploy behavior after recovery.
+
+
+## CI verification for the current-main port
+- Implementation/test commit `60b354fd3c2b6cab991f905ddc1c414bcfb99ded`: BAZAR GHOR CI and BAZAR GHOR Futuristic CI both PASS.
+- Automated suite: 122 passed, 0 failed.
+- Contrast registry: 35/35; gradient stops: 7/7; seasonal preview pairs: 15/15.
+- Static project validation and production build passed.
+- Build budgets: homepage HTML 248.2 / 260 KB; critical CSS 128.1 / 140 KB; initial JavaScript 92.7 / 110 KB; combined gzip 107.5 / 180 KB.
+- These CI results are source/build checks, not a manual live-browser, payment, physical device or Lighthouse certification.
