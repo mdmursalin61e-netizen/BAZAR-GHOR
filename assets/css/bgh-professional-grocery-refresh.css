@@ -279,3 +279,23 @@ html body .cart-toast{
   html body .product,html body .product *,html body .service-card,html body .home-category-card{transition:none!important;animation:none!important}
 }
 /* The cart animation stage is deliberately not hidden by the low-power motion class. */
+
+/* FORM 25 — keyboard-first navigation and search feedback. */
+.bgh-skip-link{
+  position:fixed!important;top:10px;left:10px;z-index:40000;
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;padding:9px 15px;border:2px solid #F4D995;border-radius:10px;
+  color:#fff!important;background:#103C2B!important;
+  font-weight:900;text-decoration:none!important;
+  transform:translateY(calc(-100% - 18px));
+  transition:transform 150ms ease;
+}
+.bgh-skip-link:focus,.bgh-skip-link:focus-visible{transform:translateY(0);outline:3px solid #2F855A!important;outline-offset:3px}
+html body .search-suggestion[aria-selected="true"],
+html body .search-suggestion.is-active{
+  color:#193027!important;background:#E9F4EC!important;border-color:#2F855A!important;
+  outline:2px solid #2F855A;outline-offset:-2px;
+}
+html body .search-suggestion[aria-selected="true"] .search-suggestion-copy strong,
+html body .search-suggestion.is-active .search-suggestion-copy strong{color:#14532D!important}
+@media(prefers-reduced-motion:reduce){.bgh-skip-link{transition:none!important}}
