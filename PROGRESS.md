@@ -267,7 +267,7 @@
 
 
 ## FORM 16 — Advanced Color System, Grading and Readability (2026-12-13)
-- Working branch / PR: `feat/form15-advanced-visual-design` / PR #77 (existing Draft PR; Form 16 additions are on that head).
+- Working branch / PR: `feat/form15-advanced-visual-design` / PR #77 (ready for review; not yet merged).
 - Added a semantic color stylesheet and JSON foreground/background registry with normal-text AA pairs, focus/UI checks, brand/action gradient stops, status badges and nine order status pairs.
 - Added `scripts/check-color-contrast.js`; `npm run contrast` invokes it and `npm run build` runs it before the existing static validator and source budget. The checker compares every registered pair with its CSS token value, checks all registered gradient stops and seasonal preview pairs, blocks raw hex colors in Form 16 component rules, and reports a repository source color census.
 - Added Super Admin-only `/pages/color-health.html` through the existing server-side Admin page guard. It shows registered ratios and an interactive local preview with nearest passing text-token suggestions. Its Save action stores a browser-local draft only; no global theme publish API exists in this change.
@@ -275,4 +275,4 @@
 - Updated shared color references, PWA cache version to v87 and the Bangla brand guide. No database migration, product/order/customer data, uploaded image, payment settings or COD/bKash/Nagad handler changed.
 - Source census and registered-pair checks do not fully resolve every inherited legacy CSS cascade. Full browser-computed contrast across all pages, banner pixels, email/print and dynamic widgets remains NOT TESTED.
 - Full screenshots at 360/390/768/1366/1920, grayscale/color-blind simulations, physical Android/iPhone, screen-reader and Lighthouse/mobile performance checks remain NOT TESTED pending real browser/device results.
-- CI/build and Render deployment on the new commit are pending. Do not describe Form 16 as live until all required workflows pass and Render confirms the new main commit is live.
+- CI PASS on commit `5a7c9aa2a0f2572a6781fec218aa410051bfe5ff`: BAZAR GHOR CI, BAZAR GHOR Futuristic CI and Validate BAZAR GHOR all passed; 115/115 automated tests passed; contrast registry 35/35, gradient stops 7/7 and seasonal preview pairs 15/15 passed; build validation and source performance budgets passed. Render production deploy and real-browser visual QA remain pending.

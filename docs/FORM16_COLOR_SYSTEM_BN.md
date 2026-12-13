@@ -46,7 +46,7 @@ Banner Editor currently uploads image files and does not provide separate overla
 
 ## QA state
 - Thresholds: 4.5:1 normal text; 3:1 focus / non-text UI.
-- Automated registry, gradients and seasonal preview: pending first CI run on this commit; checker is wired into `npm run contrast` and `npm run build`.
+- PASS on commit `5a7c9aa2a0f2572a6781fec218aa410051bfe5ff`: 115/115 automated tests; 35/35 registered contrast pairs; 7/7 gradient stops; 15/15 seasonal preview pairs; static validation and production build passed; homepage/CSS/JS/gzip performance budgets passed.
 - Full rendered page screenshots and computed contrast for home, category, search, product, cart, checkout, My Account, tracking, seller, Admin, assistant, emails and print: NOT TESTED.
 - Full-app viewport sweep at 360, 390, 768, 1366 and 1920: NOT TESTED.
 - Grayscale, color-blind simulation, Android/iPhone, keyboard/screen reader and Lighthouse/mobile profiling: NOT TESTED.
