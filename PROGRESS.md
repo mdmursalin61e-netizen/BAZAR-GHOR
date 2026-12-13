@@ -340,3 +340,14 @@
 - Added Form 25 regression tests for accessible search keyboard handling, skip/cart announcements, product-card duplicate pricing, PWA brand colors and release cache alignment. Existing cache assertions were updated.
 - No database migration, API contract, customer/order/stock/product image mutation, payment configuration, COD/bKash/Nagad checkout logic, secret, environment variable or external paid service was changed.
 - CI, production smoke, Render deploy and post-deploy route/asset results will be recorded after merge. Real Android/iPhone and browser-rendered screenshots remain NOT TESTED in this environment.
+
+
+## FORM 26 — Mobile-first branded cart packing animation repair (2026-12-13)
+- Working branch: `fix/mobile-cart-bag-animation`, based on current production main commit `1cbafe7502e8475af02cdc3fd0f45b16ed328ece`.
+- Repaired the mobile animation path so `prefers-reduced-motion` no longer silently skips the branded shopping bag. The same bag-open → product-enters → bag-closes → bag-flies-to-cart sequence remains visible with shorter, calmer timings for reduced-motion users.
+- Made the cart destination lookup resilient across the shared mobile navigation, desktop navigation and legacy cart links. Expanded product-origin lookup for product cards and product-detail modals.
+- Centered the animation against the visual viewport (including mobile browser viewport offsets), prevented stacked animation overlays on rapid taps, and strengthened the full-screen stage stacking/sizing for narrow screens and dynamic mobile viewport heights.
+- Versioned the bag CSS/JS assets across the homepage, customer-page HTML injection, service-worker app shell and production smoke checks; bumped PWA cache to v91.
+- Added regression tests for reduced-motion visibility, mobile viewport sizing, cart target fallbacks and release asset/cache alignment.
+- Cart state, stock checks, cart totals, API/database behavior, orders, checkout, COD, bKash, Nagad, product images and production records are unchanged.
+- Automated test/build/CI, live Render deployment, production smoke and real Android/iPhone visual verification are pending; no claim of device-level verification is made.
