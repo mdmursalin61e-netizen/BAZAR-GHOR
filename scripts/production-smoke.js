@@ -59,7 +59,8 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
   const retryDelayMs = options.retryDelayMs ?? 10000;
   let health;
   let home;
-  const groceryThemeHref = "/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1";\n  const mobileNavCssHref = "${navHref}";
+  const groceryThemeHref = "/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1";
+  const mobileNavCssHref = "/assets/css/storefront-interaction-polish.css?v=20261214-mobile-nav-grid-1";
 
   // Render free services can cold-start or redeploy. Wait for liveness and the current release shell, not just an old homepage still serving during rollout.
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
