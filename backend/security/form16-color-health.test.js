@@ -17,7 +17,7 @@ test("FORM 16 Banner Editor requires a human-readable preview confirmation",()=>
  const page=read("pages/banner-editor.html");assert.match(page,/id="bannerContrastConfirm"[^>]*required/);assert.match(page,/bannerContrastConfirm/);assert.match(page,/ছবির মধ্যে লেখা থাকলে/);
 });
 test("FORM 16 PWA shell uses v87 and excludes the protected Color Health page from caching",()=>{
- const worker=read("service-worker.js");assert.match(worker,/bazar-ghor-pwa-v91-form26-mobile-cart/);assert.match(worker,/color-accessibility-system\.css\?v=20261213-form16-colors-1/);assert.match(worker,/\/pages\/color-health/);
+ const worker=read("service-worker.js");assert.match(worker,/bazar-ghor-pwa-v92-mobile-nav-grid/);assert.match(worker,/color-accessibility-system\.css\?v=20261213-form16-colors-1/);assert.match(worker,/\/pages\/color-health/);
 });
 test("FORM 16 leaves assistant and checkout/payment handlers present",()=>{
  const home=read("index.html");assert.match(home,/assistant-loader\.js\?v=20261213-text-and-voice-chat-3/);assert.match(home,/function submitOrder/);assert.match(home,/paymentMethod/);assert.match(home,/bKash|Nagad|COD/);
