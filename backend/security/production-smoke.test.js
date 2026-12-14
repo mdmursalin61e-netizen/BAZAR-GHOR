@@ -14,7 +14,11 @@ function startFixture() {
     }
     if (req.url === "/") {
       res.writeHead(200, { ...headers, "content-type": "text/html" });
-      return res.end('<html><title>BAZAR GHOR</title><h1>বাজার ঘর</h1><link rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1"><link rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form26-mobile-1"><script src="/assets/js/cart-bag-animation.js?v=20261213-form26-mobile-1"></script><input role="combobox"><a class="bgh-skip-link" href="#products">মূল কনটেন্টে যান</a></html>');
+      return res.end('<html><title>BAZAR GHOR</title><h1>বাজার ঘর</h1><link rel="stylesheet" href="/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1"><link rel="stylesheet" href="/assets/css/storefront-interaction-polish.css?v=20261214-mobile-nav-grid-1"><link rel="stylesheet" href="/assets/css/cart-bag-animation-v2.css?v=20261213-form26-mobile-1"><script src="/assets/js/cart-bag-animation.js?v=20261213-form26-mobile-1"></script><input role="combobox"><a class="bgh-skip-link" href="#products">মূল কনটেন্টে যান</a></html>');
+    }
+    if (req.url.startsWith("/assets/css/storefront-interaction-polish.css")) {
+      res.writeHead(200, { ...headers, "content-type": "text/css" });
+      return res.end("grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:column!important;height:calc(58px + env(safe-area-inset-bottom))!important;");
     }
     if (req.url.startsWith("/assets/css/bgh-professional-grocery-refresh.css")) {
       res.writeHead(200, { ...headers, "content-type": "text/css" });
@@ -83,6 +87,7 @@ test("production smoke suite verifies public pages, feeds, sitemap and Admin gua
   assert.ok(result.checks.includes("liveness /healthz"));
   assert.ok(result.checks.includes("professional grocery theme asset"));
   assert.ok(result.checks.includes("branded bag packing assets"));
+  assert.ok(result.checks.includes("five-column mobile navigation CSS"));
   assert.ok(result.checks.includes("PWA grocery brand colors"));
   assert.ok(result.checks.includes("customer category page theme injection"));
   assert.ok(result.checks.includes("Google product XML feed"));

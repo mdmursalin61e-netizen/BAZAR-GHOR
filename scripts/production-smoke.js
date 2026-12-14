@@ -60,6 +60,7 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
   let health;
   let home;
   const groceryThemeHref = "/assets/css/bgh-professional-grocery-refresh.css?v=20261213-form25-a11y-1";
+  const mobileNavCssHref = "/assets/css/storefront-interaction-polish.css?v=20261214-mobile-nav-grid-1";
 
   // Render free services can cold-start or redeploy. Wait for liveness and the current release shell, not just an old homepage still serving during rollout.
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
@@ -68,7 +69,7 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
         fetchText(origin, "/healthz", { ...options, attempts: 1 }),
         fetchText(origin, "/", { ...options, attempts: 1 })
       ]);
-      if (health.response.status === 200 && home.response.status === 200 && home.body.includes(groceryThemeHref)) break;
+      if (health.response.status === 200 && home.response.status === 200 && home.body.includes(groceryThemeHref) && home.body.includes(mobileNavCssHref)) break;
     } catch {
       // Retry below; no production state is changed by these GET requests.
     }
@@ -94,7 +95,7 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
   }
   record("storefront homepage");
 
-  if (!home.body.includes(groceryThemeHref) ||
+  if (!home.body.includes(groceryThemeHref) || !home.body.includes(mobileNavCssHref) ||
       !home.body.includes("/assets/css/cart-bag-animation-v2.css?v=20261213-form26-mobile-1") ||
       !home.body.includes("/assets/js/cart-bag-animation.js?v=20261213-form26-mobile-1") ||
       !/role="combobox"/.test(home.body) ||
@@ -118,6 +119,16 @@ async function runProductionSmoke(baseUrl = DEFAULT_BASE_URL, options = {}) {
     throw new Error("Branded bag animation script is missing or stale.");
   }
   record("branded bag packing assets");
+
+  const mobileNavCss = await fetchText(origin, mobileNavCssHref, options);
+  if (mobileNavCss.response.status !== 200 ||
+      !mobileNavCss.body.includes("grid-template-columns:repeat(5,minmax(0,1fr))") ||
+      !mobileNavCss.body.includes("grid-template-rows:minmax(0,1fr)") ||
+      !mobileNavCss.body.includes("grid-auto-flow:column") ||
+      !mobileNavCss.body.includes("height:calc(58px + env(safe-area-inset-bottom))")) {
+    throw new Error("The live mobile navigation CSS does not keep all five destinations in one compact row.");
+  }
+  record("five-column mobile navigation CSS");
 
   const manifest = await fetchText(origin, "/manifest.webmanifest", options);
   let manifestJson;

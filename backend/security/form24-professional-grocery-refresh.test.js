@@ -53,7 +53,7 @@ test("FORM 24 only runs packing motion after a valid cart update and leaves Buy 
 });
 test("FORM 24 PWA cache includes the current grocery palette and bag assets",()=>{
  const sw=read("service-worker.js"),pkg=read("package.json");
- assert.match(sw,/bazar-ghor-pwa-v91-form26-mobile-cart/);
+ assert.match(sw,/bazar-ghor-pwa-v92-mobile-nav-grid/);
  assert.match(sw,/bgh-professional-grocery-refresh\.css\?v=20261213-form25-a11y-1/);
  assert.match(sw,/cart-bag-animation-v2\.css\?v=20261213-form26-mobile-1/);
  assert.match(sw,/cart-bag-animation\.js\?v=20261213-form26-mobile-1/);
@@ -76,5 +76,5 @@ test("FORM 26 asset cache versions are aligned across homepage, injected pages, 
  for(const source of [html,server,sw,smoke]){
   assert.match(source,/20261213-form26-mobile-1/);
  }
- assert.match(sw,/bazar-ghor-pwa-v91-form26-mobile-cart/);
+ assert.match(sw,/bazar-ghor-pwa-v92-mobile-nav-grid/);
 });
