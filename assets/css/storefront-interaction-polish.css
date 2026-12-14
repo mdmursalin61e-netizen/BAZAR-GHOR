@@ -44,8 +44,8 @@ html body .product-actions .wishlist-add-btn:active,html body .quick-card:active
  html body .market-header .market-actions{display:contents!important}
  html body .market-header .market-actions > :not(#bghPrimaryNav){display:none!important}
  html body .market-header .market-primary-nav,html body .market-primary-nav{display:none!important}
- html body #bghPrimaryNav,html body .market-header #bghPrimaryNav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:5000!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important;max-width:100vw!important;min-height:calc(66px + env(safe-area-inset-bottom))!important;margin:0!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;border:0!important;border-top:1px solid #d1d5db!important;border-radius:0!important;background:#fff!important;box-shadow:0 -5px 18px rgba(17,24,39,.12)!important;transform:none!important}
- html body #bghPrimaryNav .bgh-nav-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:51px!important;width:100%!important;padding:4px 2px!important;color:#374151!important;background:transparent!important}
+ html body #bghPrimaryNav,html body .market-header #bghPrimaryNav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:5000!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;grid-auto-flow:column!important;align-items:stretch!important;justify-content:stretch!important;gap:1px!important;box-sizing:border-box!important;width:100%!important;max-width:100vw!important;height:calc(58px + env(safe-area-inset-bottom))!important;min-height:58px!important;max-height:calc(58px + env(safe-area-inset-bottom))!important;margin:0!important;padding:3px 4px calc(3px + env(safe-area-inset-bottom))!important;overflow:visible!important;border:0!important;border-top:1px solid #d1d5db!important;border-radius:0!important;background:#fff!important;box-shadow:0 -5px 18px rgba(17,24,39,.12)!important;transform:none!important}
+ html body #bghPrimaryNav .bgh-nav-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:48px!important;height:100%!important;width:100%!important;flex-wrap:nowrap!important;padding:2px 1px!important;gap:2px!important;line-height:1!important;white-space:nowrap!important;color:#374151!important;background:transparent!important}
  html body #bghPrimaryNav .bgh-nav-item.is-active{color:#0f4c4a!important;background:#eaf4f3!important}
  html body .market-header .market-brand img{width:42px;height:42px}
  html body #marketHeroCarousel.bgh-static-hero{height:clamp(174px,48vw,198px)!important;min-height:174px!important;border-radius:15px!important}
@@ -86,7 +86,7 @@ html body .product-actions .wishlist-add-btn:active,html body .quick-card:active
 }
 html body .product-actions button:active,html body .bgh-primary-nav .bgh-nav-item:active{transform:scale(.96)!important}
 @media(max-width:768px){
- html body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ html body{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
  html body .market-footer{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
 }
 

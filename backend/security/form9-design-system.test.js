@@ -124,3 +124,26 @@ test("Bangla-first system font fallbacks avoid remote font requests", () => {
     const server = read("backend/server.js");
     assert.match(server, /brand-system\.css\?v=20261213-form16-colors-1/);
 });
+
+
+test("FORM 27: final mobile navigation cascade keeps five destinations in one compact row", () => {
+    const html = read("index.html");
+    const css = read("assets/css/storefront-interaction-polish.css");
+    const sw = read("service-worker.js");
+    const selector = "html body #bghPrimaryNav,html body .market-header #bghPrimaryNav";
+    const start = css.indexOf(selector);
+    assert.ok(start >= 0, "late-loaded mobile navigation override exists");
+    const end = css.indexOf("}", start);
+    const navRule = css.slice(start, end);
+    assert.ok(navRule.includes("grid-template-columns:repeat(5,minmax(0,1fr))!important"));
+    assert.ok(navRule.includes("grid-template-rows:minmax(0,1fr)!important"));
+    assert.ok(navRule.includes("grid-auto-flow:column!important"));
+    assert.ok(navRule.includes("height:calc(58px + env(safe-area-inset-bottom))!important"));
+    assert.ok(!navRule.includes("grid-template-columns:repeat(4,"));
+    assert.ok(css.includes("padding-bottom:calc(66px + env(safe-area-inset-bottom))!important"));
+    const destinations = html.match(/data-bgh-nav="(?:home|categories|cart|notifications|account)"/g) || [];
+    assert.equal(destinations.length, 5);
+    assert.ok(html.indexOf("responsive-nav.css") < html.indexOf("/assets/css/storefront-interaction-polish.css?v=20261214-mobile-nav-grid-1"), "override follows the base responsive navigation stylesheet");
+    assert.ok(sw.includes("bazar-ghor-pwa-v92-mobile-nav-grid"));
+    assert.ok(sw.includes("/assets/css/storefront-interaction-polish.css?v=20261214-mobile-nav-grid-1"));
+});

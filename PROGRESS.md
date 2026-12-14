@@ -351,3 +351,12 @@
 - Added regression tests for reduced-motion visibility, mobile viewport sizing, cart target fallbacks and release asset/cache alignment.
 - Cart state, stock checks, cart totals, API/database behavior, orders, checkout, COD, bKash, Nagad, product images and production records are unchanged.
 - Automated test/build/CI, live Render deployment, production smoke and real Android/iPhone visual verification are pending; no claim of device-level verification is made.
+
+
+## FORM 27 — Correct five-item mobile navigation cascade (2026-12-14)
+- Found a stylesheet cascade conflict: the homepage loaded the five-item responsive navigation CSS, then a higher-specificity legacy rule changed the mobile navigation to four columns. On narrow screens, the fifth destination (Account) could wrap or overflow.
+- Corrected the later rule to five explicit columns and one grid row, column flow, a compact 58px bar plus device safe-area inset, and matching 66px page clearance. All five destinations and their existing links/actions remain unchanged.
+- Versioned the updated stylesheet in the homepage and PWA app shell; bumped the app-shell cache to v92.
+- Added a regression test for the actual final CSS cascade and a read-only production smoke check for the deployed mobile navigation stylesheet.
+- No database, customer, product, stock, cart, order, API, payment configuration, COD/bKash/Nagad checkout logic or production records were changed.
+- CI, Render deployment and post-deploy smoke results will be recorded after the PR checks finish. Real Android/iPhone screenshots remain NOT TESTED in this environment.

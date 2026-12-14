@@ -2,7 +2,7 @@
 
 /* BAZAR_GHOR_PWA_INSTALL_V5 */
 
-const CACHE_VERSION = "bazar-ghor-pwa-v91-form26-mobile-cart";
+const CACHE_VERSION = "bazar-ghor-pwa-v92-mobile-nav-grid";
 const STATIC_CACHE = CACHE_VERSION + "-static";
 const PAGE_CACHE = CACHE_VERSION + "-pages";
 
@@ -18,7 +18,7 @@ const APP_SHELL = [
     "/assets/css/brand-system.css?v=20261213-form16-colors-1",
     "/assets/css/color-accessibility-system.css?v=20261213-form16-colors-1",
     "/assets/css/responsive-nav.css?v=20261213-form22-compact-nav-1",
-    "/assets/css/storefront-interaction-polish.css?v=20261212-storefront-polish-1",
+    "/assets/css/storefront-interaction-polish.css?v=20261214-mobile-nav-grid-1",
     "/assets/css/futuristic-motion-system.css?v=20261213-form15-motion-1",
     "/assets/js/futuristic-motion-system.js?v=20261213-form15-motion-1",
     "/assets/css/form15-performance-polish.css?v=20261213-form15-polish-1",
